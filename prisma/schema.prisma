@@ -23,6 +23,8 @@ model User {
   subscriptions Subscription[]
   entitlements UserEntitlement[]
   orders Order[]
+  consents ConsentRecord[]
+  dataRequests DataRequest[]
   @@map("users")
 }
 model Session {
@@ -252,4 +254,32 @@ model PreviewToken {
   content Content @relation(fields: [contentId], references: [id], onDelete: Cascade)
   expiresAt DateTime
   revokedAt DateTime?
+}
+model ConsentRecord {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  purpose String
+  version String
+  granted Boolean
+  createdAt DateTime @default(now())
+  @@index([userId, purpose, createdAt])
+}
+model DataRequest {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  kind String
+  status String @default("PENDING")
+  result Json?
+  createdAt DateTime @default(now())
+  completedAt DateTime?
+  expiresAt DateTime?
+  @@index([userId, createdAt])
+}
+model RetentionPolicy {
+  scope String @id
+  version String
+  days Int
+  enabled Boolean @default(true)
 }

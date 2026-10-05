@@ -8,6 +8,7 @@ async function seed() {
   const password = process.env.SEED_ADMIN_PASSWORD;
   if (!email || !password || password.length < 12) throw new Error('Set SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD (12+ characters)');
   await seedMembership(db);
+  await db.retentionPolicy.upsert({ where: { scope: 'export' }, create: { scope: 'export', version: 'development-v1', days: 7 }, update: {} });
   let user = await db.user.findUnique({ where: { email } });
   if (!user) {
     const result = await createAuth(db).api.signUpEmail({ body: { name: 'مدیر TRAVELI', email, password } });
