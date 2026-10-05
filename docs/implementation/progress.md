@@ -1,0 +1,15 @@
+# Execution ledger — docs/2026-10-05-traveli-first-user.md
+
+Ruling: Input documents and saved plan are located directly under docs; use those exact supplied files. Cost if wrong: replace source references.
+Ruling: Dedicated empty traveli-web directory initialized on implement/first-user; Native execution proceeds here as requested.
+Ruling: Build Brief overrides historical freeze/readiness restrictions and pending DEC-P0-016–022 language. Implement fixed Release 1 choices.
+Pre-flight: Identity user IDs feed Membership, Orders and Privacy; database transactions and foreign keys remain authoritative.
+Pre-flight: Content publication feeds SEO/public queries; only published snapshots are public, never working drafts.
+Pre-flight: Payment callbacks feed entitlements; idempotency and atomic activation are required.
+Task 1: in progress.
+Task 1 RED: 5 assertions failed against empty implementations; GREEN: 5/5 passed.
+Task 1 build: Next.js 16.3.8 production build passed. Next.js 15+ permits this version; upgraded from 15 to remove vulnerable runtime PostCSS.
+Task 1 Ruling: ESLint 10 is incompatible with installed React lint plugin (context.getFilename API removed); pin compatible ESLint 9.39.5. Cost if wrong: update lint toolchain.
+Dependency risk: npm audit reports 5 high findings in the dev-only ESLint fast-glob/micromatch/braces chain. Runtime PostCSS findings resolved; no forced downgrade of Next lint configuration.
+Environment: Node 24.19.0 and npm 11.17.0 available; docker command unavailable.
+Task 1: complete — lint (0 warnings), typecheck, 5/5 tests and production build passed. Database startup remains unverified because Docker is unavailable.

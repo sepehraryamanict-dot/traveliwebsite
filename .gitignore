@@ -1,0 +1,9 @@
+node_modules/
+.next/
+.env
+.env.local
+.superpowers/
+test-results/
+playwright-report/
+*.tsbuildinfo
+docs/implementation/*.docx.txt

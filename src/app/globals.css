@@ -1,0 +1,6 @@
+@import "tailwindcss";
+:root { --background: #faf8f2; --foreground: #18372f; }
+body { margin: 0; background: var(--background); color: var(--foreground); font-family: Tahoma, Arial, sans-serif; }
+* { box-sizing: border-box; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid #d48a32; outline-offset: 4px; }
