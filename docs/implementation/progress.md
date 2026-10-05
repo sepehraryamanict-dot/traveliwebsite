@@ -19,3 +19,4 @@ Task 2 RED: direct audit update succeeded, proving database append-only protecti
 Task 1: complete — lint (0 warnings), typecheck, 5/5 tests and production build passed. Database startup remains unverified because Docker is unavailable.
 Task 2: complete — 9/9 unit tests, 2/2 PostgreSQL integration tests, lint, typecheck and build passed. Two migrations applied to a fresh UTF-8 cluster. Seed execution not yet verified.
 Task 2 additional gate: seed ran on the fresh PostgreSQL cluster; admin role and audit evidence verified by integration test.
+Task 3: complete — SEO RED 3/3; unit suite GREEN 12/12, locale browser test passed in installed Edge, lint/typecheck/build passed. Chromium CDN rejects downloads by location; installed Edge is the native fallback.
