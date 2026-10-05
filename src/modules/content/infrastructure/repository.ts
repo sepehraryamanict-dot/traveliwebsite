@@ -26,6 +26,6 @@ export class PrismaContentRepository implements ContentRepository {
   async published(locale: string): Promise<ContentDocument[]> {
     if (locale !== 'fa') return [];
     const rows = await this.database.content.findMany({ where: { locale, publishedTitle: { not: null } }, orderBy: { publishedAt: 'desc' } });
-    return rows.map(row => ({ id: row.id, kind: row.kind, locale: row.locale, slug: row.slug, title: row.publishedTitle!, body: row.publishedBody!, state: 'Published', version: row.publishedRevision! })) as ContentDocument[];
+    return rows.map(row => ({ id: row.id, kind: row.kind, locale: row.locale, slug: row.slug, title: row.publishedTitle!, body: row.publishedBody!, state: 'Published', version: row.publishedRevision!, publishedAt: row.publishedAt! })) as ContentDocument[];
   }
 }

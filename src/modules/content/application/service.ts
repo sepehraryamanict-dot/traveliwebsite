@@ -3,7 +3,7 @@ import { transition, type ContentState } from '../domain/workflow';
 export type Actor = { id: string; roles: string[] };
 export const contentInput = z.object({ title: z.string().trim().min(1).max(180), body: z.string().trim().min(1).max(50000), slug: z.string().regex(/^[a-z0-9-]+$/).max(120), kind: z.enum(['news', 'tours']), locale: z.literal('fa'), mediaId: z.string().min(1).optional() });
 export type ContentInput = z.infer<typeof contentInput>;
-export type ContentDocument = ContentInput & { id: string; state: string; version: number };
+export type ContentDocument = ContentInput & { id: string; state: string; version: number; publishedAt?: Date };
 export interface ContentRepository {
   create(actorId: string, input: ContentInput): Promise<ContentDocument>;
   get(id: string): Promise<ContentDocument>;
@@ -14,7 +14,7 @@ export function requireContentAdmin(actor: Actor) {
   if (!actor.roles.includes('Admin') && !actor.roles.includes('Super Admin')) throw new Error('FORBIDDEN');
 }
 export class ContentManagementService {
-  constructor(private repository: ContentRepository) {}
+  constructor(private repository: ContentRepository, private publicationObserver?: (content: ContentDocument) => Promise<void>) {}
   async create(actor: Actor, input: ContentInput) { requireContentAdmin(actor); return this.repository.create(actor.id, contentInput.parse(input)); }
   async edit(actor: Actor, id: string, expectedVersion: number, values: { title: string; body: string }) {
     requireContentAdmin(actor);
@@ -24,7 +24,9 @@ export class ContentManagementService {
   async move(actor: Actor, id: string, expectedVersion: number, next: ContentState) {
     requireContentAdmin(actor);
     const current = await this.repository.get(id);
-    return this.repository.mutate(actor.id, id, expectedVersion, { state: transition(current.state as ContentState, next, actor.roles) });
+    const result = await this.repository.mutate(actor.id, id, expectedVersion, { state: transition(current.state as ContentState, next, actor.roles) });
+    if (next === 'Published' || next === 'Archived') await this.publicationObserver?.(result);
+    return result;
   }
   async published(locale: string) { return this.repository.published(locale); }
 }

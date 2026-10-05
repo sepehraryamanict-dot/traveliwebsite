@@ -9,16 +9,16 @@ describe('CMS persistence', () => {
     const service = new ContentManagementService(new PrismaContentRepository(db));
     const context = { id: actor.id, roles: ['Admin'] };
     const content = await service.create(context, { title: 'خبر سفر', body: 'روایت فارسی', slug: `news-${crypto.randomUUID()}`, kind: 'news', locale: 'fa' });
-    expect(await service.published('fa')).toEqual([]);
+    expect((await service.published('fa')).some(item => item.id === content.id)).toBe(false);
     const edited = await service.edit(context, content.id, 1, { title: 'خبر تازه', body: 'روایت جدید' });
     await expect(service.edit(context, content.id, 1, { title: 'ویرایش کهنه', body: 'نباید ذخیره شود' })).rejects.toThrow('CONFLICT');
     let version = edited.version;
     for (const next of ['Internal Review', 'Approved', 'Published'] as const) {
       version = (await service.move(context, content.id, version, next)).version;
     }
-    expect((await service.published('fa'))[0].title).toBe('خبر تازه');
+    expect((await service.published('fa')).find(item => item.id === content.id)?.title).toBe('خبر تازه');
     await service.edit(context, content.id, version, { title: 'پیش‌نویس بعدی', body: 'محرمانه' });
-    expect((await service.published('fa'))[0].title).toBe('خبر تازه');
+    expect((await service.published('fa')).find(item => item.id === content.id)?.title).toBe('خبر تازه');
     expect(await service.published('en')).toEqual([]);
     expect(await db.auditEvent.count({ where: { resourceId: content.id } })).toBe(6);
   });
