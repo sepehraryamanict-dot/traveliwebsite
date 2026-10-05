@@ -33,6 +33,7 @@ export default async function setup(project: TestProject) {
     const admin = new PrismaClient({ datasources: { db: { url: databaseUrl.replace('/traveli_test', '/postgres') } } });
     try { await admin.$executeRawUnsafe('CREATE DATABASE traveli_test'); } finally { await admin.$disconnect(); }
     execFileSync(process.execPath, ['node_modules/prisma/build/index.js', 'migrate', 'deploy'], { env: { ...process.env, DATABASE_URL: databaseUrl }, stdio: 'inherit', timeout: 60000 });
+    execFileSync(process.execPath, ['node_modules/tsx/dist/cli.mjs', 'prisma/seed.ts'], { env: { ...process.env, DATABASE_URL: databaseUrl, NODE_ENV: 'test', APP_URL: 'http://localhost:3000', AUTH_SECRET: 'test-only-not-production-secret-32-characters', SEED_ADMIN_EMAIL: 'admin@example.test', SEED_ADMIN_PASSWORD: 'Local-test-admin-password-123' }, stdio: 'inherit', timeout: 30000 });
   } catch (error) {
     execFileSync(pg_ctl, ['-D', databaseDir, '-m', 'fast', '-w', 'stop'], { windowsHide: true, stdio: 'ignore', timeout: 30000 });
     throw error;

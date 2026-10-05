@@ -18,3 +18,4 @@ Task 2 environment finding: Windows initdb defaults to WIN1252 and rejects Persi
 Task 2 RED: direct audit update succeeded, proving database append-only protection was missing. Added a trigger rejecting UPDATE and DELETE.
 Task 1: complete — lint (0 warnings), typecheck, 5/5 tests and production build passed. Database startup remains unverified because Docker is unavailable.
 Task 2: complete — 9/9 unit tests, 2/2 PostgreSQL integration tests, lint, typecheck and build passed. Two migrations applied to a fresh UTF-8 cluster. Seed execution not yet verified.
+Task 2 additional gate: seed ran on the fresh PostgreSQL cluster; admin role and audit evidence verified by integration test.
