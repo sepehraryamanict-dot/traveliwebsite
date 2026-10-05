@@ -5,7 +5,7 @@ import { PrismaClient } from '@prisma/client';
 import { arch, platform } from 'node:os';
 import { createServer } from 'node:net';
 import type { TestProject } from 'vitest/node';
-export default async function setup(project: TestProject) {
+export async function startTestDatabase() {
   mkdirSync('.local/test-db', { recursive: true });
   const databaseDir = mkdtempSync(resolve('.local/test-db/run-'));
   const { pg_ctl, initdb } = await import(`@embedded-postgres/${platform() === 'win32' ? 'windows' : platform()}-${arch()}`);
@@ -19,7 +19,6 @@ export default async function setup(project: TestProject) {
     });
   });
   const databaseUrl = `postgresql://traveli:traveli-test-only@127.0.0.1:${port}/traveli_test`;
-  project.provide('databaseUrl', databaseUrl);
   const passwordFile = resolve(databaseDir, '..', `password-${port}`);
   writeFileSync(passwordFile, 'traveli-test-only\n', { mode: 0o600 });
   try {
@@ -38,5 +37,10 @@ export default async function setup(project: TestProject) {
     execFileSync(pg_ctl, ['-D', databaseDir, '-m', 'fast', '-w', 'stop'], { windowsHide: true, stdio: 'ignore', timeout: 30000 });
     throw error;
   }
-  return async () => { execFileSync(pg_ctl, ['-D', databaseDir, '-m', 'fast', '-w', 'stop'], { windowsHide: true, stdio: 'ignore', timeout: 30000 }); };
+  return { url: databaseUrl, stop: async () => { execFileSync(pg_ctl, ['-D', databaseDir, '-m', 'fast', '-w', 'stop'], { windowsHide: true, stdio: 'ignore', timeout: 30000 }); } };
+}
+export default async function setup(project: TestProject) {
+  const cluster = await startTestDatabase();
+  project.provide('databaseUrl', cluster.url);
+  return cluster.stop;
 }

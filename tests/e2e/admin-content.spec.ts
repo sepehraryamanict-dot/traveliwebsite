@@ -1,0 +1,25 @@
+import { test, expect } from '@playwright/test';
+test('admin creates, reviews, previews and publishes content', async ({ page, request }) => {
+  expect((await request.get('/api/admin/content')).status()).toBe(401);
+  await page.goto('/fa/login');
+  await page.getByLabel('ایمیل').fill('admin@example.test');
+  await page.getByLabel('رمز عبور').fill('Local-test-admin-password-123');
+  await page.getByRole('button', { name: 'ورود', exact: true }).click();
+  await expect(page).toHaveURL('http://127.0.0.1:3000/fa');
+  await page.goto('/fa/admin/content');
+  await page.getByLabel('عنوان').fill('خبر آزمایشی سفر');
+  await page.getByLabel('شناسه URL').fill(`story-${Date.now()}`);
+  await page.getByLabel('متن').fill('متن فارسی برای آزمون انتشار');
+  await page.getByRole('button', { name: 'ایجاد پیش‌نویس' }).click();
+  await expect(page.getByText('Draft', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Internal Review', exact: true }).click();
+  await page.getByRole('button', { name: 'Approved', exact: true }).click();
+  await page.getByRole('button', { name: 'ایجاد لینک پیش‌نمایش' }).click();
+  const preview = page.getByRole('link', { name: 'مشاهده پیش‌نمایش' });
+  const url = await preview.getAttribute('href');
+  const response = await request.get(url!);
+  expect(response.status()).toBe(200);
+  expect(await response.text()).toContain('noindex');
+  await page.getByRole('button', { name: 'Published', exact: true }).click();
+  await expect(page.getByText('Published', { exact: true })).toBeVisible();
+});

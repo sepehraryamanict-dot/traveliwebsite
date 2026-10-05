@@ -18,6 +18,8 @@ model User {
   accounts Account[]
   roles RoleAssignment[]
   auditEvents AuditEvent[]
+  contents Content[]
+  revisions ContentRevision[]
   @@map("users")
 }
 model Session {
@@ -79,4 +81,57 @@ model AuditEvent {
   metadata Json @default("{}")
   createdAt DateTime @default(now())
   @@index([actorId, createdAt])
+}
+model Content {
+  id String @id @default(cuid())
+  locale String @default("fa")
+  kind String
+  slug String
+  title String
+  body String
+  state String @default("Draft")
+  version Int @default(1)
+  createdById String
+  createdBy User @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  revisions ContentRevision[]
+  publishedTitle String?
+  publishedBody String?
+  publishedAt DateTime?
+  publishedRevision Int?
+  mediaId String?
+  media MediaAsset? @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+  previewTokens PreviewToken[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@unique([locale, kind, slug])
+}
+model ContentRevision {
+  id String @id @default(cuid())
+  contentId String
+  content Content @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  version Int
+  title String
+  body String
+  state String
+  authorId String
+  author User @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  createdAt DateTime @default(now())
+  @@unique([contentId, version])
+}
+model MediaAsset {
+  id String @id @default(cuid())
+  storageKey String @unique
+  mimeType String
+  alt String
+  visibility String @default("private")
+  contents Content[]
+  createdAt DateTime @default(now())
+}
+model PreviewToken {
+  id String @id @default(cuid())
+  tokenHash String @unique
+  contentId String
+  content Content @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  revokedAt DateTime?
 }
