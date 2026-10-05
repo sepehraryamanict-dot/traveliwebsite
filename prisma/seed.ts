@@ -1,10 +1,12 @@
 import { db } from '../src/lib/db';
 import { createAuth } from '../src/lib/auth/config';
+import { seedMembership } from '../src/modules/membership/seed';
 async function seed() {
   if (process.env.NODE_ENV === 'production') throw new Error('Seed is disabled in production');
   const email = process.env.SEED_ADMIN_EMAIL;
   const password = process.env.SEED_ADMIN_PASSWORD;
   if (!email || !password || password.length < 12) throw new Error('Set SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD (12+ characters)');
+  await seedMembership(db);
   let user = await db.user.findUnique({ where: { email } });
   if (!user) {
     const result = await createAuth(db).api.signUpEmail({ body: { name: 'مدیر TRAVELI', email, password } });

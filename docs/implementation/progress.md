@@ -23,3 +23,4 @@ Task 4: in progress. Workflow authorization and preview RED→GREEN; stale revis
 Task 4 Ruling: Preserve published snapshots while editing a new draft so an unreviewed revision never replaces public content. Cost if wrong: change publication policy and migrate snapshot storage.
 Task 3: complete — SEO RED 3/3; unit suite GREEN 12/12, locale browser test passed in installed Edge, lint/typecheck/build passed. Chromium CDN rejects downloads by location; installed Edge is the native fallback.
 Task 4: complete — 16 unit tests, 5 PostgreSQL integration tests and admin publication browser test passed; lint, typecheck and build passed. Media selection test RED→GREEN.
+Task 5: complete — 21 unit tests, 6 PostgreSQL integration tests and gallery access browser test passed; lint/typecheck/build passed. Forged tier query parameters do not grant data or media access. Seed pricing/cadence/benefits are explicitly non-production configuration.

@@ -20,6 +20,8 @@ model User {
   auditEvents AuditEvent[]
   contents Content[]
   revisions ContentRevision[]
+  subscriptions Subscription[]
+  entitlements UserEntitlement[]
   @@map("users")
 }
 model Session {
@@ -125,7 +127,81 @@ model MediaAsset {
   alt String
   visibility String @default("private")
   contents Content[]
+  galleryItems GalleryItem[]
   createdAt DateTime @default(now())
+}
+model Plan {
+  id String @id
+  name String @unique
+  versions PlanVersion[]
+}
+model PlanVersion {
+  id String @id
+  planId String
+  plan Plan @relation(fields: [planId], references: [id], onDelete: Restrict)
+  version Int
+  currency String @db.Char(3)
+  amountMinor BigInt
+  durationDays Int?
+  seedOnly Boolean @default(true)
+  benefits PlanVersionEntitlement[]
+  subscriptions Subscription[]
+  @@unique([planId, version])
+}
+model Entitlement {
+  code String @id
+  plans PlanVersionEntitlement[]
+  grants UserEntitlement[]
+  galleries Gallery[]
+}
+model PlanVersionEntitlement {
+  planVersionId String
+  planVersion PlanVersion @relation(fields: [planVersionId], references: [id], onDelete: Restrict)
+  entitlementCode String
+  entitlement Entitlement @relation(fields: [entitlementCode], references: [code], onDelete: Restrict)
+  @@id([planVersionId, entitlementCode])
+}
+model Subscription {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  planVersionId String
+  planVersion PlanVersion @relation(fields: [planVersionId], references: [id], onDelete: Restrict)
+  status String @default("PENDING")
+  expiresAt DateTime?
+  graceUntil DateTime?
+  grants UserEntitlement[]
+  createdAt DateTime @default(now())
+  @@index([userId, status])
+}
+model UserEntitlement {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  subscriptionId String
+  subscription Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Restrict)
+  entitlementCode String
+  entitlement Entitlement @relation(fields: [entitlementCode], references: [code], onDelete: Restrict)
+  @@unique([subscriptionId, entitlementCode])
+  @@index([userId, entitlementCode])
+}
+model Gallery {
+  id String @id
+  title String
+  locale String @default("fa")
+  entitlementCode String
+  entitlement Entitlement @relation(fields: [entitlementCode], references: [code], onDelete: Restrict)
+  items GalleryItem[]
+}
+model GalleryItem {
+  id String @id
+  galleryId String
+  gallery Gallery @relation(fields: [galleryId], references: [id], onDelete: Restrict)
+  title String
+  publicPreview String
+  protectedBody String
+  mediaId String
+  media MediaAsset @relation(fields: [mediaId], references: [id], onDelete: Restrict)
 }
 model PreviewToken {
   id String @id @default(cuid())
