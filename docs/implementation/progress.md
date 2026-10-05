@@ -12,4 +12,9 @@ Task 1 build: Next.js 16.3.8 production build passed. Next.js 15+ permits this v
 Task 1 Ruling: ESLint 10 is incompatible with installed React lint plugin (context.getFilename API removed); pin compatible ESLint 9.39.5. Cost if wrong: update lint toolchain.
 Dependency risk: npm audit reports 5 high findings in the dev-only ESLint fast-glob/micromatch/braces chain. Runtime PostCSS findings resolved; no forced downgrade of Next lint configuration.
 Environment: Node 24.19.0 and npm 11.17.0 available; docker command unavailable.
+Task 2: in progress; authorization RED 4/4 failed, GREEN 4/4 passed.
+Task 2 Ruling: Run real PostgreSQL through embedded-postgres for integration verification because Docker is unavailable; retain Docker Compose for normal local development. Cost if wrong: replace the test harness, domain persistence remains PostgreSQL/Prisma.
+Task 2 environment finding: Windows initdb defaults to WIN1252 and rejects Persian text; test cluster explicitly uses UTF8 and locale C.
+Task 2 RED: direct audit update succeeded, proving database append-only protection was missing. Added a trigger rejecting UPDATE and DELETE.
 Task 1: complete — lint (0 warnings), typecheck, 5/5 tests and production build passed. Database startup remains unverified because Docker is unavailable.
+Task 2: complete — 9/9 unit tests, 2/2 PostgreSQL integration tests, lint, typecheck and build passed. Two migrations applied to a fresh UTF-8 cluster. Seed execution not yet verified.

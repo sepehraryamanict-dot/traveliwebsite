@@ -1,0 +1,41 @@
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, writeFileSync, unlinkSync, existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { PrismaClient } from '@prisma/client';
+import { arch, platform } from 'node:os';
+import { createServer } from 'node:net';
+import type { TestProject } from 'vitest/node';
+export default async function setup(project: TestProject) {
+  mkdirSync('.local/test-db', { recursive: true });
+  const databaseDir = mkdtempSync(resolve('.local/test-db/run-'));
+  const { pg_ctl, initdb } = await import(`@embedded-postgres/${platform() === 'win32' ? 'windows' : platform()}-${arch()}`);
+  const port = await new Promise<number>((accept, reject) => {
+    const server = createServer();
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', () => {
+      const address = server.address();
+      if (!address || typeof address === 'string') return reject(new Error('No available test port'));
+      server.close(() => accept(address.port));
+    });
+  });
+  const databaseUrl = `postgresql://traveli:traveli-test-only@127.0.0.1:${port}/traveli_test`;
+  project.provide('databaseUrl', databaseUrl);
+  const passwordFile = resolve(databaseDir, '..', `password-${port}`);
+  writeFileSync(passwordFile, 'traveli-test-only\n', { mode: 0o600 });
+  try {
+    execFileSync(initdb, ['-D', databaseDir, '--username=traveli', `--pwfile=${passwordFile}`, '--auth=scram-sha-256', '--encoding=UTF8', '--locale=C'], { windowsHide: true, stdio: 'ignore', timeout: 60000 });
+    execFileSync(pg_ctl, ['-D', databaseDir, '-l', resolve(databaseDir, 'server.log'), '-o', `-p ${port} -h 127.0.0.1`, '-w', 'start'], { windowsHide: true, stdio: 'ignore', timeout: 30000 });
+  } catch (error) {
+    const log = resolve(databaseDir, 'server.log');
+    throw new Error(`PostgreSQL test startup failed: ${String(error)}\n${existsSync(log) ? readFileSync(log, 'utf8') : ''}`);
+  } finally { unlinkSync(passwordFile); }
+  try {
+    const admin = new PrismaClient({ datasources: { db: { url: databaseUrl.replace('/traveli_test', '/postgres') } } });
+    try { await admin.$executeRawUnsafe('CREATE DATABASE traveli_test'); } finally { await admin.$disconnect(); }
+    execFileSync(process.execPath, ['node_modules/prisma/build/index.js', 'migrate', 'deploy'], { env: { ...process.env, DATABASE_URL: databaseUrl }, stdio: 'inherit', timeout: 60000 });
+  } catch (error) {
+    execFileSync(pg_ctl, ['-D', databaseDir, '-m', 'fast', '-w', 'stop'], { windowsHide: true, stdio: 'ignore', timeout: 30000 });
+    throw error;
+  }
+  return async () => { execFileSync(pg_ctl, ['-D', databaseDir, '-m', 'fast', '-w', 'stop'], { windowsHide: true, stdio: 'ignore', timeout: 30000 }); };
+}
