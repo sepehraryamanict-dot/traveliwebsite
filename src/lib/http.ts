@@ -5,5 +5,6 @@ export function apiError(error: unknown) {
   return Response.json({ error: status === 500 ? 'INTERNAL_ERROR' : message || 'VALIDATION_ERROR' }, { status, headers: { 'cache-control': 'no-store' } });
 }
 export function requireSameOrigin(request: Request) {
-  if (request.headers.get('origin') !== new URL(request.url).origin) throw new Error('FORBIDDEN');
+  const origin = new URL(process.env.APP_URL ?? 'http://localhost:3000').origin;
+  if (request.headers.get('origin') !== origin) throw new Error('FORBIDDEN');
 }

@@ -22,6 +22,7 @@ model User {
   revisions ContentRevision[]
   subscriptions Subscription[]
   entitlements UserEntitlement[]
+  orders Order[]
   @@map("users")
 }
 model Session {
@@ -146,6 +147,7 @@ model PlanVersion {
   seedOnly Boolean @default(true)
   benefits PlanVersionEntitlement[]
   subscriptions Subscription[]
+  orders Order[]
   @@unique([planId, version])
 }
 model Entitlement {
@@ -172,7 +174,47 @@ model Subscription {
   graceUntil DateTime?
   grants UserEntitlement[]
   createdAt DateTime @default(now())
+  orderId String? @unique
+  order Order? @relation(fields: [orderId], references: [id], onDelete: Restrict)
   @@index([userId, status])
+}
+model Order {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  planVersionId String
+  planVersion PlanVersion @relation(fields: [planVersionId], references: [id], onDelete: Restrict)
+  idempotencyKey String
+  subtotalMinor BigInt
+  taxMinor BigInt
+  amountMinor BigInt
+  currency String @db.Char(3)
+  policyVersion String
+  status String @default("PENDING")
+  attempts PaymentAttempt[]
+  events ProviderEvent[]
+  subscription Subscription?
+  createdAt DateTime @default(now())
+  @@unique([userId, idempotencyKey])
+}
+model PaymentAttempt {
+  id String @id @default(cuid())
+  orderId String
+  order Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  provider String
+  providerReference String @unique
+  status String @default("PENDING")
+  createdAt DateTime @default(now())
+}
+model ProviderEvent {
+  id String @id @default(cuid())
+  provider String
+  eventId String
+  payloadHash String
+  orderId String
+  order Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  createdAt DateTime @default(now())
+  @@unique([provider, eventId])
 }
 model UserEntitlement {
   id String @id @default(cuid())
