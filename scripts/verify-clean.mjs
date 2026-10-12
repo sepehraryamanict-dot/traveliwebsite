@@ -21,7 +21,7 @@ const env = { ...process.env, AUTH_SECRET: 'clean-build-only-secret-at-least-32-
 delete env.NODE_ENV;
 const result = { snapshot, sourceHash: hash.digest('hex'), node: process.version, startedAt: new Date().toISOString(), steps: [] };
 let failed = false;
-for (const args of [['ci'], ['run', 'db:generate'], ['run', 'lint'], ['run', 'typecheck'], ['test'], ['run', 'test:integration'], ['run', 'test:e2e'], ['run', 'build']]) {
+for (const args of [['ci'], ['run', 'db:generate'], ['run', 'lint'], ['run', 'typecheck'], ['test'], ['run', 'test:integration'], ['run', 'test:restore'], ['run', 'test:e2e'], ['run', 'build']]) {
   const name = args.join(' ');
   console.info(`Clean verification: ${name}`);
   const log = resolve(snapshot, `evidence-${name.replaceAll(' ', '-').replaceAll(':', '-')}.log`);

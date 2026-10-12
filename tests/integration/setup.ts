@@ -37,7 +37,7 @@ export async function startTestDatabase() {
     execFileSync(pg_ctl, ['-D', databaseDir, '-m', 'fast', '-w', 'stop'], { windowsHide: true, stdio: 'ignore', timeout: 30000 });
     throw error;
   }
-  return { url: databaseUrl, stop: async () => { execFileSync(pg_ctl, ['-D', databaseDir, '-m', 'fast', '-w', 'stop'], { windowsHide: true, stdio: 'ignore', timeout: 30000 }); } };
+  return { url: databaseUrl, directory: databaseDir, stop: async () => { execFileSync(pg_ctl, ['-D', databaseDir, '-m', 'fast', '-w', 'stop'], { windowsHide: true, stdio: 'ignore', timeout: 30000 }); } };
 }
 export default async function setup(project: TestProject) {
   const cluster = await startTestDatabase();

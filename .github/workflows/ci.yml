@@ -21,5 +21,6 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run test:integration
+      - run: npm run test:restore
       - run: npm run test:e2e
       - run: npm run build

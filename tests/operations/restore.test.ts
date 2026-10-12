@@ -1,0 +1,97 @@
+import { test, expect } from 'vitest';
+import { PrismaClient } from '@prisma/client';
+import { cpSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { arch, platform } from 'node:os';
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { startTestDatabase } from '../integration/setup';
+
+// Catch missing rows/tables after restore, including immutable evidence and migrations.
+async function fingerprint(database: PrismaClient) {
+  const tables = await database.$queryRaw<{ tablename: string }[]>`
+    SELECT tablename FROM pg_tables WHERE schemaname = 'public' ORDER BY tablename`;
+  const result: Record<string, { rows: number; sha256: string }> = {};
+  for (const { tablename } of tables) {
+    const quoted = `"${tablename.replaceAll('"', '""')}"`;
+    const rows = await database.$queryRawUnsafe<{ row: string }[]>(
+      `SELECT to_jsonb(t)::text AS row FROM public.${quoted} t ORDER BY to_jsonb(t)::text`);
+    result[tablename] = { rows: rows.length, sha256: createHash('sha256').update(JSON.stringify(rows)).digest('hex') };
+  }
+  return result;
+}
+
+test('cold physical backup restores paid access, Persian snapshots and immutable records without losing table data', async () => {
+  const cluster = await startTestDatabase();
+  process.env.DATABASE_URL = cluster.url;
+  const { db } = await import('../../src/lib/db');
+  const { createAuth } = await import('../../src/lib/auth/config');
+  const { createOrder } = await import('../../src/modules/orders/service');
+  const { DevelopmentFinancialPolicy } = await import('../../src/modules/orders/policy');
+  const { LocalPaymentProvider } = await import('../../src/modules/payments/local');
+  const { handleWebhook } = await import('../../src/modules/payments/service');
+  const { hasEntitlement } = await import('../../src/modules/membership/infrastructure');
+  const { recordConsent } = await import('../../src/modules/privacy/service');
+  mkdirSync('.local/restore-drills', { recursive: true });
+  const runDirectory = mkdtempSync(resolve('.local/restore-drills/run-'));
+  const backupDirectory = resolve(runDirectory, 'backup');
+  const restoredDirectory = resolve(runDirectory, 'restored');
+  const { pg_ctl } = await import(`@embedded-postgres/${platform() === 'win32' ? 'windows' : platform()}-${arch()}`);
+  let sourceRunning = true;
+  let restoredRunning = false;
+  try {
+    const user = (await createAuth(db).api.signUpEmail({ body: {
+      name: 'مسافر بازیابی', email: 'restore@example.test', password: 'Local-user-password-123',
+    } })).user;
+    const provider = new LocalPaymentProvider('restore-payment-test-secret-at-least-32-characters');
+    const order = await createOrder(user.id, 'vip-v1', 'restore-order', provider, new DevelopmentFinancialPolicy());
+    const webhook = provider.simulate({ orderId: order.id, currency: order.currency, amountMinor: order.amountMinor.toString(), outcome: 'success' });
+    await handleWebhook(provider, webhook.body, webhook.signature);
+    const consent = await recordConsent(user.id, 'analytics', true);
+    const published = await db.content.findMany({ where: { publishedAt: { not: null } } });
+    expect(published.length).toBeGreaterThan(0);
+    expect(published.some(content => /[\u0600-\u06ff]/.test(content.publishedTitle ?? ''))).toBe(true);
+    const before = await fingerprint(db);
+    expect(before._prisma_migrations.rows).toBe(6);
+    expect(before.Order.rows).toBe(1);
+    expect(before.ProviderEvent.rows).toBe(1);
+    await db.$disconnect();
+    await cluster.stop();
+    sourceRunning = false;
+    const recoverableAt = new Date().toISOString();
+    const backupStarted = performance.now();
+    // Only copy a fully stopped disposable cluster; never a live data directory.
+    cpSync(cluster.directory, backupDirectory, { recursive: true, errorOnExist: true, force: false });
+    const backupMs = performance.now() - backupStarted;
+    const restoreStarted = performance.now();
+    cpSync(backupDirectory, restoredDirectory, { recursive: true, errorOnExist: true, force: false });
+    const port = new URL(cluster.url).port;
+    execFileSync(pg_ctl, ['-D', restoredDirectory, '-l', resolve(runDirectory, 'restored.log'), '-o', `-p ${port} -h 127.0.0.1`, '-w', 'start'], { windowsHide: true, stdio: 'ignore', timeout: 30000 });
+    restoredRunning = true;
+    const restoreMs = performance.now() - restoreStarted;
+    expect((await db.$queryRaw<{ data_directory: string }[]>`SHOW data_directory`)[0].data_directory.replaceAll('\\', '/')).toBe(restoredDirectory.replaceAll('\\', '/'));
+    expect(await fingerprint(db)).toEqual(before);
+    expect(await hasEntitlement(user.id, 'gallery.vip')).toBe(true);
+    expect(await hasEntitlement(null, 'gallery.vip')).toBe(false);
+    expect(await db.content.findMany({ where: { publishedAt: { not: null } } })).toEqual(published);
+    expect(await db.order.findUniqueOrThrow({ where: { id: order.id } })).toMatchObject({ status: 'PAID', amountMinor: 2000000n, currency: 'IRR' });
+    expect(await db.subscription.count({ where: { orderId: order.id, status: 'ACTIVE' } })).toBe(1);
+    expect(await db.userEntitlement.count({ where: { subscription: { orderId: order.id } } })).toBe(3);
+    await expect(db.auditEvent.updateMany({ where: { actorId: user.id }, data: { action: 'tampered' } })).rejects.toThrow('append-only');
+    await expect(db.consentRecord.delete({ where: { id: consent.id } })).rejects.toThrow('append-only');
+    await expect(db.order.update({ where: { id: order.id }, data: { userId: 'missing-user' } })).rejects.toThrow('Foreign key constraint');
+    // Also prove rejected writes left every table unchanged.
+    expect(await fingerprint(db)).toEqual(before);
+    const evidence = { passed: true, method: 'offline-physical-cluster-copy', recoverableAt, backupMs, restoreMs,
+      postgresVersion: await db.$queryRaw`SELECT version()`, tables: before,
+      checks: ['all-table fingerprints', 'six migrations', 'paid order and financial amount', 'VIP authorized/guest denied', 'Persian published snapshots', 'audit and consent append-only', 'financial foreign key'],
+      limits: ['disposable local fixtures only', 'not pg_dump/pg_restore', 'not managed encrypted backups or WAL/PITR', 'not production RPO/RTO or deployment smoke'],
+    };
+    writeFileSync(resolve(runDirectory, 'result.json'), `${JSON.stringify(evidence, null, 2)}\n`);
+    console.log(`Restore drill evidence: ${resolve(runDirectory, 'result.json')}`);
+  } finally {
+    await db.$disconnect();
+    if (restoredRunning) execFileSync(pg_ctl, ['-D', restoredDirectory, '-m', 'fast', '-w', 'stop'], { windowsHide: true, stdio: 'ignore', timeout: 30000 });
+    if (sourceRunning) await cluster.stop();
+  }
+});

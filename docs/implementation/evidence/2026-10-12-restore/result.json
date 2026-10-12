@@ -1,0 +1,129 @@
+{
+  "passed": true,
+  "method": "offline-physical-cluster-copy",
+  "recoverableAt": "2026-10-12T11:04:09.210Z",
+  "backupMs": 2232.4340999999986,
+  "restoreMs": 3839.179400000008,
+  "postgresVersion": [
+    {
+      "version": "PostgreSQL 18.4 on x86_64-windows, compiled by msvc-19.44.35226, 64-bit"
+    }
+  ],
+  "tables": {
+    "AuditEvent": {
+      "rows": 22,
+      "sha256": "d7c802eb521afd5ceb884b37293582fb49aca44b1970ac43e7c44401b22eb124"
+    },
+    "ConsentRecord": {
+      "rows": 1,
+      "sha256": "e0e9d73f5e81a26e35356eb5aa272eb2aa515db9a8420899bfd5369c71cf723b"
+    },
+    "Content": {
+      "rows": 2,
+      "sha256": "be8bb842d46213dc237ec10f4456521f4626440a3fd2d5c8aea45232a747ef37"
+    },
+    "ContentRevision": {
+      "rows": 8,
+      "sha256": "5d98f0b0b7b6cba7376b73f8dc7b8d8c1944f8aaf4b8c61f4bb1482e7991a282"
+    },
+    "DataRequest": {
+      "rows": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "Entitlement": {
+      "rows": 3,
+      "sha256": "187c31879d3030bd3e7764996806de6a8b665f6122b4ca235074302955f49229"
+    },
+    "Gallery": {
+      "rows": 3,
+      "sha256": "c03622d58554c8586faf4dc4da1a71d5277388c7f6eb50ccf7aaab0655a22f71"
+    },
+    "GalleryItem": {
+      "rows": 3,
+      "sha256": "aa5f6c7517260e08ae2b04fa80fa627112b36f3ca271a8b5048cf29b9df1e1f8"
+    },
+    "MediaAsset": {
+      "rows": 3,
+      "sha256": "aced9a68d06d8cc5182dec819663742f4df4c3d3b12d2ba921bd8009817f21b6"
+    },
+    "Order": {
+      "rows": 1,
+      "sha256": "054d55bd97d8e72619c62f085db8bc5dc6b18a6393563a35531572161b70f883"
+    },
+    "PaymentAttempt": {
+      "rows": 1,
+      "sha256": "b8e4474110492e00579e54463c57427c017f3efb4644f84ef01e08a00d55c29d"
+    },
+    "Plan": {
+      "rows": 3,
+      "sha256": "1bbc2dfd4944e4d3d9e0e1be362869d713753b5a59b5d91be6346e382d29b261"
+    },
+    "PlanVersion": {
+      "rows": 3,
+      "sha256": "035a988cc001dba375a696062565d2abedeb90995608159b2f738a2be53084ab"
+    },
+    "PlanVersionEntitlement": {
+      "rows": 6,
+      "sha256": "09e31e2ee723d7b4b74ecba883f5bd19c2baaf1f91427409d52d79f19bbf2c14"
+    },
+    "PreviewToken": {
+      "rows": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "ProviderEvent": {
+      "rows": 1,
+      "sha256": "441a59db32107b3eb011496c00f595d9c078d93a7e6dd1d0ae027091c1209b8b"
+    },
+    "RetentionPolicy": {
+      "rows": 1,
+      "sha256": "48138ff95fc96c1cb9c3b2904f7fb57a74aa4dfe567e627fc682fa0dd2ca44b8"
+    },
+    "RoleAssignment": {
+      "rows": 3,
+      "sha256": "045a62c28ebe5f3e02a72349ae2882039a0236b09f35e4a87d93650322881066"
+    },
+    "Subscription": {
+      "rows": 3,
+      "sha256": "2d3f323ba49644e595de5616a40b50116d8a3c3d0ff7176ca987fcbb5b29f197"
+    },
+    "UserEntitlement": {
+      "rows": 5,
+      "sha256": "76720bf953978dcfe2c05ceb2c87196717c56cfc3c2f90f8fc31838a4c4ed773"
+    },
+    "_prisma_migrations": {
+      "rows": 6,
+      "sha256": "0a4bc55514eb451f391860f33b08b44c67ea3ab4acb47d02f7c308658f6a21ac"
+    },
+    "accounts": {
+      "rows": 2,
+      "sha256": "ba313220ff2d97b001ebf94a433ae7b71314faaae216a5e8d7c5aa977a9da44e"
+    },
+    "sessions": {
+      "rows": 2,
+      "sha256": "0b69b0fad87f02091bf6a8bd3892a07d3be7dcbe92b5b7bb4f820af844a57486"
+    },
+    "users": {
+      "rows": 2,
+      "sha256": "a68b69facccf9a1605a110949b3a559552720aba56fe0f8d0c44588146741db4"
+    },
+    "verifications": {
+      "rows": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  },
+  "checks": [
+    "all-table fingerprints",
+    "six migrations",
+    "paid order and financial amount",
+    "VIP authorized/guest denied",
+    "Persian published snapshots",
+    "audit and consent append-only",
+    "financial foreign key"
+  ],
+  "limits": [
+    "disposable local fixtures only",
+    "not pg_dump/pg_restore",
+    "not managed encrypted backups or WAL/PITR",
+    "not production RPO/RTO or deployment smoke"
+  ]
+}
