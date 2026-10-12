@@ -75,8 +75,8 @@ it('keeps monetary integers beyond Number safe precision exact', () => {
 
 **Interfaces:** Implements the service/repository/public query contracts in the file map. `ProductRepository` supplies `create(actorId,input)`, `get(id)`, `list(storefront?)` and `mutate(actorId,id,expectedVersion,change)`; mutations return `ProductDocument`. `change` is either `{kind:'edit', input: ProductEditInput}` or `{kind:'move', next: ContentState}`. Observer receives before/after public paths for revalidation. Public query helpers bind the singleton db; repository tests may use the injected integration database.
 
-- [ ] Write DB test `published product remains unchanged through draft edits`: create as Admin, review/approve/publish, then edit title/slug/category/price/media; old public slug still resolves to old values and draft slug returns null. Assert stored published revision cannot be modified.
-- [ ] Write DB test `concurrent writes have one winner`: two edits at the same version produce one success/one CONFLICT and exactly one new revision/audit; unauthorized actor changes nothing. Write `archive from edited draft withdraws live snapshot` and category/media forgery tests.
+- [x] Write DB test `published product remains unchanged through draft edits`: create as Admin, review/approve/publish, then edit title/slug/category/price/media; old public slug still resolves to old values and draft slug returns null. Assert stored published revision cannot be modified.
+- [x] Write DB test `concurrent writes have one winner`: two edits at the same version produce one success/one CONFLICT and exactly one new revision/audit; unauthorized actor changes nothing. Write `archive from edited draft withdraws live snapshot` and category/media forgery tests.
 
 ```ts
 // After create/review/approve/publish of sample-ring at 2000000 IRR:
@@ -85,9 +85,9 @@ expect(await publishedProduct('JEWELI', 'sample-ring')).toMatchObject({ priceMin
 expect(await publishedProduct('JEWELI', 'sample-ring')).toMatchObject({ priceMinor: '2000000' });
 expect(await publishedProduct('JEWELI', 'new-ring')).toBeNull();
 ```
-- [ ] Run `npm run test:integration -- tests/integration/product-publication.test.ts` and capture RED before repository behavior; implement transaction/CAS plus audit/revisions and tested workflow transitions. Category changes stay within immutable storefront. Only `visibility='public'` media may be assigned; category name/slug, price and media belong to each revision definition.
-- [ ] On publication, promote that revision and its slug atomically; on withdrawal, clear published pointer/slug/time. Enforce live slug uniqueness with rollback and map duplicate/conflict errors to bounded domain codes. On edits retain all public pointers. Public list/filter/detail must read published definitions rather than join draft fields; malformed/multiple category parameters return no products with a controlled invalid-filter state.
-- [ ] Add parser assertions `category:['rings','camping']` is invalid and unknown query keys cannot alter storefront/state. Execute focused tests, all unit tests, lint/typecheck; commit `feat: persist product revisions and publication`.
+- [x] Run `npm run test:integration -- tests/integration/product-publication.test.ts` and capture RED before repository behavior; implement transaction/CAS plus audit/revisions and tested workflow transitions. Category changes stay within immutable storefront. Only `visibility='public'` media may be assigned; category name/slug, price and media belong to each revision definition.
+- [x] On publication, promote that revision and its slug atomically; on withdrawal, clear published pointer/slug/time. Enforce live slug uniqueness with rollback and map duplicate/conflict errors to bounded domain codes. On edits retain all public pointers. Public list/filter/detail must read published definitions rather than join draft fields; malformed/multiple category parameters return no products with a controlled invalid-filter state.
+- [x] Add parser assertions `category:['rings','camping']` is invalid and unknown query keys cannot alter storefront/state. Execute focused tests, all unit tests, lint/typecheck; commit `feat: persist product revisions and publication`.
 
 ## Task 3: Public catalog media and repeatable development fixtures
 

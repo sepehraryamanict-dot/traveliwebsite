@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { ProductInput, ProductEditInput } from './types';
+import type { ProductInput, ProductEditInput, CatalogQuery } from './types';
 const slug = z.string().max(120).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 const money = z.string().max(19).regex(/^(0|[1-9]\d*)$/).refine(value => /^(0|[1-9]\d*)$/.test(value) && BigInt(value) <= 9223372036854775807n, 'Price exceeds PostgreSQL bigint range');
 const specifications = z.array(z.object({ key: z.string().trim().min(1).max(80), value: z.string().trim().min(1).max(500) }).strict()).max(20).refine(items => new Set(items.map(item => item.key)).size === items.length, 'Specification keys must be unique');
@@ -18,3 +18,8 @@ export function parseProductInput(input: unknown, currency: string): ProductInpu
   return withCurrency(editable.extend({ storefront: z.enum(['JEWELI', 'TRAVEL_SHOP']), sku: z.string().trim().min(1).max(80) }), input, currency);
 }
 export function parseProductEditInput(input: unknown, currency: string): ProductEditInput { return withCurrency(editable, input, currency); }
+export function parseCatalogQuery(input: Record<string, string | string[] | undefined>): CatalogQuery {
+  if (input.category === undefined) return { invalid: false };
+  const parsed = slug.safeParse(input.category);
+  return parsed.success ? { category: parsed.data, invalid: false } : { invalid: true };
+}

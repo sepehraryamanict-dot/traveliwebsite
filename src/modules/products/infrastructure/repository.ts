@@ -1,0 +1,57 @@
+import { Prisma, type PrismaClient } from '@prisma/client';
+import type { ProductRepository, ProductChange } from '../application/repository';
+import type { ProductInput, ProductEditInput, ProductDocument, ProductDefinition, Storefront } from '../domain/types';
+import type { ContentState } from '../../content/domain/workflow';
+type Row = Prisma.ProductGetPayload<{ include: { category: true } }>;
+function definition(row: Row): ProductDefinition {
+  return { sku: row.sku, storefront: row.storefront, categoryId: row.categoryId, categorySlug: row.category.slug, categoryName: row.category.name,
+    title: row.title, body: row.body, slug: row.slug, specifications: row.specifications as ProductDefinition['specifications'], currency: row.currency,
+    ...(row.priceMinor !== null ? { priceMinor: row.priceMinor.toString() } : {}), ...(row.mediaId ? { mediaId: row.mediaId } : {}),
+    ...(row.brand ? { brand: row.brand } : {}), ...(row.warranty ? { warranty: row.warranty } : {}), seedOnly: row.seedOnly };
+}
+function document(row: Row): ProductDocument { return { ...definition(row), id: row.id, state: row.state as ContentState, version: row.version, publishedAt: row.publishedAt, publishedSlug: row.publishedSlug }; }
+function fields(input: ProductEditInput) { return { categoryId: input.categoryId, slug: input.slug, title: input.title, body: input.body, specifications: input.specifications,
+  priceMinor: input.priceMinor === undefined ? null : BigInt(input.priceMinor), currency: input.currency, mediaId: input.mediaId ?? null, brand: input.brand ?? null, warranty: input.warranty ?? null }; }
+async function validateReferences(tx: Prisma.TransactionClient, storefront: Storefront, input: Pick<ProductEditInput, 'categoryId' | 'mediaId'>) {
+  if (!await tx.productCategory.findUnique({ where: { id_storefront: { id: input.categoryId, storefront } } })) throw new Error('INVALID_CATEGORY');
+  if (input.mediaId && !await tx.mediaAsset.findFirst({ where: { id: input.mediaId, visibility: 'public' } })) throw new Error('INVALID_MEDIA');
+}
+function mapped(error: unknown): never {
+  if (error instanceof Prisma.PrismaClientKnownRequestError) {
+    if (error.code === 'P2002') throw new Error('DUPLICATE_PRODUCT');
+    if (error.code === 'P2025') throw new Error('NOT_FOUND');
+  }
+  throw error;
+}
+export class PrismaProductRepository implements ProductRepository {
+  constructor(private database: PrismaClient) {}
+  async get(id: string): Promise<ProductDocument> { try { return document(await this.database.product.findUniqueOrThrow({ where: { id }, include: { category: true } })); } catch (error) { return mapped(error); } }
+  async list(storefront?: Storefront): Promise<ProductDocument[]> { return (await this.database.product.findMany({ where: { storefront }, include: { category: true }, orderBy: { updatedAt: 'desc' } })).map(document); }
+  async create(actorId: string, input: ProductInput): Promise<ProductDocument> {
+    try { return await this.database.$transaction(async tx => {
+      await validateReferences(tx, input.storefront, input);
+      const row = await tx.product.create({ data: { ...fields(input), sku: input.sku, storefront: input.storefront, createdById: actorId }, include: { category: true } });
+      await tx.productRevision.create({ data: { productId: row.id, version: 1, state: 'Draft', authorId: actorId, definition: definition(row) as unknown as Prisma.InputJsonValue } });
+      await tx.auditEvent.create({ data: { actorId, action: 'product.created', resourceId: row.id, metadata: { version: 1 } } });
+      return document(row);
+    }); } catch (error) { return mapped(error); }
+  }
+  async mutate(actorId: string, id: string, expectedVersion: number, change: ProductChange): Promise<ProductDocument> {
+    try { return await this.database.$transaction(async tx => {
+      const current = await tx.product.findUniqueOrThrow({ where: { id } });
+      if (current.version !== expectedVersion) throw new Error('CONFLICT');
+      if (change.kind === 'edit') await validateReferences(tx, current.storefront, change.input);
+      if (change.kind === 'move' && change.next === 'Published') {
+        await validateReferences(tx, current.storefront, { categoryId: current.categoryId, mediaId: current.mediaId ?? undefined });
+      }
+      const updated = await tx.product.updateMany({ where: { id, version: expectedVersion }, data: { ...(change.kind === 'edit' ? { ...fields(change.input), state: 'Draft' } : { state: change.next }), version: { increment: 1 } } });
+      if (updated.count !== 1) throw new Error('CONFLICT');
+      const row = await tx.product.findUniqueOrThrow({ where: { id }, include: { category: true } });
+      const revision = await tx.productRevision.create({ data: { productId: id, version: row.version, state: row.state, authorId: actorId, definition: definition(row) as unknown as Prisma.InputJsonValue } });
+      if (change.kind === 'move' && change.next === 'Published') await tx.product.update({ where: { id }, data: { publishedRevisionId: revision.id, publishedSlug: row.slug, publishedAt: new Date() } });
+      if (change.kind === 'move' && change.next === 'Archived') await tx.product.update({ where: { id }, data: { publishedRevisionId: null, publishedSlug: null, publishedAt: null } });
+      await tx.auditEvent.create({ data: { actorId, action: `product.${change.kind === 'edit' ? 'revised' : change.next}`, resourceId: id, metadata: { version: row.version } } });
+      return document(await tx.product.findUniqueOrThrow({ where: { id }, include: { category: true } }));
+    }); } catch (error) { return mapped(error); }
+  }
+}
