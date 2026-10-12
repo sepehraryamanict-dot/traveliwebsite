@@ -52,7 +52,7 @@
 
 **Interfaces:** Produces the types/validation above and Prisma models `ProductCategory`, `Product`, `ProductRevision`. Consumes existing User/MediaAsset relations and content workflow states.
 
-- [ ] Write unit assertions: `priceMinor: '9007199254740993'` survives exactly; `'-1'`, `'1.5'`, `'1e3'`, comma-grouped strings and values above PostgreSQL signed bigint max fail. Omitted price is allowed; wrong currency, invalid slug, empty title, duplicate specification keys and more than 20 entries fail. Bound title 180, body 50000, slug 120, SKU 80, specification key 80/value 500 and optional brand/warranty 180/2000 characters.
+- [x] Write unit assertions: `priceMinor: '9007199254740993'` survives exactly; `'-1'`, `'1.5'`, `'1e3'`, comma-grouped strings and values above PostgreSQL signed bigint max fail. Omitted price is allowed; wrong currency, invalid slug, empty title, duplicate specification keys and more than 20 entries fail. Bound title 180, body 50000, slug 120, SKU 80, specification key 80/value 500 and optional brand/warranty 180/2000 characters.
 
 ```ts
 it('keeps monetary integers beyond Number safe precision exact', () => {
@@ -63,11 +63,11 @@ it('keeps monetary integers beyond Number safe precision exact', () => {
   expect(() => parseProductInput({ ...input, priceMinor: '1.5' }, 'IRR')).toThrow();
 });
 ```
-- [ ] Run `npm test -- src/modules/products/domain/validation.test.ts`; observe missing validation behavior, then implement minimal parsers/types and rerun green.
-- [ ] Write real DB assertions that duplicate SKU and `(storefront, slug)` fail and mismatched category/storefront or missing User/MediaAsset FK cannot persist. Run `npm run test:integration -- tests/integration/product-schema.test.ts` before adding the schema/migration; the RED must identify missing product schema, not a broken database startup.
-- [ ] Add Category `{id, storefront, slug, name}` with unique `(storefront,slug)` and `(id,storefront)`; Product includes storefront/category compound FK, immutable SKU, draft definition, state/version, nullable published revision pointer/time and unique `(storefront,slug)` plus `(storefront,publishedSlug)`. Revision has `(productId,version)` unique, author/state/time and validated JSON definition (money stored as decimal string in revision JSON); draft price uses nullable PostgreSQL BigInt. Snapshot publication points to a revision of the same product, enforced by a compound FK. Add DB append-only UPDATE/DELETE rejection for ProductRevision.
-- [ ] Update the restore drill's expected migration count from six to seven and report wording for current schema; retain historical evidence unchanged. Run Prisma generation, focused units/DB test, `npm run test:restore`, lint and typecheck; all exit 0 before commit.
-- [ ] Commit `feat: define shared product catalog schema`.
+- [x] Run `npm test -- src/modules/products/domain/validation.test.ts`; observe missing validation behavior, then implement minimal parsers/types and rerun green.
+- [x] Write real DB assertions that duplicate SKU and `(storefront, slug)` fail and mismatched category/storefront or missing User/MediaAsset FK cannot persist. Run `npm run test:integration -- tests/integration/product-schema.test.ts` before adding the schema/migration; the RED must identify missing product schema, not a broken database startup.
+- [x] Add Category `{id, storefront, slug, name}` with unique `(storefront,slug)` and `(id,storefront)`; Product includes storefront/category compound FK, immutable SKU, draft definition, state/version, nullable published revision pointer/time and unique `(storefront,slug)` plus `(storefront,publishedSlug)`. Revision has `(productId,version)` unique, author/state/time and validated JSON definition (money stored as decimal string in revision JSON); draft price uses nullable PostgreSQL BigInt. Snapshot publication points to a revision of the same product, enforced by a compound FK. Add DB append-only UPDATE/DELETE rejection for ProductRevision.
+- [x] Update the restore drill's expected migration count from six to seven and report wording for current schema; retain historical evidence unchanged. Run Prisma generation, focused units/DB test, `npm run test:restore`, lint and typecheck; all exit 0 before commit.
+- [x] Commit `feat: define shared product catalog schema`.
 
 ## Task 2: Transactional management and public snapshot queries
 
@@ -184,4 +184,4 @@ expect(await fingerprint(db)).toEqual(before);
 
 Spec coverage checked: storefronts/details, shared product identity/category/money, immutable publication, draft privacy, public media, management and error states, responsive brand, SEO/sitemap, seed safety and complete acceptance each have a task. Review Focus cases are assigned above. No new dependency, vendor signup, actual purchase policy or general Admin dashboard is needed to implement this plan.
 
-Plan is ready for owner review; all implementation boxes remain unchecked. Preserve **Native** execution after approval. Do not interpret the approved spec as approval of this newly written plan; writing-plans requires its review before implementation.
+The owner approved this plan on 2026-10-12 with **Native** execution. Task 1 is verified; remaining task boxes are unchecked. Continue according to the per-task ledger and committed evidence without requesting the same approval again.

@@ -13,7 +13,7 @@ Authority: Build Brief v1.0 governs the implementation baseline and prioritizes 
 | Editorial CMS | `/fa/admin/content` and editor, five-state publication, preview, audit and revisions | General page types and unified administration entry point |
 | Privacy | Consent, export/deletion, retention controls | Approved wording, legal retention/holds and production scheduling |
 | Operations | CI definition, clean verification, probes, logs, local cold restore proof | External hosting/monitoring, managed backup/PITR/load/CWV; dependency risk remediation |
-| Jeweli and Travel Shop | Documented; no product catalog/model/routes yet | Catalog and product administration first; simple sales afterward |
+| Jeweli and Travel Shop | Shared product model/migration and validation verified in Task 1; public routes still pending | Publication services, catalog and product administration first; simple sales afterward |
 | Journey and Experience | Documented; no implemented engines | A separately scoped narrative slice and its relationships |
 | Basic search | Not implemented | Search over approved public content/products; no advanced AI dependency |
 | About/contact and other Blueprint pages | Not implemented as managed pages | Prioritize content pages required for the agreed launch; verify copy and content management |

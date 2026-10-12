@@ -25,6 +25,8 @@ model User {
   orders Order[]
   consents ConsentRecord[]
   dataRequests DataRequest[]
+  products Product[] @relation("ProductAuthor")
+  productRevisions ProductRevision[] @relation("ProductRevisionAuthor")
   @@map("users")
 }
 model Session {
@@ -131,6 +133,7 @@ model MediaAsset {
   visibility String @default("private")
   contents Content[]
   galleryItems GalleryItem[]
+  products Product[]
   createdAt DateTime @default(now())
 }
 model Plan {
@@ -282,4 +285,62 @@ model RetentionPolicy {
   version String
   days Int
   enabled Boolean @default(true)
+}
+enum ProductStorefront {
+  JEWELI
+  TRAVEL_SHOP
+}
+model ProductCategory {
+  id String @id
+  storefront ProductStorefront
+  slug String
+  name String
+  products Product[]
+  @@unique([storefront, slug])
+  @@unique([id, storefront])
+}
+model Product {
+  id String @id @default(cuid())
+  sku String @unique
+  storefront ProductStorefront
+  categoryId String
+  category ProductCategory @relation(fields: [categoryId, storefront], references: [id, storefront], onDelete: Restrict)
+  slug String
+  title String
+  body String
+  specifications Json @default("[]")
+  brand String?
+  warranty String?
+  priceMinor BigInt?
+  currency String @db.Char(3) @default("IRR")
+  mediaId String?
+  media MediaAsset? @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+  seedOnly Boolean @default(false)
+  state String @default("Draft")
+  version Int @default(1)
+  createdById String
+  createdBy User @relation("ProductAuthor", fields: [createdById], references: [id], onDelete: Restrict)
+  revisions ProductRevision[] @relation("ProductRevisions")
+  publishedRevisionId String?
+  publishedRevision ProductRevision? @relation("ProductPublishedRevision", fields: [id, publishedRevisionId], references: [productId, id], onDelete: Restrict, onUpdate: NoAction)
+  publishedSlug String?
+  publishedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@unique([storefront, slug])
+  @@unique([storefront, publishedSlug])
+}
+model ProductRevision {
+  id String @id @default(cuid())
+  productId String
+  product Product @relation("ProductRevisions", fields: [productId], references: [id], onDelete: Restrict)
+  version Int
+  state String
+  definition Json
+  authorId String
+  author User @relation("ProductRevisionAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+  createdAt DateTime @default(now())
+  publicationProducts Product[] @relation("ProductPublishedRevision")
+  @@unique([productId, version])
+  @@unique([productId, id])
 }

@@ -1,0 +1,17 @@
+# Catalog implementation evidence
+
+The owner approved the catalog specification and seven-task Native plan on 2026-10-12. This file records task evidence; it is not a claim that the complete catalog or Release 1 is finished.
+
+## Task 1 — product definition and relational schema
+
+Implementation: shared Jeweli/Travel Shop types, strict create/edit validation and an additive seventh migration with ProductCategory, Product and immutable ProductRevision. Category/storefront and published-product/revision identity use compound foreign keys; product identity is immutable. Optional prices retain exact bigint minor units and configured currency. Client actors, fixture markers, publication fields and edit-time identity replacements are rejected.
+
+TDD: the validation skeleton failed all 23 assertions before implementation; the real database preflight failed because Product did not exist. Validation then passed 23/23; the corrected schema test passed 5/5 against seven applied migrations. Duplicate raw SQL writes report structured SQLSTATE 23505/P2010, so tests assert that contract instead of unstable English error text.
+
+An existing privacy test compared a global audit count while other workers could append events. The clean suite exposed 41→46; a controlled unrelated insertion reproduced 29→30. The test now compares the full existing audit rows and this request's records, permitting unrelated appends while still detecting deletion/modification or a new expiry event for the request. No privacy application behavior changed. The full integration suite subsequently passed 16/16.
+
+Environment: the live demo's two Node processes held the root query_engine-windows DLL, so root Prisma generation could not replace it (EPERM). Independent system-temporary lockfile installs generated their own unlocked client. No live database migrations, seeds, process termination or preview reset were performed. Two unsuccessful clean runs are retained: the first exposed the raw-error assertion mismatch; the second exposed the audit-count test race.
+
+Task 1 acceptance passed in a fresh lockfile install: Prisma generation, lint, Next type generation/typecheck, 63/63 unit tests, 16/16 real PostgreSQL tests, the seven-migration restore drill, 12/12 Edge browser tests and production build all exited 0. Snapshot: `C:/Users/weedo/AppData/Local/Temp/traveli-web-clean-pQpV0P`; tested source SHA-256: `31c4e988edf6ad7dbe82d9d90e7b0a408aa5aba89d84440131c50da4bdc735ae`. Raw logs, failed attempts and JSON result: `evidence/2026-10-12-catalog-task1/`. Evidence documentation and plan checkboxes were updated after this run; executable inputs were unchanged.
+
+The live `/fa/gallery` still returned 200 afterward. Existing dependency audit still reports eight high findings; no forced dependency changes were made. Remote CI and external deployment are unverified. Product public pages/media/management/publication services remain Tasks 2–6; simple product purchasing remains outside this catalog slice. This Task 1 gate does not certify restoration of populated product snapshots, which Task 7 will add after product seeds/services exist.

@@ -1,0 +1,13 @@
+
+> traveli-web@0.1.0 test
+> vitest run src/modules/products/domain/validation.test.ts
+
+
+ RUN  v5.0.3 C:/sepehr/traveli/traveli-web
+
+
+ Test Files  1 passed (1)
+      Tests  23 passed (23)
+   Start at  15:12:51
+   Duration  1.52s (import 58%, tests 21%, transform 16%, worker 5%)
+

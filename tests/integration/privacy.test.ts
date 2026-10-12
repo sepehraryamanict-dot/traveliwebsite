@@ -48,9 +48,13 @@ test('retention expires export payloads without touching audit history', async (
   const request = await requestData(user.id, 'EXPORT');
   await processDataRequest(request.id);
   await db.dataRequest.update({ where: { id: request.id }, data: { expiresAt: new Date(0) } });
-  const audits = await db.auditEvent.count();
+  const audits = await db.auditEvent.findMany({ orderBy: { id: 'asc' } });
+  const requestAudits = audits.filter(event => event.resourceId === request.id);
+  // Model another worker appending legitimate evidence during export expiry.
+  await db.auditEvent.create({ data: { actorId: user.id, action: 'test.concurrent.unrelated', resourceId: 'unrelated-request' } });
   await expireExports();
   expect((await db.dataRequest.findUniqueOrThrow({ where: { id: request.id } })).status).toBe('EXPIRED');
   await expect(downloadExport(request.id, user.id)).rejects.toThrow('FORBIDDEN');
-  expect(await db.auditEvent.count()).toBe(audits);
+  expect(await db.auditEvent.findMany({ where: { id: { in: audits.map(event => event.id) } }, orderBy: { id: 'asc' } })).toEqual(audits);
+  expect(await db.auditEvent.findMany({ where: { resourceId: request.id }, orderBy: { id: 'asc' } })).toEqual(requestAudits);
 });

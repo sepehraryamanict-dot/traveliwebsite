@@ -1,0 +1,163 @@
+
+> traveli-web@0.1.0 test
+> vitest run src/modules/products/domain/validation.test.ts
+
+
+ RUN  v5.0.3 C:/sepehr/traveli/traveli-web
+
+ ❯ src/modules/products/domain/validation.test.ts (23 tests | 23 failed) 33ms
+   ❯ product definition validation (23)
+     × preserves integer prices beyond JavaScript safe precision with configured currency 13ms
+     × rejects non-exact or unpersistable price -1 2ms
+     × rejects non-exact or unpersistable price 1.5 1ms
+     × rejects non-exact or unpersistable price 1e3 1ms
+     × rejects non-exact or unpersistable price 2,000 1ms
+     × rejects non-exact or unpersistable price 9223372036854775808 1ms
+     × rejects non-exact or unpersistable price 01 0ms
+     × rejects non-exact or unpersistable price  0ms
+     × rejects non-exact or unpersistable price NaN 2ms
+     × rejects non-exact or unpersistable price 2000000 1ms
+     × permits omitted price and plain text descriptions without inventing commercial values 2ms
+     × rejects invalid definition {"title":""} 1ms
+     × rejects invalid definition {"slug":"../private"} 0ms
+     × rejects invalid definition {"slug":"نام"} 1ms
+     × rejects invalid definition {"storefront":"VIP"} 0ms
+     × rejects invalid definition {"sku":""} 0ms
+     × rejects invalid definition {"categoryId":""} 0ms
+     × rejects invalid definition {"currency":"USD"} 0ms
+     × rejects invalid definition {"title":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"} 0ms
+     × rejects invalid definition {"warranty":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"} 0ms
+     × rejects duplicate, oversized or excessive specifications 1ms
+     × rejects client-supplied actors, seed markers and publication metadata 1ms
+     × accepts editable fields but rejects replacement of immutable SKU/storefront 1ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 23 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/modules/products/domain/validation.test.ts > product definition validation > preserves integer prices beyond JavaScript safe precision with configured currency
+AssertionError: expected { storefront: 'JEWELI', …(7) } to match object { Object (priceMinor, currency) }
+(7 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "currency": "IRR",
+    "priceMinor": "9007199254740993",
+  }
+
+ ❯ src/modules/products/domain/validation.test.ts:6:85
+      4| describe('product definition validation', () => {
+      5|   it('preserves integer prices beyond JavaScript safe precision with c…
+      6|     expect(parseProductInput({ ...sample, priceMinor: '900719925474099…
+       |                                                                                     ^
+      7|     expect(parseProductInput({ ...sample, priceMinor: '0' }, 'IRR')).t…
+      8|     expect(parseProductInput({ ...sample, priceMinor: '922337203685477…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/23]⎯
+
+ FAIL  src/modules/products/domain/validation.test.ts > product definition validation > rejects non-exact or unpersistable price -1
+ FAIL  src/modules/products/domain/validation.test.ts > product definition validation > rejects non-exact or unpersistable price 1.5
+ FAIL  src/modules/products/domain/validation.test.ts > product definition validation > rejects non-exact or unpersistable price 1e3
+ FAIL  src/modules/products/domain/validation.test.ts > product definition validation > rejects non-exact or unpersistable price 2,000
+ FAIL  src/modules/products/domain/validation.test.ts > product definition validation > rejects non-exact or unpersistable price 9223372036854775808
+ FAIL  src/modules/products/domain/validation.test.ts > product definition validation > rejects non-exact or unpersistable price 01
+ FAIL  src/modules/products/domain/validation.test.ts > product definition validation > rejects non-exact or unpersistable price 
+ FAIL  src/modules/products/domain/validation.test.ts > product definition validation > rejects non-exact or unpersistable price NaN
+ FAIL  src/modules/products/domain/validation.test.ts > product definition validation > rejects non-exact or unpersistable price 2000000
+AssertionError: expected [Function] to throw an error
+ ❯ src/modules/products/domain/validation.test.ts:11:71
+      9|   });
+     10|   it.each(['-1', '1.5', '1e3', '2,000', '9223372036854775808', '01', '…
+     11|     expect(() => parseProductInput({ ...sample, priceMinor }, 'IRR')).…
+       |                                                                       ^
+     12|   });
+     13|   it('permits omitted price and plain text descriptions without invent…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/23]⎯
+
+ FAIL  src/modules/products/domain/validation.test.ts > product definition validation > permits omitted price and plain text descriptions without inventing commercial values
+AssertionError: expected { storefront: 'JEWELI', …(6) } to match object { title: 'نمونه', …(2) }
+(5 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "body": "<script>plain text</script>",
+-   "currency": "IRR",
+-   "title": "نمونه",
++   "title": "  نمونه  ",
+  }
+
+ ❯ src/modules/products/domain/validation.test.ts:15:20
+     13|   it('permits omitted price and plain text descriptions without invent…
+     14|     const result = parseProductInput({ ...sample, title: '  نمونه  ', …
+     15|     expect(result).toMatchObject({ title: 'نمونه', body: '<script>plai…
+       |                    ^
+     16|     expect(result.priceMinor).toBeUndefined();
+     17|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/23]⎯
+
+ FAIL  src/modules/products/domain/validation.test.ts > product definition validation > rejects invalid definition {"title":""}
+ FAIL  src/modules/products/domain/validation.test.ts > product definition validation > rejects invalid definition {"slug":"../private"}
+ FAIL  src/modules/products/domain/validation.test.ts > product definition validation > rejects invalid definition {"slug":"نام"}
+ FAIL  src/modules/products/domain/validation.test.ts > product definition validation > rejects invalid definition {"storefront":"VIP"}
+ FAIL  src/modules/products/domain/validation.test.ts > product definition validation > rejects invalid definition {"sku":""}
+ FAIL  src/modules/products/domain/validation.test.ts > product definition validation > rejects invalid definition {"categoryId":""}
+ FAIL  src/modules/products/domain/validation.test.ts > product definition validation > rejects invalid definition {"currency":"USD"}
+ FAIL  src/modules/products/domain/validation.test.ts > product definition validation > rejects invalid definition {"title":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+ FAIL  src/modules/products/domain/validation.test.ts > product definition validation > rejects invalid definition {"warranty":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+AssertionError: expected [Function] to throw an error
+ ❯ src/modules/products/domain/validation.test.ts:19:71
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/23]⎯
+
+ FAIL  src/modules/products/domain/validation.test.ts > product definition validation > rejects duplicate, oversized or excessive specifications
+AssertionError: expected [Function] to throw an error
+ ❯ src/modules/products/domain/validation.test.ts:23:77
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/23]⎯
+
+ FAIL  src/modules/products/domain/validation.test.ts > product definition validation > rejects client-supplied actors, seed markers and publication metadata
+AssertionError: expected [Function] to throw an error
+ ❯ src/modules/products/domain/validation.test.ts:28:74
+     26|   it('rejects client-supplied actors, seed markers and publication met…
+     27|     for (const metadata of [{ actorId: 'admin' }, { seedOnly: false },…
+     28|       expect(() => parseProductInput({ ...sample, ...metadata }, 'IRR'…
+       |                                                                          ^
+     29|     }
+     30|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/23]⎯
+
+ FAIL  src/modules/products/domain/validation.test.ts > product definition validation > accepts editable fields but rejects replacement of immutable SKU/storefront
+AssertionError: expected { categoryId: 'jeweli-rings', …(4) } to match object { Object (title, currency) }
+(4 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "currency": "IRR",
+    "title": "عنوان جدید",
+  }
+
+ ❯ src/modules/products/domain/validation.test.ts:33:48
+     31|   it('accepts editable fields but rejects replacement of immutable SKU…
+     32|     const edit = { categoryId: 'jeweli-rings', slug: 'new-ring', title…
+     33|     expect(parseProductEditInput(edit, 'IRR')).toMatchObject({ title: …
+       |                                                ^
+     34|     expect(() => parseProductEditInput({ ...edit, sku: 'CHANGED' }, 'I…
+     35|     expect(() => parseProductEditInput({ ...edit, storefront: 'TRAVEL_…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/23]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  23 failed (23)
+   Start at  15:10:20
+   Duration  701ms (transform 42%, tests 29%, import 23%, worker 6%)
+

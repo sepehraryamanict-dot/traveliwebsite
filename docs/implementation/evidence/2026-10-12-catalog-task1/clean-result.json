@@ -1,0 +1,64 @@
+{
+  "snapshot": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-pQpV0P",
+  "sourceHash": "31c4e988edf6ad7dbe82d9d90e7b0a408aa5aba89d84440131c50da4bdc735ae",
+  "node": "v24.19.0",
+  "startedAt": "2026-10-12T13:10:54.007Z",
+  "steps": [
+    {
+      "name": "ci",
+      "exitCode": 0,
+      "seconds": 132,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-pQpV0P\\evidence-ci.log"
+    },
+    {
+      "name": "run db:generate",
+      "exitCode": 0,
+      "seconds": 3,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-pQpV0P\\evidence-run-db-generate.log"
+    },
+    {
+      "name": "run lint",
+      "exitCode": 0,
+      "seconds": 50,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-pQpV0P\\evidence-run-lint.log"
+    },
+    {
+      "name": "run typecheck",
+      "exitCode": 0,
+      "seconds": 19,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-pQpV0P\\evidence-run-typecheck.log"
+    },
+    {
+      "name": "test",
+      "exitCode": 0,
+      "seconds": 10,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-pQpV0P\\evidence-test.log"
+    },
+    {
+      "name": "run test:integration",
+      "exitCode": 0,
+      "seconds": 49,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-pQpV0P\\evidence-run-test-integration.log"
+    },
+    {
+      "name": "run test:restore",
+      "exitCode": 0,
+      "seconds": 35,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-pQpV0P\\evidence-run-test-restore.log"
+    },
+    {
+      "name": "run test:e2e",
+      "exitCode": 0,
+      "seconds": 161,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-pQpV0P\\evidence-run-test-e2e.log"
+    },
+    {
+      "name": "run build",
+      "exitCode": 0,
+      "seconds": 65,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-pQpV0P\\evidence-run-build.log"
+    }
+  ],
+  "completedAt": "2026-10-12T13:19:37.437Z",
+  "passed": true
+}

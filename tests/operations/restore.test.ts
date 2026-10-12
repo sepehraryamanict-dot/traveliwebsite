@@ -52,7 +52,7 @@ test('cold physical backup restores paid access, Persian snapshots and immutable
     expect(published.length).toBeGreaterThan(0);
     expect(published.some(content => /[\u0600-\u06ff]/.test(content.publishedTitle ?? ''))).toBe(true);
     const before = await fingerprint(db);
-    expect(before._prisma_migrations.rows).toBe(6);
+    expect(before._prisma_migrations.rows).toBe(7);
     expect(before.Order.rows).toBe(1);
     expect(before.ProviderEvent.rows).toBe(1);
     await db.$disconnect();
@@ -84,7 +84,7 @@ test('cold physical backup restores paid access, Persian snapshots and immutable
     expect(await fingerprint(db)).toEqual(before);
     const evidence = { passed: true, method: 'offline-physical-cluster-copy', recoverableAt, backupMs, restoreMs,
       postgresVersion: await db.$queryRaw`SELECT version()`, tables: before,
-      checks: ['all-table fingerprints', 'six migrations', 'paid order and financial amount', 'VIP authorized/guest denied', 'Persian published snapshots', 'audit and consent append-only', 'financial foreign key'],
+      checks: ['all-table fingerprints', 'seven migrations', 'paid order and financial amount', 'VIP authorized/guest denied', 'Persian published snapshots', 'audit and consent append-only', 'financial foreign key'],
       limits: ['disposable local fixtures only', 'not pg_dump/pg_restore', 'not managed encrypted backups or WAL/PITR', 'not production RPO/RTO or deployment smoke'],
     };
     writeFileSync(resolve(runDirectory, 'result.json'), `${JSON.stringify(evidence, null, 2)}\n`);
