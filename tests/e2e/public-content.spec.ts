@@ -1,6 +1,7 @@
+import { appOrigin } from './origin';
 import { test, expect } from '@playwright/test';
 test('drafts stay private and publication produces canonical public content', async ({ page, request }) => {
-  const headers = { origin: 'http://127.0.0.1:3000' };
+  const headers = { origin: appOrigin };
   await request.post('/api/auth/sign-in/email', { headers, data: { email: 'admin@example.test', password: 'Local-test-admin-password-123' } });
   const slug = `public-${Date.now()}`;
   const created = await request.post('/api/admin/content', { headers, data: { operation: 'create', content: { title: 'خبر منتشرشده آزمون', body: 'روایت یک سفر نمونه', slug, kind: 'news', locale: 'fa' } } });
@@ -15,7 +16,7 @@ test('drafts stay private and publication produces canonical public content', as
   const response = await page.goto(`/fa/news/${slug}`);
   expect(response!.status()).toBe(200);
   await expect(page.getByRole('heading', { level: 1, name: 'خبر منتشرشده آزمون' })).toBeVisible();
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `http://127.0.0.1:3000/fa/news/${slug}`);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `${appOrigin}/fa/news/${slug}`);
   expect(JSON.parse(await page.locator('script[type="application/ld+json"]').textContent() || '{}')['@type']).toBe('NewsArticle');
   expect(await (await page.request.get('/sitemap.xml')).text()).toContain(`/fa/news/${slug}`);
   await page.goto('/fa'); await page.getByRole('link', { name: 'TRAVELI خانه' }).focus(); await expect(page.getByRole('link', { name: 'TRAVELI خانه' })).toBeFocused();

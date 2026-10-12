@@ -1,11 +1,12 @@
+import { appOrigin } from './origin';
 import { test, expect } from '@playwright/test';
 test('registration assigns Public and forged VIP claims cannot expose protected data or media', async ({ page, request }) => {
   await page.goto('/fa/register');
-  await page.getByLabel('نام').fill('مسافر نخست');
-  await page.getByLabel('ایمیل').fill(`first-${Date.now()}@example.test`);
-  await page.getByLabel('رمز عبور').fill('Local-user-password-123');
+  await page.getByLabel('نام', { exact: true }).fill('مسافر نخست');
+  await page.getByLabel('ایمیل', { exact: true }).fill(`first-${Date.now()}@example.test`);
+  await page.getByLabel('رمز عبور', { exact: true }).fill('Local-user-password-123');
   await page.getByRole('button', { name: 'ثبت‌نام' }).click();
-  await expect(page).toHaveURL('http://127.0.0.1:3000/fa');
+  await expect(page).toHaveURL(`${appOrigin}/fa`);
   const account = await page.request.get('/api/account/me');
   expect(account.status()).toBe(200);
   expect((await account.json()).plans).toContain('Public');

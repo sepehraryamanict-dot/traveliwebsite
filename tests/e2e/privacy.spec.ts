@@ -1,12 +1,13 @@
+import { appOrigin } from './origin';
 import { test, expect } from '@playwright/test';
 test('account controls record withdrawal, protect exports and invalidate deleted sessions', async ({ page, browser }) => {
   const email = `privacy-${Date.now()}@example.test`;
   await page.goto('/fa/register');
-  await page.getByLabel('نام').fill('مسافر خصوصی');
-  await page.getByLabel('ایمیل').fill(email);
-  await page.getByLabel('رمز عبور').fill('Local-user-password-123');
+  await page.getByLabel('نام', { exact: true }).fill('مسافر خصوصی');
+  await page.getByLabel('ایمیل', { exact: true }).fill(email);
+  await page.getByLabel('رمز عبور', { exact: true }).fill('Local-user-password-123');
   await page.getByRole('button', { name: 'ثبت‌نام' }).click();
-  await expect(page).toHaveURL('http://127.0.0.1:3000/fa');
+  await expect(page).toHaveURL(`${appOrigin}/fa`);
   await page.goto('/fa/account/privacy');
   await page.getByLabel('تحلیل استفاده از سایت', { exact: true }).check();
   await page.getByRole('button', { name: 'ثبت انتخاب تحلیل استفاده از سایت' }).click();
@@ -22,10 +23,10 @@ test('account controls record withdrawal, protect exports and invalidate deleted
   expect(result.status()).toBe(200);
   expect(await result.text()).toContain(email);
   const anonymous = await browser.newContext();
-  expect((await anonymous.request.get(`http://127.0.0.1:3000${path}`)).status()).toBe(401);
+  expect((await anonymous.request.get(`${appOrigin}${path}`)).status()).toBe(401);
   await anonymous.close();
   await page.getByRole('button', { name: 'حذف حساب و مشخصات شخصی' }).click();
-  await expect(page).toHaveURL('http://127.0.0.1:3000/fa/login');
+  await expect(page).toHaveURL(`${appOrigin}/fa/login`);
   expect((await page.request.get('/api/account/me')).status()).toBe(401);
   expect((await page.request.get(path)).status()).toBe(401);
 });

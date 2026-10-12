@@ -1,0 +1,66 @@
+{
+  "snapshot": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-zX9M97",
+  "sourceHash": "c840b52579eefb1e71b1c5406a33d1741dccd9d7b70b81823bbbf4973d14b5bf",
+  "node": "v24.19.0",
+  "startedAt": "2026-10-12T10:04:01.650Z",
+  "steps": [
+    {
+      "name": "ci",
+      "exitCode": 0,
+      "seconds": 133,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-zX9M97\\evidence-ci.log"
+    },
+    {
+      "name": "run db:generate",
+      "exitCode": 0,
+      "seconds": 4,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-zX9M97\\evidence-run-db-generate.log"
+    },
+    {
+      "name": "run lint",
+      "exitCode": 0,
+      "seconds": 62,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-zX9M97\\evidence-run-lint.log"
+    },
+    {
+      "name": "run typecheck",
+      "exitCode": 0,
+      "seconds": 21,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-zX9M97\\evidence-run-typecheck.log"
+    },
+    {
+      "name": "test",
+      "exitCode": 0,
+      "seconds": 4,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-zX9M97\\evidence-resumed-test.log"
+    },
+    {
+      "name": "run test:integration",
+      "exitCode": 0,
+      "seconds": 39,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-zX9M97\\evidence-resumed-run-test-integration.log"
+    },
+    {
+      "name": "run test:e2e",
+      "exitCode": 0,
+      "seconds": 157,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-zX9M97\\evidence-resumed-run-test-e2e.log"
+    },
+    {
+      "name": "run build",
+      "exitCode": 0,
+      "seconds": 65,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-zX9M97\\evidence-resumed-run-build.log"
+    }
+  ],
+  "completedAt": "2026-10-12T10:35:18.095Z",
+  "passed": true,
+  "interruptedAttempt": [
+    {
+      "name": "test",
+      "exitCode": null,
+      "seconds": 801,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-zX9M97\\evidence-test.log"
+    }
+  ]
+}

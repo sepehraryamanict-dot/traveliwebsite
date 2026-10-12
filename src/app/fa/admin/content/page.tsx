@@ -15,6 +15,6 @@ export default async function AdminContent() {
     <label>نوع محتوا<select name="kind" className="ms-4 rounded border p-3"><option value="news">خبر</option><option value="tours">پیشنهاد سفر</option></select></label>
     <label>متن<textarea name="body" required rows={5} className="mt-2 w-full rounded border p-3" /></label>
     <label>رسانه<select name="mediaId" className="ms-4 rounded border p-3"><option value="">بدون رسانه</option>{media.map(item => <option key={item.id} value={item.id}>{item.alt}</option>)}</select></label>
-    <button className="rounded bg-emerald-950 p-4 text-white">ایجاد پیش‌نویس</button>
+    <button className="rounded bg-primary p-4 text-ink">ایجاد پیش‌نویس</button>
   </form><ul>{content.map(item => <li key={item.id} className="border-b py-4"><Link href={`/fa/admin/content/${item.id}`}>{item.title}</Link> — {item.state}</li>)}</ul></main>;
 }

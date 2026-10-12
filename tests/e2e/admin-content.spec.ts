@@ -1,11 +1,12 @@
+import { appOrigin } from './origin';
 import { test, expect } from '@playwright/test';
 test('admin creates, reviews, previews and publishes content', async ({ page, request }) => {
   expect((await request.get('/api/admin/content')).status()).toBe(401);
   await page.goto('/fa/login');
-  await page.getByLabel('ایمیل').fill('admin@example.test');
-  await page.getByLabel('رمز عبور').fill('Local-test-admin-password-123');
+  await page.getByLabel('ایمیل', { exact: true }).fill('admin@example.test');
+  await page.getByLabel('رمز عبور', { exact: true }).fill('Local-test-admin-password-123');
   await page.getByRole('button', { name: 'ورود', exact: true }).click();
-  await expect(page).toHaveURL('http://127.0.0.1:3000/fa');
+  await expect(page).toHaveURL(`${appOrigin}/fa`);
   await page.goto('/fa/admin/content');
   await page.getByLabel('عنوان').fill('خبر آزمایشی سفر');
   await page.getByLabel('شناسه URL').fill(`story-${Date.now()}`);
