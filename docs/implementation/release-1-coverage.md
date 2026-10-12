@@ -1,0 +1,34 @@
+# Release 1 coverage and remaining work — 2026-10-12
+
+The first-user plan has nine completed tasks. This is a verified vertical slice, not completion of the entire Release 1 or Master Blueprint. Do not derive a whole-project completion percentage from its nine checkboxes or from the number of routes.
+
+Authority: Build Brief v1.0 governs the implementation baseline and prioritizes the first-user slice before expanding breadth. The Decision Log and the Roadmap's governing Release 1 amendment describe Core Product plus Limited Commerce. Missing Journey, Experience, basic Search and simple product/photo sales remain scope gaps; they were not automatically removed from Release 1 by completing the first-user plan. Historical frozen/pending text does not override the Build Brief.
+
+| Capability | Current implementation | Remaining boundary |
+| --- | --- | --- |
+| Identity and membership | Registration/login, Public/Exclusive/VIP, server authorization | Production administration and account UX beyond the current slice |
+| Subscription upgrade | Persisted orders, authenticated local callbacks, replay protection | Approved provider, pricing, financial policies; not physical-product checkout |
+| Gallery | Public/locked/entitled content and controlled media access | Real imagery/media storage; photography sale/license journey |
+| News and travel offers | Published Persian lists/details, metadata, sitemap | Actual editorial content; offers are not booking/reservation functionality |
+| Editorial CMS | `/fa/admin/content` and editor, five-state publication, preview, audit and revisions | General page types and unified administration entry point |
+| Privacy | Consent, export/deletion, retention controls | Approved wording, legal retention/holds and production scheduling |
+| Operations | CI definition, clean verification, probes, logs, local cold restore proof | External hosting/monitoring, managed backup/PITR/load/CWV; dependency risk remediation |
+| Jeweli and Travel Shop | Documented; no product catalog/model/routes yet | Catalog and product administration first; simple sales afterward |
+| Journey and Experience | Documented; no implemented engines | A separately scoped narrative slice and its relationships |
+| Basic search | Not implemented | Search over approved public content/products; no advanced AI dependency |
+| About/contact and other Blueprint pages | Not implemented as managed pages | Prioritize content pages required for the agreed launch; verify copy and content management |
+| Dashboard ecosystem | CMS editor and account privacy/subscription screens exist | Unified Admin dashboard; user dashboard beyond existing account screens; supplier platform is later scope |
+
+The owner chose **catalog first**, ahead of the unified Admin dashboard, on 2026-10-12. The next proposed slice is a shared persisted Product catalog for Jeweli and Travel Shop, including the management controls required to populate those pages. This does not require real payment/email credentials.
+
+Recommended delivery sequence:
+
+1. Review and approve the written catalog design; plan and implement public catalog/details plus product administration with focused tests.
+2. Implement simple physical-product sales as a separate slice: persisted pricing/order lines, inventory rules, cart/checkout and delivery policy. Use local adapters until a feature needs external delivery; do not repurpose subscription-only orders as product orders without a reviewed design.
+3. Build the scoped Journey/Experience narrative and basic public search, and complete the agreed editorial pages.
+4. Unify Admin/account navigation and dashboard around the implemented modules; keep product editing operational from step 1.
+5. Connect approved providers and real assets/content, validate legal/commercial configuration and complete external deployment, monitoring, backup and performance gates.
+
+Each slice includes its UI, persistence, authorization, management path, SEO where public and meaningful tests. Avoid building all screens first and all backend later. Auction, reservation, supplier settlement and advanced AI remain post-Release-1 per the governing roadmap amendment; English beyond coming-soon remains deferred by the Build Brief.
+
+Local source evidence: Build Brief sections 4–7; first-user implementation plan Tasks 1–9; Master Blueprint chapters 3 (Administration), 16 (Product) and public navigation; Backend Contract sections 3.17–3.19 (shared Commerce/Product business truth); Roadmap governing amendment “Release 1 Approved Scope”. Verified execution evidence is in verification.md, ux-brand.md and restore-verification.md.
