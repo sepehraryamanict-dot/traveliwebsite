@@ -1,6 +1,6 @@
 # Jeweli and Travel Shop catalog design
 
-Status: proposed written design, awaiting owner review. The owner selected catalog before the unified Admin dashboard. Selection approves the priority; this document makes the proposed implementation reviewable. No product code or migration has been written for this slice.
+Status: written design approved by the owner on 2026-10-12. Execution method: Native, preserved from the original project instruction. The owner requested the implementation plan; plan review precedes product implementation. No product code or migration has been written for this slice.
 
 ## Intent and success
 
