@@ -1,8 +1,13 @@
 name: Quality
 on: [push, pull_request]
 jobs:
-  foundation:
+  first-user:
     runs-on: ubuntu-latest
+    env:
+      AUTH_SECRET: ci-build-only-secret-at-least-32-characters
+      APP_URL: https://build.example.invalid
+      DATABASE_URL: postgresql://build:build@127.0.0.1:5432/build
+      PAYMENT_PROVIDER: external
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -10,7 +15,11 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: npm run db:generate
+      - run: npx playwright install --with-deps chromium
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+      - run: npm run test:integration
+      - run: npm run test:e2e
       - run: npm run build

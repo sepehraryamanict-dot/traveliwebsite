@@ -1,6 +1,6 @@
 # TRAVELI First User Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Deliver a production-shaped TRAVELI web vertical slice from landing page through registration, tiered gallery access, local upgrade and CMS publication.
 
@@ -43,11 +43,11 @@
 **Interfaces:**
 - Produces: validated environment configuration and `GET /api/health` returning `{ status: "ok" }`.
 
-- [ ] Initialize Next.js 15+ with TypeScript strict mode, Tailwind and App Router.
-- [ ] Write a failing health-route test and environment-validation test.
-- [ ] Implement the health route and typed environment loader; run focused tests until passing.
-- [ ] Add PostgreSQL Docker service and documented install, migrate, seed, test and dev commands.
-- [ ] Run lint, typecheck, unit tests and production build; commit `chore: initialize traveli application`.
+- [x] Initialize Next.js 15+ with TypeScript strict mode, Tailwind and App Router.
+- [x] Write a failing health-route test and environment-validation test.
+- [x] Implement the health route and typed environment loader; run focused tests until passing.
+- [x] Add PostgreSQL Docker service and documented install, migrate, seed, test and dev commands.
+- [x] Run lint, typecheck, unit tests and production build; commit `chore: initialize traveli application`.
 
 ### Task 2: Database, identity and authorization foundation
 
@@ -60,11 +60,11 @@
 **Interfaces:**
 - Produces: `requireUser()`, `requireRole(role)`, append-only `recordAuditEvent(input)` and seeded admin workflow.
 
-- [ ] Write failing tests for registration, login, session expiry, role denial and audit recording.
-- [ ] Define User, Account/Session, RoleAssignment and AuditEvent models with required constraints.
-- [ ] Implement authentication and server-side role checks without exposing secrets to client components.
-- [ ] Apply migration and seed; pass identity integration tests.
-- [ ] Run lint, typecheck and build; commit `feat: add identity and authorization foundation`.
+- [x] Write failing tests for registration, login, session expiry, role denial and audit recording.
+- [x] Define User, Account/Session, RoleAssignment and AuditEvent models with required constraints.
+- [x] Implement authentication and server-side role checks without exposing secrets to client components.
+- [x] Apply migration and seed; pass identity integration tests.
+- [x] Run lint, typecheck and build; commit `feat: add identity and authorization foundation`.
 
 ### Task 3: Locale shell and technical SEO
 
@@ -77,11 +77,11 @@
 **Interfaces:**
 - Produces: route policy containing rendering, canonical, indexation, cache and schema classification.
 
-- [ ] Write failing tests for `/fa`, canonical metadata, RTL layout and non-indexable `/en/coming-soon`.
-- [ ] Implement the Persian responsive shell and English-labelled navigation buttons.
-- [ ] Implement sitemap, robots and route-policy metadata.
-- [ ] Pass route tests and verify no duplicate indexable locale URL.
-- [ ] Commit `feat: add locale shell and seo policy`.
+- [x] Write failing tests for `/fa`, canonical metadata, RTL layout and non-indexable `/en/coming-soon`.
+- [x] Implement the Persian responsive shell and English-labelled navigation buttons.
+- [x] Implement sitemap, robots and route-policy metadata.
+- [x] Pass route tests and verify no duplicate indexable locale URL.
+- [x] Commit `feat: add locale shell and seo policy`.
 
 ### Task 4: Internal CMS vertical slice
 
@@ -94,11 +94,11 @@
 **Interfaces:**
 - Produces: `ContentRepository`, `MediaRepository`, `ContentManagementService`, `PreviewTokenService` and published-content query.
 
-- [ ] Write failing lifecycle, authorization, preview-token, audit-event and stale-revision tests.
-- [ ] Add Content, ContentRevision, MediaAsset and workflow/audit persistence models and migration.
-- [ ] Implement repository ports, local adapters and workflow service.
-- [ ] Build Admin Content Editor, Workflow Status, Media Picker and Preview Link.
-- [ ] Pass service, API and end-to-end publication tests; commit `feat: add internal cms workflow`.
+- [x] Write failing lifecycle, authorization, preview-token, audit-event and stale-revision tests.
+- [x] Add Content, ContentRevision, MediaAsset and workflow/audit persistence models and migration.
+- [x] Implement repository ports, local adapters and workflow service.
+- [x] Build Admin Content Editor, Workflow Status, Media Picker and Preview Link.
+- [x] Pass service, API and end-to-end publication tests; commit `feat: add internal cms workflow`.
 
 ### Task 5: Membership and protected galleries
 
@@ -111,11 +111,11 @@
 **Interfaces:**
 - Produces: `hasEntitlement(userId, entitlementCode)`, plan queries and protected gallery delivery.
 
-- [ ] Write failing tests for Public assignment and direct unauthorized Exclusive/VIP data and media requests.
-- [ ] Add Plan, PlanVersion, Subscription, Entitlement, Gallery and GalleryItem models and migration.
-- [ ] Seed Public, Exclusive and VIP plan versions and non-production benefit configuration.
-- [ ] Implement server-authorized gallery queries and signed/controlled protected-media delivery.
-- [ ] Build plans, locked-card and entitled-gallery UI; pass tests and commit `feat: add tiered gallery access`.
+- [x] Write failing tests for Public assignment and direct unauthorized Exclusive/VIP data and media requests.
+- [x] Add Plan, PlanVersion, Subscription, Entitlement, Gallery and GalleryItem models and migration.
+- [x] Seed Public, Exclusive and VIP plan versions and non-production benefit configuration.
+- [x] Implement server-authorized gallery queries and signed/controlled protected-media delivery.
+- [x] Build plans, locked-card and entitled-gallery UI; pass tests and commit `feat: add tiered gallery access`.
 
 ### Task 6: Order, payment port and local upgrade
 
@@ -128,11 +128,11 @@
 **Interfaces:**
 - Produces: `PaymentProvider` port, local adapter, idempotent webhook handler and entitlement activation.
 
-- [ ] Write failing tests for integer IRR amounts, invalid transitions, duplicate callbacks and failed payment.
-- [ ] Add Order, PaymentAttempt and ProviderEvent models with idempotency constraints and migration.
-- [ ] Implement provider-neutral payment service and deterministic local adapter.
-- [ ] Connect successful local payment to subscription activation and entitlement grants in one controlled workflow.
-- [ ] Pass replay and full-upgrade end-to-end tests; commit `feat: add local subscription upgrade`.
+- [x] Write failing tests for integer IRR amounts, invalid transitions, duplicate callbacks and failed payment.
+- [x] Add Order, PaymentAttempt and ProviderEvent models with idempotency constraints and migration.
+- [x] Implement provider-neutral payment service and deterministic local adapter.
+- [x] Connect successful local payment to subscription activation and entitlement grants in one controlled workflow.
+- [x] Pass replay and full-upgrade end-to-end tests; commit `feat: add local subscription upgrade`.
 
 ### Task 7: Public content, news and offers
 
@@ -145,10 +145,10 @@
 - Consumes: published-content query from Task 4.
 - Produces: indexable public news, tour/offer and gallery-preview pages.
 
-- [ ] Write failing tests proving drafts are hidden and published items emit correct canonical metadata and structured data.
-- [ ] Implement reusable cards and detail pages backed by published CMS content.
-- [ ] Add cache/revalidation behavior driven by route policy and publication events.
-- [ ] Pass content, accessibility and SEO tests; commit `feat: publish travel content and offers`.
+- [x] Write failing tests proving drafts are hidden and published items emit correct canonical metadata and structured data.
+- [x] Implement reusable cards and detail pages backed by published CMS content.
+- [x] Add cache/revalidation behavior driven by route policy and publication events.
+- [x] Pass content, accessibility and SEO tests; commit `feat: publish travel content and offers`.
 
 ### Task 8: Privacy and account controls
 
@@ -160,10 +160,10 @@
 **Interfaces:**
 - Produces: versioned consent ledger, data export request and deletion/pseudonymization workflow.
 
-- [ ] Write failing tests for consent evidence, withdrawal, export authorization and deletion with retained financial/audit integrity.
-- [ ] Add ConsentRecord, DataRequest and RetentionPolicy models and migration.
-- [ ] Implement account privacy controls and background-job entry points.
-- [ ] Pass privacy integration tests; commit `feat: add privacy controls`.
+- [x] Write failing tests for consent evidence, withdrawal, export authorization and deletion with retained financial/audit integrity.
+- [x] Add ConsentRecord, DataRequest and RetentionPolicy models and migration.
+- [x] Implement account privacy controls and background-job entry points.
+- [x] Pass privacy integration tests; commit `feat: add privacy controls`.
 
 ### Task 9: Operational readiness and first-user proof
 
@@ -175,11 +175,11 @@
 **Interfaces:**
 - Produces: health/readiness checks, structured logs, CI quality gate and repeatable first-user evidence.
 
-- [ ] Write the failing first-user test covering registration through entitled gallery access plus admin publication.
-- [ ] Add readiness checks, correlation IDs, structured error logging and redaction tests.
-- [ ] Add CI for lint, typecheck, unit/integration tests, Playwright and production build.
-- [ ] Document backup/restore, rollback, seed safety and external-provider replacement steps.
-- [ ] Run the complete clean-environment verification and commit `feat: prove first user journey`.
+- [x] Write the failing first-user test covering registration through entitled gallery access plus admin publication.
+- [x] Add readiness checks, correlation IDs, structured error logging and redaction tests.
+- [x] Add CI for lint, typecheck, unit/integration tests, Playwright and production build.
+- [x] Document backup/restore, rollback, seed safety and external-provider replacement steps.
+- [x] Run the complete clean-environment verification and commit `feat: prove first user journey`.
 
 ## Self-review result
 

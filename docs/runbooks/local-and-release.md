@@ -1,0 +1,37 @@
+# Local execution and release operations
+
+## Native demo and verification
+
+Use Node 24, `npm ci`, `npm run db:generate`, then `npm run dev:local`. The Native demo creates an isolated UTF-8 PostgreSQL database, applies migrations and seeds, runs Next at http://127.0.0.1:3000 and stops PostgreSQL when the app exits. Test admin: `admin@example.test` / `Local-test-admin-password-123`. These are known test credentials; never expose the demo publicly. Prices, galleries and CMS content are fictional development examples. Data directories stay under ignored `.local/test-db` for investigation; each run starts fresh.
+
+For persistent local data, copy `.env.example` to `.env`, generate AUTH_SECRET, configure seed admin credentials and run Docker Compose or supply a local PostgreSQL DATABASE_URL. Run `npm run db:generate`, `npm run db:migrate`, `npm run db:seed`, `npm run dev`. Seeds refuse NODE_ENV=production.
+
+`npm run verify:clean` snapshots source into a fresh system temporary directory outside the checkout and runs lockfile installation, Prisma generation, lint, typecheck (including Next type generation), unit tests, real PostgreSQL integration tests, all browser tests and production build. It reuses neither node_modules nor .next. Summary: `.local/verification-result.json`; logs are in the snapshot. Windows uses installed Edge; Linux CI installs Chromium. Tests exercise local adapters in development; the production build disables local payments.
+
+## Readiness and monitoring
+
+`/api/health` is process liveness. `/api/ready` requires valid configuration, reachable schema and three development plan versions; it returns 503 without exposing configuration on failure. An unimplemented external payment adapter always leaves readiness unavailable. For launch, wire approved providers and replace development plan IDs in the probe with approved commercial configuration; never seed production just to satisfy readiness.
+
+Readiness and API failures emit JSON timestamps, event codes and bounded request IDs. Credentials and personal fields are recursively redacted; API failures omit raw exceptions, request bodies and validation input. Proxies should propagate x-request-id and record response x-request-id. Restrict log access and configure retention. Alert on unavailable readiness, elevated 5xx/authentication failures and payment/entitlement discrepancies.
+
+Targets: critical identity/order/entitlement availability 99.9%, public content 99.5%, API p95 ≤500ms excluding vendors, CWV p75 LCP ≤2.5s / INP ≤200ms / CLS ≤.1. These targets have not been measured under production load.
+
+## Privacy and provider replacement
+
+Consent purposes, timestamps and version are server-owned. Set CONSENT_POLICY_VERSION after legal approval; a new version requires fresh opt-in. Withdrawal appends immutable evidence. AnalyticsProvider receives server consent evidence; do not trust client consent flags at integration boundaries. Local email stores only template/reference in memory and sends nothing externally. Production email needs a durable idempotent outbox and delivery adapter.
+
+The local API runs privacy jobs synchronously; a production queue can call `processDataRequest` with an internal persisted request ID. `npm run privacy:worker -- REQUEST_ID` processes a request; without an ID it expires downloads. Schedule expiry daily. RetentionPolicy export TTL is 1–30 days (development default seven). Exports exclude credentials/sessions. Deletion removes credentials and sessions, cancels access, pseudonymizes the retained user and erases previous exports while preserving financial foreign keys and immutable audit/consent evidence. Legal holds and approved financial/audit retention periods and archival deletion are launch inputs.
+
+Implement PaymentProvider using authenticated raw vendor payloads and unique event IDs. Retain exact amount/currency/reference checks, atomic activation and concurrent replay tests. Wire an external factory, configure secrets and test in the vendor sandbox. Implement EmailProvider, private MediaProvider and consent-aware AnalyticsProvider behind infrastructure boundaries; domain code must not import vendor SDKs. AIProvider stays disabled.
+
+## Backup, restore and rollback
+
+Use encrypted managed PostgreSQL backups, continuous WAL/PITR, a backup role separate from the application and storage outside the app host. Targets: RPO ≤15 minutes, RTO ≤4 hours. For logical backups use `pg_dump --format=custom --file=traveli.backup` with credentials supplied through protected PGSERVICE configuration, not shell history. Alert on backup age/errors and test storage access controls.
+
+Restore drill: provision an isolated database, run `pg_restore --no-owner --dbname=RESTORE_DATABASE traveli.backup`, verify migration history, append-only triggers, order/payment totals, subscription/grant counts and published snapshots. Run authorized/unauthorized smoke checks on a private restored deployment. Record elapsed restore time and recoverable timestamp. A real backup restore drill remains unverified here.
+
+Release: retain artifact and commit hash, validate HTTPS/secret/provider policy, back up before migrations, apply `prisma migrate deploy` once, deploy, then smoke-test. Do not run development seeds. Use additive compatible migrations. Roll application back to the last schema-compatible artifact. Never edit applied migration files; destructive changes require approved forward repair or isolated PITR recovery with reconciliation of newer transactions. Do not silently rewrite immutable evidence.
+
+## Remaining external launch inputs
+
+Approved prices/benefits/cadence and tax/refund/invoice policies; consent/privacy/retention wording; commercial plan provisioning and first-admin process; domain/TLS/hosting/database credentials; real payment/email/media/analytics choices and adapters; monitoring ownership; measured backup restore/load/CWV evidence. Development gates prove the local first-user slice, not external deployment readiness. Dependency audit evidence is recorded separately in the verification report.

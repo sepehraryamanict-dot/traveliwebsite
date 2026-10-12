@@ -17,10 +17,13 @@ describe('CMS persistence', () => {
       version = (await service.move(context, content.id, version, next)).version;
     }
     expect((await service.published('fa')).find(item => item.id === content.id)?.title).toBe('خبر تازه');
-    await service.edit(context, content.id, version, { title: 'پیش‌نویس بعدی', body: 'محرمانه' });
+    const draft = await service.edit(context, content.id, version, { title: 'پیش‌نویس بعدی', body: 'محرمانه' });
     expect((await service.published('fa')).find(item => item.id === content.id)?.title).toBe('خبر تازه');
     expect(await service.published('en')).toEqual([]);
     expect(await db.auditEvent.count({ where: { resourceId: content.id } })).toBe(6);
+    await expect(service.move(context, content.id, version, 'Archived')).rejects.toThrow('CONFLICT');
+    await service.move(context, content.id, draft.version, 'Archived');
+    expect((await service.published('fa')).some(item => item.id === content.id)).toBe(false);
   });
   it('persists the selected media through the repository boundary', async () => {
     const admin = await db.user.findUniqueOrThrow({ where: { email: 'admin@example.test' } });

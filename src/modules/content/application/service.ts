@@ -24,7 +24,9 @@ export class ContentManagementService {
   async move(actor: Actor, id: string, expectedVersion: number, next: ContentState) {
     requireContentAdmin(actor);
     const current = await this.repository.get(id);
-    const result = await this.repository.mutate(actor.id, id, expectedVersion, { state: transition(current.state as ContentState, next, actor.roles) });
+    if (current.version !== expectedVersion) throw new Error('CONFLICT');
+    const state = next === 'Archived' && current.publishedAt ? 'Archived' : transition(current.state as ContentState, next, actor.roles);
+    const result = await this.repository.mutate(actor.id, id, expectedVersion, { state });
     if (next === 'Published' || next === 'Archived') await this.publicationObserver?.(result);
     return result;
   }

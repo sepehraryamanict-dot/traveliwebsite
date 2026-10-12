@@ -4,7 +4,7 @@ Release 1 Modular Monolith. Native Node.js execution, Next.js App Router, strict
 
 ## Local setup
 
-Requires Node.js 22+ and Docker with Compose for PostgreSQL.
+Requires Node.js 24. Native demo without Docker: `npm ci`, `npm run db:generate`, `npm run dev:local`. See [local and release runbook](docs/runbooks/local-and-release.md) for test credentials and release requirements. Persistent local setup:
 
 1. `npm ci`
 2. Copy `.env.example` to `.env` and generate a random `AUTH_SECRET` of at least 32 characters.
@@ -17,7 +17,7 @@ Do not use the example database password outside local development. Production r
 
 ## Verification
 
-Run `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:integration` and `npm run build`. Integration tests start an isolated UTF-8 PostgreSQL cluster on loopback port 54329, apply real migrations and stop it afterward; Docker is not required for these tests. Test files live under ignored `.local/test-db/`. Health: `GET /api/health` returns `{ "status": "ok" }` independently of database readiness. End-to-end coverage is added by subsequent plan tasks.
+Run `npm run verify:clean` for all gates in a fresh source snapshot with a clean lockfile install. Individual gates: `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:integration`, `npm run test:e2e`, `npm run build`. Integration/browser tests start isolated UTF-8 PostgreSQL on an available loopback port, apply real migrations/seeds and stop afterward. Docker is not required. Health: `/api/health`; readiness: `/api/ready`. Production build requires AUTH_SECRET; use build-scoped configuration, never live secrets in artifacts. External launch inputs are listed in the runbook.
 
 ## Source locations
 

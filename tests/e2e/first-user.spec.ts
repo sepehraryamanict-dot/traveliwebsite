@@ -1,0 +1,40 @@
+import { test, expect } from '@playwright/test';
+test('first user registers, signs in, upgrades once, opens VIP and sees admin publication', async ({ page, browser }) => {
+  const headers = { origin: 'http://127.0.0.1:3000' };
+  expect((await page.request.get('/api/ready')).status()).toBe(200);
+  await page.goto('/fa');
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await page.getByRole('link', { name: 'English', exact: true }).click();
+  await expect(page).toHaveURL(/\/en\/coming-soon$/);
+  const email = `first-${Date.now()}@example.test`;
+  await page.goto('/fa/register');
+  await page.getByLabel('نام').fill('اولین مسافر'); await page.getByLabel('ایمیل').fill(email); await page.getByLabel('رمز عبور').fill('Local-user-password-123');
+  await page.getByRole('button', { name: 'ثبت‌نام' }).click(); await expect(page).toHaveURL('http://127.0.0.1:3000/fa');
+  expect((await (await page.request.get('/api/account/me')).json()).plans).toContain('Public');
+  expect((await page.request.post('/api/auth/sign-out', { headers, data: {} })).status()).toBe(200);
+  await page.goto('/fa/login'); await page.getByLabel('ایمیل').fill(email); await page.getByLabel('رمز عبور').fill('Local-user-password-123'); await page.getByRole('button', { name: 'ورود', exact: true }).click();
+  await expect(page).toHaveURL('http://127.0.0.1:3000/fa');
+  await page.goto('/fa/gallery'); await expect(page.getByText('قفل شده', { exact: true })).toHaveCount(2);
+  expect((await page.request.get('/api/gallery/vip-sample/media?tier=VIP')).status()).toBe(403);
+  await page.goto('/fa/plans'); await expect(page.getByText('VIP', { exact: true })).toBeVisible();
+  const order = await (await page.request.post('/api/orders', { headers, data: { planVersionId: 'vip-v1', idempotencyKey: 'first-user-upgrade' } })).json();
+  const receipt = await (await page.request.post('/api/payments/local/complete', { headers, data: { orderId: order.id, outcome: 'success' } })).json();
+  for (let index = 0; index < 2; index++) expect((await page.request.post('/api/payments/webhook', { headers: { 'x-payment-signature': receipt.webhook.signature, 'content-type': 'application/json' }, data: receipt.webhook.body })).status()).toBe(200);
+  await page.goto('/fa/gallery'); await expect(page.getByText('قفل شده', { exact: true })).toHaveCount(0);
+  expect((await page.request.get('/api/gallery/vip-sample/media')).status()).toBe(200);
+  const admin = await browser.newContext({ baseURL: 'http://127.0.0.1:3000' });
+  expect((await admin.request.post('/api/auth/sign-in/email', { headers, data: { email: 'admin@example.test', password: 'Local-test-admin-password-123' } })).status()).toBe(200);
+  const slug = `first-${Date.now()}`;
+  const created = await admin.request.post('/api/admin/content', { headers, data: { operation: 'create', content: { kind: 'news', locale: 'fa', slug, title: 'خبر اولین مسافر', body: 'محتوای آزمایشی منتشرشده' } } });
+  expect(created.status()).toBe(201);
+  let content = await created.json();
+  expect((await page.request.get(`/fa/news/${slug}`)).status()).toBe(404);
+  for (const state of ['Internal Review', 'Approved', 'Published']) {
+    const moved = await admin.request.post('/api/admin/content', { headers, data: { operation: 'move', id: content.id, version: content.version, state } });
+    expect(moved.status()).toBe(200); content = await moved.json();
+  }
+  await page.goto(`/fa/news/${slug}`); await expect(page.getByRole('heading', { name: 'خبر اولین مسافر' })).toBeVisible();
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `http://127.0.0.1:3000/fa/news/${slug}`);
+  expect(await (await page.request.get('/sitemap.xml')).text()).toContain(`/fa/news/${slug}`);
+  await admin.close();
+});

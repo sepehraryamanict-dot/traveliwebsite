@@ -10,6 +10,8 @@ export async function handleWebhook(provider: PaymentProvider, rawBody: string, 
   if (previous) { if (previous.payloadHash !== payloadHash) throw new Error('CONFLICT'); return { replayed: true }; }
   try {
     return await db.$transaction(async tx => {
+      const identity = await tx.order.findUniqueOrThrow({ where: { id: event.orderId }, select: { userId: true } });
+      await tx.$queryRaw`SELECT id FROM users WHERE id = ${identity.userId} FOR UPDATE`;
       const order = await tx.order.findUniqueOrThrow({ where: { id: event.orderId }, include: { user: true, planVersion: { include: { benefits: true } }, attempts: true } });
       if (order.user.deletedAt) throw new Error('INVALID_TRANSITION');
       if (money(event.amountMinor, event.currency, order.currency) !== order.amountMinor || !order.attempts.some(item => item.provider === provider.name && item.providerReference === event.providerReference)) throw new Error('FORBIDDEN');

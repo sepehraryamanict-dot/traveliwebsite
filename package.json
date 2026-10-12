@@ -4,10 +4,13 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "dev:local": "tsx scripts/dev-local.ts",
+    "verify:clean": "node scripts/verify-clean.mjs",
+    "privacy:worker": "tsx scripts/privacy-worker.ts",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "tsx scripts/run-e2e.ts",
     "db:migrate": "prisma migrate deploy",
@@ -44,6 +47,7 @@
     "@prisma/client@6.19.3": true,
     "@prisma/engines@6.19.3": true,
     "@embedded-postgres/windows-x64@18.4.0-beta.17": true,
+    "@embedded-postgres/linux-x64@18.4.0-beta.17": true,
     "esbuild@0.28.2": true
   },
   "type": "module"
