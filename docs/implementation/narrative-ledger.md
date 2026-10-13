@@ -13,3 +13,5 @@ Preflight: Task1 schema consumed by2/3/5;2 immutable JSON and publication pointe
 Task1 complete: missing validation module RED; GREEN4 domain contract tests covering safe identity/parents/links, review stages/roles and paths. Typecheck0. Existing workflows remain unchanged.
 
 Task1 verification correction: initial typecheck found narrow literal inference in the test's workflow variable; explicit NarrativeState union fixed it. Fresh focused4 tests and typecheck exit0 confirmed before proceeding.
+
+Task2 complete: missing repository RED on disposable PG; independent clean installation traveli-narrative-9nQI7w generated client and passed typecheck0,2 native PG tests and lint0. Tests prove audit/revisions, SQL append-only/identity/cross-owner pointer, preserved publication on edit/stale rejection/archive, valid parent type/live publication/media/link/duplicate guards. Exact owner DB untouched; root generated client still prior schema until controlled preview deployment. Task3 tests written RED; not part of Task2 completion.

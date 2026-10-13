@@ -30,8 +30,8 @@ Interfaces: NarrativeKind JOURNEY|EXPERIENCE; NarrativeState six states; Narrati
 ### Task2: Durable narrative aggregate
 Files: prisma/schema.prisma; prisma/migrations/202610130001_narrative/migration.sql; narrative/application/repository.ts; narrative/infrastructure/repository.ts; tests/integration/narrative.test.ts.
 Interfaces: NarrativeRepository.create(actorId,input), get(id), list(kind?), mutate(actorId,id,expectedVersion,change); change edit(input) | move(next). Transactional create/mutate store revisions/audits; validate references, immutable identity and complete same-owner publication pointer. Definition JSON shares domain schema; parent locking stable order, publication checks live pointers. map P2002 duplicate/P2025 notfound; conflicts controlled.
-- [ ] RED PG create/audit/revisions/identity+revision SQL immutability; stale version and cross-owner pointer rejection; invalid parent/type/target/private media rejected.
-- [ ] Add schema/migration/repository; generate only in disposable snapshot while owner Prisma DLL held; focused PG GREEN/typecheck, commit. Do not reset owner DB.
+- [x] RED PG create/audit/revisions/identity+revision SQL immutability; stale version and cross-owner pointer rejection; invalid parent/type/target/private media rejected.
+- [x] Add schema/migration/repository; generate only in disposable snapshot while owner Prisma DLL held; focused PG GREEN/typecheck, commit. Do not reset owner DB.
 
 ### Task3: Workflow service and public projection
 Files: narrative/application/service.ts + tests, narrative/infrastructure/{published,index}.ts; tests/integration/narrative.test.ts; narrative/media.ts + tests.

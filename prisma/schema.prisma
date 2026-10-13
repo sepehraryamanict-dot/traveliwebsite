@@ -27,6 +27,8 @@ model User {
   dataRequests DataRequest[]
   products Product[] @relation("ProductAuthor")
   productRevisions ProductRevision[] @relation("ProductRevisionAuthor")
+  narratives Narrative[] @relation("NarrativeAuthor")
+  narrativeRevisions NarrativeRevision[] @relation("NarrativeRevisionAuthor")
   @@map("users")
 }
 model Session {
@@ -343,4 +345,43 @@ model ProductRevision {
   publicationProducts Product[] @relation("ProductPublishedRevision")
   @@unique([productId, version])
   @@unique([productId, id])
+}
+
+enum NarrativeKind {
+  JOURNEY
+  EXPERIENCE
+}
+model Narrative {
+  id String @id @default(cuid())
+  kind NarrativeKind
+  locale String @default("fa")
+  slug String
+  definition Json
+  state String @default("Draft")
+  version Int @default(1)
+  createdById String
+  createdBy User @relation("NarrativeAuthor", fields: [createdById], references: [id], onDelete: Restrict)
+  revisions NarrativeRevision[] @relation("NarrativeRevisions")
+  publishedRevisionId String?
+  publishedRevision NarrativeRevision? @relation("NarrativePublication", fields: [id, publishedRevisionId], references: [narrativeId, id], onDelete: Restrict, onUpdate: NoAction)
+  publishedSlug String?
+  publishedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@unique([kind, slug])
+  @@unique([kind, publishedSlug])
+}
+model NarrativeRevision {
+  id String @id @default(cuid())
+  narrativeId String
+  narrative Narrative @relation("NarrativeRevisions", fields: [narrativeId], references: [id], onDelete: Restrict)
+  version Int
+  state String
+  definition Json
+  authorId String
+  author User @relation("NarrativeRevisionAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+  createdAt DateTime @default(now())
+  publications Narrative[] @relation("NarrativePublication")
+  @@unique([narrativeId, version])
+  @@unique([narrativeId, id])
 }
