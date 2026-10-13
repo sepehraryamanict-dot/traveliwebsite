@@ -27,3 +27,7 @@ Deterministic allowlisted SVG media resolves only the published snapshot and pub
 ## Task 4 — public catalogs
 
 Jeweli and travel equipment listings now render published snapshots with category filters, ItemList schema, base canonical/noindex facets and exact integer Persian prices. Four focused SEO tests, lint/typecheck and two isolated Edge browser tests passed. Browser runtime uses official Next --webpack after Turbopack HMR panic and a start timeout; failed logs retained. Preview Jeweli returned HTTP 200 on port 3000 with a newly created development cluster; no previous cluster was reset. Evidence: evidence/2026-10-13-catalog-task4/. Detail routes and manager remain Tasks 5–6.
+
+## Task 5 — details and sitemap
+
+Published product details now render escaped text/specifications, optional exact prices/media/brand/warranty and Product JSON without Offers, ratings or stock promises. Both listing/detail URLs use immutable public slugs in sitemap. Five SEO units, eight publication/media database tests, four isolated Edge browser tests, lint and typecheck passed. Browser tests prove 404 for drafts/wrong storefront, loaded sample media, escaped malicious markup, metadata/media stability after draft edits, and immediate withdrawal from detail/media/sitemap. Corrected a test selector that also matched Next's development tools icon. Raw logs: evidence/2026-10-13-catalog-task5/.

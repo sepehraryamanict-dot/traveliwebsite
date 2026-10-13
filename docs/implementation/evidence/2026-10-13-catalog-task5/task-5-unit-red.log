@@ -1,0 +1,37 @@
+
+> traveli-web@0.1.0 test
+> vitest run src/modules/seo/product-data.test.ts
+
+
+ RUN  v5.0.3 C:/sepehr/traveli/traveli-web
+
+ ❯ src/modules/seo/product-data.test.ts (5 tests | 1 failed) 49ms
+   × product schema escapes input and omits unavailable imagery and commercial claims 11ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/modules/seo/product-data.test.ts > product schema escapes input and omits unavailable imagery and commercial claims
+AssertionError: expected undefined to be 'Product' // Object.is equality
+
+- Expected:
+"Product"
+
++ Received:
+undefined
+
+ ❯ src/modules/seo/product-data.test.ts:30:27
+     28|   expect(text).not.toContain('</script>');
+     29|   const schema = JSON.parse(text);
+     30|   expect(schema['@type']).toBe('Product');
+       |                           ^
+     31|   expect(schema.url).toBe('https://example.test/fa/jeweli/safe-ring');
+     32|   expect(schema.offers).toBeUndefined(); expect(schema.aggregateRating…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  07:08:30
+   Duration  602ms (transform 53%, tests 21%, import 21%, worker 5%)
+

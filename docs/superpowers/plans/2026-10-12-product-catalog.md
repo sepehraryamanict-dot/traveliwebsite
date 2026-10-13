@@ -129,7 +129,7 @@ await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `${a
 
 **Interfaces:** `ProductDetail({product}: {product: PublicProduct})`; detail pages await installed-version async `params` and consume `publishedProduct(storefront,slug)`; sitemap consumes both published storefront lists.
 
-- [ ] Browser RED: known published slug has correct title/specifications/price/media/back link; guessed draft, other-store slug and missing slug give 404 without draft data. Crafted title/body/specifications render as text; no HTML/script execution. Published detail has a single canonical and Product schema without Offer/review/stock promises.
+- [x] Browser RED: known published slug has correct title/specifications/price/media/back link; guessed draft, other-store slug and missing slug give 404 without draft data. Crafted title/body/specifications render as text; no HTML/script execution. Published detail has a single canonical and Product schema without Offer/review/stock promises.
 
 ```ts
 expect((await request.get('/fa/jeweli/nonexistent-product')).status()).toBe(404);
@@ -138,9 +138,9 @@ expect(json['@type']).toBe('Product');
 expect(json.offers).toBeUndefined();
 expect(json.aggregateRating).toBeUndefined();
 ```
-- [ ] Implement responsive media/information detail, generated metadata from published snapshot and safe Product serialization; use notFound for absent snapshots. No Offer, rating, supplier delivery/stock claims or active buy control.
-- [ ] Add both listings and published detail URLs to sitemap; no drafts/private/Admin/filtered URLs. Unit assert absent optional media/price doesn't create invented fields. Browser assert snapshot remains unchanged after draft edit and withdrawn URLs disappear from sitemap/media/detail (management setup uses actual service/admin workflow).
-- [ ] Run focused SEO/browser/DB tests, lint/typecheck; commit `feat: add published product details and catalog SEO`.
+- [x] Implement responsive media/information detail, generated metadata from published snapshot and safe Product serialization; use notFound for absent snapshots. No Offer, rating, supplier delivery/stock claims or active buy control.
+- [x] Add both listings and published detail URLs to sitemap; no drafts/private/Admin/filtered URLs. Unit assert absent optional media/price doesn't create invented fields. Browser assert snapshot remains unchanged after draft edit and withdrawn URLs disappear from sitemap/media/detail (management setup uses actual service/admin workflow).
+- [x] Run focused SEO/browser/DB tests, lint/typecheck; commit `feat: add published product details and catalog SEO`.
 
 ## Task 6: Authorized product manager and form states
 

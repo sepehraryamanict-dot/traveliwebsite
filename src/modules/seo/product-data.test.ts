@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { catalogStructuredData, formatProductPrice } from './product-data';
+import { catalogStructuredData, formatProductPrice, productStructuredData } from './product-data';
 import { pageMetadata } from './metadata';
 import { routePolicy } from './route-policy';
 import type { PublicProduct } from '../products/domain/types';
@@ -22,4 +22,14 @@ test('facets use the base canonical and noindex while existing defaults remain i
 test('catalog policy identifies storefront listings', () => {
   expect(routePolicy('/fa/jeweli', 'https://example.test').schema).toBe('ItemList');
   expect(routePolicy('/fa/travel-shop', 'https://example.test').schema).toBe('ItemList');
+});
+test('product schema escapes input and omits unavailable imagery and commercial claims', () => {
+  const text = productStructuredData(fixture, 'https://example.test');
+  expect(text).not.toContain('</script>');
+  const schema = JSON.parse(text);
+  expect(schema['@type']).toBe('Product');
+  expect(schema.url).toBe('https://example.test/fa/jeweli/safe-ring');
+  expect(schema.offers).toBeUndefined(); expect(schema.aggregateRating).toBeUndefined();
+  expect(schema.image).toBeUndefined(); expect(schema.price).toBeUndefined();
+  expect(JSON.parse(productStructuredData({ ...fixture, mediaUrl: '/api/catalog/sample/media' }, 'https://example.test')).image).toBe('https://example.test/api/catalog/sample/media');
 });
