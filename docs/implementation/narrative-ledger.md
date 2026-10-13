@@ -9,3 +9,7 @@ Ruling: hide a published Experience when its last approved parent disappears; do
 Ruling: narrative associations do not retrospectively withdraw owner-approved catalogs; commerce dependency enforcement belongs to upcoming physical-sales scope — current catalogs are discovery, not physical checkout — cost if wrong: existing catalog items can be browsed before editorial associations are populated.
 
 Preflight: Task1 schema consumed by2/3/5;2 immutable JSON and publication pointer consumed by3;3 shared live-parent projection must be reused by4 search/sitemap;4 routes/paths used by5 and6. Real copy/assets remain replaceable CMS/provider inputs. No impossible business fact found.
+
+Task1 complete: missing validation module RED; GREEN4 domain contract tests covering safe identity/parents/links, review stages/roles and paths. Typecheck0. Existing workflows remain unchanged.
+
+Task1 verification correction: initial typecheck found narrow literal inference in the test's workflow variable; explicit NarrativeState union fixed it. Fresh focused4 tests and typecheck exit0 confirmed before proceeding.

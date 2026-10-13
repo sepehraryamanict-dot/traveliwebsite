@@ -24,8 +24,8 @@
 ### Task1: Narrative domain contract
 Files: src/modules/narrative/domain/{types,validation,workflow}.ts and domain/contract.test.ts.
 Interfaces: NarrativeKind JOURNEY|EXPERIENCE; NarrativeState six states; NarrativeInput {kind,locale,slug,title,body,journeyIds,links,coverMediaId?}; NarrativeEditInput omitkind; NarrativeDocument input+id/state/version/publishedAt/publishedSlug; PublishedNarrative input+id/publishedAt. narrativeInput/narrativeEditInput Zod; narrativeTransition(current,next,roles), narrativePath(kind,slug).
-- [ ] RED validation: invalid kind/locale/unsafe slug/duplicates/oversized refs; Journey cannot have parents, Experience cannot have zero; exact lifecycle/review return/role rejection and canonical paths.
-- [ ] Implement minimal pure contract; focused GREEN/typecheck, commit.
+- [x] RED validation: invalid kind/locale/unsafe slug/duplicates/oversized refs; Journey cannot have parents, Experience cannot have zero; exact lifecycle/review return/role rejection and canonical paths.
+- [x] Implement minimal pure contract; focused GREEN/typecheck, commit.
 
 ### Task2: Durable narrative aggregate
 Files: prisma/schema.prisma; prisma/migrations/202610130001_narrative/migration.sql; narrative/application/repository.ts; narrative/infrastructure/repository.ts; tests/integration/narrative.test.ts.
