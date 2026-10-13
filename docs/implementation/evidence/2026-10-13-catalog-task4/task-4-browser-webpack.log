@@ -1,0 +1,85 @@
+
+> traveli-web@0.1.0 test:e2e
+> tsx scripts/run-e2e.ts tests/e2e/catalog.spec.ts
+
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "traveli_test", schema "public" at "127.0.0.1:56496"
+
+7 migrations found in prisma/migrations
+
+Applying migration `202610050001_identity`
+Applying migration `202610050002_audit_append_only`
+Applying migration `202610050003_content`
+Applying migration `202610050004_membership`
+Applying migration `202610050005_payments`
+Applying migration `202610050006_privacy`
+Applying migration `202610120001_product_catalog`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 202610050001_identity/
+    └─ migration.sql
+  └─ 202610050002_audit_append_only/
+    └─ migration.sql
+  └─ 202610050003_content/
+    └─ migration.sql
+  └─ 202610050004_membership/
+    └─ migration.sql
+  └─ 202610050005_payments/
+    └─ migration.sql
+  └─ 202610050006_privacy/
+    └─ migration.sql
+  └─ 202610120001_product_catalog/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+[WebServer] 
+[WebServer] > traveli-web@0.1.0 dev
+[WebServer] > next dev --webpack --hostname 127.0.0.1 --port 3001
+[WebServer] 
+[WebServer] (node:13576) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:18976) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] ▲ Next.js 16.3.8 (webpack)
+[WebServer] - Local:         http://127.0.0.1:3001
+[WebServer] - Network:       http://127.0.0.1:3001
+[WebServer] ✓ Ready in 4.4s
+[WebServer] ✓ Running next.config.ts took 206ms
+[WebServer] 
+[WebServer] ○ Compiling /api/health ...
+[WebServer]  GET /api/health 200 in 7.9s (next.js: 7.8s, application-code: 87ms)
+
+Running 2 tests using 1 worker
+
+(node:28184) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] ○ Compiling /[locale] ...
+[WebServer] (node:11328) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer]  GET /fa 200 in 13.9s (next.js: 13.4s, application-code: 525ms)
+[WebServer]  GET /favicon.ico 404 in 444ms (next.js: 30ms, application-code: 414ms)
+[WebServer] (node:9188) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer]  GET /fa/jeweli 200 in 4.9s (next.js: 3.9s, application-code: 1004ms)
+[WebServer]  GET /fa/jeweli?category=necklaces 200 in 2.7s (next.js: 2.1s, application-code: 586ms)
+[WebServer]  GET /api/catalog/cmv64g49n001elwt8me3glz90/media 200 in 3.4s
+[WebServer]  GET /fa/jeweli?category=camping 200 in 278ms (next.js: 15ms, application-code: 263ms)
+[WebServer] (node:29636) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer]  GET /fa/jeweli?category=unknown 200 in 230ms (next.js: 13ms, application-code: 217ms)
+[WebServer]  GET /fa/jeweli?category=rings&category=necklaces 200 in 240ms (next.js: 13ms, application-code: 228ms)
+[WebServer]  GET /fa/travel-shop 200 in 1708ms (next.js: 1237ms, application-code: 472ms)
+[WebServer]  GET /api/catalog/cmv64g4e5001xlwt8x0qkh7of/media 200 in 75ms (next.js: 29ms, application-code: 46ms)
+[WebServer] (node:15412) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 tests\e2e\catalog.spec.ts:3:1 › guests browse separate catalogs and share categories without exposing drafts (40.6s)
+[WebServer]  GET /fa 200 in 396ms (next.js: 33ms, application-code: 364ms)
+[WebServer] (node:12048) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer]  GET /fa/travel-shop 200 in 92ms (next.js: 12ms, application-code: 80ms)
+[WebServer]  GET /api/catalog/cmv64g4e5001xlwt8x0qkh7of/media 200 in 46ms (next.js: 18ms, application-code: 27ms)
+  ok 2 tests\e2e\catalog.spec.ts:27:1 › mobile navigation exposes both catalogs without horizontal overflow (3.9s)
+
+  2 passed (1.3m)

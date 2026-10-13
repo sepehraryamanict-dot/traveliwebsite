@@ -1,0 +1,451 @@
+
+> traveli-web@0.1.0 test:e2e
+> tsx scripts/run-e2e.ts tests/e2e/catalog.spec.ts
+
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "traveli_test", schema "public" at "127.0.0.1:62619"
+
+7 migrations found in prisma/migrations
+
+Applying migration `202610050001_identity`
+Applying migration `202610050002_audit_append_only`
+Applying migration `202610050003_content`
+Applying migration `202610050004_membership`
+Applying migration `202610050005_payments`
+Applying migration `202610050006_privacy`
+Applying migration `202610120001_product_catalog`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 202610050001_identity/
+    └─ migration.sql
+  └─ 202610050002_audit_append_only/
+    └─ migration.sql
+  └─ 202610050003_content/
+    └─ migration.sql
+  └─ 202610050004_membership/
+    └─ migration.sql
+  └─ 202610050005_payments/
+    └─ migration.sql
+  └─ 202610050006_privacy/
+    └─ migration.sql
+  └─ 202610120001_product_catalog/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+[WebServer] (node:25440) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:18340) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:23556) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:26272) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:28776) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:5872) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] 
+[WebServer] -----
+[WebServer] FATAL[WebServer] : An unexpected Turbopack error occurred. A panic log has been written to C:\Users\weedo\AppData\Local\Temp\next-panic-9e5b2deeaccaedb758535496074d1294.log.
+[WebServer] 
+[WebServer] To help make Turbopack better, report this error by clicking here: https://bugs.nextjs.org/search?category=turbopack-error-report&title=Turbopack%20Error%3A%20Cell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29&body=Turbopack%20version%3A%20%60b0fad0d4%60%0ANext.js%20version%3A%20%600.0.0%60%0A%0AError%20message%3A%0A%60%60%60%0ACell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29%0A%0ADebug%20info%3A%0A-%20Execution%20of%20all_hmr_update_with_issues_operation%20failed%0A-%20Execution%20of%20Project%3A%3Aall_hmr_update%20failed%0A-%20Execution%20of%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20failed%0A-%20Execution%20of%20%3CEcmascriptMergedChunkContent%20as%20VersionedContent%3E%3A%3Aupdate%20failed%0A-%20Cell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29%0A%60%60%60&labels=Turbopack,Turbopack%20Panic%20Backtrace
+[WebServer] -----
+[WebServer] 
+[WebServer] [Server HMR] Subscription error, resubscribing: Error [TurbopackInternalError]: Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)
+[WebServer] 
+[WebServer] Debug info:
+[WebServer] - Execution of all_hmr_update_with_issues_operation failed
+[WebServer] - Execution of Project::all_hmr_update failed
+[WebServer] - Execution of <EcmascriptBuildNodeChunkListContent as VersionedContent>::update failed
+[WebServer] - Execution of <EcmascriptMergedChunkContent as VersionedContent>::update failed
+[WebServer] - Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)
+[WebServer]     at <unknown> (TurbopackInternalError: Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)) {
+[WebServer]   location: undefined
+[WebServer] }
+[WebServer] (node:6288) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] 
+[WebServer] -----
+[WebServer] [WebServer] [WebServer] FATAL[WebServer] [WebServer] [WebServer] : An unexpected Turbopack error occurred. A panic log has been written to [WebServer] C:\Users\weedo\AppData\Local\Temp\next-panic-9e5b2deeaccaedb758535496074d1294.log[WebServer] .
+[WebServer] 
+[WebServer] To help make Turbopack better, report this error by [WebServer] clicking here: https://bugs.nextjs.org/search?category=turbopack-error-report&title=Turbopack%20Error%3A%20Cell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29&body=Turbopack%20version%3A%20%60b0fad0d4%60%0ANext.js%20version%3A%20%600.0.0%60%0A%0AError%20message%3A%0A%60%60%60%0ACell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29%0A%0ADebug%20info%3A%0A-%20Execution%20of%20all_hmr_update_with_issues_operation%20failed%0A-%20Execution%20of%20Project%3A%3Aall_hmr_update%20failed%0A-%20Execution%20of%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20failed%0A-%20Execution%20of%20%3CEcmascriptMergedChunkContent%20as%20VersionedContent%3E%3A%3Aupdate%20failed%0A-%20Cell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29%0A%60%60%60&labels=Turbopack,Turbopack%20Panic%20Backtrace[WebServer] 
+[WebServer] -----
+[WebServer] 
+[WebServer] ⨯ Error: The destination stream closed early.
+[WebServer]     at ignore-listed frames {
+[WebServer]   digest: '2362461358'
+[WebServer] }
+[WebServer] [Server HMR] Subscription error, resubscribing: Error [TurbopackInternalError]: Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)
+[WebServer] 
+[WebServer] Debug info:
+[WebServer] - Execution of all_hmr_update_with_issues_operation failed
+[WebServer] - Execution of Project::all_hmr_update failed
+[WebServer] - Execution of <EcmascriptBuildNodeChunkListContent as VersionedContent>::update failed
+[WebServer] - Execution of <EcmascriptMergedChunkContent as VersionedContent>::update failed
+[WebServer] - Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)
+[WebServer]     at <unknown> (TurbopackInternalError: Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)) {
+[WebServer]   location: undefined
+[WebServer] }
+[WebServer] 
+[WebServer] -----
+[WebServer] FATAL: An unexpected Turbopack error occurred. A panic log has been written to C:\Users\weedo\AppData\Local\Temp\next-panic-9e5b2deeaccaedb758535496074d1294.log.
+[WebServer] 
+[WebServer] To help make Turbopack better, report this error by clicking here: https://bugs.nextjs.org/search?category=turbopack-error-report&title=Turbopack%20Error%3A%20Cell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29&body=Turbopack%20version%3A%20%60b0fad0d4%60%0ANext.js%20version%3A%20%600.0.0%60%0A%0AError%20message%3A%0A%60%60%60%0ACell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29%0A%0ADebug%20info%3A%0A-%20Execution%20of%20all_hmr_update_with_issues_operation%20failed%0A-%20Execution%20of%20Project%3A%3Aall_hmr_update%20failed%0A-%20Execution%20of%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20failed%0A-%20Execution%20of%20%3CEcmascriptMergedChunkContent%20as%20VersionedContent%3E%3A%3Aupdate%20failed%0A-%20Cell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29%0A%60%60%60&labels=Turbopack,Turbopack%20Panic%20Backtrace[WebServer] 
+[WebServer] -----
+[WebServer] 
+[WebServer] [Server HMR] Subscription error, resubscribing: Error [TurbopackInternalError]: Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)
+[WebServer] 
+[WebServer] Debug info:
+[WebServer] - Execution of all_hmr_update_with_issues_operation failed
+[WebServer] - Execution of Project::all_hmr_update failed
+[WebServer] - Execution of <EcmascriptBuildNodeChunkListContent as VersionedContent>::update failed
+[WebServer] - Execution of <EcmascriptMergedChunkContent as VersionedContent>::update failed
+[WebServer] - Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)
+[WebServer]     at <unknown> (TurbopackInternalError: Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)) {
+[WebServer]   location: undefined
+[WebServer] }
+[WebServer] 
+[WebServer] -----
+[WebServer] FATAL[WebServer] : An unexpected Turbopack error occurred. A panic log has been written to C:\Users\weedo\AppData\Local\Temp\next-panic-9e5b2deeaccaedb758535496074d1294.log.
+[WebServer] 
+[WebServer] To help make Turbopack better, report this error by clicking here: https://bugs.nextjs.org/search?category=turbopack-error-report&title=Turbopack%20Error%3A%20Cell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29&body=Turbopack%20version%3A%20%60b0fad0d4%60%0ANext.js%20version%3A%20%600.0.0%60%0A%0AError%20message%3A%0A%60%60%60%0ACell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29%0A%0ADebug%20info%3A%0A-%20Execution%20of%20all_hmr_update_with_issues_operation%20failed%0A-%20Execution%20of%20Project%3A%3Aall_hmr_update%20failed%0A-%20Execution%20of%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20failed%0A-%20Execution%20of%20%3CEcmascriptMergedChunkContent%20as%20VersionedContent%3E%3A%3Aupdate%20failed%0A-%20Cell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29%0A%60%60%60&labels=Turbopack,Turbopack%20Panic%20Backtrace
+[WebServer] -----
+[WebServer] 
+[WebServer] [Server HMR] Subscription error, resubscribing: Error [TurbopackInternalError]: Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)
+[WebServer] 
+[WebServer] Debug info:
+[WebServer] - Execution of all_hmr_update_with_issues_operation failed
+[WebServer] - Execution of Project::all_hmr_update failed
+[WebServer] - Execution of <EcmascriptBuildNodeChunkListContent as VersionedContent>::update failed
+[WebServer] - Execution of <EcmascriptMergedChunkContent as VersionedContent>::update failed
+[WebServer] - Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)
+[WebServer]     at <unknown> (TurbopackInternalError: Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)) {
+[WebServer]   location: undefined
+[WebServer] }
+[WebServer] 
+[WebServer] -----
+[WebServer] FATAL[WebServer] : An unexpected Turbopack error occurred. A panic log has been written to C:\Users\weedo\AppData\Local\Temp\next-panic-9e5b2deeaccaedb758535496074d1294.log.
+[WebServer] 
+[WebServer] To help make Turbopack better, report this error by clicking here: https://bugs.nextjs.org/search?category=turbopack-error-report&title=Turbopack%20Error%3A%20Cell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29&body=Turbopack%20version%3A%20%60b0fad0d4%60%0ANext.js%20version%3A%20%600.0.0%60%0A%0AError%20message%3A%0A%60%60%60%0ACell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29%0A%0ADebug%20info%3A%0A-%20Execution%20of%20all_hmr_update_with_issues_operation%20failed%0A-%20Execution%20of%20Project%3A%3Aall_hmr_update%20failed%0A-%20Execution%20of%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20failed%0A-%20Execution%20of%20%3CEcmascriptMergedChunkContent%20as%20VersionedContent%3E%3A%3Aupdate%20failed%0A-%20Cell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29%0A%60%60%60&labels=Turbopack,Turbopack%20Panic%20Backtrace
+[WebServer] -----
+[WebServer] 
+[WebServer] [Server HMR] Subscription error, resubscribing: Error [TurbopackInternalError]: Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)
+[WebServer] 
+[WebServer] Debug info:
+[WebServer] - Execution of all_hmr_update_with_issues_operation failed
+[WebServer] - Execution of Project::all_hmr_update failed
+[WebServer] - Execution of <EcmascriptBuildNodeChunkListContent as VersionedContent>::update failed
+[WebServer] - Execution of <EcmascriptMergedChunkContent as VersionedContent>::update failed
+[WebServer] - Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)
+[WebServer]     at <unknown> (TurbopackInternalError: Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)) {
+[WebServer]   location: undefined
+[WebServer] }
+[WebServer] 
+[WebServer] -----
+[WebServer] FATAL[WebServer] : An unexpected Turbopack error occurred. A panic log has been written to C:\Users\weedo\AppData\Local\Temp\next-panic-9e5b2deeaccaedb758535496074d1294.log.
+[WebServer] 
+[WebServer] To help make Turbopack better, report this error by clicking here: https://bugs.nextjs.org/search?category=turbopack-error-report&title=Turbopack%20Error%3A%20Cell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29&body=Turbopack%20version%3A%20%60b0fad0d4%60%0ANext.js%20version%3A%20%600.0.0%60%0A%0AError%20message%3A%0A%60%60%60%0ACell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29%0A%0ADebug%20info%3A%0A-%20Execution%20of%20all_hmr_update_with_issues_operation%20failed%0A-%20Execution%20of%20Project%3A%3Aall_hmr_update%20failed%0A-%20Execution%20of%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20failed%0A-%20Execution%20of%20%3CEcmascriptMergedChunkContent%20as%20VersionedContent%3E%3A%3Aupdate%20failed%0A-%20Cell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29%0A%60%60%60&labels=Turbopack,Turbopack%20Panic%20Backtrace
+[WebServer] -----
+[WebServer] 
+[WebServer] [Server HMR] Subscription error, resubscribing: Error [TurbopackInternalError]: Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)
+[WebServer] 
+[WebServer] Debug info:
+[WebServer] - Execution of all_hmr_update_with_issues_operation failed
+[WebServer] - Execution of Project::all_hmr_update failed
+[WebServer] - Execution of <EcmascriptBuildNodeChunkListContent as VersionedContent>::update failed
+[WebServer] - Execution of <EcmascriptMergedChunkContent as VersionedContent>::update failed
+[WebServer] - Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)
+[WebServer]     at <unknown> (TurbopackInternalError: Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)) {
+[WebServer]   location: undefined
+[WebServer] }
+[WebServer] 
+[WebServer] -----
+[WebServer] [WebServer] [WebServer] FATAL[WebServer] : An unexpected Turbopack error occurred. A panic log has been written to C:\Users\weedo\AppData\Local\Temp\next-panic-9e5b2deeaccaedb758535496074d1294.log.
+[WebServer] 
+[WebServer] To help make Turbopack better, report this error by clicking here: https://bugs.nextjs.org/search?category=turbopack-error-report&title=Turbopack%20Error%3A%20Cell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29&body=Turbopack%20version%3A%20%60b0fad0d4%60%0ANext.js%20version%3A%20%600.0.0%60%0A%0AError%20message%3A%0A%60%60%60%0ACell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29%0A%0ADebug%20info%3A%0A-%20Execution%20of%20all_hmr_update_with_issues_operation%20failed%0A-%20Execution%20of%20Project%3A%3Aall_hmr_update%20failed%0A-%20Execution%20of%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20failed%0A-%20Execution%20of%20%3CEcmascriptMergedChunkContent%20as%20VersionedContent%3E%3A%3Aupdate%20failed%0A-%20Cell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29%0A%60%60%60&labels=Turbopack,Turbopack%20Panic%20Backtrace
+[WebServer] -----
+[WebServer] 
+[WebServer] [Server HMR] Subscription error, resubscribing: Error [TurbopackInternalError]: Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)
+[WebServer] 
+[WebServer] Debug info:
+[WebServer] - Execution of all_hmr_update_with_issues_operation failed
+[WebServer] - Execution of Project::all_hmr_update failed
+[WebServer] - Execution of <EcmascriptBuildNodeChunkListContent as VersionedContent>::update failed
+[WebServer] - Execution of <EcmascriptMergedChunkContent as VersionedContent>::update failed
+[WebServer] - Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)
+[WebServer]     at <unknown> (TurbopackInternalError: Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)) {
+[WebServer]   location: undefined
+[WebServer] }
+[WebServer] 
+[WebServer] -----
+[WebServer] FATAL[WebServer] : An unexpected Turbopack error occurred. A panic log has been written to C:\Users\weedo\AppData\Local\Temp\next-panic-9e5b2deeaccaedb758535496074d1294.log.
+[WebServer] 
+[WebServer] To help make Turbopack better, report this error by clicking here: https://bugs.nextjs.org/search?category=turbopack-error-report&title=Turbopack%20Error%3A%20Cell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29&body=Turbopack%20version%3A%20%60b0fad0d4%60%0ANext.js%20version%3A%20%600.0.0%60%0A%0AError%20message%3A%0A%60%60%60%0ACell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29%0A%0ADebug%20info%3A%0A-%20Execution%20of%20all_hmr_update_with_issues_operation%20failed%0A-%20Execution%20of%20Project%3A%3Aall_hmr_update%20failed%0A-%20Execution%20of%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20failed%0A-%20Execution%20of%20%3CEcmascriptMergedChunkContent%20as%20VersionedContent%3E%3A%3Aupdate%20failed%0A-%20Cell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29%0A%60%60%60&labels=Turbopack,Turbopack%20Panic%20Backtrace
+[WebServer] -----
+[WebServer] 
+[WebServer] [Server HMR] Subscription error, resubscribing: Error [TurbopackInternalError]: Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)
+[WebServer] 
+[WebServer] Debug info:
+[WebServer] - Execution of all_hmr_update_with_issues_operation failed
+[WebServer] - Execution of Project::all_hmr_update failed
+[WebServer] - Execution of <EcmascriptBuildNodeChunkListContent as VersionedContent>::update failed
+[WebServer] - Execution of <EcmascriptMergedChunkContent as VersionedContent>::update failed
+[WebServer] - Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)
+[WebServer]     at <unknown> (TurbopackInternalError: Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)) {
+[WebServer]   location: undefined
+[WebServer] }
+  x  1 tests\e2e\catalog.spec.ts:3:1 › guests browse separate catalogs and share categories without exposing drafts (1.0m)
+[WebServer] 
+[WebServer] -----
+[WebServer] FATAL: An unexpected Turbopack error occurred. A panic log has been written to [WebServer] C:\Users\weedo\AppData\Local\Temp\next-panic-9e5b2deeaccaedb758535496074d1294.log.
+[WebServer] 
+[WebServer] To help make Turbopack better, report this error by clicking here: https://bugs.nextjs.org/search?category=turbopack-error-report&title=Turbopack%20Error%3A%20Cell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29&body=Turbopack%20version%3A%20%60b0fad0d4%60%0ANext.js%20version%3A%20%600.0.0%60%0A%0AError%20message%3A%0A%60%60%60%0ACell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29%0A%0ADebug%20info%3A%0A-%20Execution%20of%20all_hmr_update_with_issues_operation%20failed%0A-%20Execution%20of%20Project%3A%3Aall_hmr_update%20failed%0A-%20Execution%20of%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20failed%0A-%20Execution%20of%20%3CEcmascriptMergedChunkContent%20as%20VersionedContent%3E%3A%3Aupdate%20failed%0A-%20Cell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29%0A%60%60%60&labels=Turbopack,Turbopack%20Panic%20Backtrace
+[WebServer] -----
+[WebServer] 
+[WebServer] [Server HMR] Subscription error, resubscribing: Error [TurbopackInternalError]: Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)
+[WebServer] 
+[WebServer] Debug info:
+[WebServer] - Execution of all_hmr_update_with_issues_operation failed
+[WebServer] - Execution of Project::all_hmr_update failed
+[WebServer] - Execution of <EcmascriptBuildNodeChunkListContent as VersionedContent>::update failed
+[WebServer] - Execution of <EcmascriptMergedChunkContent as VersionedContent>::update failed
+[WebServer] - Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)
+[WebServer]     at <unknown> (TurbopackInternalError: Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)) {
+[WebServer]   location: undefined
+[WebServer] }
+[WebServer] 
+[WebServer] -----
+[WebServer] FATAL: An unexpected Turbopack error occurred. A panic log has been written to [WebServer] C:\Users\weedo\AppData\Local\Temp\next-panic-9e5b2deeaccaedb758535496074d1294.log.
+[WebServer] 
+[WebServer] To help make Turbopack better, report this error by clicking here: https://bugs.nextjs.org/search?category=turbopack-error-report&title=Turbopack%20Error%3A%20Cell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29&body=Turbopack%20version%3A%20%60b0fad0d4%60%0ANext.js%20version%3A%20%600.0.0%60%0A%0AError%20message%3A%0A%60%60%60%0ACell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29%0A%0ADebug%20info%3A%0A-%20Execution%20of%20all_hmr_update_with_issues_operation%20failed%0A-%20Execution%20of%20Project%3A%3Aall_hmr_update%20failed%0A-%20Execution%20of%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20failed%0A-%20Execution%20of%20%3CEcmascriptMergedChunkContent%20as%20VersionedContent%3E%3A%3Aupdate%20failed%0A-%20Cell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29%0A%60%60%60&labels=Turbopack,Turbopack%20Panic%20Backtrace
+[WebServer] -----
+[WebServer] 
+[WebServer] [Server HMR] Subscription error, resubscribing: Error [TurbopackInternalError]: Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)
+[WebServer] 
+[WebServer] Debug info:
+[WebServer] - Execution of all_hmr_update_with_issues_operation failed
+[WebServer] - Execution of Project::all_hmr_update failed
+[WebServer] - Execution of <EcmascriptBuildNodeChunkListContent as VersionedContent>::update failed
+[WebServer] - Execution of <EcmascriptMergedChunkContent as VersionedContent>::update failed
+[WebServer] - Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)
+[WebServer]     at <unknown> (TurbopackInternalError: Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)) {
+[WebServer]   location: undefined
+[WebServer] }
+(node:11324) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] 
+[WebServer] -----
+[WebServer] FATAL[WebServer] : An unexpected Turbopack error occurred. A panic log has been written to C:\Users\weedo\AppData\Local\Temp\next-panic-9e5b2deeaccaedb758535496074d1294.log.
+[WebServer] 
+[WebServer] To help make Turbopack better, report this error by clicking here: https://bugs.nextjs.org/search?category=turbopack-error-report&title=Turbopack%20Error%3A%20Cell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29&body=Turbopack%20version%3A%20%60b0fad0d4%60%0ANext.js%20version%3A%20%600.0.0%60%0A%0AError%20message%3A%0A%60%60%60%0ACell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29%0A%0ADebug%20info%3A%0A-%20Execution%20of%20all_hmr_update_with_issues_operation%20failed%0A-%20Execution%20of%20Project%3A%3Aall_hmr_update%20failed%0A-%20Execution%20of%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20failed%0A-%20Execution%20of%20%3CEcmascriptMergedChunkContent%20as%20VersionedContent%3E%3A%3Aupdate%20failed%0A-%20Cell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29%0A%60%60%60&labels=Turbopack,Turbopack%20Panic%20Backtrace
+[WebServer] -----
+[WebServer] 
+[WebServer] [Server HMR] Subscription error, resubscribing: Error [TurbopackInternalError]: Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)
+[WebServer] 
+[WebServer] Debug info:
+[WebServer] - Execution of all_hmr_update_with_issues_operation failed
+[WebServer] - Execution of Project::all_hmr_update failed
+[WebServer] - Execution of <EcmascriptBuildNodeChunkListContent as VersionedContent>::update failed
+[WebServer] - Execution of <EcmascriptMergedChunkContent as VersionedContent>::update failed
+[WebServer] - Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)
+[WebServer]     at <unknown> (TurbopackInternalError: Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)) {
+[WebServer]   location: undefined
+[WebServer] }
+[WebServer] 
+[WebServer] -----
+[WebServer] [WebServer] FATAL: An unexpected Turbopack error occurred. A panic log has been written to C:\Users\weedo\AppData\Local\Temp\next-panic-9e5b2deeaccaedb758535496074d1294.log.
+[WebServer] 
+[WebServer] To help make Turbopack better, report this error by clicking here: https://bugs.nextjs.org/search?category=turbopack-error-report&title=Turbopack%20Error%3A%20Cell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29&body=Turbopack%20version%3A%20%60b0fad0d4%60%0ANext.js%20version%3A%20%600.0.0%60%0A%0AError%20message%3A%0A%60%60%60%0ACell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29%0A%0ADebug%20info%3A%0A-%20Execution%20of%20all_hmr_update_with_issues_operation%20failed%0A-%20Execution%20of%20Project%3A%3Aall_hmr_update%20failed%0A-%20Execution%20of%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20failed%0A-%20Execution%20of%20%3CEcmascriptMergedChunkContent%20as%20VersionedContent%3E%3A%3Aupdate%20failed%0A-%20Cell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29%0A%60%60%60&labels=Turbopack,Turbopack%20Panic%20Backtrace
+[WebServer] -----
+[WebServer] 
+[WebServer] [Server HMR] Subscription error, resubscribing: Error [TurbopackInternalError]: Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)
+[WebServer] 
+[WebServer] Debug info:
+[WebServer] - Execution of all_hmr_update_with_issues_operation failed
+[WebServer] - Execution of Project::all_hmr_update failed
+[WebServer] - Execution of <EcmascriptBuildNodeChunkListContent as VersionedContent>::update failed
+[WebServer] - Execution of <EcmascriptMergedChunkContent as VersionedContent>::update failed
+[WebServer] - Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)
+[WebServer]     at <unknown> (TurbopackInternalError: Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)) {
+[WebServer]   location: undefined
+[WebServer] }
+[WebServer] 
+[WebServer] -----
+[WebServer] FATAL: An unexpected Turbopack error occurred. A panic log has been written to C:\Users\weedo\AppData\Local\Temp\next-panic-9e5b2deeaccaedb758535496074d1294.log.
+[WebServer] 
+[WebServer] To help make Turbopack better, report this error by clicking here: https://bugs.nextjs.org/search?category=turbopack-error-report&title=Turbopack%20Error%3A%20Cell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29&body=Turbopack%20version%3A%20%60b0fad0d4%60%0ANext.js%20version%3A%20%600.0.0%60%0A%0AError%20message%3A%0A%60%60%60%0ACell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29%0A%0ADebug%20info%3A%0A-%20Execution%20of%20all_hmr_update_with_issues_operation%20failed%0A-%20Execution%20of%20Project%3A%3Aall_hmr_update%20failed%0A-%20Execution%20of%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20failed%0A-%20Execution%20of%20%3CEcmascriptMergedChunkContent%20as%20VersionedContent%3E%3A%3Aupdate%20failed%0A-%20Cell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29%0A%60%60%60&labels=Turbopack,Turbopack%20Panic%20Backtrace
+[WebServer] -----
+[WebServer] 
+[WebServer] [Server HMR] Subscription error, resubscribing: Error [TurbopackInternalError]: Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)
+[WebServer] 
+[WebServer] Debug info:
+[WebServer] - Execution of all_hmr_update_with_issues_operation failed
+[WebServer] - Execution of Project::all_hmr_update failed
+[WebServer] - Execution of <EcmascriptBuildNodeChunkListContent as VersionedContent>::update failed
+[WebServer] - Execution of <EcmascriptMergedChunkContent as VersionedContent>::update failed
+[WebServer] - Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)
+[WebServer]     at <unknown> (TurbopackInternalError: Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)) {
+[WebServer]   location: undefined
+[WebServer] }
+[WebServer] 
+[WebServer] -----
+[WebServer] [WebServer] FATAL: An unexpected Turbopack error occurred. A panic log has been written to C:\Users\weedo\AppData\Local\Temp\next-panic-9e5b2deeaccaedb758535496074d1294.log.
+[WebServer] 
+[WebServer] To help make Turbopack better, report this error by clicking here: https://bugs.nextjs.org/search?category=turbopack-error-report&title=Turbopack%20Error%3A%20Cell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29&body=Turbopack%20version%3A%20%60b0fad0d4%60%0ANext.js%20version%3A%20%600.0.0%60%0A%0AError%20message%3A%0A%60%60%60%0ACell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29%0A%0ADebug%20info%3A%0A-%20Execution%20of%20all_hmr_update_with_issues_operation%20failed%0A-%20Execution%20of%20Project%3A%3Aall_hmr_update%20failed%0A-%20Execution%20of%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20failed%0A-%20Execution%20of%20%3CEcmascriptMergedChunkContent%20as%20VersionedContent%3E%3A%3Aupdate%20failed%0A-%20Cell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29%0A%60%60%60&labels=Turbopack,Turbopack%20Panic%20Backtrace
+[WebServer] -----
+[WebServer] 
+[WebServer] [Server HMR] Subscription error, resubscribing: Error [TurbopackInternalError]: Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)
+[WebServer] 
+[WebServer] Debug info:
+[WebServer] - Execution of all_hmr_update_with_issues_operation failed
+[WebServer] - Execution of Project::all_hmr_update failed
+[WebServer] - Execution of <EcmascriptBuildNodeChunkListContent as VersionedContent>::update failed
+[WebServer] - Execution of <EcmascriptMergedChunkContent as VersionedContent>::update failed
+[WebServer] - Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)
+[WebServer]     at <unknown> (TurbopackInternalError: Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)) {
+[WebServer]   location: undefined
+[WebServer] }
+[WebServer] 
+[WebServer] -----
+[WebServer] FATAL[WebServer] : An unexpected Turbopack error occurred. A panic log has been written to C:\Users\weedo\AppData\Local\Temp\next-panic-9e5b2deeaccaedb758535496074d1294.log.
+[WebServer] 
+[WebServer] To help make Turbopack better, report this error by clicking here: https://bugs.nextjs.org/search?category=turbopack-error-report&title=Turbopack%20Error%3A%20Cell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29&body=Turbopack%20version%3A%20%60b0fad0d4%60%0ANext.js%20version%3A%20%600.0.0%60%0A%0AError%20message%3A%0A%60%60%60%0ACell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29%0A%0ADebug%20info%3A%0A-%20Execution%20of%20all_hmr_update_with_issues_operation%20failed%0A-%20Execution%20of%20Project%3A%3Aall_hmr_update%20failed%0A-%20Execution%20of%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20failed%0A-%20Execution%20of%20%3CEcmascriptMergedChunkContent%20as%20VersionedContent%3E%3A%3Aupdate%20failed%0A-%20Cell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29%0A%60%60%60&labels=Turbopack,Turbopack%20Panic%20Backtrace
+[WebServer] -----
+[WebServer] 
+[WebServer] [Server HMR] Subscription error, resubscribing: Error [TurbopackInternalError]: Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)
+[WebServer] 
+[WebServer] Debug info:
+[WebServer] - Execution of all_hmr_update_with_issues_operation failed
+[WebServer] - Execution of Project::all_hmr_update failed
+[WebServer] - Execution of <EcmascriptBuildNodeChunkListContent as VersionedContent>::update failed
+[WebServer] - Execution of <EcmascriptMergedChunkContent as VersionedContent>::update failed
+[WebServer] - Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)
+[WebServer]     at <unknown> (TurbopackInternalError: Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)) {
+[WebServer]   location: undefined
+[WebServer] }
+[WebServer] 
+[WebServer] -----
+[WebServer] FATAL[WebServer] : An unexpected Turbopack error occurred. A panic log has been written to C:\Users\weedo\AppData\Local\Temp\next-panic-9e5b2deeaccaedb758535496074d1294.log.
+[WebServer] 
+[WebServer] To help make Turbopack better, report this error by clicking here: https://bugs.nextjs.org/search?category=turbopack-error-report&title=Turbopack%20Error%3A%20Cell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29&body=Turbopack%20version%3A%20%60b0fad0d4%60%0ANext.js%20version%3A%20%600.0.0%60%0A%0AError%20message%3A%0A%60%60%60%0ACell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29%0A%0ADebug%20info%3A%0A-%20Execution%20of%20all_hmr_update_with_issues_operation%20failed%0A-%20Execution%20of%20Project%3A%3Aall_hmr_update%20failed%0A-%20Execution%20of%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20failed%0A-%20Execution%20of%20%3CEcmascriptMergedChunkContent%20as%20VersionedContent%3E%3A%3Aupdate%20failed%0A-%20Cell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29%0A%60%60%60&labels=Turbopack,Turbopack%20Panic%20Backtrace
+[WebServer] -----
+[WebServer] 
+[WebServer] [Server HMR] Subscription error, resubscribing: Error [TurbopackInternalError]: Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)
+[WebServer] 
+[WebServer] Debug info:
+[WebServer] - Execution of all_hmr_update_with_issues_operation failed
+[WebServer] - Execution of Project::all_hmr_update failed
+[WebServer] - Execution of <EcmascriptBuildNodeChunkListContent as VersionedContent>::update failed
+[WebServer] - Execution of <EcmascriptMergedChunkContent as VersionedContent>::update failed
+[WebServer] - Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)
+[WebServer]     at <unknown> (TurbopackInternalError: Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)) {
+[WebServer]   location: undefined
+[WebServer] }
+[WebServer] 
+[WebServer] -----
+[WebServer] FATAL[WebServer] : An unexpected Turbopack error occurred. A panic log has been written to C:\Users\weedo\AppData\Local\Temp\next-panic-9e5b2deeaccaedb758535496074d1294.log.
+[WebServer] 
+[WebServer] To help make Turbopack better, report this error by clicking here: https://bugs.nextjs.org/search?category=turbopack-error-report&title=Turbopack%20Error%3A%20Cell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29&body=Turbopack%20version%3A%20%60b0fad0d4%60%0ANext.js%20version%3A%20%600.0.0%60%0A%0AError%20message%3A%0A%60%60%60%0ACell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29%0A%0ADebug%20info%3A%0A-%20Execution%20of%20all_hmr_update_with_issues_operation%20failed%0A-%20Execution%20of%20Project%3A%3Aall_hmr_update%20failed%0A-%20Execution%20of%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20failed%0A-%20Execution%20of%20%3CEcmascriptMergedChunkContent%20as%20VersionedContent%3E%3A%3Aupdate%20failed%0A-%20Cell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29%0A%60%60%60&labels=Turbopack,Turbopack%20Panic%20Backtrace
+[WebServer] -----
+[WebServer] 
+[WebServer] [Server HMR] Subscription error, resubscribing: Error [TurbopackInternalError]: Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)
+[WebServer] 
+[WebServer] Debug info:
+[WebServer] - Execution of all_hmr_update_with_issues_operation failed
+[WebServer] - Execution of Project::all_hmr_update failed
+[WebServer] - Execution of <EcmascriptBuildNodeChunkListContent as VersionedContent>::update failed
+[WebServer] - Execution of <EcmascriptMergedChunkContent as VersionedContent>::update failed
+[WebServer] - Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)
+[WebServer]     at <unknown> (TurbopackInternalError: Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)) {
+[WebServer]   location: undefined
+[WebServer] }
+[WebServer] [browser] Uncaught Error: Internal Next.js error: Router action dispatched before initialization.
+  ok 2 tests\e2e\catalog.spec.ts:27:1 › mobile navigation exposes both catalogs without horizontal overflow (7.7s)
+[WebServer] 
+[WebServer] -----
+[WebServer] FATAL[WebServer] : An unexpected Turbopack error occurred. A panic log has been written to C:\Users\weedo\AppData\Local\Temp\next-panic-9e5b2deeaccaedb758535496074d1294.log.
+[WebServer] 
+[WebServer] To help make Turbopack better, report this error by clicking here: https://bugs.nextjs.org/search?category=turbopack-error-report&title=Turbopack%20Error%3A%20Cell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29&body=Turbopack%20version%3A%20%60b0fad0d4%60%0ANext.js%20version%3A%20%600.0.0%60%0A%0AError%20message%3A%0A%60%60%60%0ACell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29%0A%0ADebug%20info%3A%0A-%20Execution%20of%20all_hmr_update_with_issues_operation%20failed%0A-%20Execution%20of%20Project%3A%3Aall_hmr_update%20failed%0A-%20Execution%20of%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20failed%0A-%20Execution%20of%20%3CEcmascriptMergedChunkContent%20as%20VersionedContent%3E%3A%3Aupdate%20failed%0A-%20Cell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29%0A%60%60%60&labels=Turbopack,Turbopack%20Panic%20Backtrace
+[WebServer] -----
+[WebServer] 
+[WebServer] [Server HMR] Subscription error, resubscribing: Error [TurbopackInternalError]: Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)
+[WebServer] 
+[WebServer] Debug info:
+[WebServer] - Execution of all_hmr_update_with_issues_operation failed
+[WebServer] - Execution of Project::all_hmr_update failed
+[WebServer] - Execution of <EcmascriptBuildNodeChunkListContent as VersionedContent>::update failed
+[WebServer] - Execution of <EcmascriptMergedChunkContent as VersionedContent>::update failed
+[WebServer] - Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)
+[WebServer]     at <unknown> (TurbopackInternalError: Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)) {
+[WebServer]   location: undefined
+[WebServer] }
+[WebServer] (node:17468) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] 
+[WebServer] -----
+[WebServer] FATAL[WebServer] : An unexpected Turbopack error occurred. A panic log has been written to C:\Users\weedo\AppData\Local\Temp\next-panic-9e5b2deeaccaedb758535496074d1294.log.
+[WebServer] 
+[WebServer] To help make Turbopack better, report this error by clicking here: https://bugs.nextjs.org/search?category=turbopack-error-report&title=Turbopack%20Error%3A%20Cell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29&body=Turbopack%20version%3A%20%60b0fad0d4%60%0ANext.js%20version%3A%20%600.0.0%60%0A%0AError%20message%3A%0A%60%60%60%0ACell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29%0A%0ADebug%20info%3A%0A-%20Execution%20of%20all_hmr_update_with_issues_operation%20failed%0A-%20Execution%20of%20Project%3A%3Aall_hmr_update%20failed%0A-%20Execution%20of%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20failed%0A-%20Execution%20of%20%3CEcmascriptMergedChunkContent%20as%20VersionedContent%3E%3A%3Aupdate%20failed%0A-%20Cell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29%0A%60%60%60&labels=Turbopack,Turbopack%20Panic%20Backtrace
+[WebServer] -----
+[WebServer] 
+[WebServer] [Server HMR] Subscription error, resubscribing: Error [TurbopackInternalError]: Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)
+[WebServer] 
+[WebServer] Debug info:
+[WebServer] - Execution of all_hmr_update_with_issues_operation failed
+[WebServer] - Execution of Project::all_hmr_update failed
+[WebServer] - Execution of <EcmascriptBuildNodeChunkListContent as VersionedContent>::update failed
+[WebServer] - Execution of <EcmascriptMergedChunkContent as VersionedContent>::update failed
+[WebServer] - Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)
+[WebServer]     at <unknown> (TurbopackInternalError: Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)) {
+[WebServer]   location: undefined
+[WebServer] }
+[WebServer] (node:17768) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] 
+[WebServer] -----
+[WebServer] FATAL[WebServer] : An unexpected Turbopack error occurred. A panic log has been written to C:\Users\weedo\AppData\Local\Temp\next-panic-9e5b2deeaccaedb758535496074d1294.log.
+[WebServer] 
+[WebServer] To help make Turbopack better, report this error by clicking here: https://bugs.nextjs.org/search?category=turbopack-error-report&title=Turbopack%20Error%3A%20Cell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29&body=Turbopack%20version%3A%20%60b0fad0d4%60%0ANext.js%20version%3A%20%600.0.0%60%0A%0AError%20message%3A%0A%60%60%60%0ACell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29%0A%0ADebug%20info%3A%0A-%20Execution%20of%20all_hmr_update_with_issues_operation%20failed%0A-%20Execution%20of%20Project%3A%3Aall_hmr_update%20failed%0A-%20Execution%20of%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20failed%0A-%20Execution%20of%20%3CEcmascriptMergedChunkContent%20as%20VersionedContent%3E%3A%3Aupdate%20failed%0A-%20Cell%20CellId%20%7B%20type_id%3A%20ValueTypeId%20%7B%20id%3A%20550%2C%20name%3A%20ValueType%20%7B%20name%3A%20%22turbopack_ecmascript%3A%3Ahmr%3A%3Aversion%3A%3AEcmascriptMergedChunkVersion%22%20%7D%20%7D%2C%20index%3A%200%20%7D%20no%20longer%20exists%20in%20task%20TaskId%20%7B%20id%3A%2080692%20%7D%20%3CEcmascriptBuildNodeChunkListContent%20as%20VersionedContent%3E%3A%3Aupdate%20%28no%20cell%20of%20this%20type%20exists%29%0A%60%60%60&labels=Turbopack,Turbopack%20Panic%20Backtrace
+[WebServer] -----
+[WebServer] 
+[WebServer] [Server HMR] Subscription error, resubscribing: Error [TurbopackInternalError]: Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)
+[WebServer] 
+[WebServer] Debug info:
+[WebServer] - Execution of all_hmr_update_with_issues_operation failed
+[WebServer] - Execution of Project::all_hmr_update failed
+[WebServer] - Execution of <EcmascriptBuildNodeChunkListContent as VersionedContent>::update failed
+[WebServer] - Execution of <EcmascriptMergedChunkContent as VersionedContent>::update failed
+[WebServer] - Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)
+[WebServer]     at <unknown> (TurbopackInternalError: Cell CellId { type_id: ValueTypeId { id: 550, name: ValueType { name: "turbopack_ecmascript::hmr::version::EcmascriptMergedChunkVersion" } }, index: 0 } no longer exists in task TaskId { id: 80692 } <EcmascriptBuildNodeChunkListContent as VersionedContent>::update (no cell of this type exists)) {
+[WebServer]   location: undefined
+[WebServer] }
+
+
+  1) tests\e2e\catalog.spec.ts:3:1 › guests browse separate catalogs and share categories without exposing drafts 
+
+    Test timeout of 60000ms exceeded.
+
+    Error: page.goto: Test timeout of 60000ms exceeded.
+    Call log:
+      - navigating to "http://127.0.0.1:3001/fa/travel-shop", waiting until "load"
+
+
+      20 |     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+      21 |   }
+    > 22 |   await page.goto('/fa/travel-shop');
+         |              ^
+      23 |   await expect(page.getByRole('link', { name: 'نمونه چادر سفر', exact: true })).toBeVisible();
+      24 |   await expect(page.getByRole('link', { name: 'نمونه حلقه سفر', exact: true })).toHaveCount(0);
+      25 |   expect(JSON.parse(await page.locator('script[type="application/ld+json"]').textContent() ?? '{}')['@type']).toBe('ItemList');
+        at C:\sepehr\traveli\traveli-web\tests\e2e\catalog.spec.ts:22:14
+
+    Error Context: test-results\catalog-guests-browse-sepa-e791d-ies-without-exposing-drafts\error-context.md
+
+  1 failed
+    tests\e2e\catalog.spec.ts:3:1 › guests browse separate catalogs and share categories without exposing drafts 
+  1 passed (1.8m)

@@ -111,17 +111,17 @@ expect(await publishedProductMediaKey('nonexistent-product')).toBeNull();
 
 **Interfaces:** `CatalogList({storefront,query}: {storefront: Storefront; query: CatalogQuery})` consumes Task 2 public projections. `ProductCard({product}: {product: PublicProduct})` links to the snapshot's storefront/slug. SEO functions use escaped JSON strings.
 
-- [ ] Browser RED: navigation reaches both routes; guest sees the correct published sample only, not a draft; selecting category updates shareable URL; unknown/repeated/cross-store category shows controlled empty/invalid state without leakage. Mobile navigation exposes both links without horizontal overflow.
+- [x] Browser RED: navigation reaches both routes; guest sees the correct published sample only, not a draft; selecting category updates shareable URL; unknown/repeated/cross-store category shows controlled empty/invalid state without leakage. Mobile navigation exposes both links without horizontal overflow.
 
 ```ts
 await page.goto('/fa/jeweli?category=camping');
 await expect(page.getByRole('link', { name: 'نمونه چادر سفر', exact: true })).toHaveCount(0);
 await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `${appOrigin}/fa/jeweli`);
 ```
-- [ ] Implement brand-consistent intro/filter/result/grid/empty states with Server Components and accessible labels. Show “نمونه آزمایشی” for fixture products and “خرید آنلاین در این مرحله فعال نیست” as honest catalog copy; omit active purchase controls. Decimal-string prices use BigInt-safe Persian formatting, IRR displayed as ریال; absent price has no fabricated number.
-- [ ] Give each product card's detail link an accessible name equal to its published title; render price/category outside that name so browser tests and assistive navigation remain consistent.
-- [ ] Test schema containing `</script>` title is escaped and schema is ItemList with public URLs only. Filtered pages have base canonical plus noindex; unfiltered listing is indexable. Extend metadata options without changing existing route defaults. English behavior remains unchanged.
-- [ ] Run unit SEO tests and `npm run test:e2e -- tests/e2e/catalog.spec.ts` in isolated environment/port, lint/typecheck; commit `feat: publish Jeweli and travel equipment catalogs`.
+- [x] Implement brand-consistent intro/filter/result/grid/empty states with Server Components and accessible labels. Show “نمونه آزمایشی” for fixture products and “خرید آنلاین در این مرحله فعال نیست” as honest catalog copy; omit active purchase controls. Decimal-string prices use BigInt-safe Persian formatting, IRR displayed as ریال; absent price has no fabricated number.
+- [x] Give each product card's detail link an accessible name equal to its published title; render price/category outside that name so browser tests and assistive navigation remain consistent.
+- [x] Test schema containing `</script>` title is escaped and schema is ItemList with public URLs only. Filtered pages have base canonical plus noindex; unfiltered listing is indexable. Extend metadata options without changing existing route defaults. English behavior remains unchanged.
+- [x] Run unit SEO tests and `npm run test:e2e -- tests/e2e/catalog.spec.ts` in isolated environment/port, lint/typecheck; commit `feat: publish Jeweli and travel equipment catalogs`.
 
 ## Task 5: Product detail pages, snapshot metadata and sitemap
 

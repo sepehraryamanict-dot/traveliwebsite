@@ -1,0 +1,28 @@
+
+> traveli-web@0.1.0 test
+> vitest run src/modules/seo/product-data.test.ts
+
+
+ RUN  v5.0.3 C:/sepehr/traveli/traveli-web
+
+ ❯ src/modules/seo/product-data.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/modules/seo/product-data.test.ts [ src/modules/seo/product-data.test.ts ]
+Error: Cannot find module './product-data' imported from C:/sepehr/traveli/traveli-web/src/modules/seo/product-data.test.ts
+ ❯ src/modules/seo/product-data.test.ts:2:1
+      1| import { expect, test } from 'vitest';
+      2| import { catalogStructuredData, formatProductPrice } from './product-d…
+       | ^
+      3| import { pageMetadata } from './metadata';
+      4| import type { PublicProduct } from '../products/domain/types';
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  06:39:34
+   Duration  438ms (worker 97%, environment 3%)
+

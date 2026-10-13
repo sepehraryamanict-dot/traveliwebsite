@@ -23,3 +23,7 @@ Completed snapshot publication/CAS, Admin-only draft read/mutation service, cate
 ## Task 3 — public media and development fixtures
 
 Deterministic allowlisted SVG media resolves only the published snapshot and public asset; withdrawal returns 404 with no-store. Stable fictional seed products use the real Admin publication workflow and preserve existing edits and revision counts. Production seeding rejects before writes. RED assertions were observed for missing fixtures and protected-key access. All 65 unit tests and 24 database tests passed; focused media tests passed again after replacing direct NODE_ENV assignment with Vitest stubEnv. Lint and typecheck passed. Logs: evidence/2026-10-13-catalog-task3/. Live database was not migrated.
+
+## Task 4 — public catalogs
+
+Jeweli and travel equipment listings now render published snapshots with category filters, ItemList schema, base canonical/noindex facets and exact integer Persian prices. Four focused SEO tests, lint/typecheck and two isolated Edge browser tests passed. Browser runtime uses official Next --webpack after Turbopack HMR panic and a start timeout; failed logs retained. Preview Jeweli returned HTTP 200 on port 3000 with a newly created development cluster; no previous cluster was reset. Evidence: evidence/2026-10-13-catalog-task4/. Detail routes and manager remain Tasks 5–6.
