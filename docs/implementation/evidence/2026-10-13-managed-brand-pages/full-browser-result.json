@@ -1,0 +1,28 @@
+{
+  "snapshot": "C:/Users/weedo/AppData/Local/Temp/traveli-web-clean-BlQfil",
+  "startedAt": "2026-10-13T18:51:54.702Z",
+  "steps": [
+    {
+      "name": "run lint",
+      "exitCode": 0,
+      "log": "C:/Users/weedo/AppData/Local/Temp/traveli-web-clean-BlQfil/evidence-final-run-lint.log"
+    },
+    {
+      "name": "run typecheck",
+      "exitCode": 0,
+      "log": "C:/Users/weedo/AppData/Local/Temp/traveli-web-clean-BlQfil/evidence-final-run-typecheck.log"
+    },
+    {
+      "name": "test",
+      "exitCode": 0,
+      "log": "C:/Users/weedo/AppData/Local/Temp/traveli-web-clean-BlQfil/evidence-final-test.log"
+    },
+    {
+      "name": "run test:e2e",
+      "exitCode": 1,
+      "log": "C:/Users/weedo/AppData/Local/Temp/traveli-web-clean-BlQfil/evidence-final-run-test-e2e.log"
+    }
+  ],
+  "passed": false,
+  "completedAt": "2026-10-13T19:01:54.827Z"
+}

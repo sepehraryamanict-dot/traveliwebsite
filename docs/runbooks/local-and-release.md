@@ -46,7 +46,7 @@ For acceptance set TRAVELI_E2E_PORT=3001 and run npm run verify:clean. This inst
 
 Production taxonomy bootstrap: after schema migrations and before first product creation, review docs/config/catalog-categories.example.json (or supply an approved strict JSON array of id/storefront/slug/name). With deployment-operator DATABASE_URL configured, run npm run catalog:categories -- docs/config/catalog-categories.example.json. This command is available in production, applies categories transactionally, preserves category identity, supports approved name updates, audits changes and is repeatable without creating products/media. Never run db:seed in production. The web manager and all product actions remain Admin-only. The media provider must declare storefront ownership only for keys it can actually serve; the manager omits unsupported gallery and cross-store choices.
 
-The current preview was subsequently resumed against the same existing run-R1TdaW development cluster (port 55567), without initialization, migration or seeding. The app runs detached with next dev --webpack on port 3000; current output is in .local/admin-preview.log and .local/admin-preview-error.log. These are local development processes, not production hosting.
+The current preview was subsequently resumed against the same existing run-R1TdaW development cluster (port 55567), without initialization, migration or seeding. The app runs detached with next dev --webpack on port 3000; current output is in .local/preview-persistent.log and .local/preview-persistent-error.log. These are local development processes, not production hosting.
 
 ## Unified Admin entry
 

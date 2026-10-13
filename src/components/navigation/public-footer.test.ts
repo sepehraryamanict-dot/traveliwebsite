@@ -1,0 +1,12 @@
+import {expect,test,vi} from 'vitest';
+import {renderToStaticMarkup} from 'react-dom/server';
+vi.mock('./public-navigation',()=>({PublicNavigation:()=>null}));
+import LocaleLayout from '../../app/[locale]/layout';
+import PersianLayout from '../../app/fa/layout';
+test('landing and fixed Persian routes expose the same canonical brand footer links',async()=>{
+  for(const element of [await LocaleLayout({children:null,params:Promise.resolve({locale:'fa'})}),PersianLayout({children:null})]) {
+    const html=renderToStaticMarkup(element);
+    expect(html).toContain('aria-label="پیوندهای تراولی"');
+    expect(html).toContain('href="/fa/about-eli"');expect(html).toContain('href="/fa/contact"');
+  }
+});

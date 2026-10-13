@@ -1,0 +1,10 @@
+
+> traveli-web@0.1.0 lint
+> eslint .
+
+
+C:\Users\weedo\AppData\Local\Temp\traveli-web-clean-BlQfil\src\components\navigation\public-footer.test.ts
+  8:99  error  Do not pass children as props. Instead, pass them as additional arguments to React.createElement  react/no-children-prop
+
+✖ 1 problem (1 error, 0 warnings)
+

@@ -4,12 +4,15 @@ import { requireRole } from '../../../../lib/auth/guards';
 import { createContent } from './actions';
 import { pageMetadata } from '../../../../modules/seo/metadata';
 import { mediaRepository } from '../../../../modules/content/infrastructure';
+import { redirect } from 'next/navigation';
+import { AdminAccessDenied } from '../../../../components/content/admin-access-denied';
 export const metadata = pageMetadata('/fa/admin/content', 'مدیریت محتوا');
 export default async function AdminContent() {
-  await requireRole('Admin');
+  try { await requireRole('Admin'); }
+  catch(error) { if(error instanceof Error && error.message==='AUTH_REQUIRED') redirect('/fa/login'); if(error instanceof Error && error.message==='FORBIDDEN') return <AdminAccessDenied/>; throw error; }
   const content = await db.content.findMany({ orderBy: { updatedAt: 'desc' } });
   const media = await mediaRepository.list();
-  return <main className="mx-auto max-w-4xl px-6 py-12"><h1 className="text-3xl font-bold">مدیریت محتوا</h1><Link href="/fa/admin/products" className="mt-5 inline-block font-bold underline">مدیریت محصولات</Link><form action={createContent} className="my-8 grid gap-5">
+  return <main className="mx-auto max-w-4xl px-6 py-12"><h1 className="text-3xl font-bold">مدیریت محتوا</h1><div className="mt-5 flex flex-wrap gap-6"><Link href="/fa/admin/products" className="font-bold underline">مدیریت محصولات</Link><Link href="/fa/admin/pages" className="font-bold underline">مدیریت صفحات سایت</Link></div><form action={createContent} className="my-8 grid gap-5">
     <label>عنوان<input name="title" required maxLength={180} className="mt-2 w-full rounded border p-3" /></label>
     <label>شناسه URL<input name="slug" required pattern="[a-z0-9-]+" dir="ltr" className="mt-2 w-full rounded border p-3" /></label>
     <label>نوع محتوا<select name="kind" className="ms-4 rounded border p-3"><option value="news">خبر</option><option value="tours">پیشنهاد سفر</option></select></label>

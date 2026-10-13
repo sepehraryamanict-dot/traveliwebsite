@@ -33,6 +33,6 @@ Files: public page reader/component, fa/about-eli/page.tsx, contact/page.tsx, ab
 
 ### Task 3: Managed page slots and acceptance
 Files: admin/pages page/actions/form; CMS editor controlled guard/missing records; admin nav/dashboard; browser/PG/page tests.
-- [ ] RED guarded slot creation, immutable route/kind/locale, controlled form state, publish/edit/archive integration.
-- [ ] Implement and GREEN focused tests; isolated browser tests public/archive/metadata/search, admin/member and mobile keyboard paths.
-- [ ] Lint/typecheck/all units, focused PG/browser and isolated production build; one final fresh reviewer/fix pass; commit and evidence/coverage.
+- [x] RED guarded slot creation, immutable route/kind/locale, controlled form state, publish/edit/archive integration.
+- [x] Implement and GREEN focused tests; isolated browser tests public/archive/metadata/search, admin/member and mobile keyboard paths.
+- [x] Lint/typecheck/all units, focused PG/browser and isolated production build; one final fresh reviewer/fix pass; commit and evidence/coverage.
