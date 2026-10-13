@@ -1,7 +1,15 @@
 import { z } from 'zod';
 import { transition, type ContentState } from '../domain/workflow';
+import { pageSlugs } from '../domain/pages';
 export type Actor = { id: string; roles: string[] };
-export const contentInput = z.object({ title: z.string().trim().min(1).max(180), body: z.string().trim().min(1).max(50000), slug: z.string().regex(/^[a-z0-9-]+$/).max(120), kind: z.enum(['news', 'tours']), locale: z.literal('fa'), mediaId: z.string().min(1).optional() });
+const editorialFields = { title: z.string().trim().min(1).max(180), body: z.string().trim().min(1).max(50000), locale: z.literal('fa'), mediaId: z.string().min(1).optional() };
+const editorialSlug = z.string().regex(/^[a-z0-9-]+$/).max(120);
+export const contentInput = z.discriminatedUnion('kind', [
+  z.object({ ...editorialFields, slug: editorialSlug, kind: z.literal('news') }),
+  z.object({ ...editorialFields, slug: editorialSlug, kind: z.literal('tours') }),
+  z.object({ ...editorialFields, slug: z.enum(pageSlugs), kind: z.literal('page') }),
+]);
+export const contentEditInput = z.object({ title: editorialFields.title, body: editorialFields.body });
 export type ContentInput = z.infer<typeof contentInput>;
 export type ContentDocument = ContentInput & { id: string; state: string; version: number; publishedAt?: Date };
 export interface ContentRepository {
@@ -18,7 +26,7 @@ export class ContentManagementService {
   async create(actor: Actor, input: ContentInput) { requireContentAdmin(actor); return this.repository.create(actor.id, contentInput.parse(input)); }
   async edit(actor: Actor, id: string, expectedVersion: number, values: { title: string; body: string }) {
     requireContentAdmin(actor);
-    const parsed = contentInput.pick({ title: true, body: true }).parse(values);
+    const parsed = contentEditInput.parse(values);
     return this.repository.mutate(actor.id, id, expectedVersion, { ...parsed, state: 'Draft' });
   }
   async move(actor: Actor, id: string, expectedVersion: number, next: ContentState) {
