@@ -48,8 +48,8 @@ Interfaces: published reader drives cards/detail/metadata/SEO, actual typed rela
 ### Task5: Narrative Admin
 Files: app/fa/admin/narratives/{page.tsx,actions.ts,[id]/page.tsx}; components/narrative/editor-form.tsx; narrative/application/form-state.ts + tests; admin/layout.tsx/page.tsx; guard/action tests.
 Interfaces: server-validated create/edit/move actions and retained NarrativeFormState; reference choices server-owned from implemented modules; independent auth before selectors/queries/actions. Immutable kind/version binding, review stage controls, notFound/members denied; safe errors.
-- [ ] RED guest/member-before-query/action, kind/locale overrides rejected, controlled validation/duplicate/stale retention including parents/links/cover.
-- [ ] Implement list/create/editor/reference selectors/workflow; focused GREEN/typecheck, commit.
+- [x] RED guest/member-before-query/action, kind/locale overrides rejected, controlled validation/duplicate/stale retention including parents/links/cover.
+- [x] Implement list/create/editor/reference selectors/workflow; focused GREEN/typecheck, commit.
 
 ### Task6: Browser acceptance and deployment to owner preview
 Files: tests/e2e/narrative.spec.ts; implementation/narrative-ledger.md and narrative.md; evidence/2026-10-13-narrative; coverage/runbooks.

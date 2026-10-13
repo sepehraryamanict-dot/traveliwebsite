@@ -6,3 +6,4 @@ export function narrativeTransition(current:NarrativeState,next:NarrativeState,r
  if(!allowed[current]?.includes(next))throw new Error('INVALID_TRANSITION');
  return next;
 }
+export const narrativeStateLabels:Record<NarrativeState,string>={Draft:'پیش‌نویس','Internal Review':'بررسی داخلی','Media Review':'بررسی رسانه','SEO Review':'بررسی سئو',Published:'منتشرشده',Archived:'آرشیوشده'};
