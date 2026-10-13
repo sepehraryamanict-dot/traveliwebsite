@@ -44,6 +44,16 @@ test('mobile navigation exposes both catalogs without horizontal overflow', asyn
   await page.locator('main img').evaluate(node => (node as HTMLImageElement).decode());
   await page.screenshot({ path: '.local/catalog-screenshots/travel-shop-mobile.png', fullPage: true });
 });
+test('all-categories selection clears the facet and restores the published collection', async ({ page }) => {
+  for (const [base, category, title] of [['/fa/jeweli', 'rings', 'نمونه حلقه سفر'], ['/fa/travel-shop', 'camping', 'نمونه چادر سفر']]) {
+    await page.goto(`${base}?category=${category}`);
+    await page.getByLabel('دسته‌بندی محصولات').selectOption('');
+    await page.getByRole('button', { name: 'اعمال دسته‌بندی' }).click();
+    await expect(page.getByRole('link', { name: title, exact: true })).toBeVisible();
+    await expect.poll(() => new URL(page.url()).search).toBe('');
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /index, follow/);
+  }
+});
 test('published details have canonical schema, media and back links; guessed drafts are 404', async ({ page, request }) => {
   const response = await page.goto('/fa/jeweli/sample-ring');
   expect(response?.status()).toBe(200);
@@ -52,6 +62,7 @@ test('published details have canonical schema, media and back links; guessed dra
   await expect(image).toBeVisible();
   await expect.poll(() => image.evaluate(node => (node as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
   await expect(page.getByRole('link', { name: 'بازگشت به جوولی' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'مشاهده محصولات این دسته' })).toHaveAttribute('href', '/fa/jeweli?category=rings');
   await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `${appOrigin}/fa/jeweli/sample-ring`);
   expect(JSON.parse(await page.locator('script[type="application/ld+json"]').textContent() ?? '{}')['@type']).toBe('Product');
@@ -78,7 +89,7 @@ test('detail markup stays text and draft changes never replace published metadat
   const schema = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent() ?? '{}');
   expect(schema.offers).toBeUndefined(); expect(schema.aggregateRating).toBeUndefined();
   const originalMedia = await (await request.get(`/api/catalog/${product.id}/media`)).text();
-  product = await service.edit(actor, product.id, product.version, { categoryId: 'jeweli-necklaces', slug: `${slug}-edited`, title: 'عنوان پیش‌نویس محرمانه', body: 'بدنه جدید', specifications: [], currency: 'IRR', priceMinor: '1234', mediaId: 'catalog-travel-sample' });
+  product = await service.edit(actor, product.id, product.version, { categoryId: 'jeweli-necklaces', slug: `${slug}-edited`, title: 'عنوان پیش‌نویس محرمانه', body: 'بدنه جدید', specifications: [], currency: 'IRR', priceMinor: '1234', mediaId: 'catalog-jeweli-alt-sample' });
   await page.reload();
   await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
   await expect(page).toHaveTitle(`${title} | TRAVELI`);

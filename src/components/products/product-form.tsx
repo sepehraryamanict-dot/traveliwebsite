@@ -1,11 +1,12 @@
 'use client';
 import { useActionState, useState, type ReactNode } from 'react';
+import Link from 'next/link';
 import { createProduct, editProduct, moveProduct } from '../../app/fa/admin/products/actions';
 import { productStateLabels, type ProductFormState } from '../../modules/products/application/form-state';
 import { states, transition, type ContentState } from '../../modules/content/domain/workflow';
-import type { ProductDocument, Storefront } from '../../modules/products/domain/types';
+import { storefrontPaths, type ProductDocument, type Storefront } from '../../modules/products/domain/types';
 type Category = { id: string; storefront: Storefront; name: string };
-type Props = { product?: ProductDocument; categories: Category[]; media: { id: string; alt: string }[]; currency: string };
+type Props = { product?: ProductDocument; categories: Category[]; media: { id: string; alt: string; storefront: Storefront }[]; currency: string };
 function Alert({ state }: { state: ProductFormState }) {
   if (state.status !== 'error') return null;
   return <div role="alert" className="mb-6 rounded-xl border border-ink bg-accent/20 p-4 text-sm leading-7">{state.code === 'CONFLICT' ? 'نسخه جدیدتری ثبت شده است. متن شما حفظ شده؛ برای بررسی تغییرات، نسخه جدید را بازخوانی کنید.' : state.code === 'FORBIDDEN' ? 'اجازه انجام این عملیات را ندارید.' : 'اطلاعات فرم را بررسی کنید؛ تغییرات ذخیره نشده است.'}{state.fieldErrors?.form?.map(text => <p key={text}>{text}</p>)}{state.code === 'CONFLICT' && <button type="button" className="mt-3 block font-bold underline" onClick={() => window.location.reload()}>بازخوانی نسخه جدید</button>}</div>;
@@ -26,7 +27,7 @@ export function ProductForm({ product, categories, media, currency }: Props) {
     {field('title', 'عنوان', <input {...attributes('title')} required maxLength={180} defaultValue={value('title', product?.title)} />)}
     {field('body', 'توضیحات', <textarea {...attributes('body')} required maxLength={50000} rows={5} defaultValue={value('body', product?.body)} />)}
     <div className="grid gap-5 sm:grid-cols-2">{field('priceMinor', 'قیمت', <input {...attributes('priceMinor')} inputMode="numeric" maxLength={19} dir="ltr" defaultValue={value('priceMinor', product?.priceMinor)} />)}{field('brand', 'برند', <input {...attributes('brand')} maxLength={180} defaultValue={value('brand', product?.brand)} />)}</div><p className="text-sm text-muted">واحد قیمت: {currency === 'IRR' ? 'ریال' : currency}. مبلغ اختیاری است و باید عدد صحیح باشد.</p>
-    {field('mediaId', 'رسانه عمومی', <select {...attributes('mediaId')} value={mediaId} onChange={event => setMediaId(event.target.value)}><option value="">بدون رسانه</option>{media.map(item => <option key={item.id} value={item.id}>{item.alt}</option>)}</select>)}
+    {field('mediaId', 'رسانه عمومی', <select {...attributes('mediaId')} value={mediaId} onChange={event => setMediaId(event.target.value)}><option value="">بدون رسانه</option>{media.filter(item => item.storefront === storefront).map(item => <option key={item.id} value={item.id}>{item.alt}</option>)}</select>)}
     {field('warranty', 'اطلاعات ضمانت', <textarea {...attributes('warranty')} maxLength={2000} rows={3} defaultValue={value('warranty', product?.warranty)} />)}
     {field('specifications', 'مشخصات محصول', <textarea {...attributes('specifications')} maxLength={20000} rows={4} dir="ltr" defaultValue={value('specifications', JSON.stringify(product?.specifications ?? [], null, 2))} />)}<p className="text-sm leading-7 text-muted">حداکثر ۲۰ مشخصه با کلیدهای یکتا؛ قالب: <code dir="ltr">{'[{"key":"جنس","value":"نمونه"}]'}</code></p>
     <button className="button-primary justify-self-start" type="submit">{pending ? 'در حال ذخیره…' : product ? 'ذخیره تغییرات' : 'ایجاد پیش‌نویس'}</button>
@@ -39,5 +40,5 @@ function MoveButton({ product, next }: { product: ProductDocument; next: Content
 }
 export function ProductWorkflow({ product }: { product: ProductDocument }) {
   const nextStates = states.filter(next => { if (next === 'Archived' && product.publishedAt) return true; try { transition(product.state, next, ['Admin']); return true; } catch { return false; } });
-  return <section className="surface-card mt-7 p-6"><h2 className="text-xl font-bold">گردش انتشار</h2><p className="mt-3">وضعیت: <strong>{productStateLabels[product.state]}</strong> · نسخه {new Intl.NumberFormat('fa-IR').format(product.version)}</p>{product.publishedAt && <p className="mt-3 text-sm leading-7 text-muted">نسخه منتشرشده فعال است. ویرایش پیش‌نویس تا انتشار مجدد در سایت عمومی دیده نمی‌شود.</p>}<div className="mt-5 flex flex-wrap gap-3">{nextStates.map(next => <MoveButton key={next} product={product} next={next} />)}</div></section>;
+  return <section className="surface-card mt-7 p-6"><h2 className="text-xl font-bold">گردش انتشار</h2><p className="mt-3">وضعیت: <strong>{productStateLabels[product.state]}</strong> · نسخه {new Intl.NumberFormat('fa-IR').format(product.version)}</p>{product.publishedAt && <p className="mt-3 text-sm leading-7 text-muted">نسخه منتشرشده فعال است. ویرایش پیش‌نویس تا انتشار مجدد در سایت عمومی دیده نمی‌شود.</p>}{product.publishedSlug && <Link className="mt-3 inline-block font-bold underline" href={`${storefrontPaths[product.storefront]}/${product.publishedSlug}`}>مشاهده نسخه منتشرشده</Link>}<div className="mt-5 flex flex-wrap gap-3">{nextStates.map(next => <MoveButton key={next} product={product} next={next} />)}</div></section>;
 }

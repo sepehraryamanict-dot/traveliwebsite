@@ -1,0 +1,23 @@
+import { strict as assert } from 'node:assert';
+import { startTestDatabase } from '../../../tests/integration/setup';
+import { ProductManagementService } from '../../../src/modules/products/application/service';
+import { PrismaProductRepository } from '../../../src/modules/products/infrastructure/repository';
+const cluster = await startTestDatabase();
+process.env.DATABASE_URL = cluster.url;
+const { db } = await import('../../../src/lib/db');
+try {
+  const actor = { id: (await db.user.findUniqueOrThrow({ where: { email: 'admin@example.test' } })).id, roles: ['Admin'] };
+  const service = new ProductManagementService(new PrismaProductRepository(db), 'IRR');
+  const sku = crypto.randomUUID();
+  let product = await service.create(actor, { storefront: 'JEWELI', sku, slug: sku, categoryId: 'jeweli-rings', title: 'آزمون انتشار هم‌زمان', body: 'آزمون مستقل', currency: 'IRR', specifications: [] });
+  for (const next of ['Internal Review', 'Approved'] as const) product = await service.move(actor, product.id, product.version, next);
+  const outcomes = await Promise.allSettled([service.move(actor, product.id, product.version, 'Published'), service.move(actor, product.id, product.version, 'Published')]);
+  assert.equal(outcomes.filter(result => result.status === 'fulfilled').length, 1);
+  assert.equal((outcomes.find(result => result.status === 'rejected') as PromiseRejectedResult).reason.message, 'CONFLICT');
+  const row = await db.product.findUniqueOrThrow({ where: { id: product.id }, include: { publishedRevision: true } });
+  assert.equal(row.version, 4); assert.equal(row.publishedRevision?.version, 4);
+  const revisions = await db.productRevision.count({ where: { productId: product.id } });
+  const audit = await db.auditEvent.count({ where: { resourceId: product.id } });
+  assert.equal(revisions, 4); assert.equal(audit, 4);
+  console.info(JSON.stringify({ passed: true, oneWinner: true, losingCode: 'CONFLICT', version: row.version, publishedRevisionVersion: row.publishedRevision?.version, revisions, audit }));
+} finally { await db.$disconnect(); await cluster.stop(); }

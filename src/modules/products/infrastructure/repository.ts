@@ -2,6 +2,7 @@ import { Prisma, type PrismaClient } from '@prisma/client';
 import type { ProductRepository, ProductChange } from '../application/repository';
 import type { ProductInput, ProductEditInput, ProductDocument, ProductDefinition, Storefront } from '../domain/types';
 import type { ContentState } from '../../content/domain/workflow';
+import { catalogMediaProvider } from '../media';
 type Row = Prisma.ProductGetPayload<{ include: { category: true } }>;
 function definition(row: Row): ProductDefinition {
   return { sku: row.sku, storefront: row.storefront, categoryId: row.categoryId, categorySlug: row.category.slug, categoryName: row.category.name,
@@ -14,7 +15,7 @@ function fields(input: ProductEditInput) { return { categoryId: input.categoryId
   priceMinor: input.priceMinor === undefined ? null : BigInt(input.priceMinor), currency: input.currency, mediaId: input.mediaId ?? null, brand: input.brand ?? null, warranty: input.warranty ?? null }; }
 async function validateReferences(tx: Prisma.TransactionClient, storefront: Storefront, input: Pick<ProductEditInput, 'categoryId' | 'mediaId'>) {
   if (!await tx.productCategory.findUnique({ where: { id_storefront: { id: input.categoryId, storefront } } })) throw new Error('INVALID_CATEGORY');
-  if (input.mediaId && !await tx.mediaAsset.findFirst({ where: { id: input.mediaId, visibility: 'public' } })) throw new Error('INVALID_MEDIA');
+  if (input.mediaId) { const media = await tx.mediaAsset.findFirst({ where: { id: input.mediaId, visibility: 'public' } }); if (!media || catalogMediaProvider.storefrontFor(media.storageKey) !== storefront) throw new Error('INVALID_MEDIA'); }
 }
 function mapped(error: unknown): never {
   if (error instanceof Prisma.PrismaClientKnownRequestError) {

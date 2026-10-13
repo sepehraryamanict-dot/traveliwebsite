@@ -167,21 +167,21 @@ await expect(productService.get({ id: memberId, roles: ['Member'] }, draftId)).r
 
 **Interfaces:** Existing `npm run verify:clean` remains the acceptance gate and already includes test:restore. Existing Native demo remains running; use a separate snapshot/database for all acceptance checks.
 
-- [ ] Extend restore drill with public product snapshot/revision/media checks; never rewrite old six-migration evidence. Confirm seven migrations and all-table fingerprints survive cold restore, including immutable ProductRevision.
+- [x] Extend restore drill with public product snapshot/revision/media checks; never rewrite old six-migration evidence. Confirm seven migrations and all-table fingerprints survive cold restore, including immutable ProductRevision.
 
 ```ts
 expect(before._prisma_migrations.rows).toBe(7);
 expect(before.ProductRevision.rows).toBeGreaterThan(0);
 expect(await fingerprint(db)).toEqual(before);
 ```
-- [ ] Perform one fresh whole-change review using executing-plans' required Native review, confined to this slice; resolve reportable findings with focused RED→GREEN tests. No review-based success claims without execution evidence.
-- [ ] Run `TRAVELI_E2E_PORT=3001 npm run verify:clean` using PowerShell environment syntax on Windows. Require lockfile install, Prisma generation, lint, typecheck, all unit/DB/restore/browser tests and production build to exit 0. Retain source hash, counts, timings, logs and mobile/catalog screenshots. A failed/interrupted run remains evidence and cannot mark acceptance complete.
-- [ ] Update scope coverage: catalog/management complete only after gate; simple product sales, Journey/Experience, search, unified dashboard and real providers remain open. Report exact external product imagery/copy/pricing and launch prerequisites; do not declare whole Release 1 complete.
-- [ ] Provide a current-data-safe preview after acceptance: never seed/reset the existing demo silently. A separate Native preview may use another allocated port/isolated database; document it and link both catalogs for the owner. Production seeds stay disabled.
-- [ ] Commit `test: verify complete managed product catalog slice` after all gates pass.
+- [x] Perform one fresh whole-change review using executing-plans' required Native review, confined to this slice; resolve reportable findings with focused RED→GREEN tests. No review-based success claims without execution evidence.
+- [x] Run `TRAVELI_E2E_PORT=3001 npm run verify:clean` using PowerShell environment syntax on Windows. Require lockfile install, Prisma generation, lint, typecheck, all unit/DB/restore/browser tests and production build to exit 0. Retain source hash, counts, timings, logs and mobile/catalog screenshots. A failed/interrupted run remains evidence and cannot mark acceptance complete.
+- [x] Update scope coverage: catalog/management complete only after gate; simple product sales, Journey/Experience, search, unified dashboard and real providers remain open. Report exact external product imagery/copy/pricing and launch prerequisites; do not declare whole Release 1 complete.
+- [x] Provide a current-data-safe preview after acceptance: never seed/reset the existing demo silently. A separate Native preview may use another allocated port/isolated database; document it and link both catalogs for the owner. Production seeds stay disabled.
+- [x] Commit `test: verify complete managed product catalog slice` after all gates pass.
 
 ## Self-review and handoff
 
 Spec coverage checked: storefronts/details, shared product identity/category/money, immutable publication, draft privacy, public media, management and error states, responsive brand, SEO/sitemap, seed safety and complete acceptance each have a task. Review Focus cases are assigned above. No new dependency, vendor signup, actual purchase policy or general Admin dashboard is needed to implement this plan.
 
-The owner approved this plan on 2026-10-12 with **Native** execution. Task 1 is verified; remaining task boxes are unchecked. Continue according to the per-task ledger and committed evidence without requesting the same approval again.
+The owner approved this plan on 2026-10-12 with **Native** execution. All seven tasks are verified; see the committed catalog acceptance and review reports.

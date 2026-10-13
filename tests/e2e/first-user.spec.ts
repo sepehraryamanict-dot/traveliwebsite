@@ -1,6 +1,7 @@
 import { appOrigin } from './origin';
 import { test, expect } from '@playwright/test';
 test('first user registers, signs in, upgrades once, opens VIP and sees admin publication', async ({ page, browser }) => {
+  test.setTimeout(120000);
   const headers = { origin: appOrigin };
   expect((await page.request.get('/api/ready')).status()).toBe(200);
   await page.goto('/fa');

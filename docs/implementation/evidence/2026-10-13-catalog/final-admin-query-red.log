@@ -1,0 +1,41 @@
+
+> traveli-web@0.1.0 test
+> vitest run src/modules/products/domain/query.test.ts
+
+
+ RUN  v5.0.3 C:/sepehr/traveli/traveli-web
+
+ ❯ src/modules/products/domain/query.test.ts (2 tests | 1 failed) 16ms
+   × manager filters permit scoped store/category values and reject repeated or invalid input 9ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/modules/products/domain/query.test.ts > manager filters permit scoped store/category values and reject repeated or invalid input
+AssertionError: expected { invalid: true } to deeply equal { storefront: 'JEWELI', …(2) }
+
+- Expected
++ Received
+
+  {
+-   "categoryId": "jeweli-rings",
+-   "invalid": false,
+-   "storefront": "JEWELI",
++   "invalid": true,
+  }
+
+ ❯ src/modules/products/domain/query.test.ts:11:88
+      9| });
+     10| test('manager filters permit scoped store/category values and reject r…
+     11|   expect(parseAdminProductQuery({ storefront: 'JEWELI', categoryId: 'j…
+       |                                                                                        ^
+     12|   expect(parseAdminProductQuery({ storefront: '', categoryId: '' })).t…
+     13|   expect(parseAdminProductQuery({ storefront: ['JEWELI', 'TRAVEL_SHOP'…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  09:08:26
+   Duration  557ms (import 68%, transform 23%, tests 6%, worker 3%)
+

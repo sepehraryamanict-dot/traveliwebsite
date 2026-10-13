@@ -14,6 +14,7 @@ export async function seedProducts(database: PrismaClient, actorId: string) {
     { id: 'travel-backpacking', storefront: 'TRAVEL_SHOP' as const, slug: 'backpacking', name: 'کوله‌گردی' },
   ]) await database.productCategory.upsert({ where: { id: category.id }, create: category, update: {} });
   for (const kind of ['jeweli', 'travel']) await database.mediaAsset.upsert({ where: { storageKey: `catalog/${kind}-sample` }, create: { id: `catalog-${kind}-sample`, storageKey: `catalog/${kind}-sample`, mimeType: 'image/svg+xml', alt: 'طرح نمونه آزمایشی؛ تصویر محصول واقعی نیست', visibility: 'public' }, update: {} });
+  await database.mediaAsset.upsert({ where: { storageKey: 'catalog/jeweli-alt-sample' }, create: { id: 'catalog-jeweli-alt-sample', storageKey: 'catalog/jeweli-alt-sample', mimeType: 'image/svg+xml', alt: 'طرح آزمایشی جایگزین جوولی', visibility: 'public' }, update: {} });
   for (const input of [
     { storefront: 'JEWELI', categoryId: 'jeweli-rings', slug: 'sample-ring', sku: 'JEWELI-SAMPLE-RING', title: 'نمونه حلقه سفر', priceMinor: '2000000', mediaId: 'catalog-jeweli-sample' },
     { storefront: 'TRAVEL_SHOP', categoryId: 'travel-camping', slug: 'sample-tent', sku: 'TRAVEL-SAMPLE-TENT', title: 'نمونه چادر سفر', priceMinor: '3000000', mediaId: 'catalog-travel-sample' },

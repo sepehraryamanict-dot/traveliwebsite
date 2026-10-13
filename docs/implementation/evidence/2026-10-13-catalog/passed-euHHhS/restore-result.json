@@ -1,0 +1,142 @@
+{
+  "passed": true,
+  "method": "offline-physical-cluster-copy",
+  "recoverableAt": "2026-10-13T06:12:16.180Z",
+  "backupMs": 1671.637499999997,
+  "restoreMs": 2517.7148000000016,
+  "postgresVersion": [
+    {
+      "version": "PostgreSQL 18.4 on x86_64-windows, compiled by msvc-19.44.35226, 64-bit"
+    }
+  ],
+  "tables": {
+    "AuditEvent": {
+      "rows": 34,
+      "sha256": "64cae1c02d4f1fe1a7db8d6d974b95bd6d963446d9f470bf36fa9f9733090f16"
+    },
+    "ConsentRecord": {
+      "rows": 1,
+      "sha256": "cf59771fa5a176340d661e13bccfbf3eab5d3a9c7a73b1fd32f221773cf5704b"
+    },
+    "Content": {
+      "rows": 2,
+      "sha256": "50fed3ee86a56be1989f5cc0a7cf07b03be86419c4a7e0d75e5e053906c5c572"
+    },
+    "ContentRevision": {
+      "rows": 8,
+      "sha256": "fd734aea6364e32ae9c8d7610da7621c69e7274ddad68cd7dc965da74a5a1fda"
+    },
+    "DataRequest": {
+      "rows": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "Entitlement": {
+      "rows": 3,
+      "sha256": "187c31879d3030bd3e7764996806de6a8b665f6122b4ca235074302955f49229"
+    },
+    "Gallery": {
+      "rows": 3,
+      "sha256": "c03622d58554c8586faf4dc4da1a71d5277388c7f6eb50ccf7aaab0655a22f71"
+    },
+    "GalleryItem": {
+      "rows": 3,
+      "sha256": "aa5f6c7517260e08ae2b04fa80fa627112b36f3ca271a8b5048cf29b9df1e1f8"
+    },
+    "MediaAsset": {
+      "rows": 6,
+      "sha256": "4dac298adf1dab01d4184e92c903720d5fa844d82c8d129f8369b87e585c83d0"
+    },
+    "Order": {
+      "rows": 1,
+      "sha256": "3742916efcad8dec04c9d559983080d985ed19a65f2046f4204b9a66711893a2"
+    },
+    "PaymentAttempt": {
+      "rows": 1,
+      "sha256": "82d68355e3db2d265d47c91728796edff062e66bfa93dfecde97b359b4af5c85"
+    },
+    "Plan": {
+      "rows": 3,
+      "sha256": "1bbc2dfd4944e4d3d9e0e1be362869d713753b5a59b5d91be6346e382d29b261"
+    },
+    "PlanVersion": {
+      "rows": 3,
+      "sha256": "035a988cc001dba375a696062565d2abedeb90995608159b2f738a2be53084ab"
+    },
+    "PlanVersionEntitlement": {
+      "rows": 6,
+      "sha256": "09e31e2ee723d7b4b74ecba883f5bd19c2baaf1f91427409d52d79f19bbf2c14"
+    },
+    "PreviewToken": {
+      "rows": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "Product": {
+      "rows": 3,
+      "sha256": "5ae9f65f02f9ad45868fc2fcb4397afabf1a2b710bb6b3d6dbf50dd22a926fdf"
+    },
+    "ProductCategory": {
+      "rows": 4,
+      "sha256": "ed3a172154c8ff646c0868b56ddef169ac6d75c1016e4352733a884846bd9721"
+    },
+    "ProductRevision": {
+      "rows": 9,
+      "sha256": "4bbacdc5fbbbdfdfecac4b2b49096165d9f0a312e3a77b839c8f10633e862e9a"
+    },
+    "ProviderEvent": {
+      "rows": 1,
+      "sha256": "00b6bd30fcbf072d2ded53a9205a681dd44036c2e6fa3188d2ff7dbadaec6de4"
+    },
+    "RetentionPolicy": {
+      "rows": 1,
+      "sha256": "48138ff95fc96c1cb9c3b2904f7fb57a74aa4dfe567e627fc682fa0dd2ca44b8"
+    },
+    "RoleAssignment": {
+      "rows": 3,
+      "sha256": "ea71dd538002fc3dbe0e979637338a7b2c7dbe6882c693bc187fc3f60c7bdb52"
+    },
+    "Subscription": {
+      "rows": 3,
+      "sha256": "979376e2a493474ab4cac67582b6afc2ff58b6410f142af3298119a0166ee400"
+    },
+    "UserEntitlement": {
+      "rows": 5,
+      "sha256": "6c1d62fceca5b391c47b3a8aecad60abf46e086e70d8e7f38a15daf13b26a543"
+    },
+    "_prisma_migrations": {
+      "rows": 7,
+      "sha256": "2bd9cc2e427b3e9b90726dcdae2e6fce127f8e3287368c4b126ea7b7e66cd20b"
+    },
+    "accounts": {
+      "rows": 2,
+      "sha256": "a8d4dbcbb5f9548cfdc83fa249cd8d97a0fa7b34c2a7eceb3ae946a42dd8e8d1"
+    },
+    "sessions": {
+      "rows": 2,
+      "sha256": "2959416540c237754dc62029ba980331beca743824cc33387ff0d33fa9d8411e"
+    },
+    "users": {
+      "rows": 2,
+      "sha256": "ca19a90db249bfe8525076fd6c863fe05d7304db6c56b7e95aed4c785f4b1030"
+    },
+    "verifications": {
+      "rows": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  },
+  "checks": [
+    "all-table fingerprints",
+    "seven migrations",
+    "paid order and financial amount",
+    "VIP authorized/guest denied",
+    "Persian content and product snapshots",
+    "catalog media",
+    "audit, consent and product revisions append-only",
+    "financial foreign key"
+  ],
+  "limits": [
+    "disposable local fixtures only",
+    "not pg_dump/pg_restore",
+    "not managed encrypted backups or WAL/PITR",
+    "not production RPO/RTO or deployment smoke"
+  ]
+}

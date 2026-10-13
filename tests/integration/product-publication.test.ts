@@ -9,8 +9,8 @@ let actor: { id: string; roles: string[] };
 const categoryId = `publication-rings-${crypto.randomUUID()}`;
 const otherCategoryId = `publication-necklaces-${crypto.randomUUID()}`;
 const travelCategoryId = `publication-camping-${crypto.randomUUID()}`;
-const firstMediaId = `public-media-${crypto.randomUUID()}`;
-const secondMediaId = `public-media-${crypto.randomUUID()}`;
+const firstMediaId = 'catalog-jeweli-sample';
+const secondMediaId = 'catalog-jeweli-alt-sample';
 beforeAll(async () => {
   actor = { id: (await db.user.findUniqueOrThrow({ where: { email: 'admin@example.test' } })).id, roles: ['Admin'] };
   await db.productCategory.createMany({ data: [
@@ -18,7 +18,6 @@ beforeAll(async () => {
     { id: otherCategoryId, storefront: 'JEWELI', slug: otherCategoryId, name: 'گردنبند' },
     { id: travelCategoryId, storefront: 'TRAVEL_SHOP', slug: travelCategoryId, name: 'کمپینگ' },
   ] });
-  await db.mediaAsset.createMany({ data: [firstMediaId, secondMediaId].map(id => ({ id, storageKey: `catalog/${id}`, mimeType: 'image/svg+xml', alt: 'نمونه عمومی', visibility: 'public' })) });
 });
 afterAll(() => db.$disconnect());
 function input(): ProductInput { const id = crypto.randomUUID(); return { sku: id, storefront: 'JEWELI', categoryId, slug: id, title: 'عنوان منتشرشده', body: 'متن', specifications: [{ key: 'جنس', value: 'نمونه' }], priceMinor: '2000000', currency: 'IRR', mediaId: firstMediaId }; }
@@ -35,7 +34,7 @@ test('draft title, slug, category, price and media edits cannot change the appro
   expect(await publishedProduct('JEWELI', values.slug)).toMatchObject({ title: 'عنوان منتشرشده', categoryId, priceMinor: '2000000', mediaId: firstMediaId });
   expect(await publishedProduct('JEWELI', draftSlug)).toBeNull();
   expect(await publishedProduct('TRAVEL_SHOP', values.slug)).toBeNull();
-  expect(await publishedProductMediaKey(item.id)).toBe(`catalog/${firstMediaId}`);
+  expect(await publishedProductMediaKey(item.id)).toBe('catalog/jeweli-sample');
   expect((await publishedProducts('JEWELI', { category: categoryId, invalid: false })).some(product => product.id === item.id)).toBe(true);
   expect((await publishedProducts('JEWELI', { category: otherCategoryId, invalid: false })).some(product => product.id === item.id)).toBe(false);
   expect(await publishedProducts('JEWELI', { invalid: true })).toEqual([]);
@@ -62,6 +61,19 @@ test('cross-store categories and private gallery media fail without creating rec
   await expect(service.create(actor, { ...values, categoryId: travelCategoryId })).rejects.toThrow('INVALID_CATEGORY');
   await expect(service.create(actor, { ...values, mediaId: privateMedia.id })).rejects.toThrow('INVALID_MEDIA');
   expect(await db.product.count({ where: { sku: values.sku } })).toBe(0);
+});
+test('unsupported public gallery, unknown catalog media and other-store media reject atomically', async () => {
+  const gallery = await db.mediaAsset.findUniqueOrThrow({ where: { storageKey: 'protected/public' } });
+  const unknown = await db.mediaAsset.create({ data: { storageKey: `catalog/unsupported-${crypto.randomUUID()}`, visibility: 'public', mimeType: 'image/svg+xml', alt: 'ناشناخته' } });
+  for (const mediaId of [gallery.id, unknown.id, 'catalog-travel-sample']) {
+    const values = { ...input(), mediaId };
+    await expect(service.create(actor, values)).rejects.toThrow('INVALID_MEDIA');
+    expect(await db.product.count({ where: { sku: values.sku } })).toBe(0);
+  }
+  const values = input(); const item = await service.create(actor, values);
+  await expect(service.edit(actor, item.id, item.version, { ...editable(values), mediaId: 'catalog-travel-sample' })).rejects.toThrow('INVALID_MEDIA');
+  expect(await db.productRevision.count({ where: { productId: item.id } })).toBe(1);
+  expect(await db.auditEvent.count({ where: { resourceId: item.id } })).toBe(1);
 });
 test('archive from an edited draft withdraws the live snapshot and media immediately', async () => {
   const values = input(); const item = await publish(values);

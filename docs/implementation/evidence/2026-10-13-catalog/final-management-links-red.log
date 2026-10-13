@@ -1,0 +1,157 @@
+
+> traveli-web@0.1.0 test:e2e
+> tsx scripts/run-e2e.ts tests/e2e/admin-products.spec.ts tests/e2e/catalog.spec.ts --grep managers filter|published details|admin creates both
+
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "traveli_test", schema "public" at "127.0.0.1:63674"
+
+7 migrations found in prisma/migrations
+
+Applying migration `202610050001_identity`
+Applying migration `202610050002_audit_append_only`
+Applying migration `202610050003_content`
+Applying migration `202610050004_membership`
+Applying migration `202610050005_payments`
+Applying migration `202610050006_privacy`
+Applying migration `202610120001_product_catalog`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 202610050001_identity/
+    └─ migration.sql
+  └─ 202610050002_audit_append_only/
+    └─ migration.sql
+  └─ 202610050003_content/
+    └─ migration.sql
+  └─ 202610050004_membership/
+    └─ migration.sql
+  └─ 202610050005_payments/
+    └─ migration.sql
+  └─ 202610050006_privacy/
+    └─ migration.sql
+  └─ 202610120001_product_catalog/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+[WebServer] (node:1028) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:9204) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 3 tests using 1 worker
+
+(node:14500) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:11836) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:6432) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:8292) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:8052) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 tests\e2e\admin-products.spec.ts:26:1 › admin creates both storefronts, validates input and publishes and withdraws through the form (42.1s)
+(node:8576) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:3232) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:16844) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  x  2 tests\e2e\admin-products.spec.ts:64:1 › managers filter the product list by storefront and category (18.5s)
+(node:5472) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:25948) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:29256) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:28180) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  x  3 tests\e2e\catalog.spec.ts:57:1 › published details have canonical schema, media and back links; guessed drafts are 404 (33.8s)
+
+
+  1) tests\e2e\admin-products.spec.ts:26:1 › admin creates both storefronts, validates input and publishes and withdraws through the form 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator: getByRole('link', { name: 'مشاهده نسخه منتشرشده' })
+    Expected: "/fa/jeweli/manager-jeweli-1791869665982"
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveAttribute" getByRole('link', { name: 'مشاهده نسخه منتشرشده' }) with timeout 15000ms
+      - waiting for getByRole('link', { name: 'مشاهده نسخه منتشرشده' })
+
+
+      49 |     await expect(page.getByText('منتشرشده', { exact: true })).toBeVisible();
+      50 |     const base = storefront === 'JEWELI' ? '/fa/jeweli' : '/fa/travel-shop';
+    > 51 |     await expect(page.getByRole('link', { name: 'مشاهده نسخه منتشرشده' })).toHaveAttribute('href', `${base}/${slug}`);
+         |                                                                            ^
+      52 |     expect((await page.request.get(`${base}/${slug}`)).status()).toBe(200);
+      53 |     await page.getByLabel('عنوان', { exact: true }).fill('ویرایش پیش‌نویس مدیر');
+      54 |     await page.getByLabel('شناسه URL').fill(`${slug}-draft`);
+        at C:\Users\weedo\AppData\Local\Temp\traveli-catalog-focus-8VjQtG\tests\e2e\admin-products.spec.ts:51:76
+
+    Error Context: test-results\admin-products-admin-creat-6f5eb--withdraws-through-the-form\error-context.md
+
+    Error Context: test-results\admin-products-admin-creat-6f5eb--withdraws-through-the-form\error-context.md
+
+  2) tests\e2e\admin-products.spec.ts:64:1 › managers filter the product list by storefront and category 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByLabel('فیلتر مجموعه')
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByLabel('فیلتر مجموعه') with timeout 15000ms
+      - waiting for getByLabel('فیلتر مجموعه')
+
+
+      64 | test('managers filter the product list by storefront and category', async ({ page }) => {
+      65 |   await admin(page); await page.goto('/fa/admin/products');
+    > 66 |   await expect(page.getByLabel('فیلتر مجموعه')).toBeVisible();
+         |                                                 ^
+      67 |   await page.getByLabel('فیلتر مجموعه').selectOption('JEWELI');
+      68 |   await page.getByLabel('فیلتر دسته‌بندی').selectOption('jeweli-necklaces');
+      69 |   await page.getByRole('button', { name: 'اعمال فیلتر محصولات' }).click();
+        at C:\Users\weedo\AppData\Local\Temp\traveli-catalog-focus-8VjQtG\tests\e2e\admin-products.spec.ts:66:49
+
+    Error Context: test-results\admin-products-managers-fi-2dedb--by-storefront-and-category\error-context.md
+
+    Error Context: test-results\admin-products-managers-fi-2dedb--by-storefront-and-category\error-context.md
+
+  3) tests\e2e\catalog.spec.ts:57:1 › published details have canonical schema, media and back links; guessed drafts are 404 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator: getByRole('link', { name: 'مشاهده محصولات این دسته' })
+    Expected: "/fa/jeweli?category=rings"
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveAttribute" getByRole('link', { name: 'مشاهده محصولات این دسته' }) with timeout 15000ms
+      - waiting for getByRole('link', { name: 'مشاهده محصولات این دسته' })
+
+
+      63 |   await expect.poll(() => image.evaluate(node => (node as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+      64 |   await expect(page.getByRole('link', { name: 'بازگشت به جوولی' })).toBeVisible();
+    > 65 |   await expect(page.getByRole('link', { name: 'مشاهده محصولات این دسته' })).toHaveAttribute('href', '/fa/jeweli?category=rings');
+         |                                                                             ^
+      66 |   await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
+      67 |   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `${appOrigin}/fa/jeweli/sample-ring`);
+      68 |   expect(JSON.parse(await page.locator('script[type="application/ld+json"]').textContent() ?? '{}')['@type']).toBe('Product');
+        at C:\Users\weedo\AppData\Local\Temp\traveli-catalog-focus-8VjQtG\tests\e2e\catalog.spec.ts:65:77
+
+    Error Context: test-results\catalog-published-details--a4eba-inks-guessed-drafts-are-404\error-context.md
+
+    Error Context: test-results\catalog-published-details--a4eba-inks-guessed-drafts-are-404\error-context.md
+
+  3 failed
+    tests\e2e\admin-products.spec.ts:26:1 › admin creates both storefronts, validates input and publishes and withdraws through the form 
+    tests\e2e\admin-products.spec.ts:64:1 › managers filter the product list by storefront and category 
+    tests\e2e\catalog.spec.ts:57:1 › published details have canonical schema, media and back links; guessed drafts are 404 

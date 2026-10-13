@@ -6,7 +6,7 @@ import { PrismaProductRepository } from '../../src/modules/products/infrastructu
 test.afterAll(() => db.$disconnect());
 async function admin(page: Page) { expect((await page.request.post('/api/auth/sign-in/email', { headers: { origin: appOrigin }, data: { email: 'admin@example.test', password: 'Local-test-admin-password-123' } })).ok()).toBe(true); }
 async function createFields(page: Page, storefront: 'JEWELI' | 'TRAVEL_SHOP', slug: string) {
-  await page.getByLabel('مجموعه').selectOption(storefront);
+  await page.getByLabel('مجموعه', { exact: true }).selectOption(storefront);
   await page.getByLabel('دسته‌بندی', { exact: true }).selectOption(storefront === 'JEWELI' ? 'jeweli-rings' : 'travel-camping');
   await page.getByLabel('شناسه کالا (SKU)').fill(slug);
   await page.getByLabel('شناسه URL').fill(slug);
@@ -48,15 +48,30 @@ test('admin creates both storefronts, validates input and publishes and withdraw
     for (const label of ['ارسال برای بررسی', 'تأیید محصول', 'انتشار محصول']) await page.getByRole('button', { name: label, exact: true }).click();
     await expect(page.getByText('منتشرشده', { exact: true })).toBeVisible();
     const base = storefront === 'JEWELI' ? '/fa/jeweli' : '/fa/travel-shop';
+    await expect(page.getByRole('link', { name: 'مشاهده نسخه منتشرشده' })).toHaveAttribute('href', `${base}/${slug}`);
     expect((await page.request.get(`${base}/${slug}`)).status()).toBe(200);
     await page.getByLabel('عنوان', { exact: true }).fill('ویرایش پیش‌نویس مدیر');
+    await page.getByLabel('شناسه URL').fill(`${slug}-draft`);
     await page.getByRole('button', { name: 'ذخیره تغییرات' }).click();
     await expect(page.getByText('پیش‌نویس', { exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'مشاهده نسخه منتشرشده' })).toHaveAttribute('href', `${base}/${slug}`);
     expect(await (await page.request.get(`${base}/${slug}`)).text()).toContain(`محصول ${slug}`);
     await page.getByRole('button', { name: 'برداشتن از انتشار', exact: true }).click();
     await expect(page.getByText('بایگانی‌شده', { exact: true })).toBeVisible();
     expect((await page.request.get(`${base}/${slug}`)).status()).toBe(404);
   }
+});
+test('managers filter the product list by storefront and category', async ({ page }) => {
+  await admin(page); await page.goto('/fa/admin/products');
+  await expect(page.getByLabel('فیلتر مجموعه')).toBeVisible();
+  await page.getByLabel('فیلتر مجموعه').selectOption('JEWELI');
+  await page.getByLabel('فیلتر دسته‌بندی').selectOption('jeweli-necklaces');
+  await page.getByRole('button', { name: 'اعمال فیلتر محصولات' }).click();
+  await expect(page.getByRole('link', { name: 'نمونه گردنبند پیش‌نویس', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'نمونه حلقه سفر', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'نمونه چادر سفر', exact: true })).toHaveCount(0);
+  await page.goto('/fa/admin/products?storefront=TRAVEL_SHOP&categoryId=jeweli-necklaces');
+  await expect(page.getByRole('link', { name: 'نمونه گردنبند پیش‌نویس', exact: true })).toHaveCount(0);
 });
 test('stale edits preserve typed values and member replay of an Admin action writes nothing', async ({ page, browser }) => {
   await admin(page); await page.goto('/fa/admin/products');

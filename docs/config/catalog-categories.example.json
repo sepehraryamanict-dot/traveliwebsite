@@ -1,0 +1,6 @@
+[
+  { "id": "jeweli-rings", "storefront": "JEWELI", "slug": "rings", "name": "حلقه‌ها" },
+  { "id": "jeweli-necklaces", "storefront": "JEWELI", "slug": "necklaces", "name": "گردنبندها" },
+  { "id": "travel-camping", "storefront": "TRAVEL_SHOP", "slug": "camping", "name": "کمپینگ" },
+  { "id": "travel-backpacking", "storefront": "TRAVEL_SHOP", "slug": "backpacking", "name": "کوله‌گردی" }
+]

@@ -13,17 +13,17 @@ Authority: Build Brief v1.0 governs the implementation baseline and prioritizes 
 | Editorial CMS | `/fa/admin/content` and editor, five-state publication, preview, audit and revisions | General page types and unified administration entry point |
 | Privacy | Consent, export/deletion, retention controls | Approved wording, legal retention/holds and production scheduling |
 | Operations | CI definition, clean verification, probes, logs, local cold restore proof | External hosting/monitoring, managed backup/PITR/load/CWV; dependency risk remediation |
-| Jeweli and Travel Shop | Shared persisted model, immutable publication, public lists/details/media and guarded product manager implemented; focused tests passed, whole-slice clean gate pending | Real assets/copy/prices, simple product sales and external launch gates |
+| Jeweli and Travel Shop | Verified shared persisted model, immutable publication, public lists/details/media, guarded product manager and production taxonomy bootstrap; clean gate passed on 2026-10-13 | Real assets/copy/prices, simple product sales and external launch gates |
 | Journey and Experience | Documented; no implemented engines | A separately scoped narrative slice and its relationships |
 | Basic search | Not implemented | Search over approved public content/products; no advanced AI dependency |
 | About/contact and other Blueprint pages | Not implemented as managed pages | Prioritize content pages required for the agreed launch; verify copy and content management |
 | Dashboard ecosystem | CMS editor and account privacy/subscription screens exist | Unified Admin dashboard; user dashboard beyond existing account screens; supplier platform is later scope |
 
-The owner chose **catalog first**, ahead of the unified Admin dashboard, on 2026-10-12 and approved its written design and Native plan. Catalog Tasks 1–6 are implemented and verified with focused tests; Task 7 clean acceptance and review remain in progress. This work does not require real payment/email credentials.
+The owner chose **catalog first**, ahead of the unified Admin dashboard, on 2026-10-12 and approved its written design and Native plan. All seven catalog tasks passed acceptance on 2026-10-13 after one independent review and a regression-tested fix pass. This work did not require real payment/email credentials.
 
 Recommended delivery sequence:
 
-1. Finish the approved catalog slice's whole-change review and clean acceptance; public catalog/details and product administration are already implemented.
+1. Catalog/details/product administration are verified. The next management improvement is the unified Admin entry point; the remaining delivery slices below remain open.
 2. Implement simple physical-product sales as a separate slice: persisted pricing/order lines, inventory rules, cart/checkout and delivery policy. Use local adapters until a feature needs external delivery; do not repurpose subscription-only orders as product orders without a reviewed design.
 3. Build the scoped Journey/Experience narrative and basic public search, and complete the agreed editorial pages.
 4. Unify Admin/account navigation and dashboard around the implemented modules; keep product editing operational from step 1.

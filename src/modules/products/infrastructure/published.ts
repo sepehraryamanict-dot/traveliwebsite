@@ -1,6 +1,7 @@
 import { db } from '../../../lib/db';
 import type { Storefront, CatalogQuery, PublicProduct, ProductDefinition } from '../domain/types';
 import type { Prisma } from '@prisma/client';
+import { catalogMediaProvider } from '../media';
 type PublishedRow = Prisma.ProductGetPayload<{ include: { publishedRevision: true } }>;
 function project(row: PublishedRow): PublicProduct | null {
   if (!row.publishedRevision || !row.publishedAt || !row.publishedSlug) return null;
@@ -21,5 +22,5 @@ export async function publishedProductMediaKey(id: string): Promise<string | nul
   const snapshot = row ? project(row) : null;
   if (!snapshot?.mediaId) return null;
   const media = await db.mediaAsset.findFirst({ where: { id: snapshot.mediaId, visibility: 'public' } });
-  return media?.storageKey ?? null;
+  return media && catalogMediaProvider.storefrontFor(media.storageKey) === snapshot.storefront ? media.storageKey : null;
 }
