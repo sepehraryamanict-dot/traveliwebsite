@@ -9,7 +9,7 @@
 
 ## Global Constraints
 - Anonymous-public results only; no membership enrichment; gallery.public/fa narrow projection, no protectedBody.
-- q 2–100 Unicode characters, page 1–10000, page size 12; duplicate fields invalid, no provider on empty/invalid input.
+- q 2–100 normalized Unicode characters, raw safety cap400; page 1–10000, page size 12; duplicate/explicit empty control fields invalid, no provider on empty/invalid input.
 - Types all/news/tours/jeweli/travel-shop/gallery; sort relevance/newest; canonical /fa/search, always noindex.
 - Existing publication snapshots win over draft changes; approved palette and Native commits/tests; preserve live database.
 
@@ -35,6 +35,6 @@ Interfaces: implements PublicSearchProvider with existing publishedContent/produ
 ### Task 3: Search page and navigation
 Files: src/app/fa/search/page.tsx, page.test.ts; public-navigation.tsx; gallery/page.tsx stable IDs; route-policy.ts; tests/e2e/public-search.spec.ts.
 Interfaces: consumes Task1 query/service and Task2 provider; GET q/type/sort/page; noindex metadata; generic error state.
-- [ ] Write failing page/SEO tests, implement page, nav and anchor, run focused GREEN.
-- [ ] Browser tests in isolated snapshot: guest search, filters/sort/pagination, no protected/draft strings, mobile navigation/overflow and errors/empty input.
-- [ ] Lint/typecheck/unit + focused PG/browser + isolated production build; one independent final review, regressions if needed, commit and preserve evidence.
+- [x] Write failing page/SEO tests, implement page, nav and anchor, run focused GREEN.
+- [x] Browser tests in isolated snapshot: guest search, filters/sort/pagination, no protected/draft strings, mobile navigation/overflow and errors/empty input.
+- [x] Lint/typecheck/unit + focused PG/browser + isolated production build; one independent final review, regressions if needed, commit and preserve evidence.

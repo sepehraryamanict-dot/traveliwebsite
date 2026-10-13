@@ -4,19 +4,21 @@ export type SearchDocument = { id: string; kind: SearchKind; title: string; text
 export interface PublicSearchProvider { documents(): Promise<SearchDocument[]> }
 export type SearchQuery = { q: string; type: typeof searchKinds[number]; sort: 'relevance' | 'newest'; page: number; status: 'empty' | 'valid' | 'invalid' };
 export type SearchResult = { items: (SearchDocument & { excerpt: string })[]; total: number; pageCount: number };
+export const searchRawQueryLimit = 400;
 export function normalizeSearch(value: string): string {
   return value.normalize('NFKC').replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/[\u064b-\u065f\u0670\u0640]/g, '').replace(/[\u200c-\u200f\u202a-\u202e]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
 }
 export function parseSearchQuery(params: Record<string, string | string[] | undefined>): SearchQuery {
   const query: SearchQuery = { q: typeof params.q === 'string' ? params.q.trim() : '', type: 'all', sort: 'relevance', page: 1, status: 'empty' };
   if (['q', 'type', 'sort', 'page'].some(key => params[key] !== undefined && typeof params[key] !== 'string')) return { ...query, status: 'invalid' };
-  if (params.type && !searchKinds.includes(params.type as SearchQuery['type'])) return { ...query, status: 'invalid' };
-  if (params.sort && params.sort !== 'relevance' && params.sort !== 'newest') return { ...query, status: 'invalid' };
-  if (params.page && (!/^[1-9]\d{0,4}$/.test(params.page as string) || Number(params.page) > 10000)) return { ...query, status: 'invalid' };
+  if (params.type !== undefined && !searchKinds.includes(params.type as SearchQuery['type'])) return { ...query, status: 'invalid' };
+  if (params.sort !== undefined && params.sort !== 'relevance' && params.sort !== 'newest') return { ...query, status: 'invalid' };
+  if (params.page !== undefined && (!/^[1-9]\d{0,4}$/.test(params.page as string) || Number(params.page) > 10000)) return { ...query, status: 'invalid' };
   query.type = (params.type || 'all') as SearchQuery['type']; query.sort = (params.sort || 'relevance') as SearchQuery['sort']; query.page = Number(params.page || 1);
   if (!query.q) return query;
-  const length = [...query.q].length;
-  query.status = length >= 2 && length <= 100 && normalizeSearch(query.q).length > 0 ? 'valid' : 'invalid';
+  if ([...query.q].length > searchRawQueryLimit) return { ...query, status: 'invalid' };
+  const length = [...normalizeSearch(query.q)].length;
+  query.status = length >= 2 && length <= 100 ? 'valid' : 'invalid';
   return query;
 }
 export async function searchPublic(provider: PublicSearchProvider, query: SearchQuery): Promise<SearchResult> {

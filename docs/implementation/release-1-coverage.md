@@ -15,7 +15,7 @@ Authority: Build Brief v1.0 governs the implementation baseline and prioritizes 
 | Operations | CI definition, clean verification, probes, logs, local cold restore proof | External hosting/monitoring, managed backup/PITR/load/CWV; dependency risk remediation |
 | Jeweli and Travel Shop | Verified shared persisted model, immutable publication, public lists/details/media, guarded product manager and production taxonomy bootstrap; clean gate passed on 2026-10-13 | Real assets/copy/prices, simple product sales and external launch gates |
 | Journey and Experience | Documented; no implemented engines | A separately scoped narrative slice and its relationships |
-| Basic search | Not implemented | Search over approved public content/products; no advanced AI dependency |
+| Basic search | Verified /fa/search over live news/travel offers, both catalogs and anonymous-public gallery; filters, sort, pagination, Persian normalization, noindex and private/draft exclusion | Narrative entities after their engines ship; larger-corpus search provider/performance |
 | About/contact and other Blueprint pages | Not implemented as managed pages | Prioritize content pages required for the agreed launch; verify copy and content management |
 | Dashboard ecosystem | Unified Admin dashboard with guarded real publication statistics and shared CMS/product navigation; account privacy/subscription screens exist | User dashboard beyond existing account screens; supplier platform is later scope |
 
@@ -24,8 +24,8 @@ The owner chose **catalog first**, ahead of the unified Admin dashboard, on 2026
 Recommended delivery sequence:
 
 1. Catalog/details/product administration and the unified Admin entry point are implemented and browser-verified; the remaining delivery slices below remain open.
-2. Implement simple physical-product sales as a separate slice: persisted pricing/order lines, inventory rules, cart/checkout and delivery policy. Use local adapters until a feature needs external delivery; do not repurpose subscription-only orders as product orders without a reviewed design.
-3. Build the scoped Journey/Experience narrative and basic public search, and complete the agreed editorial pages.
+2. Complete managed brand/contact pages (About Eli and Contact per Blueprint) with the existing CMS. Owner requested continued page construction by priority; brand identity is a small Core Product gap that can be delivered without inventing biography/contact facts.
+3. Build the scoped Journey/Experience narrative relationships, then simple physical-product sales as a separate slice: pricing/order lines, inventory, cart/checkout and delivery policy. Use local adapters without waiting for vendors; subscription-only orders are not physical-product orders. Basic public search is already verified and will extend to the new engines.
 4. Extend account navigation/dashboard around the implemented modules; keep the unified Admin content/product dashboard and product editing operational.
 5. Connect approved providers and real assets/content, validate legal/commercial configuration and complete external deployment, monitoring, backup and performance gates.
 

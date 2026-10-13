@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useRef, useState } from 'react';
-const links = [['گالری', '/fa/gallery'], ['جوولی', '/fa/jeweli'], ['تجهیزات سفر', '/fa/travel-shop'], ['اخبار سفر', '/fa/news'], ['پیشنهاد سفر', '/fa/tours'], ['عضویت', '/fa/plans'], ['حریم خصوصی حساب', '/fa/account/privacy'], ['ورود', '/fa/login']] as const;
+const links = [['گالری', '/fa/gallery'], ['جوولی', '/fa/jeweli'], ['تجهیزات سفر', '/fa/travel-shop'], ['اخبار سفر', '/fa/news'], ['پیشنهاد سفر', '/fa/tours'], ['جست‌وجو', '/fa/search'], ['عضویت', '/fa/plans'], ['حریم خصوصی حساب', '/fa/account/privacy'], ['ورود', '/fa/login']] as const;
 export function PublicNavigation() {
   const pathname = usePathname();
   const [menuPath, setMenuPath] = useState<string | null>(null);

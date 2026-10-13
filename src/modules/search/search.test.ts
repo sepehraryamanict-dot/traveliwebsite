@@ -46,3 +46,20 @@ test('page links safely retain query type sort and reject unsafe page numbers', 
 test('provider failures propagate to page error handling, never fake an empty result', async () => {
   await expect(searchPublic({ documents: async () => { throw new Error('DB_DOWN'); } }, parseSearchQuery({ q: 'سفر' }))).rejects.toThrow('DB_DOWN');
 });
+test('effective Persian query length is measured after diacritics and letter normalization', async () => {
+  const provider = { documents: vi.fn().mockResolvedValue([]) };
+  await searchPublic(provider, parseSearchQuery({ q: 'سَ' }));
+  expect(provider.documents).not.toHaveBeenCalled();
+  expect(parseSearchQuery({ q: 'سَ'.repeat(51) }).status).toBe('valid');
+  expect(parseSearchQuery({ q: 'سَ'.repeat(100) }).status).toBe('valid');
+  expect(parseSearchQuery({ q: 'سَ'.repeat(101) }).status).toBe('invalid');
+});
+test('explicit empty control values are invalid and never start a public scan', async () => {
+  const provider = { documents: vi.fn().mockResolvedValue([]) };
+  for (const key of ['page', 'type', 'sort']) {
+    const query = parseSearchQuery({ q: 'سفر', [key]: '' });
+    expect(query.status).toBe('invalid');
+    await searchPublic(provider, query);
+  }
+  expect(provider.documents).not.toHaveBeenCalled();
+});
