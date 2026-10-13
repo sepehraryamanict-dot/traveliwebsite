@@ -32,6 +32,8 @@ test('cold physical backup restores paid access, Persian snapshots and immutable
   const { handleWebhook } = await import('../../src/modules/payments/service');
   const { hasEntitlement } = await import('../../src/modules/membership/infrastructure');
   const { recordConsent } = await import('../../src/modules/privacy/service');
+  const { publishedProducts, publishedProductMediaKey } = await import('../../src/modules/products/infrastructure/published');
+  const { LocalCatalogMediaProvider } = await import('../../src/modules/products/media');
   mkdirSync('.local/restore-drills', { recursive: true });
   const runDirectory = mkdtempSync(resolve('.local/restore-drills/run-'));
   const backupDirectory = resolve(runDirectory, 'backup');
@@ -51,10 +53,22 @@ test('cold physical backup restores paid access, Persian snapshots and immutable
     const published = await db.content.findMany({ where: { publishedAt: { not: null } } });
     expect(published.length).toBeGreaterThan(0);
     expect(published.some(content => /[\u0600-\u06ff]/.test(content.publishedTitle ?? ''))).toBe(true);
+    const products = [...await publishedProducts('JEWELI'), ...await publishedProducts('TRAVEL_SHOP')];
+    expect(products).toHaveLength(2);
+    expect(products.every(product => product.seedOnly && /[\u0600-\u06ff]/.test(product.title))).toBe(true);
+    const providerMedia = new LocalCatalogMediaProvider();
+    const productMedia = await Promise.all(products.map(async product => {
+      const key = await publishedProductMediaKey(product.id);
+      expect(key).not.toBeNull();
+      return { id: product.id, key, media: await providerMedia.read(key!) };
+    }));
+    const productRevisions = await db.productRevision.findMany({ orderBy: { id: 'asc' } });
     const before = await fingerprint(db);
     expect(before._prisma_migrations.rows).toBe(7);
     expect(before.Order.rows).toBe(1);
     expect(before.ProviderEvent.rows).toBe(1);
+    expect(before.ProductRevision.rows).toBeGreaterThan(0);
+    expect(before.ProductCategory.rows).toBe(4);
     await db.$disconnect();
     await cluster.stop();
     sourceRunning = false;
@@ -74,17 +88,24 @@ test('cold physical backup restores paid access, Persian snapshots and immutable
     expect(await hasEntitlement(user.id, 'gallery.vip')).toBe(true);
     expect(await hasEntitlement(null, 'gallery.vip')).toBe(false);
     expect(await db.content.findMany({ where: { publishedAt: { not: null } } })).toEqual(published);
+    expect([...await publishedProducts('JEWELI'), ...await publishedProducts('TRAVEL_SHOP')]).toEqual(products);
+    expect(await db.productRevision.findMany({ orderBy: { id: 'asc' } })).toEqual(productRevisions);
+    for (const asset of productMedia) {
+      expect(await publishedProductMediaKey(asset.id)).toBe(asset.key);
+      expect(await providerMedia.read(asset.key!)).toEqual(asset.media);
+    }
     expect(await db.order.findUniqueOrThrow({ where: { id: order.id } })).toMatchObject({ status: 'PAID', amountMinor: 2000000n, currency: 'IRR' });
     expect(await db.subscription.count({ where: { orderId: order.id, status: 'ACTIVE' } })).toBe(1);
     expect(await db.userEntitlement.count({ where: { subscription: { orderId: order.id } } })).toBe(3);
     await expect(db.auditEvent.updateMany({ where: { actorId: user.id }, data: { action: 'tampered' } })).rejects.toThrow('append-only');
     await expect(db.consentRecord.delete({ where: { id: consent.id } })).rejects.toThrow('append-only');
+    await expect(db.productRevision.updateMany({ data: { state: 'Archived' } })).rejects.toThrow('append-only');
     await expect(db.order.update({ where: { id: order.id }, data: { userId: 'missing-user' } })).rejects.toThrow('Foreign key constraint');
     // Also prove rejected writes left every table unchanged.
     expect(await fingerprint(db)).toEqual(before);
     const evidence = { passed: true, method: 'offline-physical-cluster-copy', recoverableAt, backupMs, restoreMs,
       postgresVersion: await db.$queryRaw`SELECT version()`, tables: before,
-      checks: ['all-table fingerprints', 'seven migrations', 'paid order and financial amount', 'VIP authorized/guest denied', 'Persian published snapshots', 'audit and consent append-only', 'financial foreign key'],
+      checks: ['all-table fingerprints', 'seven migrations', 'paid order and financial amount', 'VIP authorized/guest denied', 'Persian content and product snapshots', 'catalog media', 'audit, consent and product revisions append-only', 'financial foreign key'],
       limits: ['disposable local fixtures only', 'not pg_dump/pg_restore', 'not managed encrypted backups or WAL/PITR', 'not production RPO/RTO or deployment smoke'],
     };
     writeFileSync(resolve(runDirectory, 'result.json'), `${JSON.stringify(evidence, null, 2)}\n`);

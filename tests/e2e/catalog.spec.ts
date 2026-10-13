@@ -3,6 +3,8 @@ import { appOrigin } from './origin';
 import { db } from '../../src/lib/db';
 import { ProductManagementService } from '../../src/modules/products/application/service';
 import { PrismaProductRepository } from '../../src/modules/products/infrastructure/repository';
+import { mkdirSync } from 'node:fs';
+mkdirSync('.local/catalog-screenshots', { recursive: true });
 test.afterAll(() => db.$disconnect());
 test('guests browse separate catalogs and share categories without exposing drafts', async ({ page }) => {
   await page.goto('/fa');
@@ -12,6 +14,8 @@ test('guests browse separate catalogs and share categories without exposing draf
   await expect(page.getByText('نمونه آزمایشی', { exact: true })).toBeVisible();
   await expect(page.getByText('خرید آنلاین در این مرحله فعال نیست', { exact: true })).toBeVisible();
   await expect(page.getByText('نمونه گردنبند پیش‌نویس')).toHaveCount(0);
+  await page.locator('main img').evaluate(node => (node as HTMLImageElement).decode());
+  await page.screenshot({ path: '.local/catalog-screenshots/jeweli-desktop.png', fullPage: true });
   await page.getByLabel('دسته‌بندی محصولات').selectOption('necklaces');
   await page.getByRole('button', { name: 'اعمال دسته‌بندی' }).click();
   await expect(page).toHaveURL(/category=necklaces/);
@@ -27,6 +31,8 @@ test('guests browse separate catalogs and share categories without exposing draf
   await expect(page.getByRole('link', { name: 'نمونه چادر سفر', exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: 'نمونه حلقه سفر', exact: true })).toHaveCount(0);
   expect(JSON.parse(await page.locator('script[type="application/ld+json"]').textContent() ?? '{}')['@type']).toBe('ItemList');
+  await page.locator('main img').evaluate(node => (node as HTMLImageElement).decode());
+  await page.screenshot({ path: '.local/catalog-screenshots/travel-shop-desktop.png', fullPage: true });
 });
 test('mobile navigation exposes both catalogs without horizontal overflow', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -35,6 +41,8 @@ test('mobile navigation exposes both catalogs without horizontal overflow', asyn
   await page.getByRole('link', { name: 'تجهیزات سفر', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'تجهیزات سفر' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.locator('main img').evaluate(node => (node as HTMLImageElement).decode());
+  await page.screenshot({ path: '.local/catalog-screenshots/travel-shop-mobile.png', fullPage: true });
 });
 test('published details have canonical schema, media and back links; guessed drafts are 404', async ({ page, request }) => {
   const response = await page.goto('/fa/jeweli/sample-ring');
