@@ -29,8 +29,8 @@ Interfaces: SearchDocument, PublicSearchProvider, parseSearchQuery, searchPublic
 ### Task 2: Safe local document adapter
 Files: src/modules/search/local-provider.ts, tests/integration/public-search.test.ts.
 Interfaces: implements PublicSearchProvider with existing publishedContent/products; narrow gallery query.
-- [ ] Write real-Postgres tests for sample products, draft/archived exclusion, snapshot retained on draft edit and no protected gallery projection.
-- [ ] Run RED; implement adapter; focused native integration GREEN, typecheck and commit.
+- [x] Write real-Postgres tests for sample products, draft/archived exclusion, snapshot retained on draft edit and no protected gallery projection.
+- [x] Run RED; implement adapter; focused native integration GREEN, typecheck and commit.
 
 ### Task 3: Search page and navigation
 Files: src/app/fa/search/page.tsx, page.test.ts; public-navigation.tsx; gallery/page.tsx stable IDs; route-policy.ts; tests/e2e/public-search.spec.ts.
