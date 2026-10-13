@@ -9,7 +9,7 @@ export default async function AdminContent() {
   await requireRole('Admin');
   const content = await db.content.findMany({ orderBy: { updatedAt: 'desc' } });
   const media = await mediaRepository.list();
-  return <main className="mx-auto max-w-4xl px-6 py-12"><h1 className="text-3xl font-bold">مدیریت محتوا</h1><form action={createContent} className="my-8 grid gap-5">
+  return <main className="mx-auto max-w-4xl px-6 py-12"><h1 className="text-3xl font-bold">مدیریت محتوا</h1><Link href="/fa/admin/products" className="mt-5 inline-block font-bold underline">مدیریت محصولات</Link><form action={createContent} className="my-8 grid gap-5">
     <label>عنوان<input name="title" required maxLength={180} className="mt-2 w-full rounded border p-3" /></label>
     <label>شناسه URL<input name="slug" required pattern="[a-z0-9-]+" dir="ltr" className="mt-2 w-full rounded border p-3" /></label>
     <label>نوع محتوا<select name="kind" className="ms-4 rounded border p-3"><option value="news">خبر</option><option value="tours">پیشنهاد سفر</option></select></label>

@@ -59,3 +59,5 @@ Catalog Task 1 2026-10-12: complete — approved Native plan, shared Product/Cat
 Catalog Task 2 2026-10-12: complete — snapshot-only public reads, CAS mutation with atomic revision/audit, Admin draft boundaries, category/media checks and publication path observer. Five DB cases plus category query assertions RED→GREEN; additional collision rollback coverage passed. All 64 unit/22 DB tests and lint/typecheck passed. No public catalog UI yet. Evidence: evidence/2026-10-12-catalog-task2.
 
 Catalog Task 3: safe publication-checked SVG media and idempotent development samples implemented; 65 unit/24 integration tests, lint and typecheck passed. Product listing and manager pages remain subsequent tasks.
+
+Catalog Tasks 4–6 complete: Persian catalog listings/details, published snapshot SEO/sitemap, and guarded Admin product management. Native preview restarted using a new disposable cluster after the old preview process was absent; old cluster files untouched. Latest focused gates: 75 units, six publication DB tests, three Admin browser tests plus four catalog browser tests, lint/typecheck. Whole-slice acceptance remains Task 7.

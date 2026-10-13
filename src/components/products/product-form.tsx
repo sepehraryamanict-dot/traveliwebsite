@@ -1,0 +1,43 @@
+'use client';
+import { useActionState, useState, type ReactNode } from 'react';
+import { createProduct, editProduct, moveProduct } from '../../app/fa/admin/products/actions';
+import { productStateLabels, type ProductFormState } from '../../modules/products/application/form-state';
+import { states, transition, type ContentState } from '../../modules/content/domain/workflow';
+import type { ProductDocument, Storefront } from '../../modules/products/domain/types';
+type Category = { id: string; storefront: Storefront; name: string };
+type Props = { product?: ProductDocument; categories: Category[]; media: { id: string; alt: string }[]; currency: string };
+function Alert({ state }: { state: ProductFormState }) {
+  if (state.status !== 'error') return null;
+  return <div role="alert" className="mb-6 rounded-xl border border-ink bg-accent/20 p-4 text-sm leading-7">{state.code === 'CONFLICT' ? 'نسخه جدیدتری ثبت شده است. متن شما حفظ شده؛ برای بررسی تغییرات، نسخه جدید را بازخوانی کنید.' : state.code === 'FORBIDDEN' ? 'اجازه انجام این عملیات را ندارید.' : 'اطلاعات فرم را بررسی کنید؛ تغییرات ذخیره نشده است.'}{state.fieldErrors?.form?.map(text => <p key={text}>{text}</p>)}{state.code === 'CONFLICT' && <button type="button" className="mt-3 block font-bold underline" onClick={() => window.location.reload()}>بازخوانی نسخه جدید</button>}</div>;
+}
+export function ProductForm({ product, categories, media, currency }: Props) {
+  const action = product ? editProduct.bind(null, product.id, product.version) : createProduct;
+  const [state, submit, pending] = useActionState(action, { status: 'idle' } as ProductFormState);
+  const [storefront, setStorefront] = useState<Storefront>(product?.storefront ?? 'JEWELI');
+  const [categoryId, setCategoryId] = useState(product?.categoryId ?? '');
+  const [mediaId, setMediaId] = useState(product?.mediaId ?? '');
+  const value = (key: string, fallback: string = '') => state.values?.[key] ?? fallback;
+  const field = (name: string, label: string, input: ReactNode) => <div><label htmlFor={`product-${name}`} className="mb-2 block text-sm font-bold">{label}</label>{input}{state.fieldErrors?.[name]?.map(text => <p key={text} id={`error-${name}`} className="mt-2 text-sm font-bold">{text}</p>)}</div>;
+  const attributes = (name: string) => ({ id: `product-${name}`, name, 'aria-invalid': !!state.fieldErrors?.[name], 'aria-describedby': state.fieldErrors?.[name] ? `error-${name}` : undefined, className: 'field-input' });
+  // React's action reset also clears select controls after handled validation errors.
+  return <form action={submit} onReset={event => event.preventDefault()} className="surface-card mt-7 p-6 sm:p-8"><Alert state={state} /><fieldset disabled={pending} className="grid min-w-0 gap-5">
+    {product ? <dl className="grid gap-4 rounded-xl bg-surface p-4 sm:grid-cols-2"><div><dt className="text-sm text-muted">مجموعه</dt><dd className="mt-1 font-bold">{storefront === 'JEWELI' ? 'جوولی' : 'تجهیزات سفر'}</dd></div><div><dt className="text-sm text-muted">شناسه کالا (SKU)</dt><dd dir="ltr" className="mt-1 break-all text-right font-bold">{product.sku}</dd></div></dl> : <div className="grid gap-5 sm:grid-cols-2">{field('storefront', 'مجموعه', <select {...attributes('storefront')} value={storefront} onChange={event => { setStorefront(event.target.value as Storefront); setCategoryId(''); }}><option value="JEWELI">جوولی</option><option value="TRAVEL_SHOP">تجهیزات سفر</option></select>)}{field('sku', 'شناسه کالا (SKU)', <input {...attributes('sku')} required maxLength={80} dir="ltr" defaultValue={value('sku')} />)}</div>}
+    <div className="grid gap-5 sm:grid-cols-2">{field('categoryId', 'دسته‌بندی', <select {...attributes('categoryId')} required value={categoryId} onChange={event => setCategoryId(event.target.value)}><option value="">انتخاب دسته‌بندی</option>{categories.filter(category => category.storefront === storefront).map(category => <option key={category.id} value={category.id}>{category.name}</option>)}</select>)}{field('slug', 'شناسه URL', <input {...attributes('slug')} required maxLength={120} pattern="[a-z0-9]+(-[a-z0-9]+)*" dir="ltr" defaultValue={value('slug', product?.slug)} />)}</div>
+    {field('title', 'عنوان', <input {...attributes('title')} required maxLength={180} defaultValue={value('title', product?.title)} />)}
+    {field('body', 'توضیحات', <textarea {...attributes('body')} required maxLength={50000} rows={5} defaultValue={value('body', product?.body)} />)}
+    <div className="grid gap-5 sm:grid-cols-2">{field('priceMinor', 'قیمت', <input {...attributes('priceMinor')} inputMode="numeric" maxLength={19} dir="ltr" defaultValue={value('priceMinor', product?.priceMinor)} />)}{field('brand', 'برند', <input {...attributes('brand')} maxLength={180} defaultValue={value('brand', product?.brand)} />)}</div><p className="text-sm text-muted">واحد قیمت: {currency === 'IRR' ? 'ریال' : currency}. مبلغ اختیاری است و باید عدد صحیح باشد.</p>
+    {field('mediaId', 'رسانه عمومی', <select {...attributes('mediaId')} value={mediaId} onChange={event => setMediaId(event.target.value)}><option value="">بدون رسانه</option>{media.map(item => <option key={item.id} value={item.id}>{item.alt}</option>)}</select>)}
+    {field('warranty', 'اطلاعات ضمانت', <textarea {...attributes('warranty')} maxLength={2000} rows={3} defaultValue={value('warranty', product?.warranty)} />)}
+    {field('specifications', 'مشخصات محصول', <textarea {...attributes('specifications')} maxLength={20000} rows={4} dir="ltr" defaultValue={value('specifications', JSON.stringify(product?.specifications ?? [], null, 2))} />)}<p className="text-sm leading-7 text-muted">حداکثر ۲۰ مشخصه با کلیدهای یکتا؛ قالب: <code dir="ltr">{'[{"key":"جنس","value":"نمونه"}]'}</code></p>
+    <button className="button-primary justify-self-start" type="submit">{pending ? 'در حال ذخیره…' : product ? 'ذخیره تغییرات' : 'ایجاد پیش‌نویس'}</button>
+  </fieldset></form>;
+}
+const moveLabels: Record<ContentState, string> = { Draft: 'بازگرداندن به پیش‌نویس', 'Internal Review': 'ارسال برای بررسی', Approved: 'تأیید محصول', Published: 'انتشار محصول', Archived: 'برداشتن از انتشار' };
+function MoveButton({ product, next }: { product: ProductDocument; next: ContentState }) {
+  const [state, action, pending] = useActionState(moveProduct.bind(null, product.id, product.version, next), { status: 'idle' } as ProductFormState);
+  return <form action={action}><Alert state={state} /><button disabled={pending} className="button-primary" type="submit">{pending ? 'در حال تغییر وضعیت…' : moveLabels[next]}</button></form>;
+}
+export function ProductWorkflow({ product }: { product: ProductDocument }) {
+  const nextStates = states.filter(next => { if (next === 'Archived' && product.publishedAt) return true; try { transition(product.state, next, ['Admin']); return true; } catch { return false; } });
+  return <section className="surface-card mt-7 p-6"><h2 className="text-xl font-bold">گردش انتشار</h2><p className="mt-3">وضعیت: <strong>{productStateLabels[product.state]}</strong> · نسخه {new Intl.NumberFormat('fa-IR').format(product.version)}</p>{product.publishedAt && <p className="mt-3 text-sm leading-7 text-muted">نسخه منتشرشده فعال است. ویرایش پیش‌نویس تا انتشار مجدد در سایت عمومی دیده نمی‌شود.</p>}<div className="mt-5 flex flex-wrap gap-3">{nextStates.map(next => <MoveButton key={next} product={product} next={next} />)}</div></section>;
+}

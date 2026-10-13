@@ -148,7 +148,7 @@ expect(json.aggregateRating).toBeUndefined();
 
 **Interfaces:** `ProductFormState = {status:'idle'|'error'; code?:'VALIDATION'|'CONFLICT'|'FORBIDDEN'; fieldErrors?:Record<string,string[]>; values?:Record<string,string>}`. Actions `createProduct(previousState,data)`, `editProduct(id,expectedVersion,previousState,data)`, `moveProduct(id,expectedVersion,next,previousState,data)` return state or redirect on successful create. Each obtains actor with `requireRole('Admin')`; no supplied actor/role/state bypass.
 
-- [ ] Browser RED: guest manager page goes to `/fa/login`; logged-in ordinary member sees controlled forbidden content and no draft fields. Admin sees draft list and can create both product kinds, edit and review/approve/publish/withdraw. Direct action requests/service calls by member are denied without side effects.
+- [x] Browser RED: guest manager page goes to `/fa/login`; logged-in ordinary member sees controlled forbidden content and no draft fields. Admin sees draft list and can create both product kinds, edit and review/approve/publish/withdraw. Direct action requests/service calls by member are denied without side effects.
 
 ```ts
 await page.goto('/fa/admin/products');
@@ -156,10 +156,10 @@ await expect(page).toHaveURL(`${appOrigin}/fa/login`);
 // Separate logged-in member context; this must not return draft data:
 await expect(productService.get({ id: memberId, roles: ['Member'] }, draftId)).rejects.toThrow('FORBIDDEN');
 ```
-- [ ] Implement per-page/action guards. Render a controlled forbidden result for authenticated non-admin without querying drafts; do not enable Next's experimental forbidden API just for this feature. The existing Content manager's behavior beyond the reciprocal link is unchanged.
-- [ ] Form fields: storefront/category, SKU/slug on create; title/body, optional price, public-media selection, optional brand/warranty and validated specification entries. Currency comes from server configuration. Read-only immutable identifiers on edit. Use useActionState/pending fieldset and alert; field-level errors preserve input; CONFLICT preserves typed values and offers reload, without blind overwrite or automatic retry.
-- [ ] Test malformed specification JSON/money and stale versions through the form; no unhandled error page. Revalidate old/new published paths/listings/media/sitemap after moves; redirects occur outside error-catching blocks. Persian status labels map to the existing five domain state values. Add content↔product manager links without exposing Admin navigation as authorization.
-- [ ] Run focused form unit, publication DB and Admin browser tests, lint/typecheck; commit `feat: manage catalog products with guarded publication`.
+- [x] Implement per-page/action guards. Render a controlled forbidden result for authenticated non-admin without querying drafts; do not enable Next's experimental forbidden API just for this feature. The existing Content manager's behavior beyond the reciprocal link is unchanged.
+- [x] Form fields: storefront/category, SKU/slug on create; title/body, optional price, public-media selection, optional brand/warranty and validated specification entries. Currency comes from server configuration. Read-only immutable identifiers on edit. Use useActionState/pending fieldset and alert; field-level errors preserve input; CONFLICT preserves typed values and offers reload, without blind overwrite or automatic retry.
+- [x] Test malformed specification JSON/money and stale versions through the form; no unhandled error page. Revalidate old/new published paths/listings/media/sitemap after moves; redirects occur outside error-catching blocks. Persian status labels map to the existing five domain state values. Add content↔product manager links without exposing Admin navigation as authorization.
+- [x] Run focused form unit, publication DB and Admin browser tests, lint/typecheck; commit `feat: manage catalog products with guarded publication`.
 
 ## Task 7: Complete slice acceptance, evidence and operational handoff
 
