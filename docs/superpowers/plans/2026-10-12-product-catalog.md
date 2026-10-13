@@ -95,15 +95,15 @@ expect(await publishedProduct('JEWELI', 'new-ring')).toBeNull();
 
 **Interfaces:** Implements catalog media provider and `publishedProductMediaKey(id)`. `seedProducts` uses existing Admin and the Task 2 service to publish samples, never bypasses publication/audit. Media keys are a separate allowlist, e.g. `catalog/jeweli-sample` and `catalog/travel-sample`.
 
-- [ ] Add tests: unpublished/missing/withdrawn product has no media key; forged private media and `protected/vip` cannot be read through catalog provider; draft media edit leaves published media unchanged. Unknown catalog keys return NOT_FOUND. Run focused units/DB tests for RED.
+- [x] Add tests: unpublished/missing/withdrawn product has no media key; forged private media and `protected/vip` cannot be read through catalog provider; draft media edit leaves published media unchanged. Unknown catalog keys return NOT_FOUND. Run focused units/DB tests for RED.
 
 ```ts
 await expect(new LocalCatalogMediaProvider().read('protected/vip')).rejects.toThrow('NOT_FOUND');
 expect(await publishedProductMediaKey('nonexistent-product')).toBeNull();
 ```
-- [ ] Implement simple deterministic SVG placeholders using approved colors, not claimed product photographs. Media GET uses only server-resolved published/public asset, no client storage-key query; respond nosniff, restrictive SVG CSP and no-store to make withdrawal immediate. Missing/non-public media is 404 without key disclosure.
-- [ ] Seed stable Jeweli categories rings/necklaces and Travel Shop categories camping/backpacking. Published fixtures: Jeweli `sample-ring`, SKU `JEWELI-SAMPLE-RING`, title “نمونه حلقه سفر”, category rings, price `'2000000'`; Travel Shop `sample-tent`, SKU `TRAVEL-SAMPLE-TENT`, title “نمونه چادر سفر”, category camping, price `'3000000'`. Draft fixture: Jeweli `draft-pendant`, SKU `JEWELI-DRAFT-PENDANT`, title “نمونه گردنبند پیش‌نویس”, category necklaces, absent price. Mark `seedOnly=true` and use configured currency. Repeat seeds must not duplicate products/revisions or overwrite an edited sample. Production seed invocation rejects before writes.
-- [ ] Assert repeat seed counts stable and published filters never show draft fixture. Run focused tests/lint/typecheck; commit `feat: add safe catalog media and development samples`.
+- [x] Implement simple deterministic SVG placeholders using approved colors, not claimed product photographs. Media GET uses only server-resolved published/public asset, no client storage-key query; respond nosniff, restrictive SVG CSP and no-store to make withdrawal immediate. Missing/non-public media is 404 without key disclosure.
+- [x] Seed stable Jeweli categories rings/necklaces and Travel Shop categories camping/backpacking. Published fixtures: Jeweli `sample-ring`, SKU `JEWELI-SAMPLE-RING`, title “نمونه حلقه سفر”, category rings, price `'2000000'`; Travel Shop `sample-tent`, SKU `TRAVEL-SAMPLE-TENT`, title “نمونه چادر سفر”, category camping, price `'3000000'`. Draft fixture: Jeweli `draft-pendant`, SKU `JEWELI-DRAFT-PENDANT`, title “نمونه گردنبند پیش‌نویس”, category necklaces, absent price. Mark `seedOnly=true` and use configured currency. Repeat seeds must not duplicate products/revisions or overwrite an edited sample. Production seed invocation rejects before writes.
+- [x] Assert repeat seed counts stable and published filters never show draft fixture. Run focused tests/lint/typecheck; commit `feat: add safe catalog media and development samples`.
 
 ## Task 4: Published catalog listings, navigation and facet SEO
 

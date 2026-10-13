@@ -1,0 +1,28 @@
+
+> traveli-web@0.1.0 test
+> vitest run src/modules/products/media.test.ts
+
+
+ RUN  v5.0.3 C:/sepehr/traveli/traveli-web
+
+ ❯ src/modules/products/media.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/modules/products/media.test.ts [ src/modules/products/media.test.ts ]
+Error: Cannot find module './media' imported from C:/sepehr/traveli/traveli-web/src/modules/products/media.test.ts
+ ❯ src/modules/products/media.test.ts:2:1
+      1| import { expect, test } from 'vitest';
+      2| import { LocalCatalogMediaProvider } from './media';
+       | ^
+      3| test('catalog media is deterministic and cannot serve protected galler…
+      4|   const provider = new LocalCatalogMediaProvider();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  17:07:28
+   Duration  899ms (worker 96%, environment 4%)
+
