@@ -1,0 +1,43 @@
+
+> traveli-web@0.1.0 test:e2e
+> tsx scripts/run-e2e.ts --config .local/warm-admin-browser.config.ts
+
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "traveli_test", schema "public" at "127.0.0.1:63379"
+
+7 migrations found in prisma/migrations
+
+Applying migration `202610050001_identity`
+Applying migration `202610050002_audit_append_only`
+Applying migration `202610050003_content`
+Applying migration `202610050004_membership`
+Applying migration `202610050005_payments`
+Applying migration `202610050006_privacy`
+Applying migration `202610120001_product_catalog`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 202610050001_identity/
+    └─ migration.sql
+  └─ 202610050002_audit_append_only/
+    └─ migration.sql
+  └─ 202610050003_content/
+    └─ migration.sql
+  └─ 202610050004_membership/
+    └─ migration.sql
+  └─ 202610050005_payments/
+    └─ migration.sql
+  └─ 202610050006_privacy/
+    └─ migration.sql
+  └─ 202610120001_product_catalog/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+Error: .local\warm-admin-browser.config.ts: config.globalSetup must be a string
+    at errorWithFile (C:\Users\weedo\AppData\Local\Temp\traveli-web-clean-sR65GW\node_modules\playwright\lib\common\index.js:368:10)
+    at validateConfig (C:\Users\weedo\AppData\Local\Temp\traveli-web-clean-sR65GW\node_modules\playwright\lib\common\index.js:1307:13)
+    at loadConfig (C:\Users\weedo\AppData\Local\Temp\traveli-web-clean-sR65GW\node_modules\playwright\lib\common\index.js:1276:3)
+    at Object.loadConfigFromFile (C:\Users\weedo\AppData\Local\Temp\traveli-web-clean-sR65GW\node_modules\playwright\lib\common\index.js:1490:10)
+    at runTests (C:\Users\weedo\AppData\Local\Temp\traveli-web-clean-sR65GW\node_modules\playwright\lib\cli\testActions.js:46:18)
+    at _Command.<anonymous> (C:\Users\weedo\AppData\Local\Temp\traveli-web-clean-sR65GW\node_modules\playwright\lib\program.js:55:7)

@@ -17,7 +17,7 @@ for (const path of paths) {
 }
 const npmCli = process.env.npm_execpath;
 if (!npmCli) throw new Error('Run with npm run verify:clean');
-const env = { ...process.env, AUTH_SECRET: 'clean-build-only-secret-at-least-32-characters', DATABASE_URL: 'postgresql://build:build@127.0.0.1:5432/build', APP_URL: 'https://build.example.invalid', PAYMENT_PROVIDER: 'external' };
+const env = { ...process.env, TRAVELI_E2E_PORT: process.env.TRAVELI_E2E_PORT ?? '3001', AUTH_SECRET: 'clean-build-only-secret-at-least-32-characters', DATABASE_URL: 'postgresql://build:build@127.0.0.1:5432/build', APP_URL: 'https://build.example.invalid', PAYMENT_PROVIDER: 'external' };
 delete env.NODE_ENV;
 const result = { snapshot, sourceHash: hash.digest('hex'), node: process.version, startedAt: new Date().toISOString(), steps: [] };
 let failed = false;

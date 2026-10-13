@@ -1,0 +1,264 @@
+
+> traveli-web@0.1.0 test:e2e
+> tsx scripts/run-e2e.ts
+
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "traveli_test", schema "public" at "127.0.0.1:54011"
+
+7 migrations found in prisma/migrations
+
+Applying migration `202610050001_identity`
+Applying migration `202610050002_audit_append_only`
+Applying migration `202610050003_content`
+Applying migration `202610050004_membership`
+Applying migration `202610050005_payments`
+Applying migration `202610050006_privacy`
+Applying migration `202610120001_product_catalog`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 202610050001_identity/
+    └─ migration.sql
+  └─ 202610050002_audit_append_only/
+    └─ migration.sql
+  └─ 202610050003_content/
+    └─ migration.sql
+  └─ 202610050004_membership/
+    └─ migration.sql
+  └─ 202610050005_payments/
+    └─ migration.sql
+  └─ 202610050006_privacy/
+    └─ migration.sql
+  └─ 202610120001_product_catalog/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+[WebServer] (node:22604) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:9528) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 23 tests using 1 worker
+
+(node:16204) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] {"timestamp":"2026-10-13T12:32:03.286Z","level":"error","event":"api.failed","requestId":"7c2e86d6-59fe-4f46-8ce4-b5c9713a19da","status":401,"code":"AUTH_REQUIRED"}
+[WebServer] (node:12524) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:9324) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  x   1 tests\e2e\admin-content.spec.ts:3:1 › admin creates, reviews, previews and publishes content (29.3s)
+(node:15204) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  2 tests\e2e\admin-dashboard.spec.ts:4:1 › dashboard requires sign in (8.6s)
+[WebServer] (node:15420) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:21964) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:15796) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  x   3 tests\e2e\admin-dashboard.spec.ts:9:1 › admin can use the dashboard and shared management navigation on mobile (20.0s)
+(node:14116) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:14956) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:17712) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ok  4 tests\e2e\admin-products.spec.ts:17:1 › guest redirects and ordinary members see no private catalog fields (8.0s)
+[WebServer] (node:9272) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:10308) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:7000) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:22176) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:2648) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:22288) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:17860) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:22384) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ok  5 tests\e2e\admin-products.spec.ts:26:1 › admin creates both storefronts, validates input and publishes and withdraws through the form (43.0s)
+[WebServer] (node:22576) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:23380) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ok  6 tests\e2e\admin-products.spec.ts:64:1 › managers filter the product list by storefront and category (7.6s)
+[WebServer] (node:18340) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ok  7 tests\e2e\admin-products.spec.ts:76:1 › stale edits preserve typed values and member replay of an Admin action writes nothing (8.6s)
+[WebServer] (node:9572) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:20748) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:16980) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:16424) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:11736) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [browser] Image with src "/api/catalog/cmv6nuc25001xlw2c8h5zrddf/media" was detected as the Largest Contentful Paint (LCP). Please add the `loading="eager"` property if this image is above the fold.
+[WebServer] Read more: https://nextjs.org/docs/app/api-reference/components/image#loading
+  ok  8 tests\e2e\catalog.spec.ts:9:1 › guests browse separate catalogs and share categories without exposing drafts (52.4s)
+[WebServer] (node:19852) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ok  9 tests\e2e\catalog.spec.ts:37:1 › mobile navigation exposes both catalogs without horizontal overflow (3.8s)
+[WebServer] (node:4620) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [browser] Image with src "/api/catalog/cmv6nubxe001elw2carff0n0b/media" was detected as the Largest Contentful Paint (LCP). Please add the `loading="eager"` property if this image is above the fold.
+[WebServer] Read more: https://nextjs.org/docs/app/api-reference/components/image#loading
+[WebServer] (node:20004) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [browser] Image with src "/api/catalog/cmv6nuc25001xlw2c8h5zrddf/media" was detected as the Largest Contentful Paint (LCP). Please add the `loading="eager"` property if this image is above the fold.
+[WebServer] Read more: https://nextjs.org/docs/app/api-reference/components/image#loading
+  ok 10 tests\e2e\catalog.spec.ts:47:1 › all-categories selection clears the facet and restores the published collection (6.2s)
+[WebServer] (node:2548) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:20928) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:2860) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:19572) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:7292) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ok 11 tests\e2e\catalog.spec.ts:57:1 › published details have canonical schema, media and back links; guessed drafts are 404 (26.9s)
+[WebServer] (node:14984) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:20620) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:13140) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ok 12 tests\e2e\catalog.spec.ts:75:1 › detail markup stays text and draft changes never replace published metadata or media (7.8s)
+[WebServer] (node:14932) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:20352) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:21448) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:18744) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:17304) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:5064) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:8324) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:12196) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] {"timestamp":"2026-10-13T12:36:28.573Z","level":"error","event":"api.failed","requestId":"9b931df0-d36b-4fc9-bd42-2fc2c01d6103","status":403,"code":"FORBIDDEN"}
+[WebServer] (node:11176) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:8084) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:15708) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ok 13 tests\e2e\first-user.spec.ts:3:1 › first user registers, signs in, upgrades once, opens VIP and sees admin publication (48.4s)
+[WebServer] (node:9272) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:6884) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:16896) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] {"timestamp":"2026-10-13T12:37:03.350Z","level":"error","event":"api.failed","requestId":"dbdab47f-b6fe-469e-b969-bf35a44936b1","status":403,"code":"FORBIDDEN"}
+[WebServer] {"timestamp":"2026-10-13T12:37:03.390Z","level":"error","event":"api.failed","requestId":"ebe9210b-6dfa-41a2-b4fe-3615d5710f87","status":403,"code":"FORBIDDEN"}
+[WebServer] (node:21060) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ok 14 tests\e2e\gallery-access.spec.ts:3:1 › registration assigns Public and forged VIP claims cannot expose protected data or media (20.5s)
+  ok 15 tests\e2e\guest-upgrade.spec.ts:2:1 › an anonymous plan selection opens login instead of an application error (8.0s)
+[WebServer] (node:1864) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ok 16 tests\e2e\locales.spec.ts:3:1 › Persian shell and English entry preserve locale and indexation (5.8s)
+[WebServer] (node:15760) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:2180) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:22328) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:16616) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] {"timestamp":"2026-10-13T12:37:35.616Z","level":"error","event":"api.failed","requestId":"fef6d272-fbab-46aa-8364-81f3120081a1","status":401,"code":"AUTH_REQUIRED"}
+[WebServer] {"timestamp":"2026-10-13T12:37:36.600Z","level":"error","event":"api.failed","requestId":"c0255aa7-18fb-4afe-86af-41b34e8d95b2","status":401,"code":"AUTH_REQUIRED"}
+[WebServer] {"timestamp":"2026-10-13T12:37:36.646Z","level":"error","event":"api.failed","requestId":"2f184b55-1dc7-4a13-9453-2231905bcfd5","status":401,"code":"AUTH_REQUIRED"}
+  ok 17 tests\e2e\privacy.spec.ts:3:1 › account controls record withdrawal, protect exports and invalidate deleted sessions (16.1s)
+[WebServer] (node:1472) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:16716) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:21004) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:19244) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ok 18 tests\e2e\public-content.spec.ts:3:1 › drafts stay private and publication produces canonical public content (7.4s)
+[WebServer] (node:6564) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] {"timestamp":"2026-10-13T12:37:47.911Z","level":"error","event":"api.failed","requestId":"e27d6c39-8fc9-4313-b409-abb32f0b9c60","status":403,"code":"FORBIDDEN"}
+[WebServer] (node:18496) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ok 19 tests\e2e\upgrade.spec.ts:3:1 › local webhook upgrades once and rejects altered callbacks (5.7s)
+[WebServer] (node:19912) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ok 20 tests\e2e\ux.spec.ts:2:1 › mobile menu supports keyboard, active links and route dismissal without overflow (2.5s)
+  ok 21 tests\e2e\ux.spec.ts:18:1 › authentication offers registration, password visibility and accessible pending/error feedback (2.1s)
+  ok 22 tests\e2e\ux.spec.ts:40:1 › brand colors and useful membership copy appear without exposing technical benefit names (3.7s)
+  ok 23 tests\e2e\ux.spec.ts:51:1 › form inputs keep readable mobile type and distinct boundaries (1.8s)
+
+
+  1) tests\e2e\admin-content.spec.ts:3:1 › admin creates, reviews, previews and publishes content ──
+
+    Error: expect(page).toHaveURL(expected) failed
+
+    Expected: "http://127.0.0.1:3001/fa"
+    Received: "http://127.0.0.1:3001/fa/login"
+    Timeout:  15000ms
+
+    Call log:
+      - Expect "toHaveURL" with timeout 15000ms
+        29 × locator resolved to <html lang="fa" dir="rtl">…</html>
+           - unexpected value "http://127.0.0.1:3001/fa/login"
+
+
+       7 |   await page.getByLabel('رمز عبور', { exact: true }).fill('Local-test-admin-password-123');
+       8 |   await page.getByRole('button', { name: 'ورود', exact: true }).click();
+    >  9 |   await expect(page).toHaveURL(`${appOrigin}/fa`);
+         |                      ^
+      10 |   await page.goto('/fa/admin/content');
+      11 |   await page.getByLabel('عنوان').fill('خبر آزمایشی سفر');
+      12 |   await page.getByLabel('شناسه URL').fill(`story-${Date.now()}`);
+        at C:\Users\weedo\AppData\Local\Temp\traveli-web-clean-sR65GW\tests\e2e\admin-content.spec.ts:9:22
+
+    Error Context: test-results\admin-content-admin-create-ad3e5-views-and-publishes-content\error-context.md
+
+  2) tests\e2e\admin-dashboard.spec.ts:9:1 › admin can use the dashboard and shared management navigation on mobile 
+
+    Error: expect(page).toHaveURL(expected) failed
+
+    Expected pattern: /storefront=JEWELI/
+    Received string:  "http://127.0.0.1:3001/fa/admin"
+    Timeout: 15000ms
+
+    Call log:
+      - Expect "toHaveURL" with timeout 15000ms
+        32 × locator resolved to <html lang="fa" dir="rtl">…</html>
+           - unexpected value "http://127.0.0.1:3001/fa/admin"
+
+
+      15 |   await expect(page.locator('article dd')).toHaveCount(6);
+      16 |   await page.getByRole('link', { name: 'مدیریت جوولی', exact: true }).click();
+    > 17 |   await expect(page).toHaveURL(/storefront=JEWELI/);
+         |                      ^
+      18 |   await page.getByRole('navigation', { name: 'ناوبری مدیریت' }).getByRole('link', { name: 'پیشخوان', exact: true }).click();
+      19 |   await page.setViewportSize({ width: 390, height: 844 });
+      20 |   await expect(page.getByRole('heading', { name: 'پیشخوان مدیریت', exact: true })).toBeVisible();
+        at C:\Users\weedo\AppData\Local\Temp\traveli-web-clean-sR65GW\tests\e2e\admin-dashboard.spec.ts:17:22
+
+    Error Context: test-results\admin-dashboard-admin-can--0e7d9-gement-navigation-on-mobile\error-context.md
+
+  2 failed
+    tests\e2e\admin-content.spec.ts:3:1 › admin creates, reviews, previews and publishes content ───
+    tests\e2e\admin-dashboard.spec.ts:9:1 › admin can use the dashboard and shared management navigation on mobile 
+  21 passed (6.2m)
