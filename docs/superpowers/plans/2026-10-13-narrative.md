@@ -36,8 +36,8 @@ Interfaces: NarrativeRepository.create(actorId,input), get(id), list(kind?), mut
 ### Task3: Workflow service and public projection
 Files: narrative/application/service.ts + tests, narrative/infrastructure/{published,index}.ts; tests/integration/narrative.test.ts; narrative/media.ts + tests.
 Interfaces: NarrativeService create/edit/move, authorized actor; repository guards again; publication observer. readPublishedNarratives(kind?) returns published DTOs from revision-only select and live-parent filtering; getPublishedNarrative(kind,slug); related public target projection. Cover provider supports(key)/read(key) deterministic local allowlist.
-- [ ] RED before-repository authorization, transitions, draft preservation; real PG Experience parent gating/multiple parents/archive/republication and concurrency; links stale/private suppression and cover private/unsupported rejection.
-- [ ] Implement shared reader/service/provider; focused unit+PG GREEN/typecheck, commit.
+- [x] RED before-repository authorization, transitions, draft preservation; real PG Experience parent gating/multiple parents/archive/republication and concurrency; links stale/private suppression and cover private/unsupported rejection.
+- [x] Implement shared reader/service/provider; focused unit+PG GREEN/typecheck, commit.
 
 ### Task4: Public narrative pages and discovery
 Files: src/app/fa/{journeys,experiences}/{page.tsx,[slug]/page.tsx}; components/narrative/public.tsx; app/api/narrative/[id]/media/route.ts; app/sitemap.ts; modules/search/{search,local-provider}.ts; public-navigation.tsx; related tests.
