@@ -28,8 +28,8 @@ Interfaces: reserved page slugs/labels, contentPublicPath(kind,slug):string|null
 
 ### Task 2: Public pages and discovery
 Files: public page reader/component, fa/about-eli/page.tsx, contact/page.tsx, about redirect, footer/fa layout; SEO/sitemap/search integration.
-- [ ] RED snapshot/metadata/empty/error/escaped copy tests; implement pages and correct route helper usage.
-- [ ] Extend published search kind pages, add integrity/route tests and run focused/native tests, commit.
+- [x] RED snapshot/metadata/empty/error/escaped copy tests; implement pages and correct route helper usage.
+- [x] Extend published search kind pages, add integrity/route tests and run focused/native tests, commit.
 
 ### Task 3: Managed page slots and acceptance
 Files: admin/pages page/actions/form; CMS editor controlled guard/missing records; admin nav/dashboard; browser/PG/page tests.

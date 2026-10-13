@@ -63,3 +63,8 @@ test('explicit empty control values are invalid and never start a public scan', 
   }
   expect(provider.documents).not.toHaveBeenCalled();
 });
+test('managed published pages have an explicit searchable type', () => {
+  const query = parseSearchQuery({ q: 'تراولی', type: 'pages' });
+  expect(query.status).toBe('valid');
+  expect(new URL(searchHref(query, 2), 'https://example.test').searchParams.get('type')).toBe('pages');
+});
