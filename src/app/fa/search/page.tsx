@@ -6,7 +6,7 @@ import { logEvent, correlationId } from '../../../lib/observability/logging';
 
 export const dynamic = 'force-dynamic';
 export const metadata = pageMetadata('/fa/search', 'جست‌وجو در تراولی');
-const labels = { all: 'همه بخش‌ها', news: 'اخبار سفر', tours: 'پیشنهاد سفر', pages: 'صفحات سایت', jeweli: 'جوولی', 'travel-shop': 'تجهیزات سفر', gallery: 'گالری عمومی' };
+const labels = { all: 'همه بخش‌ها', news: 'اخبار سفر', tours: 'پیشنهاد سفر', pages: 'صفحات سایت', journeys: 'روایت‌ها', experiences: 'تجربه‌ها', jeweli: 'جوولی', 'travel-shop': 'تجهیزات سفر', gallery: 'گالری عمومی' };
 const number = new Intl.NumberFormat('fa-IR');
 export default async function SearchPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const query = parseSearchQuery(await searchParams);
@@ -15,7 +15,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   try { result = await searchPublic(publicSearchProvider, query); }
   catch { unavailable = true; logEvent('error', 'search.unavailable', { requestId: correlationId(null) }); }
   return <main className="mx-auto max-w-6xl px-6 py-12">
-    <header className="surface-card bg-primary-soft p-6 sm:p-9"><p className="text-sm font-bold text-muted">پیدا کنید، کشف کنید</p><h1 className="mt-3 text-3xl font-bold sm:text-4xl">جست‌وجو در تراولی</h1><p className="mt-4 max-w-2xl leading-8 text-muted">در خبرها، پیشنهادهای سفر، محصولات و گالری عمومی جست‌وجو کنید.</p>
+    <header className="surface-card bg-primary-soft p-6 sm:p-9"><p className="text-sm font-bold text-muted">پیدا کنید، کشف کنید</p><h1 className="mt-3 text-3xl font-bold sm:text-4xl">جست‌وجو در تراولی</h1><p className="mt-4 max-w-2xl leading-8 text-muted">در روایت‌ها، تجربه‌ها، خبرها، پیشنهادهای سفر، محصولات و گالری عمومی جست‌وجو کنید.</p>
       <form action="/fa/search" method="get" className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_auto]">
         <label className="font-bold">عبارت جست‌وجو<input name="q" type="search" required minLength={2} maxLength={searchRawQueryLimit} defaultValue={query.q} placeholder="مثلاً حلقه، سفر یا کمپ" className="field-input mt-2" /></label>
         <label className="font-bold">نوع نتیجه<select name="type" defaultValue={query.type} className="field-input mt-2">{Object.entries(labels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>

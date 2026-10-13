@@ -1,4 +1,4 @@
-export const searchKinds = ['all', 'news', 'tours', 'pages', 'jeweli', 'travel-shop', 'gallery'] as const;
+export const searchKinds = ['all', 'news', 'tours', 'pages', 'journeys', 'experiences', 'jeweli', 'travel-shop', 'gallery'] as const;
 export type SearchKind = Exclude<typeof searchKinds[number], 'all'>;
 export type SearchDocument = { id: string; kind: SearchKind; title: string; text: string; href: string; publishedAt?: Date };
 export interface PublicSearchProvider { documents(): Promise<SearchDocument[]> }

@@ -5,6 +5,7 @@ vi.mock('../modules/content/infrastructure/published', () => ({ publishedContent
   { kind: 'news', slug: 'sample-news', publishedAt: new Date() },
 ] }));
 vi.mock('../modules/products/infrastructure/published', () => ({ publishedProducts: async () => [] }));
+vi.mock('../modules/narrative/infrastructure/published',()=>({readPublishedNarratives:async()=>[]}));
 import sitemap from './sitemap';
 test('sitemap uses canonical reserved page paths and excludes unknown/unpublished page slots', async () => {
   const paths = (await sitemap()).map(entry => new URL(entry.url).pathname);

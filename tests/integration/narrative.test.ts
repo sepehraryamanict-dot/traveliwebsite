@@ -64,3 +64,14 @@ test('concurrent edits have one winner and parent withdrawal cannot leave a visi
  expect(race[1].status).toBe('fulfilled');expect((await readPublishedNarratives()).some(row=>row.id===child.id)).toBe(false);
  if(race[0].status==='rejected')expect(String(race[0].reason)).toContain('UNPUBLISHED_PARENT');
 });
+
+test('published narratives join search and safe cover delivery; last parent archive removes child discovery',async()=>{
+ const {LocalPublicSearchProvider}=await import('../../src/modules/search/local-provider');const {GET}=await import('../../src/app/api/narrative/[id]/media/route');const {narrativeMediaProvider}=await import('../../src/modules/narrative/media');
+ const admin=await actor();const repository=new PrismaNarrativeRepository(db,narrativeMediaProvider);const asset=await db.mediaAsset.update({where:{storageKey:'narrative-local/desert.svg'},data:{visibility:'public'}});
+ const parent=await publish(await repository.create(admin,{...input('discovery-parent'),coverMediaId:asset.id}),repository);const child=await publish(await repo.create(admin,input('discovery-child',[parent.id])));
+ const provider=new LocalPublicSearchProvider();expect((await provider.documents()).find(row=>row.id===parent.id)).toMatchObject({kind:'journeys',href:'/fa/journeys/discovery-parent'});expect((await provider.documents()).find(row=>row.id===child.id)).toMatchObject({kind:'experiences',href:'/fa/experiences/discovery-child'});
+ const request=new Request('http://localhost:3000/api/narrative/test/media');const media=await GET(request,{params:Promise.resolve({id:parent.id})});expect(media.status).toBe(200);expect(media.headers.get('content-type')).toBe('image/svg+xml');expect(await media.text()).toContain('<svg');
+ expect((await GET(request,{params:Promise.resolve({id:'guessed-private'})})).status).toBe(404);
+ await repository.mutate(admin,parent.id,parent.version,{kind:'move',next:'Archived'});
+ expect((await provider.documents()).some(row=>row.id===parent.id||row.id===child.id)).toBe(false);expect((await GET(request,{params:Promise.resolve({id:parent.id})})).status).toBe(404);
+});

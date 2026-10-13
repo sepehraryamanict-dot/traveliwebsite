@@ -42,8 +42,8 @@ Interfaces: NarrativeService create/edit/move, authorized actor; repository guar
 ### Task4: Public narrative pages and discovery
 Files: src/app/fa/{journeys,experiences}/{page.tsx,[slug]/page.tsx}; components/narrative/public.tsx; app/api/narrative/[id]/media/route.ts; app/sitemap.ts; modules/search/{search,local-provider}.ts; public-navigation.tsx; related tests.
 Interfaces: published reader drives cards/detail/metadata/SEO, actual typed related routes; journey ordered children and Experience parent/target cards, optional safe cover endpoint; search kinds journeys/experiences and sitemap same visible nodes.
-- [ ] RED escaped snapshot render/metadata/detail404/controlled empty-error states, parent archive discovery exclusion, guessed cover404 and no protected body/key selection.
-- [ ] Implement responsive RTL lists/hero/details and navigation, focused GREEN/typecheck, commit.
+- [x] RED escaped snapshot render/metadata/detail404/controlled empty-error states, parent archive discovery exclusion, guessed cover404 and no protected body/key selection.
+- [x] Implement responsive RTL lists/hero/details and navigation, focused GREEN/typecheck, commit.
 
 ### Task5: Narrative Admin
 Files: app/fa/admin/narratives/{page.tsx,actions.ts,[id]/page.tsx}; components/narrative/editor-form.tsx; narrative/application/form-state.ts + tests; admin/layout.tsx/page.tsx; guard/action tests.

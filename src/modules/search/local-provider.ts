@@ -1,4 +1,6 @@
 import { db } from '../../lib/db';
+import { readPublishedNarratives } from '../narrative/infrastructure/published';
+import { narrativePath } from '../narrative/domain/types';
 import { PrismaContentRepository } from '../content/infrastructure/repository';
 import { publishedProducts } from '../products/infrastructure/published';
 import { storefrontPaths } from '../products/domain/types';
@@ -7,12 +9,13 @@ import { contentPublicPath } from '../content/domain/pages';
 
 export class LocalPublicSearchProvider implements PublicSearchProvider {
   async documents(): Promise<SearchDocument[]> {
-    const [content, jeweli, travel, gallery] = await Promise.all([
+    const [content, jeweli, travel, gallery, narratives] = await Promise.all([
       new PrismaContentRepository(db).published('fa'), publishedProducts('JEWELI'), publishedProducts('TRAVEL_SHOP'),
       // This is the same anonymous-access entitlement as membership.hasEntitlement.
-      db.galleryItem.findMany({ where: { gallery: { locale: 'fa', entitlementCode: 'gallery.public' } }, select: { id: true, title: true, publicPreview: true } }),
+      db.galleryItem.findMany({ where: { gallery: { locale: 'fa', entitlementCode: 'gallery.public' } }, select: { id: true, title: true, publicPreview: true } }), readPublishedNarratives(),
     ]);
     return [
+      ...narratives.map(item => ({ id: item.id, kind: item.kind === 'JOURNEY' ? 'journeys' as const : 'experiences' as const, title: item.title, text: item.body, href: narrativePath(item.kind,item.slug)!, publishedAt: item.publishedAt })),
       ...content.flatMap(item => {
         const href = contentPublicPath(item.kind, item.slug);
         return href ? [{ id: item.id, kind: item.kind === 'page' ? 'pages' as const : item.kind, title: item.title, text: item.body, href, publishedAt: item.publishedAt }] : [];
