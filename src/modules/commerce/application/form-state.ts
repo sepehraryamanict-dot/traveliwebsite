@@ -1,6 +1,6 @@
 import {z,ZodError} from 'zod';
 import {correlationId,logEvent} from '../../../lib/observability/logging';
-export type CommerceFormState={status:'idle'|'success'|'error';code?:'VALIDATION'|'CONFLICT'|'FORBIDDEN'|'UNAVAILABLE'|'STOCK'|'UNKNOWN';values?:{quantity:string;onHand:string;reason:string}};
+export type CommerceFormState={status:'idle'|'success'|'error';version?:number;code?:'VALIDATION'|'CONFLICT'|'FORBIDDEN'|'UNAVAILABLE'|'STOCK'|'UNKNOWN';values?:{quantity:string;onHand:string;reason:string}};
 const integer=z.string().regex(/^(0|[1-9]\d{0,9})$/).transform(Number);
 export function readCommerceForm(data:FormData,kind:'quantity'|'stock'){
  const values:Record<string,unknown>=Object.create(null);const allowed=kind==='stock'?['onHand','reason']:['quantity'];for(const [key,value] of data){if(key.startsWith('$ACTION_'))continue;if(!allowed.includes(key)||Object.hasOwn(values,key))throw new ZodError([{code:'custom',path:[key],message:'Unknown or duplicate field'}]);values[key]=value;}

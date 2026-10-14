@@ -40,8 +40,8 @@ Files implementation/inventory-cart-ledger.md/evidence; machine-specific ignored
 
 ### Task4: Inventory manager and shopper cart
 Files app/fa/admin/inventory/{page,actions}.tsx/ts, app/fa/cart/{page,actions}.tsx/ts; components/commerce/{stock-form,cart-forms,purchase-control}.tsx; products/product-detail.tsx; public-navigation.tsx/admin/layout.tsx; seo/route-policy.ts; action/guard/render tests.
-- [ ] RED independent auth before reads/actions, typed qty/reason retention, empty/private cart noindex, approved subtotal/unavailable removals and real product controls.
-- [ ] Implement responsive RTL forms/pages/current versions; links both catalogs/admin/shared navigation; no fake checkout. Focused GREEN/typecheck; commit.
+- [x] RED independent auth before reads/actions, typed qty/reason retention, empty/private cart noindex, approved subtotal/unavailable removals and real product controls. Cart route policy noindex RED observed and corrected.
+- [x] Responsive RTL forms/pages/current versions; both catalogs/admin/shared navigation connected. Eight focused units, all175 units/native6/generate/typecheck/lint0 in independent installation; final test-only action mocks included in repeated gate.
 
 ### Task5: Native/browser/restore acceptance
 Files tests/e2e/inventory-cart.spec.ts, operations/restore.test.ts; focused tests for observed defects.
