@@ -1,0 +1,69 @@
+
+> traveli-web@0.1.0 test:e2e
+> tsx scripts/run-e2e.ts tests/e2e/ux.spec.ts
+
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "traveli_test", schema "public" at "127.0.0.1:58482"
+
+10 migrations found in prisma/migrations
+
+Applying migration `202610050001_identity`
+Applying migration `202610050002_audit_append_only`
+Applying migration `202610050003_content`
+Applying migration `202610050004_membership`
+Applying migration `202610050005_payments`
+Applying migration `202610050006_privacy`
+Applying migration `202610120001_product_catalog`
+Applying migration `202610130001_narrative`
+Applying migration `202610140001_inventory_cart`
+Applying migration `202610140002_physical_checkout`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 202610050001_identity/
+    └─ migration.sql
+  └─ 202610050002_audit_append_only/
+    └─ migration.sql
+  └─ 202610050003_content/
+    └─ migration.sql
+  └─ 202610050004_membership/
+    └─ migration.sql
+  └─ 202610050005_payments/
+    └─ migration.sql
+  └─ 202610050006_privacy/
+    └─ migration.sql
+  └─ 202610120001_product_catalog/
+    └─ migration.sql
+  └─ 202610130001_narrative/
+    └─ migration.sql
+  └─ 202610140001_inventory_cart/
+    └─ migration.sql
+  └─ 202610140002_physical_checkout/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+[WebServer] (node:3524) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:5956) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:16104) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+Development route readiness: /fa status 200 in 3717ms
+[WebServer] (node:4368) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+Development route readiness: /api/auth/get-session status 200 in 4995ms
+Development route readiness: /fa/admin/products status 200 in 10027ms
+
+Running 4 tests using 1 worker
+
+(node:16368) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:1168) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 tests\e2e\ux.spec.ts:2:1 › mobile menu supports keyboard, active links and route dismissal without overflow (6.4s)
+  ok 2 tests\e2e\ux.spec.ts:18:1 › authentication offers registration, password visibility and accessible pending/error feedback (4.1s)
+  ok 3 tests\e2e\ux.spec.ts:40:1 › brand colors and useful membership copy appear without exposing technical benefit names (5.9s)
+  ok 4 tests\e2e\ux.spec.ts:51:1 › form inputs keep readable mobile type and distinct boundaries (2.4s)
+
+  4 passed (46.6s)

@@ -1,0 +1,28 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "nodeEnv": "production",
+      "provider": "local",
+      "code": "LOCAL_PAYMENT_DISABLED",
+      "passed": true
+    },
+    {
+      "nodeEnv": "production",
+      "provider": "external",
+      "code": "LOCAL_PAYMENT_DISABLED",
+      "passed": true
+    },
+    {
+      "nodeEnv": "test",
+      "provider": "external",
+      "code": "LOCAL_PAYMENT_DISABLED",
+      "passed": true
+    }
+  ],
+  "limits": [
+    "no provider requests",
+    "no database writes or sales",
+    "receipt production access covered by unit test"
+  ]
+}

@@ -1,0 +1,94 @@
+
+> traveli-web@0.1.0 test:e2e
+> tsx scripts/run-e2e.ts tests/e2e/physical-checkout.spec.ts
+
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "traveli_test", schema "public" at "127.0.0.1:55222"
+
+10 migrations found in prisma/migrations
+
+Applying migration `202610050001_identity`
+Applying migration `202610050002_audit_append_only`
+Applying migration `202610050003_content`
+Applying migration `202610050004_membership`
+Applying migration `202610050005_payments`
+Applying migration `202610050006_privacy`
+Applying migration `202610120001_product_catalog`
+Applying migration `202610130001_narrative`
+Applying migration `202610140001_inventory_cart`
+Applying migration `202610140002_physical_checkout`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 202610050001_identity/
+    └─ migration.sql
+  └─ 202610050002_audit_append_only/
+    └─ migration.sql
+  └─ 202610050003_content/
+    └─ migration.sql
+  └─ 202610050004_membership/
+    └─ migration.sql
+  └─ 202610050005_payments/
+    └─ migration.sql
+  └─ 202610050006_privacy/
+    └─ migration.sql
+  └─ 202610120001_product_catalog/
+    └─ migration.sql
+  └─ 202610130001_narrative/
+    └─ migration.sql
+  └─ 202610140001_inventory_cart/
+    └─ migration.sql
+  └─ 202610140002_physical_checkout/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+[WebServer] (node:12956) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:8372) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:13524) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+Development route readiness: /fa status 200 in 12422ms
+[WebServer] (node:10332) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+Development route readiness: /api/auth/get-session status 200 in 5840ms
+Development route readiness: /fa/admin/products status 200 in 6958ms
+
+Running 2 tests using 1 worker
+
+(node:752) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:3212) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] ⚠ Fast Refresh had to perform a full reload. Read more: https://nextjs.org/docs/messages/fast-refresh-reload
+  x  1 tests\e2e\physical-checkout.spec.ts:19:2 › physical checkout acceptance › guarded mobile checkout retains invalid input and creates an owned receipt with verified payment (2.0m)
+  -  2 tests\e2e\physical-checkout.spec.ts:26:2 › physical checkout acceptance › another owner cannot read a receipt; stale price confirmation preserves address and cancel releases stock
+
+
+  1) tests\e2e\physical-checkout.spec.ts:19:2 › physical checkout acceptance › guarded mobile checkout retains invalid input and creates an owned receipt with verified payment 
+
+    Test timeout of 120000ms exceeded.
+
+    Error: locator.click: Test timeout of 120000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'ساخت حساب', exact: true })
+
+
+       8 | import {appOrigin} from './origin';
+       9 | const db=new PrismaClient();const password='Physical-order-password-123';const slug=`physical-browser-${Date.now()}`;let productId='',firstOrderUrl='';
+    > 10 | async function register(page:Page,email:string){await page.goto('/fa/register');await page.getByLabel('نام',{exact:true}).fill('خریدار سفارش');await page.getByLabel('ایمیل',{exact:true}).fill(email);await page.getByLabel('رمز عبور',{exact:true}).fill(password);await page.getByRole('button',{name:'ساخت حساب',exact:true}).click();await expect(page).toHaveURL(`${appOrigin}/fa/plans`);}
+         |                                                                                                                                                                                                                                                                                                                                   ^
+      11 | async function shipping(page:Page){await page.getByLabel('نام گیرنده',{exact:true}).fill('گیرنده آزمون');await page.getByLabel('شماره تماس',{exact:true}).fill('09123456789');await page.getByLabel('شهر',{exact:true}).fill('تهران');await page.getByLabel('کد پستی ۱۰ رقمی',{exact:true}).fill('1234567890');await page.getByLabel('نشانی کامل',{exact:true}).fill('خیابان آزمون سفارش، پلاک یک');}
+      12 | async function add(page:Page){await page.goto(`/fa/jeweli/${slug}`);await page.getByRole('button',{name:'افزودن به سبد',exact:true}).click();await expect(page.locator('form[data-cart-add-version]')).toHaveAttribute('data-cart-add-version',/\d+/);await page.goto('/fa/cart');await page.getByRole('link',{name:'ادامه و مرور سفارش',exact:true}).click();await expect(page.getByRole('heading',{name:'مشخصات ارسال',exact:true})).toBeVisible();}
+      13 | test.describe.serial('physical checkout acceptance',()=>{
+        at register (C:\Users\weedo\AppData\Local\Temp\traveli-narrative-9nQI7w\tests\e2e\physical-checkout.spec.ts:10:323)
+        at C:\Users\weedo\AppData\Local\Temp\traveli-narrative-9nQI7w\tests\e2e\physical-checkout.spec.ts:20:113
+
+    Error Context: test-results\physical-checkout-physical-e1eaa-ceipt-with-verified-payment\error-context.md
+
+    Error Context: test-results\physical-checkout-physical-e1eaa-ceipt-with-verified-payment\error-context.md
+
+  1 failed
+    tests\e2e\physical-checkout.spec.ts:19:2 › physical checkout acceptance › guarded mobile checkout retains invalid input and creates an owned receipt with verified payment 
+  1 did not run

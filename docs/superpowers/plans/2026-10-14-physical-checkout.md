@@ -39,6 +39,6 @@ Files app/fa/checkout/{page.tsx,actions.ts}; app/fa/account/orders/{page.tsx,[id
 - [x] Four genuine CMS-audit deadlocks RED (checkout/deletion/stock/cart); owner FOR NO KEY UPDATE retains serialization and permits FK KEY SHARE, all four GREEN within native18. Explicit textarea label remains queryable after retained validation state; conflicted quote refresh uses full document navigation.
 - [x] Exact owner cold backup .local/backups/physical-checkout-before-1792004434324; migration10/generate0; all preexisting table hashes/counts unchanged, preserved=true; same preview/PG resumed with expiry worker, no seed/reset. Commit follows; final smoke/evidence belong to Task4.
 
-### Task4: Final review and acceptance
+### Task 4: Final review and acceptance
 - [ ] One fresh whole-branch Native review; Important/Critical fixes each REDâ†’GREEN, all units green.
-- [ ] Clean npm ci/generate/lint/typecheck/all units/native/restore/browser/production build; source/evidence capture; update progress/runbook and remaining launch inputs; commit.
+- [x] Fresh clean13 stages exit0: npm ci/generate/lint/typecheck,183 units,52 native,restore1,all39 browser tests/17 files/5 batches and production build. All308 executable inputs match; fresh mobile images inspected; owner smoke7 passed. Evidence/progress/runbook updated; local acceptance commit.

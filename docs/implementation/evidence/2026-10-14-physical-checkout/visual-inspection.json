@@ -1,0 +1,28 @@
+{
+  "snapshot": "C:/Users/weedo/AppData/Local/Temp/traveli-web-clean-OgNBWO",
+  "inspectedAt": "2026-10-14T19:43:22.854764+00:00",
+  "visuallyInspected": true,
+  "images": [
+    {
+      "name": "checkout-mobile-clean.png",
+      "sha256": "93fcbe3111a96f5e9f0e739742bf8bd33f3fc58e9407cee8e655fe37878bbb50"
+    },
+    {
+      "name": "checkout-mobile.png",
+      "sha256": "f009c0a4ef1313ece095bb766956d4e50b42c38a767da3422ffefdf367a372ba"
+    },
+    {
+      "name": "order-mobile.png",
+      "sha256": "72b795acd25aa7a31df1622019a27a383a4c5bb95498c06719184e655de8d153"
+    }
+  ],
+  "findings": [
+    "390px mobile RTL readable; no clipped fields, totals or buttons",
+    "Validation preserves five entered shipping fields",
+    "Receipt and local-only notice clearly visible"
+  ],
+  "limits": [
+    "development indicators remain visible",
+    "fictional disposable fixtures; no real payment or owner stock"
+  ]
+}

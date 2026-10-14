@@ -1,0 +1,77 @@
+{
+  "passed": true,
+  "files": 17,
+  "discovered": [
+    "admin-content.spec.ts",
+    "admin-dashboard.spec.ts",
+    "admin-products.spec.ts",
+    "catalog.spec.ts",
+    "first-user.spec.ts",
+    "gallery-access.spec.ts",
+    "guest-upgrade.spec.ts",
+    "inventory-cart.spec.ts",
+    "locales.spec.ts",
+    "managed-pages.spec.ts",
+    "narrative.spec.ts",
+    "physical-checkout.spec.ts",
+    "privacy.spec.ts",
+    "public-content.spec.ts",
+    "public-search.spec.ts",
+    "upgrade.spec.ts",
+    "ux.spec.ts"
+  ],
+  "batches": [
+    {
+      "name": "run test:e2e batch1",
+      "files": [
+        "admin-content.spec.ts",
+        "admin-dashboard.spec.ts",
+        "admin-products.spec.ts",
+        "catalog.spec.ts"
+      ],
+      "exitCode": 0,
+      "log": "evidence-run-test-e2e-batch1.log"
+    },
+    {
+      "name": "run test:e2e batch2",
+      "files": [
+        "first-user.spec.ts",
+        "gallery-access.spec.ts",
+        "guest-upgrade.spec.ts",
+        "inventory-cart.spec.ts"
+      ],
+      "exitCode": 0,
+      "log": "evidence-run-test-e2e-batch2.log"
+    },
+    {
+      "name": "run test:e2e batch3",
+      "files": [
+        "locales.spec.ts",
+        "managed-pages.spec.ts",
+        "narrative.spec.ts",
+        "physical-checkout.spec.ts"
+      ],
+      "exitCode": 0,
+      "log": "evidence-run-test-e2e-batch3.log"
+    },
+    {
+      "name": "run test:e2e batch4",
+      "files": [
+        "privacy.spec.ts",
+        "public-content.spec.ts",
+        "public-search.spec.ts",
+        "upgrade.spec.ts"
+      ],
+      "exitCode": 0,
+      "log": "evidence-run-test-e2e-batch4.log"
+    },
+    {
+      "name": "run test:e2e batch5",
+      "files": [
+        "ux.spec.ts"
+      ],
+      "exitCode": 0,
+      "log": "evidence-run-test-e2e-batch5.log"
+    }
+  ]
+}

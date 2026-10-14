@@ -1,0 +1,43 @@
+{
+  "snapshot": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-narrative-9nQI7w",
+  "startedAt": "2026-10-14T18:58:26.740Z",
+  "steps": [
+    {
+      "name": "run db:generate",
+      "exitCode": 0,
+      "signal": null,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-narrative-9nQI7w\\physical-native-run-db-generate.log"
+    },
+    {
+      "name": "run typecheck",
+      "exitCode": 0,
+      "signal": null,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-narrative-9nQI7w\\physical-native-run-typecheck.log"
+    },
+    {
+      "name": "run test:integration -- tests/integration/physical-checkout.test.ts tests/integration/privacy.test.ts tests/integration/inventory-cart.test.ts",
+      "exitCode": 0,
+      "signal": null,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-narrative-9nQI7w\\physical-native-run-test-integration----tests-integration-physical-checkout.test.ts-tests-integration-privacy.test.ts-tests-integration-inventory-cart.test.ts.log"
+    },
+    {
+      "name": "run test:restore",
+      "exitCode": 0,
+      "signal": null,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-narrative-9nQI7w\\physical-native-run-test-restore.log"
+    },
+    {
+      "name": "test",
+      "exitCode": 0,
+      "signal": null,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-narrative-9nQI7w\\physical-native-test.log"
+    },
+    {
+      "name": "run lint",
+      "exitCode": 0,
+      "signal": null,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-narrative-9nQI7w\\physical-native-run-lint.log"
+    }
+  ],
+  "passed": true
+}

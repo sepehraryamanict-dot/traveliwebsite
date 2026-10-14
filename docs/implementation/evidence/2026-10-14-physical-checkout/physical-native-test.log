@@ -1,0 +1,16 @@
+
+> traveli-web@0.1.0 test
+> vitest run
+
+
+ RUN  v5.0.3 C:/Users/weedo/AppData/Local/Temp/traveli-narrative-9nQI7w
+
+
+ Test Files  52 passed (52)
+      Tests  183 passed (183)
+   Start at  22:29:39
+   Duration  13.00s (import 64%, transform 17%, tests 15%, worker 4%)
+
+    Isolate  52 workers spawned · ~396ms startup each (spawn + environment, per file)
+             at least ~6.46s faster with isolate: false — reuses workers across files instead of one per file
+
