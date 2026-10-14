@@ -29,7 +29,7 @@ export async function readNarrativeLinks(links:NarrativeLink[]):Promise<PublicNa
  ]);
  const found=new Map<string,PublicNarrativeLink>();
  for(const row of products){const title=publishedTitle.safeParse(row.publishedRevision?.definition);if(title.success&&row.publishedSlug&&/^[a-z0-9-]{1,120}$/.test(row.publishedSlug))found.set(`product:${row.id}`,{kind:'product',id:row.id,title:title.data.title,href:`${storefrontPaths[row.storefront]}/${row.publishedSlug}`});}
- for(const row of gallery)found.set(`gallery:${row.id}`,{kind:'gallery',id:row.id,title:row.title,href:'/fa/gallery'});
+ for(const row of gallery)found.set(`gallery:${row.id}`,{kind:'gallery',id:row.id,title:row.title,href:`/fa/gallery#gallery-${encodeURIComponent(row.id)}`});
  for(const row of content){const href=contentPublicPath(row.kind,row.slug);if(href&&row.publishedTitle)found.set(`${row.kind}:${row.id}`,{kind:row.kind as 'news'|'tours',id:row.id,title:row.publishedTitle,href});}
  return links.flatMap(link=>{const item=found.get(`${link.kind}:${link.id}`);return item?[item]:[];});
 }

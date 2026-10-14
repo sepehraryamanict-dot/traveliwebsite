@@ -53,6 +53,6 @@ Interfaces: server-validated create/edit/move actions and retained NarrativeForm
 
 ### Task6: Browser acceptance and deployment to owner preview
 Files: tests/e2e/narrative.spec.ts; implementation/narrative-ledger.md and narrative.md; evidence/2026-10-13-narrative; coverage/runbooks.
-- [ ] Browser RED→GREEN admin publishes parent+child, copy/link draft preservation, archive/republication and multi-parent visibility; guest/member controls, metadata/search/sitemap and mobile keyboard/nooverflow screenshots.
-- [ ] One fresh final reviewer (Native skill); one necessary TDD fix pass. Run clean ci/generate/lint/typecheck/all units/PG/restore/browser/build; retain raw evidence and source match. No completion claims without results.
-- [ ] Back up exact owner development cluster, apply additive migration without seed/reset, regenerate client safely with preview stopped, resume same data/port; HTTP smoke. Record remaining external inputs, mark tasks, commit.
+- [x] Browser RED→GREEN admin publishes parent+child, copy/link draft preservation, archive/republication and multi-parent visibility; guest/member controls, metadata/search/sitemap and mobile keyboard/nooverflow screenshots. Save sequencing corrected after observed failure; all four narrative cases passed.
+- [x] One fresh final reviewer (Native skill); one necessary TDD fix pass. Clean ci/generate/lint/typecheck,150 units/36 PG/restore1/browser33/build0; original failed batch3 and its passing replay retained. All264 non-document inputs match; detailed evidence in narrative.md.
+- [x] Backed up exact owner development cluster, applied additive migration without seed/reset, regenerated client safely with preview stopped, resumed same data/port; HTTP smoke passed. Existing-table hashes unchanged; external inputs and costs recorded. Task6 committed locally.

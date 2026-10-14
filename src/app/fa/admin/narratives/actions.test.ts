@@ -2,6 +2,14 @@ import {beforeEach,expect,test,vi} from 'vitest';
 const mocks=vi.hoisted(()=>({role:vi.fn(),get:vi.fn(),create:vi.fn(),edit:vi.fn(),move:vi.fn(),redirect:vi.fn(),revalidate:vi.fn()}));
 vi.mock('../../../../lib/auth/guards',()=>({requireRole:mocks.role}));vi.mock('../../../../modules/narrative/infrastructure',()=>({narrativeRepository:{get:mocks.get},narrativeService:{create:mocks.create,edit:mocks.edit,move:mocks.move}}));vi.mock('next/cache',()=>({revalidatePath:mocks.revalidate}));vi.mock('next/navigation',()=>({redirect:mocks.redirect}));
 import {createNarrative,editNarrative,moveNarrative} from './actions';
+test('unexpected failure records safe correlation without submitted fields or raw errors',async()=>{
+ const log=vi.spyOn(console,'error').mockImplementation(()=>{});
+ mocks.create.mockRejectedValue(new Error('postgresql://private:secret@host/db PRIVATE_RAW'));
+ const result=await createNarrative({status:'idle'},data());
+ expect(result.code).toBe('UNKNOWN');expect(log).toHaveBeenCalledTimes(1);
+ const entry=JSON.parse(log.mock.calls[0][0]);expect(entry).toMatchObject({event:'narrative_admin_failure',operation:'create'});expect(entry.requestId).toMatch(/^[a-f0-9-]{36}$/);
+ expect(JSON.stringify(entry)).not.toMatch(/PRIVATE_RAW|secret|متن حفظ‌شده/);log.mockRestore();
+});
 beforeEach(()=>{vi.resetAllMocks();mocks.role.mockResolvedValue({id:'admin',roles:[{role:'Admin'}]});});
 function data(){const form=new FormData();for(const [key,value] of Object.entries({kind:'EXPERIENCE',slug:'child',title:'عنوان',body:'متن حفظ‌شده',role:'Admin'}))form.set(key,value);form.append('journeyIds','parent');return form;}
 test('every action independently rejects members before parse/query/mutation',async()=>{

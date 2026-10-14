@@ -1,0 +1,74 @@
+{
+  "discovered": [
+    "tests/e2e/admin-content.spec.ts",
+    "tests/e2e/admin-dashboard.spec.ts",
+    "tests/e2e/admin-products.spec.ts",
+    "tests/e2e/catalog.spec.ts",
+    "tests/e2e/first-user.spec.ts",
+    "tests/e2e/gallery-access.spec.ts",
+    "tests/e2e/guest-upgrade.spec.ts",
+    "tests/e2e/locales.spec.ts",
+    "tests/e2e/managed-pages.spec.ts",
+    "tests/e2e/narrative.spec.ts",
+    "tests/e2e/privacy.spec.ts",
+    "tests/e2e/public-content.spec.ts",
+    "tests/e2e/public-search.spec.ts",
+    "tests/e2e/upgrade.spec.ts",
+    "tests/e2e/ux.spec.ts"
+  ],
+  "executed": [
+    "tests/e2e/admin-content.spec.ts",
+    "tests/e2e/admin-dashboard.spec.ts",
+    "tests/e2e/admin-products.spec.ts",
+    "tests/e2e/catalog.spec.ts",
+    "tests/e2e/first-user.spec.ts",
+    "tests/e2e/gallery-access.spec.ts",
+    "tests/e2e/guest-upgrade.spec.ts",
+    "tests/e2e/locales.spec.ts",
+    "tests/e2e/managed-pages.spec.ts",
+    "tests/e2e/narrative.spec.ts",
+    "tests/e2e/privacy.spec.ts",
+    "tests/e2e/public-content.spec.ts",
+    "tests/e2e/public-search.spec.ts",
+    "tests/e2e/upgrade.spec.ts",
+    "tests/e2e/ux.spec.ts"
+  ],
+  "allExactlyOnce": true,
+  "batches": [
+    {
+      "name": "run test:e2e batch1",
+      "files": [
+        "tests/e2e/admin-content.spec.ts",
+        "tests/e2e/admin-dashboard.spec.ts",
+        "tests/e2e/admin-products.spec.ts",
+        "tests/e2e/catalog.spec.ts"
+      ]
+    },
+    {
+      "name": "run test:e2e batch2",
+      "files": [
+        "tests/e2e/first-user.spec.ts",
+        "tests/e2e/gallery-access.spec.ts",
+        "tests/e2e/guest-upgrade.spec.ts",
+        "tests/e2e/locales.spec.ts"
+      ]
+    },
+    {
+      "name": "run test:e2e batch3",
+      "files": [
+        "tests/e2e/managed-pages.spec.ts",
+        "tests/e2e/narrative.spec.ts",
+        "tests/e2e/privacy.spec.ts",
+        "tests/e2e/public-content.spec.ts"
+      ]
+    },
+    {
+      "name": "run test:e2e batch4",
+      "files": [
+        "tests/e2e/public-search.spec.ts",
+        "tests/e2e/upgrade.spec.ts",
+        "tests/e2e/ux.spec.ts"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,192 @@
+
+> traveli-web@0.1.0 test:e2e
+> tsx scripts/run-e2e.ts tests/e2e/managed-pages.spec.ts tests/e2e/narrative.spec.ts tests/e2e/privacy.spec.ts tests/e2e/public-content.spec.ts
+
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "traveli_test", schema "public" at "127.0.0.1:55121"
+
+8 migrations found in prisma/migrations
+
+Applying migration `202610050001_identity`
+Applying migration `202610050002_audit_append_only`
+Applying migration `202610050003_content`
+Applying migration `202610050004_membership`
+Applying migration `202610050005_payments`
+Applying migration `202610050006_privacy`
+Applying migration `202610120001_product_catalog`
+Applying migration `202610130001_narrative`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 202610050001_identity/
+    └─ migration.sql
+  └─ 202610050002_audit_append_only/
+    └─ migration.sql
+  └─ 202610050003_content/
+    └─ migration.sql
+  └─ 202610050004_membership/
+    └─ migration.sql
+  └─ 202610050005_payments/
+    └─ migration.sql
+  └─ 202610050006_privacy/
+    └─ migration.sql
+  └─ 202610120001_product_catalog/
+    └─ migration.sql
+  └─ 202610130001_narrative/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+[WebServer] (node:9120) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:9772) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:1532) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+Development route readiness: /fa status 200 in 7295ms
+[WebServer] (node:7948) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+Development route readiness: /api/auth/get-session status 200 in 7342ms
+Development route readiness: /fa/admin/products status 200 in 11723ms
+
+Running 9 tests using 1 worker
+
+(node:9440) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:13628) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 tests\e2e\managed-pages.spec.ts:4:1 › unpublished brand pages and alias are usable without fabricated facts or indexation (24.6s)
+[WebServer] (node:17340) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:2268) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:18544) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:10164) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:4876) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:5664) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:19392) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ok 2 tests\e2e\managed-pages.spec.ts:17:1 › admin manages both page slots, preserves published copy on draft edits and retains conflicting text (42.7s)
+[WebServer] (node:12364) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:19040) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:7908) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ok 3 tests\e2e\managed-pages.spec.ts:47:1 › members cannot reach editorial drafts and footer is keyboard usable on mobile (17.0s)
+[WebServer] (node:8072) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ok 4 tests\e2e\narrative.spec.ts:16:2 › narrative website acceptance › public empty collections, canonical metadata and unauthorized administration are controlled (19.7s)
+[WebServer] (node:10072) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:15404) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:3696) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:7920) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:8276) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:13116) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:9464) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:2420) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:12120) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ok 5 tests\e2e\narrative.spec.ts:21:2 › narrative website acceptance › admin publishes linked narratives and stale edits retain text and selected relationships (36.2s)
+[WebServer] (node:7212) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:11788) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:17108) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  x  6 tests\e2e\narrative.spec.ts:32:2 › narrative website acceptance › multiple parents preserve visibility until the last parent archives and republication restores approved discovery (24.8s)
+  -  7 tests\e2e\narrative.spec.ts:40:2 › narrative website acceptance › members cannot reach drafts and public narratives work with keyboard on mobile and desktop
+(node:9324) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:1644) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:7112) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:4044) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] {"timestamp":"2026-10-14T03:07:06.474Z","level":"error","event":"api.failed","requestId":"1c269b00-cc14-4479-9daa-3554dab4d032","status":401,"code":"AUTH_REQUIRED"}
+[WebServer] (node:18344) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  x  8 tests\e2e\privacy.spec.ts:3:1 › account controls record withdrawal, protect exports and invalidate deleted sessions (32.5s)
+(node:18324) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:8576) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:18204) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:6672) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:11496) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:1812) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ok 9 tests\e2e\public-content.spec.ts:3:1 › drafts stay private and publication produces canonical public content (24.6s)
+
+
+  1) tests\e2e\narrative.spec.ts:32:2 › narrative website acceptance › multiple parents preserve visibility until the last parent archives and republication restores approved discovery 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  locator('main').getByRole('status')
+    Expected: "بررسی داخلی"
+    Received: "پیش‌نویس"
+    Timeout:  15000ms
+
+    Call log:
+      - Expect "toHaveText" locator('main').getByRole('status') with timeout 15000ms
+      - waiting for locator('main').getByRole('status')
+        33 × locator resolved to <p role="status" class="mt-4 font-bold">پیش‌نویس</p>
+           - unexpected value "پیش‌نویس"
+
+
+      11 | }
+      12 | async function publish(page:Page){
+    > 13 |  for(const [button,status] of [['ارسال برای بررسی','بررسی داخلی'],['ارسال به بررسی رسانه','بررسی رسانه'],['ارسال به بررسی سئو','بررسی سئو'],['انتشار','منتشرشده']]){await page.getByRole('button',{name:button,exact:true}).click();await expect(page.locator('main').getByRole('status')).toHaveText(status);}
+         |                                                                                                                                                                                                                                                                                            ^
+      14 | }
+      15 | test.describe.serial('narrative website acceptance',()=>{
+      16 |  test('public empty collections, canonical metadata and unauthorized administration are controlled',async({page})=>{
+        at publish (C:\Users\weedo\AppData\Local\Temp\traveli-web-clean-Qr3sUe\tests\e2e\narrative.spec.ts:13:284)
+        at C:\Users\weedo\AppData\Local\Temp\traveli-web-clean-Qr3sUe\tests\e2e\narrative.spec.ts:34:501
+
+    Error Context: test-results\narrative-narrative-websit-3c079-restores-approved-discovery\error-context.md
+
+  2) tests\e2e\privacy.spec.ts:3:1 › account controls record withdrawal, protect exports and invalidate deleted sessions 
+
+    Error: apiRequestContext.get: read ECONNRESET
+    Call log:
+      - → GET http://127.0.0.1:3001/api/account/me
+        - user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36 Edg/155.0.0.0
+        - accept: */*
+        - accept-encoding: gzip,deflate,br
+        - cookie: better-auth.session_token=J22SWjY6WAboTGb5E8Z2s4bM1V0MwgR6.cpGR5YSKZ%2Bwd6x497Wyh4VFZyhlXE4RvN%2FubzFfwkkw%3D
+
+
+      28 |   await page.getByRole('button', { name: 'حذف حساب و مشخصات شخصی' }).click();
+      29 |   await expect(page).toHaveURL(`${appOrigin}/fa/login`);
+    > 30 |   expect((await page.request.get('/api/account/me')).status()).toBe(401);
+         |                              ^
+      31 |   expect((await page.request.get(path)).status()).toBe(401);
+      32 | });
+      33 |
+        at C:\Users\weedo\AppData\Local\Temp\traveli-web-clean-Qr3sUe\tests\e2e\privacy.spec.ts:30:30
+
+    Error Context: test-results\privacy-account-controls-r-d4c04-invalidate-deleted-sessions\error-context.md
+
+  2 failed
+    tests\e2e\narrative.spec.ts:32:2 › narrative website acceptance › multiple parents preserve visibility until the last parent archives and republication restores approved discovery 
+    tests\e2e\privacy.spec.ts:3:1 › account controls record withdrawal, protect exports and invalidate deleted sessions 
+  1 did not run
+  6 passed (4.5m)

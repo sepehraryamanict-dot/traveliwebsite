@@ -63,8 +63,22 @@ test('cold physical backup restores paid access, Persian snapshots and immutable
       return { id: product.id, key, media: await providerMedia.read(key!) };
     }));
     const productRevisions = await db.productRevision.findMany({ orderBy: { id: 'asc' } });
+    const {PrismaNarrativeRepository}=await import('../../src/modules/narrative/infrastructure/repository');
+    const {NarrativeService}=await import('../../src/modules/narrative/application/service');
+    const {readPublishedNarratives}=await import('../../src/modules/narrative/infrastructure/published');
+    const administrator=await db.user.findUniqueOrThrow({where:{email:'admin@example.test'},include:{roles:true}});
+    const narrativeActor={id:administrator.id,roles:administrator.roles.map(role=>role.role)};
+    const narrativeService=new NarrativeService(new PrismaNarrativeRepository(db));
+    let journey=await narrativeService.create(narrativeActor,{kind:'JOURNEY',locale:'fa',slug:'restore-journey',title:'روایت آزمون بازیابی',body:'PUBLIC_RESTORE_JOURNEY',journeyIds:[],links:[]});
+    for(const next of ['Internal Review','Media Review','SEO Review','Published'] as const)journey=await narrativeService.move(narrativeActor,journey.id,journey.version,next);
+    let experience=await narrativeService.create(narrativeActor,{kind:'EXPERIENCE',locale:'fa',slug:'restore-experience',title:'تجربه آزمون بازیابی',body:'PUBLIC_RESTORE_EXPERIENCE',journeyIds:[journey.id],links:[{kind:'product',id:products[0].id}]});
+    for(const next of ['Internal Review','Media Review','SEO Review','Published'] as const)experience=await narrativeService.move(narrativeActor,experience.id,experience.version,next);
+    await narrativeService.edit(narrativeActor,journey.id,journey.version,{...journey,body:'PRIVATE_RESTORE_DRAFT'});
+    const narrativeSnapshots=await readPublishedNarratives();expect(narrativeSnapshots).toHaveLength(2);expect(JSON.stringify(narrativeSnapshots)).not.toContain('PRIVATE_RESTORE_DRAFT');
+    const narrativeRevisions=await db.narrativeRevision.findMany({orderBy:{id:'asc'}});
     const before = await fingerprint(db);
-    expect(before._prisma_migrations.rows).toBe(7);
+    expect(before._prisma_migrations.rows).toBe(8);
+    expect(before.Narrative.rows).toBe(2);
     expect(before.Order.rows).toBe(1);
     expect(before.ProviderEvent.rows).toBe(1);
     expect(before.ProductRevision.rows).toBeGreaterThan(0);
@@ -90,6 +104,8 @@ test('cold physical backup restores paid access, Persian snapshots and immutable
     expect(await db.content.findMany({ where: { publishedAt: { not: null } } })).toEqual(published);
     expect([...await publishedProducts('JEWELI'), ...await publishedProducts('TRAVEL_SHOP')]).toEqual(products);
     expect(await db.productRevision.findMany({ orderBy: { id: 'asc' } })).toEqual(productRevisions);
+    expect(await readPublishedNarratives()).toEqual(narrativeSnapshots);
+    expect(await db.narrativeRevision.findMany({orderBy:{id:'asc'}})).toEqual(narrativeRevisions);
     for (const asset of productMedia) {
       expect(await publishedProductMediaKey(asset.id)).toBe(asset.key);
       expect(await providerMedia.read(asset.key!)).toEqual(asset.media);
@@ -101,11 +117,13 @@ test('cold physical backup restores paid access, Persian snapshots and immutable
     await expect(db.consentRecord.delete({ where: { id: consent.id } })).rejects.toThrow('append-only');
     await expect(db.productRevision.updateMany({ data: { state: 'Archived' } })).rejects.toThrow('append-only');
     await expect(db.order.update({ where: { id: order.id }, data: { userId: 'missing-user' } })).rejects.toThrow('Foreign key constraint');
+    await expect(db.narrativeRevision.updateMany({data:{state:'Archived'}})).rejects.toThrow('append-only');
+    await expect(db.narrative.update({where:{id:journey.id},data:{kind:'EXPERIENCE'}})).rejects.toThrow('immutable');
     // Also prove rejected writes left every table unchanged.
     expect(await fingerprint(db)).toEqual(before);
     const evidence = { passed: true, method: 'offline-physical-cluster-copy', recoverableAt, backupMs, restoreMs,
       postgresVersion: await db.$queryRaw`SELECT version()`, tables: before,
-      checks: ['all-table fingerprints', 'seven migrations', 'paid order and financial amount', 'VIP authorized/guest denied', 'Persian content and product snapshots', 'catalog media', 'audit, consent and product revisions append-only', 'financial foreign key'],
+      checks: ['all-table fingerprints', 'eight migrations', 'paid order and financial amount', 'VIP authorized/guest denied', 'Persian content and product snapshots', 'catalog media', 'Journey/Experience publication snapshots and parent references', 'narrative identity/revisions immutable', 'audit, consent and product revisions append-only', 'financial foreign key'],
       limits: ['disposable local fixtures only', 'not pg_dump/pg_restore', 'not managed encrypted backups or WAL/PITR', 'not production RPO/RTO or deployment smoke'],
     };
     writeFileSync(resolve(runDirectory, 'result.json'), `${JSON.stringify(evidence, null, 2)}\n`);

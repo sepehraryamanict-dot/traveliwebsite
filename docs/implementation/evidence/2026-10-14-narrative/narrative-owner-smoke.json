@@ -1,0 +1,31 @@
+{
+  "origin": "http://127.0.0.1:3000",
+  "checkedAt": "2026-10-14T03:20:26.316Z",
+  "passed": true,
+  "results": [
+    {
+      "path": "/fa/journeys",
+      "status": 200,
+      "location": null,
+      "canonical": true,
+      "noindex": true,
+      "rawInfrastructureError": false
+    },
+    {
+      "path": "/fa/experiences",
+      "status": 200,
+      "location": null,
+      "canonical": true,
+      "noindex": true,
+      "rawInfrastructureError": false
+    },
+    {
+      "path": "/fa/admin/narratives",
+      "status": 307,
+      "location": "/fa/login",
+      "canonical": null,
+      "noindex": null,
+      "rawInfrastructureError": false
+    }
+  ]
+}

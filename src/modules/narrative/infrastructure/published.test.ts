@@ -19,6 +19,6 @@ test('invalid published snapshots cannot invent a route or bypass parent shape v
 });
 test('related gallery queries are anonymous-public and never select protected data',async()=>{
  mocks.gallery.mockResolvedValue([{id:'public',title:'عنوان تصویر'}]);
- const links=await readNarrativeLinks([{kind:'gallery',id:'public'}]);expect(links).toEqual([{kind:'gallery',id:'public',title:'عنوان تصویر',href:'/fa/gallery'}]);
+ const links=await readNarrativeLinks([{kind:'gallery',id:'public'}]);expect(links).toEqual([{kind:'gallery',id:'public',title:'عنوان تصویر',href:'/fa/gallery#gallery-public'}]);
  const query=mocks.gallery.mock.calls[0][0];expect(query.where.gallery.entitlementCode).toBe('gallery.public');expect(JSON.stringify(query)).not.toContain('protectedBody');expect(query.select).toEqual({id:true,title:true});
 });

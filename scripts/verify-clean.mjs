@@ -3,6 +3,7 @@ import { copyFileSync, mkdirSync, mkdtempSync, openSync, closeSync, readFileSync
 import { resolve, dirname, relative, sep } from 'node:path';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
+import { discoverBrowserSpecs, partitionBrowserSpecs } from './browser-batches.mjs';
 const root = process.cwd();
 mkdirSync(resolve(root, '.local'), { recursive: true });
 const snapshot = mkdtempSync(resolve(tmpdir(), 'traveli-web-clean-'));
@@ -21,15 +22,18 @@ const env = { ...process.env, TRAVELI_E2E_PORT: process.env.TRAVELI_E2E_PORT ?? 
 delete env.NODE_ENV;
 const result = { snapshot, sourceHash: hash.digest('hex'), node: process.version, startedAt: new Date().toISOString(), steps: [] };
 let failed = false;
-for (const args of [['ci'], ['run', 'db:generate'], ['run', 'lint'], ['run', 'typecheck'], ['test'], ['run', 'test:integration'], ['run', 'test:restore'], ['run', 'test:e2e'], ['run', 'build']]) {
-  const name = args.join(' ');
+const checks = [['ci'], ['run', 'db:generate'], ['run', 'lint'], ['run', 'typecheck'], ['test'], ['run', 'test:integration'], ['run', 'test:restore']].map(args=>({args,name:args.join(' ')}));
+const browserGroups=partitionBrowserSpecs(discoverBrowserSpecs(resolve(snapshot,'tests/e2e')));
+checks.push(...browserGroups.map((files,index)=>({args:['run','test:e2e','--',...files.map(file=>`tests/e2e/${file}`)],name:`run test:e2e batch${index+1}`})));
+checks.push({args:['run','build'],name:'run build'});
+for (const {args,name} of checks) {
   console.info(`Clean verification: ${name}`);
   const log = resolve(snapshot, `evidence-${name.replaceAll(' ', '-').replaceAll(':', '-')}.log`);
   const fd = openSync(log, 'w');
   const started = Date.now();
   const run = spawnSync(process.execPath, [npmCli, ...args], { cwd: snapshot, env, stdio: ['ignore', fd, fd], windowsHide: true, timeout: 600000 });
   closeSync(fd);
-  result.steps.push({ name, exitCode: run.status, seconds: Math.round((Date.now() - started) / 1000), log });
+  result.steps.push({ name, args, exitCode: run.status, seconds: Math.round((Date.now() - started) / 1000), log });
   console.info(`${name}: exit ${run.status}`);
   if (run.status !== 0) { console.error(readFileSync(log, 'utf8').slice(-12000)); failed = true; break; }
 }

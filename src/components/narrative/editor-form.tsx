@@ -7,7 +7,7 @@ import type {NarrativeDocument,NarrativeKind} from '../../modules/narrative/doma
 import {narrativeStateLabels,type NarrativeState} from '../../modules/narrative/domain/workflow';
 import type {NarrativeFormState} from '../../modules/narrative/application/form-state';
 const idle:NarrativeFormState={status:'idle'};
-function withMissing(choices:NarrativeChoice[],selected:string[],label:string){const known=new Set(choices.map(choice=>choice.value));return [...choices,...[...new Set(selected)].filter(value=>value&&!known.has(value)).map(value=>({value,label}))];}
+function withMissing(choices:NarrativeChoice[],selected:string[],label:string){const known=new Map(choices.map(choice=>[choice.value,choice]));const ordered=[...new Set(selected)].filter(Boolean);const selectedSet=new Set(ordered);return [...ordered.map(value=>known.get(value)??{value,label}),...choices.filter(choice=>!selectedSet.has(choice.value))];}
 function Alert({state,id}:{state:NarrativeFormState;id?:string}){
  if(state.status!=='error')return null;
  const messages={VALIDATION:'اطلاعات فرم را بررسی کنید؛ نام، نشانی، متن و انتخاب‌ها باید معتبر باشند.',CONFLICT:'نسخهٔ جدیدتری ثبت شده است. نوشته‌ها و انتخاب‌های شما حفظ شده‌اند؛ نسخهٔ جدید را بررسی کنید.',DUPLICATE:'این نشانی قبلاً برای این نوع روایت ثبت شده است. نوشته‌های شما حفظ شده‌اند؛ نشانی دیگری انتخاب کنید.',FORBIDDEN:'اجازهٔ انجام این عملیات را ندارید.',REFERENCE:'والدها، محتوای مرتبط و تصویر را بررسی کنید؛ انتخاب نامعتبر یا غیرعمومی قابل انتشار نیست.',DEPENDENCY:'برای انتشار تجربه، ابتدا حداقل یکی از روایت‌های والد را منتشر کنید.',UNKNOWN:'عملیات انجام نشد. کمی بعد دوباره تلاش کنید.'};

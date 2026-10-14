@@ -1,0 +1,11 @@
+{
+  "snapshot": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-Qr3sUe",
+  "files": 264,
+  "sha256": "28f11c69f8a27b2542ee3d99627a3f774218f72b92c36307b228bcc619a01a69",
+  "allMatched": true,
+  "excluded": [
+    "docs/**",
+    "next-env.d.ts"
+  ],
+  "checkedAt": "2026-10-14T03:20:18.447Z"
+}
