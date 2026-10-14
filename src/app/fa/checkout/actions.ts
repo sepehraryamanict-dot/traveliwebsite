@@ -11,7 +11,7 @@ function failure(error:unknown,data:FormData,operation:'confirm'|'cancel'|'simul
 export async function confirmPhysicalOrder(cartVersion:number,digest:string,key:string,_previous:CheckoutFormState,data:FormData):Promise<CheckoutFormState>{
  let id:string;
  try{const user=await requireUser();const shipping=checkoutFields(data);const order=await physicalCheckout().confirm(user.id,{cartVersion,quoteDigest:digest,idempotencyKey:key,shipping});id=order.id;}
- catch(error){return failure(error,data,'confirm');}
+ catch(error){return {...failure(error,data,'confirm'),submittedDigest:digest};}
  revalidatePath('/fa/cart');revalidatePath('/fa/account/orders');redirect(`/fa/account/orders/${id}`);
 }
 export async function cancelPhysicalOrder(id:string,_previous:CheckoutFormState,data:FormData):Promise<CheckoutFormState>{

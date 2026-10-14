@@ -9,9 +9,9 @@
 
 ## Global Constraints
 - Existing owner preview/data preserved; additive migration10; no reseed/reset.
-- Cart20 lines, qty1–99; money canonical bounded strings; 15-minute reservation; server-owned prices/policies/identity.
+- Cart20 lines, qty1â€“99; money canonical bounded strings; 15-minute reservation; server-owned prices/policies/identity.
 - Local-only simulation disabled in production; late success is REFUND_REQUIRED, never a completed refund.
-- Owner→Journey→Experience→Product→Stock lock order; sorted IDs; no external calls in transaction.
+- Ownerâ†’Journeyâ†’Experienceâ†’Productâ†’Stock lock order; sorted IDs; no external calls in transaction.
 - Immutable financial evidence, minimal shipping data, private noindex pages, fresh guards and strict forms.
 
 ## Review Focus
@@ -40,5 +40,5 @@ Files app/fa/checkout/{page.tsx,actions.ts}; app/fa/account/orders/{page.tsx,[id
 - [x] Exact owner cold backup .local/backups/physical-checkout-before-1792004434324; migration10/generate0; all preexisting table hashes/counts unchanged, preserved=true; same preview/PG resumed with expiry worker, no seed/reset. Commit follows; final smoke/evidence belong to Task4.
 
 ### Task4: Final review and acceptance
-- [ ] One fresh whole-branch Native review; Important/Critical fixes each RED→GREEN, all units green.
+- [ ] One fresh whole-branch Native review; Important/Critical fixes each REDâ†’GREEN, all units green.
 - [ ] Clean npm ci/generate/lint/typecheck/all units/native/restore/browser/production build; source/evidence capture; update progress/runbook and remaining launch inputs; commit.

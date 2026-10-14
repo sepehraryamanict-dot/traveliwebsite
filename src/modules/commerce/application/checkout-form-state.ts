@@ -2,7 +2,7 @@ import {ZodError} from 'zod';
 import {shippingAddress} from '../domain/checkout';
 import {correlationId,logEvent} from '../../../lib/observability/logging';
 export const shippingFields=['recipient','phone','city','address','postalCode'] as const;
-export type CheckoutFormState={status:'idle'|'success'|'error';code?:'VALIDATION'|'CONFLICT'|'UNAVAILABLE'|'UNKNOWN';values?:Partial<Record<typeof shippingFields[number],string>>};
+export type CheckoutFormState={status:'idle'|'success'|'error';submittedDigest?:string;code?:'VALIDATION'|'CONFLICT'|'UNAVAILABLE'|'UNKNOWN';values?:Partial<Record<typeof shippingFields[number],string>>};
 export function checkoutFields(data:FormData,shipping=true){
  const values:Record<string,unknown>=Object.create(null);
  for(const [key,value] of data){if(key.startsWith('$ACTION_'))continue;if(!shipping||!shippingFields.includes(key as typeof shippingFields[number])||Object.hasOwn(values,key))throw new ZodError([{code:'custom',path:[key],message:'Unknown or duplicate field'}]);values[key]=value;}
