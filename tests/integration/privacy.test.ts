@@ -22,6 +22,12 @@ test('withdrawal evidence, private export and pseudonymization preserve financia
   const webhook = provider.simulate({ orderId: order.id, currency: order.currency, amountMinor: order.amountMinor.toString(), outcome: 'success' });
   await handleWebhook(provider, webhook.body, webhook.signature);
   const request = await requestData(user.id, 'EXPORT');
+  const ownProduct=await db.product.findUniqueOrThrow({where:{sku:'JEWELI-SAMPLE-RING'}});
+  const otherProduct=await db.product.findUniqueOrThrow({where:{sku:'TRAVEL-SAMPLE-TENT'}});
+  const administrator=await db.user.findUniqueOrThrow({where:{email:'admin@example.test'}});
+  await db.cart.create({data:{userId:user.id,items:{create:{productId:ownProduct.id,quantity:4}}}});
+  const otherCart=await db.cart.upsert({where:{userId:administrator.id},create:{userId:administrator.id},update:{}});
+  await db.cartItem.upsert({where:{cartId_productId:{cartId:otherCart.id,productId:otherProduct.id}},create:{cartId:otherCart.id,productId:otherProduct.id,quantity:1},update:{quantity:1}});
   await processDataRequest(request.id);
   await expect(downloadExport(request.id, 'another-user')).rejects.toThrow('FORBIDDEN');
   const exported = JSON.stringify(await downloadExport(request.id, user.id));
@@ -29,6 +35,8 @@ test('withdrawal evidence, private export and pseudonymization preserve financia
   expect(exported).toContain('2000000');
   expect(exported).not.toContain('password');
   expect(exported).not.toContain('token');
+  expect(exported).toContain(ownProduct.id);
+  expect(exported).not.toContain(otherProduct.id);
   const deletion = await requestData(user.id, 'DELETE');
   await processDataRequest(deletion.id);
   await processDataRequest(deletion.id);
@@ -38,6 +46,9 @@ test('withdrawal evidence, private export and pseudonymization preserve financia
   expect(deleted.deletedAt).not.toBeNull();
   expect(await db.account.count({ where: { userId: user.id } })).toBe(0);
   expect(await db.session.count({ where: { userId: user.id } })).toBe(0);
+  expect(await db.cart.count({where:{userId:user.id}})).toBe(0);
+  expect(await db.cartItem.count({where:{cart:{userId:user.id}}})).toBe(0);
+  expect(await db.cart.findUnique({where:{id:otherCart.id}})).not.toBeNull();
   expect(await hasEntitlement(user.id, 'gallery.vip')).toBe(false);
   expect((await db.order.findUniqueOrThrow({ where: { id: order.id } })).amountMinor).toBe(2000000n);
   expect(await db.auditEvent.count({ where: { actorId: user.id } })).toBeGreaterThan(3);

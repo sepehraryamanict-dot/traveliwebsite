@@ -30,8 +30,8 @@ Interfaces PrismaCommerceRepository.adjustStock(actorId,productId,expectedVersio
 ### Task2: Application/guards and privacy
 Files commerce/application/{service,form-state}.ts/tests; privacy/service.ts, integration/privacy.test.ts.
 Interfaces CommerceService authorized adjust/add/change/read; controlled retained form state; no actor/userId from raw form. Privacy export includes own cart, deletion clears under user lock.
-- [ ] RED auth before repo, strict money/owner forgery, raw-error suppression/retention, deleted actor/cart export/deletion assertions.
-- [ ] Implement minimal service/forms/privacy; focused GREEN/typecheck/native; commit.
+- [x] Auth/forms missing RED; prototype-named form field RED and own-cart export missing RED observed before fixes. Retention and raw-error suppression verified.
+- [x] Service/form/privacy GREEN7 focused units; all167 units, native6, typecheck0/lint0 in independent installation; Task2 committed.
 
 ### Task3: Preserved owner schema deployment
 Files implementation/inventory-cart-ledger.md/evidence; machine-specific ignored backup/fingerprint runner.
