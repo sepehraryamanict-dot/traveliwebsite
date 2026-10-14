@@ -35,8 +35,8 @@ Interfaces CommerceService authorized adjust/add/change/read; controlled retaine
 
 ### Task3: Preserved owner schema deployment
 Files implementation/inventory-cart-ledger.md/evidence; machine-specific ignored backup/fingerprint runner.
-- [ ] Validate exact active preview/database, cold backup, all-existing-table fingerprint; additive migrate/generate with preview stopped, resume same data/port, no seed/reset.
-- [ ] Record preserved=true and steps0 before wiring UI; commit ledger.
+- [x] Existing preview had no listener; resumed exact old database, verified data_directory, cold backup, additive migrate/generate and resumed same preview/port without seeds.
+- [x] All preexisting table hashes/counts unchanged; preserved=true/passed=true/steps0 recorded before UI wiring; Task3 committed.
 
 ### Task4: Inventory manager and shopper cart
 Files app/fa/admin/inventory/{page,actions}.tsx/ts, app/fa/cart/{page,actions}.tsx/ts; components/commerce/{stock-form,cart-forms,purchase-control}.tsx; products/product-detail.tsx; public-navigation.tsx/admin/layout.tsx; seo/route-policy.ts; action/guard/render tests.
