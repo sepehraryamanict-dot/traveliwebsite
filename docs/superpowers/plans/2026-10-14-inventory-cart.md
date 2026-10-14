@@ -1,0 +1,55 @@
+# Inventory and cart implementation plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL superpowers:executing-plans; owner-selected Native inline/TDD and commit after each tested task, one fresh final reviewer.
+
+**Goal:** Add real managed stock and owner-scoped persisted cart to both catalogs.
+**Architecture:** Additive Stock/Cart/CartItem schema, server eligibility from approved Product/Narrative snapshots, user/product stock locking, optimistic versions and independently guarded actions. No checkout/payment or stock reservation in a cart.
+**Tech Stack:** Installed Next16/React19/Prisma6/PostgreSQL/Zod4/Vitest5/Playwright1; no added dependencies.
+**Spec:** docs/superpowers/specs/2026-10-14-inventory-cart-design.md
+
+## Global Constraints
+- fa/approved white/turquoise/pink/yellow; public browsing preserved; empty stock default unavailable, no seeds.
+- Stock counters0–1e9/version>=1/allocated<=onHand; Cart20 lines/qty1–99; virtual missing version0.
+- Actor/server-owned pricing/approved revisions, complete live Experience+Journey linkage; no client userId/cartId/price/role authority.
+- Short transactions user→product→stock; add additive, update/remove optimistic; cart never reserves stock.
+- No database reset; backup/deploy before UI wiring; exact monetary strings and meaningful subtotal-only copy.
+
+## Review Focus
+- Concurrent first stock creation/cart adds preserve one stock row/all intended items (Task1).
+- Forged role/user/cart/product state/price cannot cross ownership or publication eligibility (Tasks1/2/4).
+- Parent/Product withdrawal or stock shortage rejects stale mutations and leaves removable saved items (Tasks1/4/6).
+- Stale edits keep qty/reason and never silently retry/overwrite (Tasks1/2/4/6).
+- Deleted-user export/cart commands cannot retain/expose a cart after account deletion (Tasks2/6).
+
+### Task1: Schema, repository and eligibility
+Files prisma/schema.prisma, migrations/202610140001_inventory_cart/migration.sql; modules/commerce/infrastructure/{repository,eligibility}.ts; domain/stock.ts; narrative/infrastructure/published.ts; tests/integration/inventory-cart.test.ts.
+Interfaces PrismaCommerceRepository.adjustStock(actorId,productId,expectedVersion,onHand,reason), add(userId,productId,quantity), change(userId,productId,expectedVersion,quantity|null), read(userId), listStock(); availability(client,productId) approved server DTO; readPublishedNarrativesUncached(kind?,client?).
+- [ ] RED real PG constraints, adjusted audit, first-create/version races, additive concurrent adds/owner separation; missing linkage/parent/product/price/stock rejects and draft snapshots stay approved.
+- [ ] Add schema/indexes/SQL checks and guarded transactional repository; independent client generate/typecheck/focused native GREEN; commit.
+
+### Task2: Application/guards and privacy
+Files commerce/application/{service,form-state}.ts/tests; privacy/service.ts, integration/privacy.test.ts.
+Interfaces CommerceService authorized adjust/add/change/read; controlled retained form state; no actor/userId from raw form. Privacy export includes own cart, deletion clears under user lock.
+- [ ] RED auth before repo, strict money/owner forgery, raw-error suppression/retention, deleted actor/cart export/deletion assertions.
+- [ ] Implement minimal service/forms/privacy; focused GREEN/typecheck/native; commit.
+
+### Task3: Preserved owner schema deployment
+Files implementation/inventory-cart-ledger.md/evidence; machine-specific ignored backup/fingerprint runner.
+- [ ] Validate exact active preview/database, cold backup, all-existing-table fingerprint; additive migrate/generate with preview stopped, resume same data/port, no seed/reset.
+- [ ] Record preserved=true and steps0 before wiring UI; commit ledger.
+
+### Task4: Inventory manager and shopper cart
+Files app/fa/admin/inventory/{page,actions}.tsx/ts, app/fa/cart/{page,actions}.tsx/ts; components/commerce/{stock-form,cart-forms,purchase-control}.tsx; products/product-detail.tsx; public-navigation.tsx/admin/layout.tsx; seo/route-policy.ts; action/guard/render tests.
+- [ ] RED independent auth before reads/actions, typed qty/reason retention, empty/private cart noindex, approved subtotal/unavailable removals and real product controls.
+- [ ] Implement responsive RTL forms/pages/current versions; links both catalogs/admin/shared navigation; no fake checkout. Focused GREEN/typecheck; commit.
+
+### Task5: Native/browser/restore acceptance
+Files tests/e2e/inventory-cart.spec.ts, operations/restore.test.ts; focused tests for observed defects.
+- [ ] Real Admin stock fixture + published Journey/Experience product links, cart across sign-in/refresh, qty/remove/conflict/cross-user/privacy and stock/parent withdrawal; guest/member controls/mobile keyboard/screenshots.
+- [ ] Cold restore migration9 plus Stock/CartItem/Cart contents/bounds; focused GREEN; record original failures, commit tests only after focused acceptance passes.
+
+### Task6: Final review and clean gate
+Files implementation/inventory-cart.md/ledger/evidence, coverage/runbooks/progress if warranted.
+- [ ] One fresh final whole-slice review; regrade/fix once with RED→GREEN, deferred/declined costs recorded.
+- [ ] Clean ci/generate/lint/typecheck/all units/native/restore/all discovered browser batches/build; evidence/source match and screenshot inspection; owner HTTP smoke with no reset.
+- [ ] Record remaining actual checkout/payment/photo/account/external gates, update coverage and commit; keep local branch. No whole-sale/Release1 completion claim.
