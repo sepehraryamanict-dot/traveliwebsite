@@ -1,0 +1,242 @@
+
+> traveli-web@0.1.0 test:e2e
+> tsx scripts/run-e2e.ts tests/e2e/inventory-cart.spec.ts
+
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "traveli_test", schema "public" at "127.0.0.1:62808"
+
+9 migrations found in prisma/migrations
+
+Applying migration `202610050001_identity`
+Applying migration `202610050002_audit_append_only`
+Applying migration `202610050003_content`
+Applying migration `202610050004_membership`
+Applying migration `202610050005_payments`
+Applying migration `202610050006_privacy`
+Applying migration `202610120001_product_catalog`
+Applying migration `202610130001_narrative`
+Applying migration `202610140001_inventory_cart`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 202610050001_identity/
+    └─ migration.sql
+  └─ 202610050002_audit_append_only/
+    └─ migration.sql
+  └─ 202610050003_content/
+    └─ migration.sql
+  └─ 202610050004_membership/
+    └─ migration.sql
+  └─ 202610050005_payments/
+    └─ migration.sql
+  └─ 202610050006_privacy/
+    └─ migration.sql
+  └─ 202610120001_product_catalog/
+    └─ migration.sql
+  └─ 202610130001_narrative/
+    └─ migration.sql
+  └─ 202610140001_inventory_cart/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+[WebServer] (node:21900) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:9912) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:17296) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+Development route readiness: /fa status 200 in 18251ms
+[WebServer] (node:5604) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+Development route readiness: /api/auth/get-session status 200 in 10132ms
+Development route readiness: /fa/admin/products status 200 in 14486ms
+
+Running 4 tests using 1 worker
+
+(node:23292) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:22544) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:15432) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 tests\e2e\inventory-cart.spec.ts:21:2 › inventory and personal cart acceptance › guests and members cannot administer stock and an empty cart is private (18.4s)
+[WebServer] (node:9504) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [browser] A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:
+[WebServer] 
+[WebServer] - A server/client branch `if (typeof window !== 'undefined')`.
+[WebServer] - Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.
+[WebServer] - Date formatting in a user's locale which doesn't match the server.
+[WebServer] - External changing data without sending a snapshot of it along with the HTML.
+[WebServer] - Invalid HTML tag nesting.
+[WebServer] 
+[WebServer] It can also happen if the client has a browser extension installed which messes with the HTML before React loaded.
+[WebServer] 
+[WebServer] https://react.dev/link/hydration-mismatch
+[WebServer] 
+[WebServer]   ...
+[WebServer]     <LoadingBoundary name="inventory/" loading={null}>
+[WebServer]       <HTTPAccessFallbackBoundary notFound={undefined} forbidden={undefined} unauthorized={undefined}>
+[WebServer]         <RedirectBoundary>
+[WebServer]           <RedirectErrorBoundary router={{...}}>
+[WebServer]             <InnerLayoutRouter url="/fa/admin/..." tree={[...]} params={{}} cacheNode={{rsc:{...}, ...}} ...>
+[WebServer]               <SegmentViewNode type="page" pagePath="fa/admin/i...">
+[WebServer]                 <SegmentTrieNode>
+[WebServer]                 <Inventory>
+[WebServer]                   <main className="mx-auto ma...">
+[WebServer]                     <h1>
+[WebServer]                     <p>
+[WebServer]                     <section className="mt-8 grid ...">
+[WebServer]                       <article data-product-id="cmv7tty5t0..." data-stock-version={0} className="surface-ca...">
+[WebServer]                         <h2>
+[WebServer]                         <p>
+[WebServer]                         <dl>
+[WebServer]                         <p>
+[WebServer]                         <StockForm productId="cmv7tty5t0..." version={0} onHand={0} allocated={0}>
+[WebServer]                           <form action={function bound dispatchActionState} onReset={function onReset} className="mt-6">
+[WebServer]                             <fieldset disabled={false} className="grid gap-5">
+[WebServer]                               <label className="font-bold">
+[WebServer]                                 <input
+[WebServer]                                   name="onHand"
+[WebServer]                                   type="number"
+[WebServer]                                   min={0}
+[WebServer]                                   max={1000000000}
+[WebServer]                                   required={true}
+[WebServer]                                   value="0"
+[WebServer]                                   onChange={function onChange}
+[WebServer]                                   className="field-input mt-2"
+[WebServer] -                                 style={{caret-color:"transparent"}}
+[WebServer]                                 >
+[WebServer]                               <label className="font-bold">
+[WebServer]                                 <textarea
+[WebServer]                                   name="reason"
+[WebServer]                                   required={true}
+[WebServer]                                   maxLength={1000}
+[WebServer]                                   rows={3}
+[WebServer]                                   value=""
+[WebServer]                                   onChange={function onChange}
+[WebServer]                                   className="field-input mt-2"
+[WebServer] -                                 style={{caret-color:"transparent"}}
+[WebServer]                                 >
+[WebServer]                               ...
+[WebServer]                             ...
+[WebServer]                       <article data-product-id="cmv7tty3v0..." data-stock-version={2} className="surface-ca...">
+[WebServer]                         <h2>
+[WebServer]                         <p>
+[WebServer]                         <dl>
+[WebServer]                         <p>
+[WebServer]                         <StockForm productId="cmv7tty3v0..." version={2} onHand={3} allocated={0}>
+[WebServer]                           <form action={function bound dispatchActionState} onReset={function onReset} className="mt-6">
+[WebServer]                             <fieldset disabled={false} className="grid gap-5">
+[WebServer]                               <label className="font-bold">
+[WebServer]                                 <input
+[WebServer]                                   name="onHand"
+[WebServer]                                   type="number"
+[WebServer]                                   min={0}
+[WebServer]                                   max={1000000000}
+[WebServer]                                   required={true}
+[WebServer]                                   value="3"
+[WebServer]                                   onChange={function onChange}
+[WebServer]                                   className="field-input mt-2"
+[WebServer] -                                 style={{caret-color:"transparent"}}
+[WebServer]                                 >
+[WebServer]                               <label className="font-bold">
+[WebServer]                                 <textarea
+[WebServer]                                   name="reason"
+[WebServer]                                   required={true}
+[WebServer]                                   maxLength={1000}
+[WebServer]                                   rows={3}
+[WebServer]                                   value=""
+[WebServer]                                   onChange={function onChange}
+[WebServer]                                   className="field-input mt-2"
+[WebServer] -                                 style={{caret-color:"transparent"}}
+[WebServer]                                 >
+[WebServer]                               ...
+[WebServer]                             ...
+[WebServer]                       <article data-product-id="cmv7tty1p0..." data-stock-version={2} className="surface-ca...">
+[WebServer]                         <h2>
+[WebServer]                         <p>
+[WebServer]                         <dl>
+[WebServer]                         <p>
+[WebServer]                         <StockForm productId="cmv7tty1p0..." version={2} onHand={6} allocated={0}>
+[WebServer]                           <form action={function bound dispatchActionState} onReset={function onReset} className="mt-6">
+[WebServer]                             <fieldset disabled={false} className="grid gap-5">
+[WebServer]                               <label className="font-bold">
+[WebServer]                                 <input
+[WebServer]                                   name="onHand"
+[WebServer]                                   type="number"
+[WebServer]                                   min={0}
+[WebServer]                                   max={1000000000}
+[WebServer]                                   required={true}
+[WebServer]                                   value="6"
+[WebServer]                                   onChange={function onChange}
+[WebServer]                                   className="field-input mt-2"
+[WebServer] -                                 style={{caret-color:"transparent"}}
+[WebServer]                                 >
+[WebServer]                               <label className="font-bold">
+[WebServer]                                 <textarea
+[WebServer]                                   name="reason"
+[WebServer]                                   required={true}
+[WebServer]                                   maxLength={1000}
+[WebServer]                                   rows={3}
+[WebServer]                                   value=""
+[WebServer]                                   onChange={function onChange}
+[WebServer]                                   className="field-input mt-2"
+[WebServer] -                                 style={{caret-color:"transparent"}}
+[WebServer]                                 >
+[WebServer]                               ...
+[WebServer]                             ...
+[WebServer]               ...
+[WebServer]             ...
+[WebServer]  
+[WebServer] (node:5012) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:13648) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:23300) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ok 2 tests\e2e\inventory-cart.spec.ts:26:2 › inventory and personal cart acceptance › admin sets stock, retains stale reason and publishes the required product relationships (32.9s)
+[WebServer] (node:19100) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:7240) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:12656) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:21740) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:8100) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:23448) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:22024) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:23336) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:23000) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:14580) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ok 3 tests\e2e\inventory-cart.spec.ts:31:2 › inventory and personal cart acceptance › both catalogs persist an owner cart across sessions; stale quantity and another owner are isolated (38.8s)
+[WebServer] (node:21656) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:23064) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:17976) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:22416) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:9164) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:17472) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:16084) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] {"timestamp":"2026-10-14T08:10:22.779Z","level":"error","event":"api.failed","requestId":"341cdce3-5e84-4be0-8964-2fe211533644","status":401,"code":"AUTH_REQUIRED"}
+[WebServer] {"timestamp":"2026-10-14T08:10:23.181Z","level":"error","event":"api.failed","requestId":"e587ade2-2980-42cc-a1c9-fb7366ac3e99","status":401,"code":"AUTH_REQUIRED"}
+[WebServer] {"timestamp":"2026-10-14T08:10:23.269Z","level":"error","event":"api.failed","requestId":"5320bb0a-df16-4c1e-af27-1f1361a50509","status":401,"code":"AUTH_REQUIRED"}
+[WebServer] (node:6204) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ok 4 tests\e2e\inventory-cart.spec.ts:40:2 › inventory and personal cart acceptance › stock shortage and parent withdrawal leave removable lines; deleting the account invalidates cart and export access (48.9s)
+
+  4 passed (3.2m)

@@ -2,7 +2,7 @@
 
 The first-user plan has nine completed tasks. This is a verified vertical slice, not completion of the entire Release 1 or Master Blueprint. Do not derive a whole-project completion percentage from its nine checkboxes or from the number of routes.
 
-At the owner's explicit request on2026-10-14, the effort-weighted software construction estimate is75%±5,25% remaining; see release-1-progress.md for weights and external-launch exclusions. The standalone commerce-contracts foundation is now tested (commerce-contracts.md); actual inventory/cart/order/photo sales remain unimplemented and receive no completed-commerce allocation.
+At the owner's explicit request on2026-10-14, the effort-weighted software construction estimate after inventory/cart acceptance is80%±5,20% remaining; see release-1-progress.md for weights and external-launch exclusions. The commerce-contracts foundation and actual inventory/cart flow are tested (commerce-contracts.md, inventory-cart.md). The latter earns an estimated5 points; immutable physical orders/payment/delivery and photo sales remain open.
 
 Authority: Build Brief v1.0 governs the implementation baseline and prioritizes the first-user slice before expanding breadth. The Decision Log and the Roadmap's governing Release 1 amendment describe Core Product plus Limited Commerce. Journey, Experience, basic Search and simple product/photo sales were not automatically removed from Release 1 by completing the first-user plan. Historical frozen/pending text does not override the Build Brief. The narrative implementation is now acceptance-verified; simple commerce remains an open scope gap.
 
@@ -10,6 +10,7 @@ Authority: Build Brief v1.0 governs the implementation baseline and prioritizes 
 | --- | --- | --- |
 | Identity and membership | Registration/login, Public/Exclusive/VIP, server authorization | Production administration and account UX beyond the current slice |
 | Subscription upgrade | Persisted orders, authenticated local callbacks, replay protection | Approved provider, pricing, financial policies; not physical-product checkout |
+| Managed stock and personal cart | `/fa/admin/inventory`, real bounded/audited stock; `/fa/cart`, owner-only persisted quantities, approved pricing/link eligibility, retained version conflicts and privacy/restore acceptance | Cart does not reserve stock; immutable product orders, checkout/payment/refund/delivery remain next |
 | Gallery | Public/locked/entitled content and controlled media access | Real imagery/media storage; photography sale/license journey |
 | News and travel offers | Published Persian lists/details, metadata, sitemap | Actual editorial content; offers are not booking/reservation functionality |
 | Editorial CMS | `/fa/admin/content` and editor, five-state publication, preview, audit and revisions; verified separate guarded six-stage `/fa/admin/narratives` | Remaining scoped page types and approved content |
@@ -27,7 +28,7 @@ Recommended delivery sequence:
 
 1. Catalog/details/product administration and the unified Admin entry point are implemented and browser-verified; the remaining delivery slices below remain open.
 2. Managed About Eli/Contact pages are implemented and acceptance-verified with the existing CMS. Owner supplies approved copy through the manager; no biography/contact facts were invented.
-3. Journey/Experience and its relationships are implemented and acceptance-verified (narrative.md). Next build simple physical-product sales as a separate slice: pricing/order lines, inventory, cart/checkout and delivery policy. Photography sales require explicit rights and entitlement delivery. Use local adapters without waiting for vendors; subscription-only orders are not physical-product orders. Basic public search extends through the shared narrative visibility projection.
+3. Journey/Experience and its relationships are implemented and acceptance-verified (narrative.md). Real stock/eligibility/personal cart are now implemented and accepted (inventory-cart.md). Next build a separate immutable physical-product order aggregate, reservation/release/commit, verified/idempotent payment, compensation/refund and delivery. Photography sales require explicit rights and entitlement delivery. Use local adapters without waiting for vendors; subscription-only orders are not physical-product orders. Basic public search extends through the shared narrative visibility projection.
 4. Extend account navigation/dashboard around the implemented modules; keep the unified Admin content/product dashboard and product editing operational.
 5. Connect approved providers and real assets/content, validate legal/commercial configuration and complete external deployment, monitoring, backup and performance gates.
 

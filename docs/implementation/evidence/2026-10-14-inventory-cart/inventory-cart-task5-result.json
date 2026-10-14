@@ -1,0 +1,31 @@
+{
+  "snapshot": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-narrative-9nQI7w",
+  "steps": [
+    {
+      "name": "run typecheck",
+      "exitCode": 0,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-narrative-9nQI7w\\inventory-task5-run-typecheck.log"
+    },
+    {
+      "name": "run lint",
+      "exitCode": 0,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-narrative-9nQI7w\\inventory-task5-run-lint.log"
+    },
+    {
+      "name": "run test:integration -- tests/integration/inventory-cart.test.ts tests/integration/privacy.test.ts",
+      "exitCode": 0,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-narrative-9nQI7w\\inventory-task5-run-test-integration----tests-integration-inventory-cart.test.ts-tests-integration-privacy.test.ts.log"
+    },
+    {
+      "name": "run test:restore",
+      "exitCode": 0,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-narrative-9nQI7w\\inventory-task5-run-test-restore.log"
+    },
+    {
+      "name": "run test:e2e -- tests/e2e/inventory-cart.spec.ts",
+      "exitCode": 0,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-narrative-9nQI7w\\inventory-task5-run-test-e2e----tests-e2e-inventory-cart.spec.ts.log"
+    }
+  ],
+  "passed": true
+}

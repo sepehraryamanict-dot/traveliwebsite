@@ -1,0 +1,92 @@
+
+> traveli-web@0.1.0 test:e2e
+> tsx scripts/run-e2e.ts tests/e2e/inventory-cart.spec.ts --grep admin sets stock
+
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "traveli_test", schema "public" at "127.0.0.1:57800"
+
+9 migrations found in prisma/migrations
+
+Applying migration `202610050001_identity`
+Applying migration `202610050002_audit_append_only`
+Applying migration `202610050003_content`
+Applying migration `202610050004_membership`
+Applying migration `202610050005_payments`
+Applying migration `202610050006_privacy`
+Applying migration `202610120001_product_catalog`
+Applying migration `202610130001_narrative`
+Applying migration `202610140001_inventory_cart`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 202610050001_identity/
+    └─ migration.sql
+  └─ 202610050002_audit_append_only/
+    └─ migration.sql
+  └─ 202610050003_content/
+    └─ migration.sql
+  └─ 202610050004_membership/
+    └─ migration.sql
+  └─ 202610050005_payments/
+    └─ migration.sql
+  └─ 202610050006_privacy/
+    └─ migration.sql
+  └─ 202610120001_product_catalog/
+    └─ migration.sql
+  └─ 202610130001_narrative/
+    └─ migration.sql
+  └─ 202610140001_inventory_cart/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+[WebServer] (node:19716) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:14868) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:4828) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+Development route readiness: /fa status 200 in 12683ms
+[WebServer] (node:21728) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+Development route readiness: /api/auth/get-session status 200 in 8242ms
+Development route readiness: /fa/admin/products status 200 in 22434ms
+
+Running 1 test using 1 worker
+
+(node:7860) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:22620) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:23352) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 tests\e2e\inventory-cart.spec.ts:26:2 › inventory and personal cart acceptance › admin sets stock, retains stale reason and publishes the required product relationships (35.8s)
+
+
+  1) tests\e2e\inventory-cart.spec.ts:26:2 › inventory and personal cart acceptance › admin sets stock, retains stale reason and publishes the required product relationships 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('article[data-product-id="cmv7tn07o001elw10639ufbyo"]').getByRole('alert')
+    Expected substring: "اطلاعات جدیدتری"
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" locator('article[data-product-id="cmv7tn07o001elw10639ufbyo"]').getByRole('alert') with timeout 15000ms
+      - waiting for locator('article[data-product-id="cmv7tn07o001elw10639ufbyo"]').getByRole('alert')
+
+
+      26 |  test('admin sets stock, retains stale reason and publishes the required product relationships',async({page})=>{
+      27 |   test.setTimeout(120000);await signIn(page);await page.goto('/fa/admin/inventory');const ring=page.locator('article').filter({hasText:'JEWELI-SAMPLE-RING'});const tent=page.locator('article').filter({hasText:'TRAVEL-SAMPLE-TENT'});ringId=(await ring.getAttribute('data-product-id'))!;tentId=(await tent.getAttribute('data-product-id'))!;expect(ringId).toBeTruthy();expect(tentId).toBeTruthy();await adjust(ring,5,1);await adjust(tent,3,1);
+    > 28 |   const stale=await page.context().newPage();await stale.goto('/fa/admin/inventory');await adjust(ring,6,2);const staleRing=stock(stale,ringId);await staleRing.getByRole('spinbutton').fill('9');await staleRing.getByRole('textbox').fill('STALE_STOCK_REASON');await adjust(stock(stale,tentId),3,2);await expect(staleRing).toHaveAttribute('data-stock-version','2');await staleRing.getByRole('button',{name:'ثبت موجودی',exact:true}).click();await expect(staleRing.getByRole('alert')).toContainText('اطلاعات جدیدتری');await expect(staleRing.getByRole('spinbutton')).toHaveValue('9');await expect(staleRing.getByRole('textbox')).toHaveValue('STALE_STOCK_REASON');await stale.close();
+         |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 ^
+      29 |   await page.reload();await expect(stock(page,ringId).getByRole('spinbutton')).toHaveValue('6');mkdirSync('.local/acceptance',{recursive:true});await page.screenshot({path:'.local/acceptance/inventory-desktop.png',fullPage:true});journeyEditor=await createNarrative(page,'JOURNEY');await createNarrative(page,'EXPERIENCE',journeyEditor.split('/').at(-1)!);
+      30 |  });
+      31 |  test('both catalogs persist an owner cart across sessions; stale quantity and another owner are isolated',async({page,browser})=>{
+        at C:\Users\weedo\AppData\Local\Temp\traveli-narrative-9nQI7w\tests\e2e\inventory-cart.spec.ts:28:481
+
+    Error Context: test-results\inventory-cart-inventory-a-148d0-uired-product-relationships\error-context.md
+
+  1 failed
+    tests\e2e\inventory-cart.spec.ts:26:2 › inventory and personal cart acceptance › admin sets stock, retains stale reason and publishes the required product relationships 

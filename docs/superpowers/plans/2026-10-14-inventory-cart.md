@@ -51,5 +51,5 @@ Files tests/e2e/inventory-cart.spec.ts, operations/restore.test.ts; focused test
 ### Task6: Final review and clean gate
 Files implementation/inventory-cart.md/ledger/evidence, coverage/runbooks/progress if warranted.
 - [x] One fresh final whole-slice review, resumed same reviewer after one usage-limit interruption. One Important version-retention finding RED→GREEN in one fix pass; no additional blockers or deferred minors; future checkout guarantees explicitly out of this slice.
-- [ ] Clean ci/generate/lint/typecheck/all units/native/restore/all discovered browser batches/build; evidence/source match and screenshot inspection; owner HTTP smoke with no reset.
-- [ ] Record remaining actual checkout/payment/photo/account/external gates, update coverage and commit; keep local branch. No whole-sale/Release1 completion claim.
+- [x] Clean ci/generate/lint/typecheck0, all175 units/41 native/restore1/browser37 across16 files in batches12/7/9/9/build0. All292 non-document source inputs match; screenshots inspected and owner HTTP smoke passed without reset.
+- [x] Remaining order/payment/photo/account/external gates recorded; coverage/runbook and effort estimate80%±5 updated. Keep local branch; no whole-Release1 or external launch completion claim.

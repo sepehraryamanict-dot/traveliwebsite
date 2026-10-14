@@ -1,0 +1,26 @@
+{
+  "snapshot": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-Q7C44f",
+  "source": "Playwright inventory-cart acceptance, disposable fixtures",
+  "images": [
+    {
+      "name": "cart-mobile.png",
+      "origin": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-Q7C44f\\.local\\acceptance\\cart-mobile.png",
+      "width": 390,
+      "height": 1810,
+      "sha256": "e81851dbee804f022660e630fa5e95ee01c582ba4fbf1ce07aa4e4937dad4b34"
+    },
+    {
+      "name": "inventory-desktop.png",
+      "origin": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-Q7C44f\\.local\\acceptance\\inventory-desktop.png",
+      "width": 1280,
+      "height": 1815,
+      "sha256": "67bab81a5e2204623c123091bd53351b0948240efceb0ae8869ff42e104f26c1"
+    }
+  ],
+  "visuallyInspected": true,
+  "limits": [
+    "raw development screenshots with Next indicators",
+    "fictional disposable test stock/content",
+    "not owner production content"
+  ]
+}
