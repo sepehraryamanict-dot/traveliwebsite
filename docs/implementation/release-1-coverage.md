@@ -2,6 +2,8 @@
 
 The first-user plan has nine completed tasks. This is a verified vertical slice, not completion of the entire Release 1 or Master Blueprint. Do not derive a whole-project completion percentage from its nine checkboxes or from the number of routes.
 
+At the owner's explicit request on2026-10-14, the effort-weighted software construction estimate is75%±5,25% remaining; see release-1-progress.md for weights and external-launch exclusions. The standalone commerce-contracts foundation is now tested (commerce-contracts.md); actual inventory/cart/order/photo sales remain unimplemented and receive no completed-commerce allocation.
+
 Authority: Build Brief v1.0 governs the implementation baseline and prioritizes the first-user slice before expanding breadth. The Decision Log and the Roadmap's governing Release 1 amendment describe Core Product plus Limited Commerce. Journey, Experience, basic Search and simple product/photo sales were not automatically removed from Release 1 by completing the first-user plan. Historical frozen/pending text does not override the Build Brief. The narrative implementation is now acceptance-verified; simple commerce remains an open scope gap.
 
 | Capability | Current implementation | Remaining boundary |

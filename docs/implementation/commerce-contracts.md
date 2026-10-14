@@ -1,0 +1,23 @@
+# Limited commerce foundation — 2026-10-14
+
+Both tasks of the standalone commerce-contracts plan completed. Task1 code commit4875092; design/estimate commitd27873c, base9fb9939. Current branch codex/commerce-contracts retained locally. This milestone adds tested pure domain contracts; physical/photo purchasing, cart persistence and order UI remain open.
+
+Implemented strict cart quantities/IDs/duplicate and forged-field rejection; single configured currency and exact bigint quote arithmetic; approved-source revision/title/SKU/price snapshots in JSON-safe decimal strings; development financial-policy adapter for configured tax/shipping; reservation expiry/late-payment compensation decisions and adjacent operational fulfillment transitions. Existing subscription orders/webhook, schema, routes, navigation, providers and seeds were unchanged.
+
+TDD evidence: missing contract RED, then9 GREEN; a stronger regression exposed raw BigInt SyntaxError for malformed price strings. Bounded canonical validation before conversion produces controlled ZodError; final10 focused cases GREEN and typecheck0 before Task1 commit. Task2 fresh all-unit run160 cases/45 files passed; lint0/typecheck0. Raw logs and source fingerprints are in evidence/2026-10-14-commerce-contracts. No need to rerun native/browser/build for this unused pure module: it changes no database/UI/runtime entry point and this report makes no new purchase/runtime/production-build claim. Prior narrative evidence retains those wider gates.
+
+One fresh Native read-only final reviewer `/root/commerce_contracts_review`, gpt-6-astra, inspected9fb9939..4875092 and consumed money/policy interfaces. No Critical/Important/Minor findings. It confirmed bounded bigint computation/policy consistency checks, strict cart validation, expiry/release compensation and own-property operational adjacency. No independent test execution or mutations; conditional readiness was satisfied by the coordinator's actual unit/lint/type results. No second review or fix cycle.
+
+Declined judgments and disposition: persistence/concurrency, actual product approval/service authorization/purchase UI are future slice gates, not implemented by pure helpers; cost is this milestone cannot certify a shopper transaction. Production financial rules/provider connectivity/external launch readiness remain approved configuration and delivery inputs; cost is development tax/shipping fixtures are not commercial promises. Inventory REFUND_REQUIRED must be integrated with atomic release and one deduplicated compensating refund, not treated as completed stock/payment work.
+
+Rulings and costs:
+
+- Continue owner-selected Native without new routine approval loops; original direction only asks for unconfigurable business facts. Cost: architectural choices are exposed in the written spec/plan for correction rather than paused.
+- Build this standalone contract foundation before inventory/cart persistence and checkout; existing Order/settlement code is subscription-specific. Cost: no new shopper purchase UI in this small milestone; further vertical slices are necessary.
+- Reuse feature checkout and unchanged owner preview; database-changing slices will use isolated acceptance and backed-up exact preview deployment. Cost: unused new modules share the checkout until verification. No schema/routes/provider were changed here.
+- Estimate effort-weighted approved Release1 software rather than task/page counts, at75%±5 and25% remaining. Cost: subjective weights can change with concrete execution; external launch work and deferred Blueprint features are excluded. Completing helpers does not earn the whole commerce allocation.
+- Retain codex/commerce-contracts after verified local commits without push/merge/publish. Cost: integration with another branch remains a later owner-controlled action.
+
+Remaining software estimate:20 percentage points limited commerce (physical/photo sales, stock/cart/orders/verified payment/refunds/delivery rights),3 account/dashboard refinement,2 final software integration/regression/packaging. Method and evidence boundaries: release-1-progress.md. No measured completion percentage for the full Master Blueprint is asserted.
+
+Next deliverable: inventory and commercial eligibility with guarded Admin stock adjustments, persisted versioned owner-scoped cart and shopper UI; then immutable product order snapshots and verified settlement sharing the financial engine with explicit subscription compatibility. Real copy/assets/prices, shipping/tax/refund/invoice policies and vendors remain configurable/adaptable launch inputs. Photos need an explicit rights/entitlement slice rather than inferring purchase ownership from gallery access.

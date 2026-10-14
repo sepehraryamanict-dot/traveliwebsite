@@ -35,8 +35,8 @@ Interfaces:
 
 ### Task2: Final foundation verification/report
 Files: docs/implementation/commerce-contracts-ledger.md, commerce-contracts.md, release-1-progress.md; focused tests if review finds an actual defect.
-- [ ] One fresh final read-only reviewer of this foundation and dependency interfaces; regrade findings, one necessary TDD fix pass; record declined judgments/costs.
-- [ ] Run lint/typecheck/all units after any required changes; inspect exit codes/counts before claims.
-- [ ] Record source scope, evidence, remaining physical/photo/UI/persistence/launch inputs and estimation method; commit Task2. Keep current local branch without push/merge/publish.
+- [x] One fresh final read-only reviewer: no Critical/Important/Minor findings; declined judgments/costs recorded, no fix required.
+- [x] Final lint0/typecheck0/all160 units passed; raw logs retained.
+- [x] Scope, evidence, remaining physical/photo/UI/persistence/launch inputs and estimation method recorded; Task2 committed. Local branch retained without push/merge/publish.
 
 Next standalone slice: write inventory/eligibility + persisted cart design/plan, then implement its database, Admin controls and shopper UI with real-PG/browser gates. Order/payment/refund/delivery follow with explicit subscription regressions. Do not label these completed by this contract plan.
