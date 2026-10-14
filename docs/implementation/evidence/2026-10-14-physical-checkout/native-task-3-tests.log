@@ -1,0 +1,12 @@
+
+ RUN  v5.0.3 C:/sepehr/traveli/traveli-web
+
+
+ Test Files  52 passed (52)
+      Tests  183 passed (183)
+   Start at  22:32:55
+   Duration  17.07s (import 64%, transform 18%, tests 13%, worker 4%)
+
+    Isolate  52 workers spawned · ~589ms startup each (spawn + environment, per file)
+             at least ~9.61s faster with isolate: false — reuses workers across files instead of one per file
+
