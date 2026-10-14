@@ -23,3 +23,5 @@ Final review: one fresh reviewer interrupted once by account usage limit, then r
 
 Ruling: complete the same interrupted final review rather than dispatching another reviewer — one fresh whole-slice pass is the Native review budget — cost: completion waits for that reviewer's available capacity.
 Ruling: retain dirty field values with their original version and refresh only pristine fields — prevents silent concurrent overwrites while keeping untouched controls current — cost: a dirty sibling edit intentionally conflicts after any intervening aggregate change and requires explicit review/reload.
+
+Task5 complete: final clean source passed all175 units/41 native/restore1 and browser batch2 all7 cases, including all4 inventory/cart cases with the added dirty-cart sibling-save regression. Exact DELETE201/session+export401 and subsequent cart guest redirect passed. Both actual acceptance images inspected:390px mobile cart and1280px inventory desktop, legible RTL/no clipping; raw development indicators retained. Focused Task5 native7/restore1/browser4 and original failed attempts retained. Final browser batches3/4 and production build remain Task6.

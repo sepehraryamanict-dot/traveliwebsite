@@ -76,8 +76,18 @@ test('cold physical backup restores paid access, Persian snapshots and immutable
     await narrativeService.edit(narrativeActor,journey.id,journey.version,{...journey,body:'PRIVATE_RESTORE_DRAFT'});
     const narrativeSnapshots=await readPublishedNarratives();expect(narrativeSnapshots).toHaveLength(2);expect(JSON.stringify(narrativeSnapshots)).not.toContain('PRIVATE_RESTORE_DRAFT');
     const narrativeRevisions=await db.narrativeRevision.findMany({orderBy:{id:'asc'}});
+    const {PrismaCommerceRepository}=await import('../../src/modules/commerce/infrastructure/repository');
+    const commerce=new PrismaCommerceRepository(db);
+    await commerce.adjustStock(administrator.id,products[0].id,0,5,'آزمون بازیابی موجودی');
+    await commerce.add(user.id,products[0].id,2);
+    const cartSnapshot=await commerce.read(user.id);
+    const stockSnapshot=await db.stock.findMany({orderBy:{productId:'asc'}});
+    expect(cartSnapshot.items).toHaveLength(1);expect(cartSnapshot.subtotalMinor).not.toBeNull();
     const before = await fingerprint(db);
-    expect(before._prisma_migrations.rows).toBe(8);
+    expect(before._prisma_migrations.rows).toBe(9);
+    expect(before.Stock.rows).toBe(1);
+    expect(before.Cart.rows).toBe(1);
+    expect(before.CartItem.rows).toBe(1);
     expect(before.Narrative.rows).toBe(2);
     expect(before.Order.rows).toBe(1);
     expect(before.ProviderEvent.rows).toBe(1);
@@ -106,6 +116,8 @@ test('cold physical backup restores paid access, Persian snapshots and immutable
     expect(await db.productRevision.findMany({ orderBy: { id: 'asc' } })).toEqual(productRevisions);
     expect(await readPublishedNarratives()).toEqual(narrativeSnapshots);
     expect(await db.narrativeRevision.findMany({orderBy:{id:'asc'}})).toEqual(narrativeRevisions);
+    expect(await commerce.read(user.id)).toEqual(cartSnapshot);
+    expect(await db.stock.findMany({orderBy:{productId:'asc'}})).toEqual(stockSnapshot);
     for (const asset of productMedia) {
       expect(await publishedProductMediaKey(asset.id)).toBe(asset.key);
       expect(await providerMedia.read(asset.key!)).toEqual(asset.media);
@@ -119,11 +131,13 @@ test('cold physical backup restores paid access, Persian snapshots and immutable
     await expect(db.order.update({ where: { id: order.id }, data: { userId: 'missing-user' } })).rejects.toThrow('Foreign key constraint');
     await expect(db.narrativeRevision.updateMany({data:{state:'Archived'}})).rejects.toThrow('append-only');
     await expect(db.narrative.update({where:{id:journey.id},data:{kind:'EXPERIENCE'}})).rejects.toThrow('immutable');
+    await expect(db.stock.update({where:{productId:products[0].id},data:{onHand:-1}})).rejects.toThrow();
+    await expect(db.cartItem.updateMany({where:{productId:products[0].id},data:{quantity:100}})).rejects.toThrow();
     // Also prove rejected writes left every table unchanged.
     expect(await fingerprint(db)).toEqual(before);
     const evidence = { passed: true, method: 'offline-physical-cluster-copy', recoverableAt, backupMs, restoreMs,
       postgresVersion: await db.$queryRaw`SELECT version()`, tables: before,
-      checks: ['all-table fingerprints', 'eight migrations', 'paid order and financial amount', 'VIP authorized/guest denied', 'Persian content and product snapshots', 'catalog media', 'Journey/Experience publication snapshots and parent references', 'narrative identity/revisions immutable', 'audit, consent and product revisions append-only', 'financial foreign key'],
+      checks: ['all-table fingerprints', 'nine migrations', 'Stock/Cart/CartItem rows and approved cart subtotal', 'stock and cart quantity SQL bounds', 'paid order and financial amount', 'VIP authorized/guest denied', 'Persian content and product snapshots', 'catalog media', 'Journey/Experience publication snapshots and parent references', 'narrative identity/revisions immutable', 'audit, consent and product revisions append-only', 'financial foreign key'],
       limits: ['disposable local fixtures only', 'not pg_dump/pg_restore', 'not managed encrypted backups or WAL/PITR', 'not production RPO/RTO or deployment smoke'],
     };
     writeFileSync(resolve(runDirectory, 'result.json'), `${JSON.stringify(evidence, null, 2)}\n`);

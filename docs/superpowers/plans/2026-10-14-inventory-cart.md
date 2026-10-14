@@ -45,11 +45,11 @@ Files app/fa/admin/inventory/{page,actions}.tsx/ts, app/fa/cart/{page,actions}.t
 
 ### Task5: Native/browser/restore acceptance
 Files tests/e2e/inventory-cart.spec.ts, operations/restore.test.ts; focused tests for observed defects.
-- [ ] Real Admin stock fixture + published Journey/Experience product links, cart across sign-in/refresh, qty/remove/conflict/cross-user/privacy and stock/parent withdrawal; guest/member controls/mobile keyboard/screenshots.
-- [ ] Cold restore migration9 plus Stock/CartItem/Cart contents/bounds; focused GREEN; record original failures, commit tests only after focused acceptance passes.
+- [x] Real Admin stock fixture + published Journey/Experience product links, cart across sign-in/refresh, qty/remove/conflict/cross-user/privacy and stock/parent withdrawal; guest/member controls/mobile keyboard/screenshots. Four inventory/cart cases passed in clean browser batch2, including dirty cart/stock fields across sibling saves.
+- [x] Cold restore migration9 plus Stock/CartItem/Cart contents/bounds GREEN1; actual Product withdrawal/shortage native case included in all41 passing integration cases. Original restore/browser/review RED failures recorded; final typecheck/lint175 units0 before task commit.
 
 ### Task6: Final review and clean gate
 Files implementation/inventory-cart.md/ledger/evidence, coverage/runbooks/progress if warranted.
-- [ ] One fresh final whole-slice review; regrade/fix once with RED→GREEN, deferred/declined costs recorded.
+- [x] One fresh final whole-slice review, resumed same reviewer after one usage-limit interruption. One Important version-retention finding RED→GREEN in one fix pass; no additional blockers or deferred minors; future checkout guarantees explicitly out of this slice.
 - [ ] Clean ci/generate/lint/typecheck/all units/native/restore/all discovered browser batches/build; evidence/source match and screenshot inspection; owner HTTP smoke with no reset.
 - [ ] Record remaining actual checkout/payment/photo/account/external gates, update coverage and commit; keep local branch. No whole-sale/Release1 completion claim.
