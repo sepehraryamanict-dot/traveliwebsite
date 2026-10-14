@@ -10,7 +10,8 @@ type Tx=Prisma.TransactionClient;
 type SavedOrder=Prisma.PhysicalOrderGetPayload<{include:{items:true}}>;
 const json=(value:unknown)=>value as Prisma.InputJsonValue;
 async function lockOwner(tx:Tx,userId:string,allowDeleted=false){
- await tx.$queryRaw`SELECT id FROM users WHERE id=${userId} FOR UPDATE`;
+ // Serialize owner mutations while allowing CMS/audit foreign-key KEY SHARE locks.
+ await tx.$queryRaw`SELECT id FROM users WHERE id=${userId} FOR NO KEY UPDATE`;
  const user=await tx.user.findUnique({where:{id:userId}});if(!user||(!allowDeleted&&user.deletedAt))throw new Error('AUTH_REQUIRED');
 }
 async function lockStocks(tx:Tx,ids:string[]){
@@ -63,8 +64,8 @@ export class PhysicalCheckoutRepository{
    await tx.auditEvent.create({data:{actorId:userId,action:'physical_order.created',resourceId:id,metadata:{number:order.number,currency:quote.currency,amountMinor:quote.amountMinor,policyVersion:quote.policyVersion}}});return view(order);
   });
  }
- async list(userId:string){return this.client.$transaction(async tx=>{await lockOwner(tx,userId);return (await tx.physicalOrder.findMany({where:{userId},include:{items:true},orderBy:[{createdAt:'desc'},{id:'desc'}],take:100})).map(view);});}
- async read(userId:string,id:string){return this.client.$transaction(async tx=>{await lockOwner(tx,userId);const order=await tx.physicalOrder.findFirst({where:{id,userId},include:{items:true}});if(!order)throw new Error('NOT_FOUND');return view(order);});}
+ async list(userId:string){return this.client.$transaction(async tx=>{await lockOwner(tx,userId);await releasePendingPhysicalOrders(tx,userId,this.clock());return (await tx.physicalOrder.findMany({where:{userId},include:{items:true},orderBy:[{createdAt:'desc'},{id:'desc'}],take:100})).map(view);});}
+ async read(userId:string,id:string){return this.client.$transaction(async tx=>{await lockOwner(tx,userId);const order=await tx.physicalOrder.findFirst({where:{id,userId},include:{items:true}});if(!order)throw new Error('NOT_FOUND');if(order.status==='PENDING'&&this.clock()>=order.expiresAt){await lockStocks(tx,order.items.map(item=>item.productId));await release(tx,order,'EXPIRED');return view({...order,status:'EXPIRED'});}return view(order);});}
  async cancel(userId:string,id:string){return this.client.$transaction(async tx=>{await lockOwner(tx,userId);const order=await tx.physicalOrder.findFirst({where:{id,userId},include:{items:true}});if(!order)throw new Error('NOT_FOUND');if(order.status==='CANCELED')return;if(order.status!=='PENDING')throw new Error('INVALID_TRANSITION');await lockStocks(tx,order.items.map(item=>item.productId));await release(tx,order,'CANCELED');});}
  async expire(){
   const now=this.clock();const users=await this.client.physicalOrder.findMany({where:{status:'PENDING',expiresAt:{lte:now}},select:{userId:true},distinct:['userId'],take:100,orderBy:{userId:'asc'}});let count=0;

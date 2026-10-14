@@ -1,4 +1,6 @@
 import {afterAll,expect,test} from 'vitest';
+import {spawn} from 'node:child_process';
+import {setTimeout as delay} from 'node:timers/promises';
 import {db} from '../../src/lib/db';
 import {PhysicalCheckoutRepository} from '../../src/modules/commerce/infrastructure/checkout';
 import {PrismaCommerceRepository} from '../../src/modules/commerce/infrastructure/repository';
@@ -36,4 +38,30 @@ test('cancel and expiry release once; late verified payment creates compensation
 test('failed payment releases and account deletion preserves financial evidence but prevents shopper commands',async()=>{
  const f=await fixture();const order=await f.repo.confirm(f.user.id,f.command);const failed=await event(order,'failed');await f.repo.settle(provider,failed.body,failed.signature);expect(await f.repo.read(f.user.id,order.id)).toMatchObject({status:'FAILED',paymentStatus:'FAILED'});expect(await db.stock.findUnique({where:{productId:f.product.id}})).toMatchObject({reserved:0,committed:0});
  const g=await fixture();const pending=await g.repo.confirm(g.user.id,g.command);const exportRequest=await requestData(g.user.id,'EXPORT');await processDataRequest(exportRequest.id);expect(JSON.stringify(await downloadExport(exportRequest.id,g.user.id))).toContain(pending.number);const deletion=await requestData(g.user.id,'DELETE');await processDataRequest(deletion.id);expect(await db.stock.findUnique({where:{productId:g.product.id}})).toMatchObject({reserved:0,committed:0});expect(await db.physicalOrder.findUnique({where:{id:pending.id}})).toMatchObject({status:'CANCELED'});await expect(g.repo.review(g.user.id)).rejects.toThrow('AUTH_REQUIRED');await expect(g.repo.read(g.user.id,pending.id)).rejects.toThrow('AUTH_REQUIRED');const late=await event(pending);await g.repo.settle(provider,late.body,late.signature);expect(await db.physicalOrder.findUnique({where:{id:pending.id}})).toMatchObject({paymentStatus:'REFUND_REQUIRED'});
+});
+test('reading an expired owned receipt releases its reservation and removes the waiting state',async()=>{
+ const f=await fixture();const order=await f.repo.confirm(f.user.id,f.command);f.setNow(new Date(order.expiresAt));expect(await f.repo.read(f.user.id,order.id)).toMatchObject({status:'EXPIRED'});expect(await db.stock.findUnique({where:{productId:f.product.id}})).toMatchObject({reserved:0,committed:0});expect((await f.repo.list(f.user.id))[0].status).toBe('EXPIRED');
+});
+test('supervised expiry worker releases abandoned reservations without a local payment configuration',async()=>{
+ const f=await fixture();f.setNow(new Date(Date.now()-16*60000));const order=await f.repo.confirm(f.user.id,f.command);
+ const child=spawn(process.execPath,['node_modules/tsx/dist/cli.mjs','scripts/commerce-expire.ts','--watch'],{env:{...process.env,NODE_ENV:'production',PAYMENT_PROVIDER:'external'},stdio:['ignore','pipe','pipe'],windowsHide:true});
+ try{await new Promise<void>((accept,reject)=>{const timeout=setTimeout(()=>reject(new Error('Expiry worker did not report a batch')),10000);child.stdout.on('data',chunk=>{if(String(chunk).includes('expiredOrders')){clearTimeout(timeout);accept();}});child.once('error',reject);child.once('exit',code=>{if(code!==null&&code!==0)reject(new Error('Expiry worker failed'));});});await delay(500);expect(child.exitCode).toBeNull();expect(await db.physicalOrder.findUnique({where:{id:order.id}})).toMatchObject({status:'EXPIRED'});expect(await db.stock.findUnique({where:{productId:f.product.id}})).toMatchObject({reserved:0,committed:0});}
+ finally{if(child.exitCode===null){const stopped=new Promise<void>(accept=>child.once('exit',()=>accept()));child.kill();await stopped;}}
+});
+test.each(['checkout','deletion','stock','cart'] as const)('a publishing actor can append its audit while its %s waits for a resource lock',async kind=>{
+ const f=await fixture();const pending:Promise<{ok:boolean;deadlock:boolean}>[]=[];
+ if(kind==='stock')await db.roleAssignment.create({data:{userId:f.user.id,role:'Admin'}});
+ const deletion=kind==='deletion'?(await f.repo.confirm(f.user.id,f.command),await requestData(f.user.id,'DELETE')):null;
+ await db.$transaction(async tx=>{
+  if(kind==='checkout')await tx.$queryRaw`SELECT id FROM "Narrative" WHERE id=${f.parent.id} FOR UPDATE`;
+  else await tx.$queryRaw`SELECT id FROM "Product" WHERE id=${f.product.id} FOR UPDATE`;
+  const operation=deletion?processDataRequest(deletion.id):kind==='stock'?cart.adjustStock(f.user.id,f.product.id,1,2,'شمارش هم‌زمان با انتشار'):kind==='cart'?cart.change(f.user.id,f.product.id,f.review.cartVersion,1):f.repo.confirm(f.user.id,f.command);
+  pending.push(operation.then(()=>({ok:true,deadlock:false}),error=>({ok:false,deadlock:error instanceof Error&&error.message.includes('deadlock detected')})));
+  const resource=kind==='checkout'?'%Narrative%':'%Product%';
+  let waiting=false;for(let attempt=0;attempt<100;attempt++){const rows=await db.$queryRaw<{count:number}[]>`SELECT count(*)::int AS count FROM pg_stat_activity WHERE pid<>pg_backend_pid() AND wait_event_type='Lock' AND query LIKE ${resource} AND query LIKE '%FOR UPDATE%'`;if(rows[0].count){waiting=true;break;}await delay(20);}
+  expect(waiting).toBe(true);
+  // Real CMS publication appends an actor FK after locking its narrative.
+  await tx.auditEvent.create({data:{actorId:f.user.id,action:'narrative.Published',resourceId:f.parent.id}});
+ });
+ expect(await pending[0]).toEqual({ok:true,deadlock:false});expect(await db.stock.findUnique({where:{productId:f.product.id}})).toMatchObject({reserved:kind==='checkout'?1:0,committed:0});
 });

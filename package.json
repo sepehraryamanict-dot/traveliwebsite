@@ -8,6 +8,7 @@
     "verify:clean": "node scripts/verify-clean.mjs",
     "privacy:worker": "tsx scripts/privacy-worker.ts",
     "commerce:expire": "tsx scripts/commerce-expire.ts",
+    "commerce:worker": "tsx scripts/commerce-expire.ts --watch",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",

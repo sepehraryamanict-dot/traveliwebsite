@@ -35,8 +35,9 @@ Produces PhysicalCheckoutRepository.review(userId), confirm(userId,input), read(
 
 ### Task3: Guarded checkout and receipts
 Files app/fa/checkout/{page.tsx,actions.ts}; app/fa/account/orders/{page.tsx,[id]/page.tsx}; components/commerce/checkout-form.tsx; commerce/infrastructure/checkout-runtime.ts; cart/page.tsx, seo/route-policy.ts; focused action/render tests and e2e/physical-checkout.spec.ts.
-- [ ] RED guards/noindex/retained address/local simulation and receipt ownership; implement server review/action + labelled form/receipts; native/browser/unit gates; commit.
-- [ ] Exact owner cold backup/fingerprints/additive deployment; preserve preview; record evidence.
+- [x] Missing UI module/cart checkout link RED, production receipt visibility RED, expired receipt/continuous worker RED; guards/forms/receipts and local simulation implemented. Browser2 passed including another-owner404, stale-price retained address, actual quote-refresh link, cancel and paid receipt. Native18 (physical11/cart5/privacy2), restore1, all183units, generate/typecheck/lint0 passed in independent installation.
+- [x] Four genuine CMS-audit deadlocks RED (checkout/deletion/stock/cart); owner FOR NO KEY UPDATE retains serialization and permits FK KEY SHARE, all four GREEN within native18. Explicit textarea label remains queryable after retained validation state; conflicted quote refresh uses full document navigation.
+- [x] Exact owner cold backup .local/backups/physical-checkout-before-1792004434324; migration10/generate0; all preexisting table hashes/counts unchanged, preserved=true; same preview/PG resumed with expiry worker, no seed/reset. Commit follows; final smoke/evidence belong to Task4.
 
 ### Task4: Final review and acceptance
 - [ ] One fresh whole-branch Native review; Important/Critical fixes each RED→GREEN, all units green.

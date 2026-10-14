@@ -6,7 +6,7 @@ import {releasePendingPhysicalOrders} from '../commerce/infrastructure/checkout'
 export const purposes = ['analytics', 'travel_notifications'] as const;
 export const consentVersion = () => process.env.CONSENT_POLICY_VERSION ?? 'privacy-v1-dev';
 async function lockUser(tx: Prisma.TransactionClient, userId: string) {
-  await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId} FOR UPDATE`;
+  await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId} FOR NO KEY UPDATE`;
   const user = await tx.user.findUniqueOrThrow({ where: { id: userId } });
   if (user.deletedAt) throw new Error('AUTH_REQUIRED');
   return user;
@@ -38,7 +38,7 @@ export async function requestData(userId: string, kind: string) {
 export async function processDataRequest(id: string) {
   return db.$transaction(async tx => {
     const initial = await tx.dataRequest.findUniqueOrThrow({ where: { id } });
-    await tx.$queryRaw`SELECT id FROM users WHERE id = ${initial.userId} FOR UPDATE`;
+    await tx.$queryRaw`SELECT id FROM users WHERE id = ${initial.userId} FOR NO KEY UPDATE`;
     const request = await tx.dataRequest.findUniqueOrThrow({ where: { id } });
     if (request.status !== 'PENDING') return;
     const user = await tx.user.findUniqueOrThrow({ where: { id: request.userId } });
