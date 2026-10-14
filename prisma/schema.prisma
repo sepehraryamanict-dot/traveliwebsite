@@ -29,6 +29,7 @@ model User {
   productRevisions ProductRevision[] @relation("ProductRevisionAuthor")
   narratives Narrative[] @relation("NarrativeAuthor")
   narrativeRevisions NarrativeRevision[] @relation("NarrativeRevisionAuthor")
+  cart Cart?
   @@map("users")
 }
 model Session {
@@ -323,6 +324,8 @@ model Product {
   createdById String
   createdBy User @relation("ProductAuthor", fields: [createdById], references: [id], onDelete: Restrict)
   revisions ProductRevision[] @relation("ProductRevisions")
+  stock Stock?
+  cartItems CartItem[]
   publishedRevisionId String?
   publishedRevision ProductRevision? @relation("ProductPublishedRevision", fields: [id, publishedRevisionId], references: [productId, id], onDelete: Restrict, onUpdate: NoAction)
   publishedSlug String?
@@ -331,6 +334,35 @@ model Product {
   updatedAt DateTime @updatedAt
   @@unique([storefront, slug])
   @@unique([storefront, publishedSlug])
+}
+
+model Stock {
+  productId String @id
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+  onHand Int @default(0)
+  reserved Int @default(0)
+  committed Int @default(0)
+  version Int @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+model Cart {
+  id String @id @default(cuid())
+  userId String @unique
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  version Int @default(1)
+  items CartItem[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+model CartItem {
+  cartId String
+  cart Cart @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  productId String
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+  quantity Int
+  @@id([cartId, productId])
+  @@index([productId])
 }
 model ProductRevision {
   id String @id @default(cuid())

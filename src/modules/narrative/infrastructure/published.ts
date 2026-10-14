@@ -1,4 +1,5 @@
 import {cache} from 'react';
+import type {PrismaClient} from '@prisma/client';
 import {z} from 'zod';
 import {db} from '../../../lib/db';
 import {narrativeInput} from '../domain/validation';
@@ -6,8 +7,8 @@ import type {NarrativeKind,NarrativeLink,PublishedNarrative} from '../domain/typ
 import {narrativePath} from '../domain/types';
 import {contentPublicPath} from '../../content/domain/pages';
 import {storefrontPaths} from '../../products/domain/types';
-export const readPublishedNarratives=cache(async(kind?:NarrativeKind):Promise<PublishedNarrative[]>=>{
- const rows=await db.narrative.findMany({where:{locale:'fa',publishedRevisionId:{not:null},publishedAt:{not:null},publishedSlug:{not:null}},select:{id:true,kind:true,publishedAt:true,publishedSlug:true,publishedRevisionId:true,publishedRevision:{select:{definition:true,state:true}}},orderBy:[{publishedAt:'desc'},{id:'asc'}]});
+export async function readPublishedNarrativesUncached(kind?:NarrativeKind,client:Pick<PrismaClient,'narrative'>=db):Promise<PublishedNarrative[]>{
+ const rows=await client.narrative.findMany({where:{locale:'fa',publishedRevisionId:{not:null},publishedAt:{not:null},publishedSlug:{not:null}},select:{id:true,kind:true,publishedAt:true,publishedSlug:true,publishedRevisionId:true,publishedRevision:{select:{definition:true,state:true}}},orderBy:[{publishedAt:'desc'},{id:'asc'}]});
  const approved:PublishedNarrative[]=rows.flatMap(row=>{
   if(!row.publishedAt||!row.publishedSlug||!row.publishedRevisionId||row.publishedRevision?.state!=='Published')return [];
   const parsed=narrativeInput.safeParse(row.publishedRevision.definition);if(!parsed.success||parsed.data.kind!==row.kind||parsed.data.slug!==row.publishedSlug||!narrativePath(row.kind,row.publishedSlug))return [];
@@ -15,7 +16,8 @@ export const readPublishedNarratives=cache(async(kind?:NarrativeKind):Promise<Pu
  });
  const parents=new Set(approved.filter(row=>row.kind==='JOURNEY').map(row=>row.id));
  return approved.filter(row=>(row.kind==='JOURNEY'||row.journeyIds.some(id=>parents.has(id)))&&(!kind||row.kind===kind));
-});
+}
+export const readPublishedNarratives=cache((kind?:NarrativeKind)=>readPublishedNarrativesUncached(kind));
 export async function getPublishedNarrative(kind:NarrativeKind,slug:string){return (await readPublishedNarratives(kind)).find(row=>row.slug===slug)??null;}
 export type PublicNarrativeLink=NarrativeLink&{title:string;href:string};
 const publishedTitle=z.object({title:z.string().trim().min(1).max(180)});

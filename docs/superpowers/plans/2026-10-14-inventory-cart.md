@@ -24,8 +24,8 @@
 ### Task1: Schema, repository and eligibility
 Files prisma/schema.prisma, migrations/202610140001_inventory_cart/migration.sql; modules/commerce/infrastructure/{repository,eligibility}.ts; domain/stock.ts; narrative/infrastructure/published.ts; tests/integration/inventory-cart.test.ts.
 Interfaces PrismaCommerceRepository.adjustStock(actorId,productId,expectedVersion,onHand,reason), add(userId,productId,quantity), change(userId,productId,expectedVersion,quantity|null), read(userId), listStock(); availability(client,productId) approved server DTO; readPublishedNarrativesUncached(kind?,client?).
-- [ ] RED real PG constraints, adjusted audit, first-create/version races, additive concurrent adds/owner separation; missing linkage/parent/product/price/stock rejects and draft snapshots stay approved.
-- [ ] Add schema/indexes/SQL checks and guarded transactional repository; independent client generate/typecheck/focused native GREEN; commit.
+- [x] Missing repository RED; real PG constraints/audit/first-create/version races/concurrent additive commands and owner isolation GREEN4, including draft preservation/parent withdrawal/deleted actors.
+- [x] Additive schema/indexes/SQL checks and guarded repository; independent generate/typecheck0, final native4 and lint0 verified; Task1 committed.
 
 ### Task2: Application/guards and privacy
 Files commerce/application/{service,form-state}.ts/tests; privacy/service.ts, integration/privacy.test.ts.
