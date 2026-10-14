@@ -80,11 +80,21 @@ test('cold physical backup restores paid access, Persian snapshots and immutable
     const commerce=new PrismaCommerceRepository(db);
     await commerce.adjustStock(administrator.id,products[0].id,0,5,'آزمون بازیابی موجودی');
     await commerce.add(user.id,products[0].id,2);
+    const {PhysicalCheckoutRepository}=await import('../../src/modules/commerce/infrastructure/checkout');
+    const {localCommercePolicy}=await import('../../src/modules/commerce/domain/checkout');
+    const physicalCheckout=new PhysicalCheckoutRepository(db,localCommercePolicy());
+    const review=await physicalCheckout.review(user.id);
+    const physicalOrder=await physicalCheckout.confirm(user.id,{cartVersion:review.cartVersion,quoteDigest:review.digest,idempotencyKey:'restore-physical-order-key',shipping:{recipient:'مسافر بازیابی',phone:'09123456789',city:'تهران',address:'خیابان آزمون بازیابی پلاک یک',postalCode:'1234567890'}});
+    const physicalEvent=provider.simulate({orderId:physicalOrder.id,amountMinor:physicalOrder.amountMinor,currency:physicalOrder.currency,outcome:'success'});
+    await physicalCheckout.settle(provider,physicalEvent.body,physicalEvent.signature);
+    const paidPhysical=await physicalCheckout.read(user.id,physicalOrder.id);
+    await commerce.add(user.id,products[0].id,1);
     const cartSnapshot=await commerce.read(user.id);
     const stockSnapshot=await db.stock.findMany({orderBy:{productId:'asc'}});
     expect(cartSnapshot.items).toHaveLength(1);expect(cartSnapshot.subtotalMinor).not.toBeNull();
     const before = await fingerprint(db);
-    expect(before._prisma_migrations.rows).toBe(9);
+    expect(before._prisma_migrations.rows).toBe(10);
+    expect(before.PhysicalOrder.rows).toBe(1);expect(before.PhysicalOrderItem.rows).toBe(1);expect(before.PhysicalPaymentEvent.rows).toBe(1);
     expect(before.Stock.rows).toBe(1);
     expect(before.Cart.rows).toBe(1);
     expect(before.CartItem.rows).toBe(1);
@@ -117,6 +127,7 @@ test('cold physical backup restores paid access, Persian snapshots and immutable
     expect(await readPublishedNarratives()).toEqual(narrativeSnapshots);
     expect(await db.narrativeRevision.findMany({orderBy:{id:'asc'}})).toEqual(narrativeRevisions);
     expect(await commerce.read(user.id)).toEqual(cartSnapshot);
+    expect(await physicalCheckout.read(user.id,physicalOrder.id)).toEqual(paidPhysical);
     expect(await db.stock.findMany({orderBy:{productId:'asc'}})).toEqual(stockSnapshot);
     for (const asset of productMedia) {
       expect(await publishedProductMediaKey(asset.id)).toBe(asset.key);
@@ -132,12 +143,14 @@ test('cold physical backup restores paid access, Persian snapshots and immutable
     await expect(db.narrativeRevision.updateMany({data:{state:'Archived'}})).rejects.toThrow('append-only');
     await expect(db.narrative.update({where:{id:journey.id},data:{kind:'EXPERIENCE'}})).rejects.toThrow('immutable');
     await expect(db.stock.update({where:{productId:products[0].id},data:{onHand:-1}})).rejects.toThrow();
+    await expect(db.physicalOrder.update({where:{id:physicalOrder.id},data:{amountMinor:1n}})).rejects.toThrow('immutable');
+    await expect(db.physicalPaymentEvent.deleteMany({where:{orderId:physicalOrder.id}})).rejects.toThrow('immutable');
     await expect(db.cartItem.updateMany({where:{productId:products[0].id},data:{quantity:100}})).rejects.toThrow();
     // Also prove rejected writes left every table unchanged.
     expect(await fingerprint(db)).toEqual(before);
     const evidence = { passed: true, method: 'offline-physical-cluster-copy', recoverableAt, backupMs, restoreMs,
       postgresVersion: await db.$queryRaw`SELECT version()`, tables: before,
-      checks: ['all-table fingerprints', 'nine migrations', 'Stock/Cart/CartItem rows and approved cart subtotal', 'stock and cart quantity SQL bounds', 'paid order and financial amount', 'VIP authorized/guest denied', 'Persian content and product snapshots', 'catalog media', 'Journey/Experience publication snapshots and parent references', 'narrative identity/revisions immutable', 'audit, consent and product revisions append-only', 'financial foreign key'],
+      checks: ['all-table fingerprints', 'ten migrations', 'paid physical order/items/verified event and committed stock', 'immutable physical financial snapshots/events', 'Stock/Cart/CartItem rows and approved cart subtotal', 'stock and cart quantity SQL bounds', 'paid subscription order and financial amount', 'VIP authorized/guest denied', 'Persian content and product snapshots', 'catalog media', 'Journey/Experience publication snapshots and parent references', 'narrative identity/revisions immutable', 'audit, consent and product revisions append-only', 'financial foreign key'],
       limits: ['disposable local fixtures only', 'not pg_dump/pg_restore', 'not managed encrypted backups or WAL/PITR', 'not production RPO/RTO or deployment smoke'],
     };
     writeFileSync(resolve(runDirectory, 'result.json'), `${JSON.stringify(evidence, null, 2)}\n`);

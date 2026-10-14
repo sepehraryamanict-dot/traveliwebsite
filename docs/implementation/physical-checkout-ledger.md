@@ -9,3 +9,6 @@ Ruling: Split settlement from fulfillment/refund execution — each needs its ow
 Preflight: Task1 exports validators/digests/policy consumed by Task2/3; Task2 transaction helpers consumed by privacy and worker; Task3 consumes string-only private DTO. Existing subscription Order has mandatory planVersionId and is intentionally separate. No contradictory names or destructive migration required.
 
 Task 1: complete — missing checkout module RED; strict shipping/command/digests/local policy GREEN3; all unit178/51files and tsc --noEmit exit0. No database or UI mutation yet.
+
+Task 2: complete — native missing module RED; real PG physical checkout5, cart5/privacy2 GREEN12, all178units, independent generate/typecheck/lint0. Cold physical restore GREEN1 with all-table fingerprints, ten migrations, paid physical receipt/items/event/committed stock and immutability. Owner database not yet migrated. Package worker command delegates to tested expiry service without provider calls.
+Task 3: started — missing actions module RED for guest/forged-field/stale-address/private metadata tests; no UI implementation before Task2 native gate. Earlier task2 verification snapshot excludes these unfinished Task3 tests.

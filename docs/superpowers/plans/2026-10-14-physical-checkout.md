@@ -30,8 +30,8 @@ Produces shippingAddress, checkoutCommand validators; quoteDigest(quote,cartVers
 ### Task2: Durable orders, stock reservations and verified settlement
 Files prisma/schema.prisma, migrations/202610140002_physical_checkout/migration.sql; commerce/infrastructure/checkout.ts; privacy/service.ts; tests/integration/physical-checkout.test.ts, operations/restore.test.ts; scripts/commerce-expire.ts.
 Produces PhysicalCheckoutRepository.review(userId), confirm(userId,input), read(userId,id?), cancel(userId,id), settle(provider,raw,signature), expire(now). Exposes transaction helper releasePendingPhysicalOrders(tx,userId,now) for privacy deletion. Read DTO strings, never raw bigint to UI.
-- [ ] Native RED for schema/repository; add additive SQL checks/FKs/immutable snapshots; tests last unit, idempotency mismatch, price/publication drift, release/expiry/late success, deleted-owner evidence and privacy export.
-- [ ] Independent generate, focused native+restore/unit/lint/typecheck pass; commit. Preserve existing migration checksums; update restore migration count/fixtures.
+- [x] Native missing repository RED; additive SQL checks/FKs/immutable snapshots; last unit, idempotency mismatch, price/publication drift, release/expiry/late success, deleted-owner evidence and privacy export GREEN5.
+- [x] Independent generate/typecheck/lint0, native12 (physical5/cart5/privacy2), all178units; cold restore1 including ten migrations and paid physical snapshot/event/committed stock passed. Existing migration checksums preserved; commit.
 
 ### Task3: Guarded checkout and receipts
 Files app/fa/checkout/{page.tsx,actions.ts}; app/fa/account/orders/{page.tsx,[id]/page.tsx}; components/commerce/checkout-form.tsx; commerce/infrastructure/checkout-runtime.ts; cart/page.tsx, seo/route-policy.ts; focused action/render tests and e2e/physical-checkout.spec.ts.

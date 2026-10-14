@@ -30,6 +30,7 @@ model User {
   narratives Narrative[] @relation("NarrativeAuthor")
   narrativeRevisions NarrativeRevision[] @relation("NarrativeRevisionAuthor")
   cart Cart?
+  physicalOrders PhysicalOrder[]
   @@map("users")
 }
 model Session {
@@ -345,6 +346,57 @@ model Stock {
   version Int @default(1)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  orderItems PhysicalOrderItem[]
+}
+model PhysicalOrder {
+  id String @id
+  number String @unique
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  idempotencyKey String
+  requestHash String
+  snapshot Json
+  shipping Json
+  subtotalMinor BigInt
+  taxMinor BigInt
+  shippingMinor BigInt
+  amountMinor BigInt
+  currency String @db.Char(3)
+  policyVersion String
+  status String @default("PENDING")
+  paymentStatus String @default("PENDING")
+  provider String
+  providerReference String @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  items PhysicalOrderItem[]
+  events PhysicalPaymentEvent[]
+  @@unique([userId, idempotencyKey])
+  @@index([userId, createdAt])
+  @@index([status, expiresAt])
+}
+model PhysicalOrderItem {
+  orderId String
+  order PhysicalOrder @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  productId String
+  stock Stock @relation(fields: [productId], references: [productId], onDelete: Restrict)
+  quantity Int
+  snapshot Json
+  state String @default("RESERVED")
+  @@id([orderId, productId])
+  @@index([productId])
+}
+model PhysicalPaymentEvent {
+  id String @id @default(cuid())
+  provider String
+  eventId String
+  payloadHash String
+  orderId String
+  order PhysicalOrder @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  outcome String
+  createdAt DateTime @default(now())
+  @@unique([provider, eventId])
+  @@index([orderId])
 }
 model Cart {
   id String @id @default(cuid())
