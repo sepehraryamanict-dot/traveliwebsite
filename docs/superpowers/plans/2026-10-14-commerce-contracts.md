@@ -30,8 +30,8 @@ Interfaces:
 - quoteCart(input:unknown,policy:CommerceFinancialPolicy): JSON-safe {lines:[{productId,publishedRevisionId,title,sku,quantity,currency,unitPriceMinor,lineTotalMinor}],currency,policyVersion,subtotalMinor,taxMinor,shippingMinor,amountMinor}.
 - reservationDecision(state:'RESERVED'|'COMMITTED'|'RELEASED',expiresAt:Date,now:Date,outcome:'success'|'failed'|'expired'):'COMMIT'|'RELEASE'|'REFUND_REQUIRED'|'NOOP'.
 - fulfillmentTransition(current:string,next:string): allowed operational next state or INVALID_TRANSITION.
-- [ ] Write focused tests first; run Vitest and observe missing contracts RED, then minimal implementation.
-- [ ] GREEN focused contracts and typecheck; record evidence, commit Task1.
+- [x] Focused missing-contract RED; added explicit malformed-price ZodError regression RED, then minimal implementation.
+- [x] GREEN10 focused contracts and final typecheck0; evidence recorded; Task1 committed.
 
 ### Task2: Final foundation verification/report
 Files: docs/implementation/commerce-contracts-ledger.md, commerce-contracts.md, release-1-progress.md; focused tests if review finds an actual defect.

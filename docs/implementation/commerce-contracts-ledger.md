@@ -8,3 +8,5 @@ Ruling: reuse current feature checkout and unchanged local preview; isolated tes
 Ruling: estimate effort-weighted Release1 software rather than count routes/tasks — owner now explicitly requests a percentage — cost if wrong: weights are judgment with±5 percentage-point uncertainty; external launch readiness is excluded and reported separately.
 
 Preflight: pricing consumes validated cart quantity and existing FinancialPolicy/money functions; policy shipping extension structurally preserves prior quote fields; inventory decisions and fulfillment are pure and cannot mutate real stock/payment. No impossible business fact found. Tasks1/2 pending.
+
+Task1 GREEN10 focused contracts after initial missing-module RED. Inspection added a meaningful RED requiring malformed/oversized price input to produce ZodError rather than a raw BigInt SyntaxError; bounded canonical precheck fixes conversion before arithmetic. Typecheck0 on final code. No schema, provider, subscription or UI changes. Task1 ready to commit.
