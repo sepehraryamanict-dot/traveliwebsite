@@ -1,0 +1,25 @@
+{
+  "snapshot": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-BJNME1",
+  "images": [
+    {
+      "name": "order-operations-admin-mobile.png",
+      "origin": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-BJNME1\\.local\\acceptance\\order-operations-admin-mobile.png",
+      "sha256": "83c86157babd373577e5f6b3aeb8b9ee28959354103b1ae6fa51515a480e7bfc",
+      "width": 390,
+      "height": 2635
+    },
+    {
+      "name": "order-refund-mobile.png",
+      "origin": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-BJNME1\\.local\\acceptance\\order-refund-mobile.png",
+      "sha256": "5878cc30231e95d5d60105ec3ec74fd6c0e89c2433858e669f571394e22e37a4",
+      "width": 390,
+      "height": 2072
+    }
+  ],
+  "visuallyInspected": true,
+  "limits": [
+    "development indicators",
+    "fictional disposable fixtures",
+    "not production capacity or design-reference fidelity"
+  ]
+}

@@ -1,18 +1,18 @@
-# Release1 construction estimate — 2026-10-14
+# Release1 construction estimate — 2026-10-15
 
-Owner requests an explicit percentage and continuing the next priorities. Estimate after accepted physical checkout construction: **85% constructed,15% remaining**, with an engineering uncertainty range of approximately80–90% constructed. This is a subjective effort-weighted scope estimate, not measured elapsed hours, an earned-value audit, a count of routes/tests, or a completion claim about the entire Master Blueprint.
-
-Scope is the approved Release1 software with deterministic local adapters. Approved real content/assets, vendor connectivity, legal/commercial decisions, external hosting/TLS and production load/PITR certification are separate launch inputs; their readiness cannot be inferred from this percentage. Auction/reservation/supplier settlement/advanced AI and full English content are post-Release1.
+After accepted physical order operations: **90% constructed,10% remaining**, with an engineering uncertainty range of approximately85–95%. This is subjective effort-weighted approved Release1 software scope with deterministic local adapters, not elapsed hours, a route/test count, an earned-value audit or the whole Master Blueprint.
 
 | Software work package | Estimated share | Constructed share | Remaining share |
 | --- | ---: | ---: | ---: |
 | Core foundation, identity/membership, content/CMS, gallery, search, privacy and local operational controls |50|50|0|
-| Catalogs, narrative engines/public pages and their Admin management |20|20|0|
+| Catalogs, narrative engines/public pages and Admin management |20|20|0|
 | User account/dashboard refinement |5|2|3|
-| Limited commerce: physical/photo sales, stock/cart/order/payment/refund/delivery rights |20|10|10|
+| Limited commerce: physical/photo sales, stock/cart/order/payment/refund/delivery rights |20|15|5|
 | Final software integration/regression and release packaging |5|3|2|
-| Total |100|85|15|
+| Total |100|90|10|
 
-Completed construction is supported by narrative.md, inventory-cart.md and physical-checkout.md with their clean evidence. Inventory/eligibility/cart previously earned an estimated5 points of the20-point commerce package. Immutable physical orders, transactional reservations/releases, verified local settlement, private receipts/history and compensation detection now earn another estimated5 points. Remaining commerce effort is estimated5 points for fulfillment/refund workflow and5 for explicit photo licensing/entitlement delivery. Account refinement remains3 points and final software integration/packaging2. These are subjective scope weights, not a measured schedule, elapsed-time percentage or proof of external-launch readiness.
+Evidence: narrative.md,inventory-cart.md,physical-checkout.md and order-operations.md. The new five estimated commerce points cover guarded manual preparation/shipment/delivery, retained delivery proof, reviewed and verified full local refunds, once-only stock conservation, ownership/privacy and cold restore/resume. Final gate:196 units,57 native,restore1,41 browser/18files,all13 stages including production build exit0.
 
-Priority sequence: commerce contracts → inventory/eligibility and server-owned cart → immutable order snapshots/verified payment (accepted) → delivery/refund workflow → photography rights/entitlement sales → unified user account navigation → final software/external launch gates. These are vertical slices with UI, persistence, management and tests; vendor credentials do not block local implementation.
+Continue without a new approval loop, as the owner directs: simple photo license/purchase/controlled delivery, account navigation and owned purchase access, then final software integration/package gates. Business choices that can be replaced safely remain explicit configuration or local policy. Auction, supplier settlement and advanced AI remain post-Release1.
+
+Real content/assets and licenses, real vendor connectivity, commercial/return/legal decisions, hosting/TLS/secrets, dependency remediation, deployed load and managed backup/PITR certification remain separate launch inputs. Current full-refund-before-shipment development policy does not offer partial refunds/post-shipment returns. Eight high npm audit notices and a local cold-start timeout are recorded; local construction percentages do not certify production readiness.

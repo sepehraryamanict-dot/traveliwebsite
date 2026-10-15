@@ -9,3 +9,5 @@ Deferred MinorP3: direct interruption after provider success and before database
 No financial or stock-integrity defect was reported. Reviewed strengths include shared deterministic user locks, server-authoritative amounts, shipment consumption and refund release once, immutable events and financial snapshots, and cold-restore/resume coverage. Static review is not a production capacity or external provider certification.
 
 Declined scopes and their costs are exhaustively recorded as Rulings in order-operations-ledger.md: real adapters, partial/post-shipment policy, unsupported arbitrary role SQL, production retention/PITR and pending final clean verification. These are explicit limits, not implied passes.
+
+Post-review runtime verification exposed separate development readiness and checkout navigation/readiness regressions. They were investigated with original failures and trace, fixed with strict browser assertions retained, and verified by196 units and focused checkout2/2. They are not represented as reviewer findings or a second review pass. Final fresh whole acceptance is required after source changes.

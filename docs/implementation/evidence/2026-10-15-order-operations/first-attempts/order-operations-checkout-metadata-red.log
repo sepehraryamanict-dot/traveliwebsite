@@ -1,0 +1,168 @@
+
+> traveli-web@0.1.0 test:e2e
+> tsx scripts/run-e2e.ts tests/e2e/physical-checkout.spec.ts tests/e2e/privacy.spec.ts tests/e2e/public-content.spec.ts tests/e2e/public-search.spec.ts
+
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "traveli_test", schema "public" at "127.0.0.1:49734"
+
+11 migrations found in prisma/migrations
+
+Applying migration `202610050001_identity`
+Applying migration `202610050002_audit_append_only`
+Applying migration `202610050003_content`
+Applying migration `202610050004_membership`
+Applying migration `202610050005_payments`
+Applying migration `202610050006_privacy`
+Applying migration `202610120001_product_catalog`
+Applying migration `202610130001_narrative`
+Applying migration `202610140001_inventory_cart`
+Applying migration `202610140002_physical_checkout`
+Applying migration `202610150001_order_operations`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 202610050001_identity/
+    └─ migration.sql
+  └─ 202610050002_audit_append_only/
+    └─ migration.sql
+  └─ 202610050003_content/
+    └─ migration.sql
+  └─ 202610050004_membership/
+    └─ migration.sql
+  └─ 202610050005_payments/
+    └─ migration.sql
+  └─ 202610050006_privacy/
+    └─ migration.sql
+  └─ 202610120001_product_catalog/
+    └─ migration.sql
+  └─ 202610130001_narrative/
+    └─ migration.sql
+  └─ 202610140001_inventory_cart/
+    └─ migration.sql
+  └─ 202610140002_physical_checkout/
+    └─ migration.sql
+  └─ 202610150001_order_operations/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+[WebServer] (node:4800) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:16524) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:15072) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+Development route readiness: /fa status 200 in 4450ms
+[WebServer] (node:7780) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+Development route readiness: /api/auth/get-session status 200 in 6731ms
+Development route readiness: /fa/admin/products status 200 in 6820ms
+[WebServer] (node:12456) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+Development route readiness: /fa/jeweli/sample-ring status 200 in 2965ms
+[WebServer] (node:10872) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+Development route readiness: /fa/travel-shop/sample-tent status 200 in 2601ms
+Development route readiness: /fa/cart status 200 in 1660ms
+Development route readiness: /fa/account/privacy status 200 in 1843ms
+[WebServer] {"timestamp":"2026-10-15T05:06:20.765Z","level":"error","event":"api.failed","requestId":"d0218c4e-713a-446f-b485-4c82b2594c66","status":401,"code":"AUTH_REQUIRED"}
+Development route readiness: /api/account/privacy status 401 in 1675ms
+
+Running 7 tests using 1 worker
+
+(node:1324) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:7764) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] ⚠ Fast Refresh had to perform a full reload. Read more: https://nextjs.org/docs/messages/fast-refresh-reload
+[WebServer] (node:17088) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:13816) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:18628) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+Checkout metadata diagnostic [
+  {
+    tag: '<meta name="robots" content="noindex, nofollow">',
+    parent: 'HEAD'
+  },
+  {
+    tag: '<link rel="canonical" href="http://127.0.0.1:3001/fa/cart">',
+    parent: 'HEAD'
+  },
+  {
+    tag: '<meta name="robots" content="noindex, nofollow">',
+    parent: 'HEAD'
+  },
+  {
+    tag: '<link rel="canonical" href="http://127.0.0.1:3001/fa/checkout">',
+    parent: 'HEAD'
+  }
+]
+  x  1 tests\e2e\physical-checkout.spec.ts:19:2 › physical checkout acceptance › guarded mobile checkout retains invalid input and creates an owned receipt with verified payment (34.8s)
+  -  2 tests\e2e\physical-checkout.spec.ts:26:2 › physical checkout acceptance › another owner cannot read a receipt; stale price confirmation preserves address and cancel releases stock
+(node:6380) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:11220) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:14032) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:17640) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] {"timestamp":"2026-10-15T05:07:09.460Z","level":"error","event":"api.failed","requestId":"6f1abbaf-3c97-4a90-bebf-88cd19a769cf","status":401,"code":"AUTH_REQUIRED"}
+[WebServer] (node:18552) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] {"timestamp":"2026-10-15T05:07:12.330Z","level":"error","event":"api.failed","requestId":"8d5cafb8-ee23-4875-9cf2-7b9c2f648d4f","status":401,"code":"AUTH_REQUIRED"}
+[WebServer] {"timestamp":"2026-10-15T05:07:12.393Z","level":"error","event":"api.failed","requestId":"ea988cd0-b690-4672-974a-f6de875a4ad8","status":401,"code":"AUTH_REQUIRED"}
+  ok 3 tests\e2e\privacy.spec.ts:3:1 › account controls record withdrawal, protect exports and invalidate deleted sessions (12.8s)
+[WebServer] (node:9472) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:16128) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:8984) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:5452) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:7920) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ok 4 tests\e2e\public-content.spec.ts:3:1 › drafts stay private and publication produces canonical public content (12.3s)
+  ok 5 tests\e2e\public-search.spec.ts:8:1 › guests search published products and public gallery but cannot search drafts or VIP content (12.8s)
+  ok 6 tests\e2e\public-search.spec.ts:29:1 › pagination preserves query filters and sort and handles pages beyond the available results (4.0s)
+[WebServer] (node:7896) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ok 7 tests\e2e\public-search.spec.ts:50:1 › search navigation works on mobile with no overflow and the brand layout renders on desktop (3.2s)
+
+
+  1) tests\e2e\physical-checkout.spec.ts:19:2 › physical checkout acceptance › guarded mobile checkout retains invalid input and creates an owned receipt with verified payment 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  locator('meta[name="robots"]')
+    Expected: 1
+    Received: 2
+    Timeout:  15000ms
+
+    Call log:
+      - Expect "toHaveCount" locator('meta[name="robots"]') with timeout 15000ms
+      - waiting for locator('meta[name="robots"]')
+        33 × locator resolved to 2 elements
+           - unexpected value "2"
+
+
+      18 |  test.afterAll(()=>db.$disconnect());
+      19 |  test('guarded mobile checkout retains invalid input and creates an owned receipt with verified payment',async({page})=>{
+    > 20 |   test.setTimeout(120000);await page.goto('/fa/checkout');await expect(page).toHaveURL(`${appOrigin}/fa/login`);await register(page,`${slug}-buyer@example.test`);await page.setViewportSize({width:390,height:844});await add(page);console.info('Checkout metadata diagnostic',await page.locator('meta[name="robots"],link[rel="canonical"]').evaluateAll(nodes=>nodes.map(node=>({tag:node.outerHTML,parent:node.parentElement?.tagName}))));await expect(page.locator('meta[name="robots"]')).toHaveCount(1);await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content',/noindex/);await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href',`${appOrigin}/fa/checkout`);await shipping(page);mkdirSync('.local/acceptance',{recursive:true});await page.screenshot({path:'.local/acceptance/checkout-mobile-clean.png',fullPage:true});
+         |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    ^
+      21 |   await page.locator('form').filter({has:page.getByRole('button',{name:'تأیید و ثبت سفارش آزمایشی',exact:true})}).evaluate(form=>{const input=document.createElement('input');input.type='hidden';input.name='amountMinor';input.value='1';form.append(input);});await page.getByRole('button',{name:'تأیید و ثبت سفارش آزمایشی',exact:true}).click();await expect(page.locator('main').getByRole('alert')).toContainText('نام، شماره تماس');await expect(page.getByLabel('نام گیرنده',{exact:true})).toHaveValue('گیرنده آزمون');await page.locator('input[name="amountMinor"]').evaluate(input=>input.remove());
+      22 |   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);mkdirSync('.local/acceptance',{recursive:true});await page.screenshot({path:'.local/acceptance/checkout-mobile.png',fullPage:true});
+      23 |   await page.getByRole('button',{name:'تأیید و ثبت سفارش آزمایشی',exact:true}).click();await expect(page).toHaveURL(/\/fa\/account\/orders\/[^/?]+$/);firstOrderUrl=page.url();await expect(page.locator('[data-order-status]')).toHaveAttribute('data-order-status','PENDING');await page.reload();await expect(page.getByRole('heading',{name:'رسید سفارش',exact:true})).toBeVisible();await page.screenshot({path:'.local/acceptance/order-mobile.png',fullPage:true});
+        at C:\Users\weedo\AppData\Local\Temp\traveli-web-clean-pLezYJ\tests\e2e\physical-checkout.spec.ts:20:484
+
+    Error Context: test-results\physical-checkout-physical-e1eaa-ceipt-with-verified-payment\error-context.md
+
+    Error Context: test-results\physical-checkout-physical-e1eaa-ceipt-with-verified-payment\error-context.md
+
+  1 failed
+    tests\e2e\physical-checkout.spec.ts:19:2 › physical checkout acceptance › guarded mobile checkout retains invalid input and creates an owned receipt with verified payment 
+  1 did not run
+  5 passed (2.0m)

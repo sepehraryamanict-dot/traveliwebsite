@@ -1,0 +1,21 @@
+
+> traveli-web@0.1.0 verify:clean
+> node scripts/verify-clean.mjs
+
+Clean verification: ci
+ci: exit 0
+Clean verification: run db:generate
+run db:generate: exit 0
+Clean verification: run lint
+run lint: exit 0
+Clean verification: run typecheck
+run typecheck: exit 0
+Clean verification: test
+test: exit 0
+Clean verification: run test:integration
+run test:integration: exit 0
+Clean verification: run test:restore
+run test:restore: exit 0
+Clean verification: run test:e2e batch1
+run test:e2e batch1: exit 0
+Clean verification: run test:e2e batch2

@@ -15,3 +15,5 @@ Files app/fa/admin/orders/{page.tsx,[id]/page.tsx,actions.ts}, components/commer
 One fresh final reviewer as Native skill requires. Important fixes one RED/GREEN pass; minor findings ledgered. Fresh install/generate/lint/typecheck/all unit/native/restore/browser/build, source equality and mobile inspection; update reports/progress without claiming all15% complete prematurely; commit and retain local branch.
 
 Review Focus: actor/owner lock ordering and role removal races; refund versus dispatch; retry after provider success/process failure; paid versus late-payment compensation; exact amount/reference and append-only events; no stock double release; no private shipping in lists/logs; production local refund disabled; owner deletion retains financial evidence.
+
+Execution status: Tasks1–4 accepted locally. Final fresh whole gate passed13/13,196 units,57 native,restore1,browser41/18files,build0. One reviewer Important fixed RED→GREEN; one Minor deferred. Evidence and decisions: docs/implementation/order-operations.md and order-operations-ledger.md. Local branch retained as planned.

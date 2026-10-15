@@ -1,0 +1,25 @@
+{
+  "snapshot": "C:/Users/weedo/AppData/Local/Temp/traveli-web-clean-BJNME1",
+  "inspectedAt": "2026-10-15T07:44:00.585Z",
+  "visuallyInspected": true,
+  "images": [
+    {
+      "name": "order-operations-admin-mobile.png",
+      "sha256": "83c86157babd373577e5f6b3aeb8b9ee28959354103b1ae6fa51515a480e7bfc"
+    },
+    {
+      "name": "order-refund-mobile.png",
+      "sha256": "5878cc30231e95d5d60105ec3ec74fd6c0e89c2433858e669f571394e22e37a4"
+    }
+  ],
+  "findings": [
+    "Both fresh mobile screenshots inspected visually; readable RTL labels and cards, brand turquoise controls, no observed clipping.",
+    "Admin shows manual carrier/tracking and required delivery evidence input; refund receipt distinguishes local verification and stops shipment."
+  ],
+  "limits": [
+    "390px development screenshots, resized for viewing",
+    "development indicator visible",
+    "completed proof persistence separately asserted by browser reload, not pictured in shipment-stage screenshot",
+    "not production capacity or design-reference fidelity"
+  ]
+}

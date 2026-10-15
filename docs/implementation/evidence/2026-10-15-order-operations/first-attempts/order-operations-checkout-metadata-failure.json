@@ -1,0 +1,149 @@
+{
+  "snapshot": "C:/Users/weedo/AppData/Local/Temp/traveli-web-clean-pLezYJ",
+  "startedAt": "2026-10-15T04:00:34.501Z",
+  "resumedAt": "2026-10-15T04:54:28.205Z",
+  "interruptedExitCode": 1073807364,
+  "sourceChecked": true,
+  "node": "v24.19.0",
+  "steps": [
+    {
+      "args": [
+        "ci"
+      ],
+      "name": "ci",
+      "exitCode": 0,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-pLezYJ\\evidence-ci.log",
+      "recoveredFrom": "order-operations-clean-interrupted.log",
+      "seconds": null
+    },
+    {
+      "args": [
+        "run",
+        "db:generate"
+      ],
+      "name": "run db:generate",
+      "exitCode": 0,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-pLezYJ\\evidence-run-db-generate.log",
+      "recoveredFrom": "order-operations-clean-interrupted.log",
+      "seconds": null
+    },
+    {
+      "args": [
+        "run",
+        "lint"
+      ],
+      "name": "run lint",
+      "exitCode": 0,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-pLezYJ\\evidence-run-lint.log",
+      "recoveredFrom": "order-operations-clean-interrupted.log",
+      "seconds": null
+    },
+    {
+      "args": [
+        "run",
+        "typecheck"
+      ],
+      "name": "run typecheck",
+      "exitCode": 0,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-pLezYJ\\evidence-run-typecheck.log",
+      "recoveredFrom": "order-operations-clean-interrupted.log",
+      "seconds": null
+    },
+    {
+      "args": [
+        "test"
+      ],
+      "name": "test",
+      "exitCode": 0,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-pLezYJ\\evidence-test.log",
+      "recoveredFrom": "order-operations-clean-interrupted.log",
+      "seconds": null
+    },
+    {
+      "args": [
+        "run",
+        "test:integration"
+      ],
+      "name": "run test:integration",
+      "exitCode": 0,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-pLezYJ\\evidence-run-test-integration.log",
+      "recoveredFrom": "order-operations-clean-interrupted.log",
+      "seconds": null
+    },
+    {
+      "args": [
+        "run",
+        "test:restore"
+      ],
+      "name": "run test:restore",
+      "exitCode": 0,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-pLezYJ\\evidence-run-test-restore.log",
+      "recoveredFrom": "order-operations-clean-interrupted.log",
+      "seconds": null
+    },
+    {
+      "args": [
+        "run",
+        "test:e2e",
+        "--",
+        "tests/e2e/admin-content.spec.ts",
+        "tests/e2e/admin-dashboard.spec.ts",
+        "tests/e2e/admin-products.spec.ts",
+        "tests/e2e/catalog.spec.ts"
+      ],
+      "name": "run test:e2e batch1",
+      "exitCode": 0,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-pLezYJ\\evidence-run-test-e2e-batch1.log",
+      "recoveredFrom": "order-operations-clean-interrupted.log",
+      "seconds": null
+    },
+    {
+      "args": [
+        "run",
+        "test:e2e",
+        "--",
+        "tests/e2e/first-user.spec.ts",
+        "tests/e2e/gallery-access.spec.ts",
+        "tests/e2e/guest-upgrade.spec.ts",
+        "tests/e2e/inventory-cart.spec.ts"
+      ],
+      "name": "run test:e2e batch2",
+      "exitCode": 0,
+      "seconds": 301,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-pLezYJ\\evidence-run-test-e2e-batch2.log"
+    },
+    {
+      "args": [
+        "run",
+        "test:e2e",
+        "--",
+        "tests/e2e/locales.spec.ts",
+        "tests/e2e/managed-pages.spec.ts",
+        "tests/e2e/narrative.spec.ts",
+        "tests/e2e/order-operations.spec.ts"
+      ],
+      "name": "run test:e2e batch3",
+      "exitCode": 0,
+      "seconds": 356,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-pLezYJ\\evidence-run-test-e2e-batch3.log"
+    },
+    {
+      "args": [
+        "run",
+        "test:e2e",
+        "--",
+        "tests/e2e/physical-checkout.spec.ts",
+        "tests/e2e/privacy.spec.ts",
+        "tests/e2e/public-content.spec.ts",
+        "tests/e2e/public-search.spec.ts"
+      ],
+      "name": "run test:e2e batch4",
+      "exitCode": 1,
+      "seconds": 143,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-pLezYJ\\evidence-run-test-e2e-batch4.log"
+    }
+  ],
+  "passed": false,
+  "failure": "Command failed",
+  "completedAt": "2026-10-15T05:07:48.327Z"
+}

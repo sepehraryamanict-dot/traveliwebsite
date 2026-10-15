@@ -1,0 +1,41 @@
+{
+  "startedAt": "2026-10-15T05:14:30.069Z",
+  "snapshot": "C:/Users/weedo/AppData/Local/Temp/traveli-web-clean-pLezYJ",
+  "passed": true,
+  "steps": [
+    {
+      "args": [
+        "run",
+        "lint"
+      ],
+      "exitCode": 0,
+      "log": "C:\\sepehr\\traveli\\traveli-web\\.local\\checkout-metadata-run-lint.log"
+    },
+    {
+      "args": [
+        "run",
+        "typecheck"
+      ],
+      "exitCode": 0,
+      "log": "C:\\sepehr\\traveli\\traveli-web\\.local\\checkout-metadata-run-typecheck.log"
+    },
+    {
+      "args": [
+        "test"
+      ],
+      "exitCode": 0,
+      "log": "C:\\sepehr\\traveli\\traveli-web\\.local\\checkout-metadata-test.log"
+    },
+    {
+      "args": [
+        "run",
+        "test:e2e",
+        "--",
+        "tests/e2e/physical-checkout.spec.ts"
+      ],
+      "exitCode": 0,
+      "log": "C:\\sepehr\\traveli\\traveli-web\\.local\\checkout-metadata-run-test-e2e----tests-e2e-physical-checkout.spec.ts.log"
+    }
+  ],
+  "completedAt": "2026-10-15T05:17:28.742Z"
+}

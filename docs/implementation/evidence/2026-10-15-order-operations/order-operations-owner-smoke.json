@@ -1,0 +1,62 @@
+{
+  "checkedAt": "2026-10-15T04:59:55.371Z",
+  "passed": true,
+  "checks": [
+    {
+      "path": "/api/health",
+      "expected": 200,
+      "status": 200,
+      "passed": true
+    },
+    {
+      "path": "/fa/cart",
+      "expected": 307,
+      "status": 307,
+      "passed": true
+    },
+    {
+      "path": "/fa/checkout",
+      "expected": 307,
+      "status": 307,
+      "passed": true
+    },
+    {
+      "path": "/fa/account/orders",
+      "expected": 307,
+      "status": 307,
+      "passed": true
+    },
+    {
+      "path": "/fa/admin/orders",
+      "expected": 307,
+      "status": 307,
+      "passed": true
+    },
+    {
+      "path": "/fa/admin/orders/unknown",
+      "expected": 307,
+      "status": 307,
+      "passed": true
+    },
+    {
+      "path": "/fa/jeweli/sample-ring",
+      "expected": 200,
+      "status": 200,
+      "passed": true
+    },
+    {
+      "path": "/fa/admin/orders",
+      "actor": "existing-admin",
+      "expected": 200,
+      "status": 200,
+      "passed": true
+    },
+    {
+      "path": "/fa/admin/orders/unknown",
+      "actor": "existing-admin",
+      "expected": 404,
+      "status": 404,
+      "passed": true
+    }
+  ]
+}

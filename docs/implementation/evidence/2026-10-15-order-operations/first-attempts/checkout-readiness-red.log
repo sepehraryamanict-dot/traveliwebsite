@@ -1,0 +1,33 @@
+
+ RUN  v5.0.3 C:/Users/weedo/AppData/Local/Temp/traveli-web-clean-pLezYJ
+
+ ❯ src/modules/commerce/application/checkout-ui.test.ts (5 tests | 1 failed) 130ms
+   × server checkout cannot accept address input or submit before client action readiness 13ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/modules/commerce/application/checkout-ui.test.ts > server checkout cannot accept address input or submit before client action readiness
+AssertionError: expected '<form class="surface-card p-6 sm:p-8"…' to match /<fieldset[^>]*disabled=""/
+
+- Expected:
+/<fieldset[^>]*disabled=""/
+
++ Received:
+"<form class=\"surface-card p-6 sm:p-8\" action=\"javascript:throw new Error(&#x27;React form unexpectedly submitted.&#x27;)\"><h2 class=\"text-2xl font-bold\">مشخصات ارسال</h2><div class=\"mt-6 grid gap-5 sm:grid-cols-2\"><label class=\"grid gap-2\">نام گیرنده<input autoComplete=\"shipping name\" maxLength=\"120\" required=\"\" dir=\"rtl\" inputMode=\"text\" class=\"min-w-0 rounded-xl border border-line bg-white px-4 py-3\" name=\"recipient\" value=\"\"/></label><label class=\"grid gap-2\">شماره تماس<input autoComplete=\"shipping tel\" maxLength=\"16\" required=\"\" dir=\"ltr\" inputMode=\"tel\" pattern=\"+?[0-9]{8,15}\" class=\"min-w-0 rounded-xl border border-line bg-white px-4 py-3\" name=\"phone\" value=\"\"/></label><label class=\"grid gap-2\">شهر<input autoComplete=\"shipping address-level2\" maxLength=\"100\" required=\"\" dir=\"rtl\" inputMode=\"text\" class=\"min-w-0 rounded-xl border border-line bg-white px-4 py-3\" name=\"city\" value=\"\"/></label><label class=\"grid gap-2\">کد پستی ۱۰ رقمی<input autoComplete=\"shipping postal-code\" maxLength=\"10\" required=\"\" dir=\"ltr\" inputMode=\"numeric\" pattern=\"[0-9]{10}\" class=\"min-w-0 rounded-xl border border-line bg-white px-4 py-3\" name=\"postalCode\" value=\"\"/></label></div><div class=\"mt-5 grid gap-2\"><label for=\"checkout-address\">نشانی کامل</label><textarea id=\"checkout-address\" name=\"address\" autoComplete=\"shipping street-address\" required=\"\" minLength=\"10\" maxLength=\"500\" rows=\"3\" class=\"rounded-xl border border-line bg-white px-4 py-3\"></textarea></div><p class=\"mt-6 leading-8 text-muted\">با تأیید، کالاها ۱۵ دقیقه رزرو می‌شوند. این محیط آزمایشی است و وجه واقعی دریافت نمی‌کند.</p><button class=\"button-primary mt-6\">تأیید و ثبت سفارش آزمایشی</button></form><script>addEventListener(\"submit\",function(a){if(!a.defaultPrevented){var b=a.target,d=a.submitter,c=b.action,e=d;if(d){var f=d.getAttribute(\"formAction\");null!=f&&(c=f,e=null)}\"javascript:throw new Error('React form unexpectedly submitted.')\"===c&&(a.preventDefault(),a=new FormData(b,e),c=b.ownerDocument||b,(c.$$reactFormReplay=c.$$reactFormReplay||[]).push(b,d,a))}});</script>"
+
+ ❯ src/modules/commerce/application/checkout-ui.test.ts:38:15
+     36| test('server checkout cannot accept address input or submit before cli…
+     37|  const html=renderToStaticMarkup(createElement(CheckoutForm,{cartVersi…
+     38|  expect(html).toMatch(/<fieldset[^>]*disabled=""/);
+       |               ^
+     39|  expect(html).toContain('در حال آماده‌سازی فرم');
+     40| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  08:44:04
+   Duration  1.06s (import 41%, transform 41%, tests 16%, worker 1%)
+
