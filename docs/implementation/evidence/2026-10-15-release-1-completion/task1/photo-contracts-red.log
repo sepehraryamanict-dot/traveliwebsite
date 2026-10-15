@@ -1,0 +1,32 @@
+
+ RUN  v5.0.3 C:/sepehr/traveli/traveli-web
+
+ ❯ src/modules/gallery/original-storage.test.ts (0 test)
+ ❯ src/modules/gallery/commerce-domain.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/modules/gallery/commerce-domain.test.ts [ src/modules/gallery/commerce-domain.test.ts ]
+Error: Cannot find module './commerce-domain' imported from C:/sepehr/traveli/traveli-web/src/modules/gallery/commerce-domain.test.ts
+ ❯ src/modules/gallery/commerce-domain.test.ts:3:1
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/modules/gallery/original-storage.test.ts [ src/modules/gallery/original-storage.test.ts ]
+Error: Cannot find module './original-storage' imported from C:/sepehr/traveli/traveli-web/src/modules/gallery/original-storage.test.ts
+ ❯ src/modules/gallery/original-storage.test.ts:2:1
+      1| import {expect,test} from 'vitest';
+      2| import {LocalOriginalStorage} from './original-storage';
+       | ^
+      3|
+      4| test('original adapter accepts exact private fixture keys, never viewi…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  no tests
+   Start at  11:26:34
+   Duration  3.28s (worker 99%, environment 1%)
+

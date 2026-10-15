@@ -1,0 +1,9 @@
+
+ RUN  v5.0.3 C:/sepehr/traveli/traveli-web
+
+
+ Test Files  2 passed (2)
+      Tests  7 passed (7)
+   Start at  11:27:57
+   Duration  659ms (import 49%, transform 36%, tests 10%, worker 4%)
+

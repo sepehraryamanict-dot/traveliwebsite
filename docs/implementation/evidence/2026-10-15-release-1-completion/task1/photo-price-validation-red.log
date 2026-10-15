@@ -1,0 +1,35 @@
+
+ RUN  v5.0.3 C:/sepehr/traveli/traveli-web
+
+ ❯ src/modules/gallery/commerce-domain.test.ts (5 tests | 1 failed) 37ms
+   × photo definitions and commands reject forged fields, fractional and foreign money or overflow 13ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/modules/gallery/commerce-domain.test.ts > photo definitions and commands reject forged fields, fractional and foreign money or overflow
+AssertionError: expected error to be instance of ZodError
+
+- Expected:
+[Function ZodError]
+
++ Received:
+SyntaxError {
+  "message": "Cannot convert 1.2 to a BigInt",
+}
+
+ ❯ src/modules/gallery/commerce-domain.test.ts:15:132
+     13| });
+     14| test('photo definitions and commands reject forged fields, fractional …
+     15|  for(const priceMinor of ['0','01','1.2','-1','9223372036854775808'])e…
+       |                                                                                                                                    ^
+     16|  expect(()=>photoDefinition.parse({...definition,ownerId:'buyer'})).to…
+     17|  expect(()=>photoConfirmCommand.parse({quoteDigest:'a'.repeat(64),idem…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  11:29:03
+   Duration  636ms (import 56%, transform 30%, tests 11%, worker 3%)
+

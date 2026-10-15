@@ -19,13 +19,19 @@ export class DevelopmentCommercePolicy implements CommerceFinancialPolicy{
  }
  quote(subtotal:bigint){money(subtotal,this.settlementCurrency,this.settlementCurrency);const financial=this.financial.quote(subtotal);return {...financial,shippingMinor:this.shippingMinor,amountMinor:money(financial.amountMinor+this.shippingMinor,this.settlementCurrency,this.settlementCurrency)};}
 }
-/** Input must be built from approved server projections, after repository eligibility checks. */
-export function quoteCart(input:unknown,policy:CommerceFinancialPolicy){
+/** Shared financial boundary for physical and digital server-approved subtotals. */
+export function quoteSubtotal(input:bigint,policy:CommerceFinancialPolicy){
  const currency=currencyCode.parse(policy.settlementCurrency);const policyVersion=z.string().min(1).max(120).regex(/^[a-zA-Z0-9._-]+$/).parse(policy.version);
- const lines=approvedLines.parse(input).map(line=>{const unit=money(line.unitPriceMinor,line.currency,currency);const total=money(unit*BigInt(line.quantity),currency,currency);return {...line,lineTotalMinor:total.toString()};});
- const subtotal=money(lines.reduce((sum,line)=>sum+BigInt(line.lineTotalMinor),0n),currency,currency);
+ const subtotal=money(input,currency,currency);
  const raw=policy.quote(subtotal);if(raw.subtotalMinor!==subtotal)throw new Error('INVALID_POLICY');
  const tax=money(raw.taxMinor,currency,currency);const shipping=money(raw.shippingMinor,currency,currency);const total=money(raw.amountMinor,currency,currency);
  if(total!==money(subtotal+tax+shipping,currency,currency))throw new Error('INVALID_POLICY');
- return {lines,currency,policyVersion,subtotalMinor:subtotal.toString(),taxMinor:tax.toString(),shippingMinor:shipping.toString(),amountMinor:total.toString()};
+ return {currency,policyVersion,subtotalMinor:subtotal.toString(),taxMinor:tax.toString(),shippingMinor:shipping.toString(),amountMinor:total.toString()};
+}
+/** Input must be built from approved server projections, after repository eligibility checks. */
+export function quoteCart(input:unknown,policy:CommerceFinancialPolicy){
+ const currency=currencyCode.parse(policy.settlementCurrency);
+ const lines=approvedLines.parse(input).map(line=>{const unit=money(line.unitPriceMinor,line.currency,currency);const total=money(unit*BigInt(line.quantity),currency,currency);return {...line,lineTotalMinor:total.toString()};});
+ const subtotal=money(lines.reduce((sum,line)=>sum+BigInt(line.lineTotalMinor),0n),currency,currency);
+ return {lines,...quoteSubtotal(subtotal,policy)};
 }
