@@ -1,0 +1,3 @@
+const labels:Record<string,string>={AWAITING_PAYMENT:'در انتظار پرداخت',PAID:'پرداخت تأیید شده؛ در انتظار آماده‌سازی',PROCESSING:'در حال آماده‌سازی',PACKED:'بسته‌بندی شده',SHIPPED:'ارسال شده',DELIVERED:'تحویل ثبت شده',COMPLETED:'تکمیل شده',REQUESTED:'درخواست بازپرداخت؛ در انتظار بررسی',APPROVED:'بازپرداخت تأیید شده؛ هنوز انجام نشده',REJECTED:'درخواست بازپرداخت رد شده',SUCCEEDED:'بازپرداخت آزمایشی تأیید شد'};
+export const operationLabel=(status:string)=>labels[status]??'در حال بررسی';
+export const nextFulfillment:Record<string,string>={PAID:'PROCESSING',PROCESSING:'PACKED',PACKED:'SHIPPED',SHIPPED:'DELIVERED',DELIVERED:'COMPLETED'};
