@@ -5,6 +5,7 @@ import {quoteCart,type CommerceFinancialPolicy} from '../domain/pricing';
 import {availabilities} from './eligibility';
 import type {PaymentProvider} from '../../payments/port';
 import {money} from '../../payments/money';
+import {historyCursor,readHistoryCursor,historyPageSize} from '../domain/history-cursor';
 
 type Tx=Prisma.TransactionClient;
 type SavedOrder=Prisma.PhysicalOrderGetPayload<{include:{items:true}}>;
@@ -65,6 +66,10 @@ export class PhysicalCheckoutRepository{
   });
  }
  async list(userId:string){return this.client.$transaction(async tx=>{await lockOwner(tx,userId);await releasePendingPhysicalOrders(tx,userId,this.clock());return (await tx.physicalOrder.findMany({where:{userId},include:{items:true},orderBy:[{createdAt:'desc'},{id:'desc'}],take:100})).map(view);});}
+ async page(userId:string,cursor?:string|null){return this.client.$transaction(async tx=>{
+  await lockOwner(tx,userId);const after=readHistoryCursor(cursor);await releasePendingPhysicalOrders(tx,userId,this.clock());
+  const rows=await tx.physicalOrder.findMany({where:{userId,...(after?{OR:[{createdAt:{lt:after.at}},{createdAt:after.at,id:{lt:after.id}}]}:{})},include:{items:true},orderBy:[{createdAt:'desc'},{id:'desc'}],take:historyPageSize+1});const items=rows.slice(0,historyPageSize),last=items.at(-1);return {items:items.map(view),nextCursor:rows.length>historyPageSize&&last?historyCursor(last.createdAt,last.id):null};
+ });}
  async read(userId:string,id:string){return this.client.$transaction(async tx=>{await lockOwner(tx,userId);const order=await tx.physicalOrder.findFirst({where:{id,userId},include:{items:true}});if(!order)throw new Error('NOT_FOUND');if(order.status==='PENDING'&&this.clock()>=order.expiresAt){await lockStocks(tx,order.items.map(item=>item.productId));await release(tx,order,'EXPIRED');return view({...order,status:'EXPIRED'});}return view(order);});}
  async cancel(userId:string,id:string){return this.client.$transaction(async tx=>{await lockOwner(tx,userId);const order=await tx.physicalOrder.findFirst({where:{id,userId},include:{items:true}});if(!order)throw new Error('NOT_FOUND');if(order.status==='CANCELED')return;if(order.status!=='PENDING')throw new Error('INVALID_TRANSITION');await lockStocks(tx,order.items.map(item=>item.productId));await release(tx,order,'CANCELED');});}
  async expire(){

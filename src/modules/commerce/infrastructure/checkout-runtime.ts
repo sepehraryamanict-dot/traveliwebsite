@@ -3,7 +3,7 @@ import {localCommercePolicy} from '../domain/checkout';
 import {PhysicalCheckoutRepository} from './checkout';
 import {localPaymentProvider} from '../../payments/factory';
 export function physicalLocalProvider(){return localPaymentProvider();}
-export function physicalOrderReader():Pick<PhysicalCheckoutRepository,'list'|'read'|'cancel'>{return new PhysicalCheckoutRepository(db,localCommercePolicy({currency:process.env.SETTLEMENT_CURRENCY}));}
+export function physicalOrderReader():Pick<PhysicalCheckoutRepository,'list'|'page'|'read'|'cancel'>{return new PhysicalCheckoutRepository(db,localCommercePolicy({currency:process.env.SETTLEMENT_CURRENCY}));}
 export function physicalCheckout(){
  // There is deliberately no implicit production financial policy/provider.
  physicalLocalProvider();
