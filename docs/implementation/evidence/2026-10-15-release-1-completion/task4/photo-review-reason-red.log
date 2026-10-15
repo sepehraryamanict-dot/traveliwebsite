@@ -1,0 +1,25 @@
+
+ RUN  v5.0.3 C:/sepehr/traveli/traveli-web
+
+ ❯ src/modules/commerce/application/photo-pages.test.ts (6 tests | 1 failed) 108ms
+   × Admin refund review displays retained request reasons but never raw private metadata 27ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/modules/commerce/application/photo-pages.test.ts > Admin refund review displays retained request reasons but never raw private metadata
+AssertionError: expected '<main class="mx-auto max-w-5xl px-6 p…' to contain 'دلیل واقعی درخواست کاربر'
+
+Expected: "دلیل واقعی درخواست کاربر"
+Received: "<main class="mx-auto max-w-5xl px-6 py-12"><a class="underline" href="/fa/admin/photo-orders">سفارش‌های عکس</a><h1 class="mt-6 text-4xl font-bold">بررسی سفارش عکس</h1><section class="surface-card mt-8 min-w-0 p-6 sm:p-8" data-photo-order-status="PENDING" data-photo-refund-status="NONE"><p class="break-all font-bold" dir="ltr">PHO-ORDER</p><h2 class="mt-5 text-2xl font-bold">مجوز منتشرشده</h2><p class="mt-4">در انتظار پرداخت</p><p class="mt-3">۱۰۰ ریال</p><dl class="mt-5 grid gap-2"><dt>نام و نسخهٔ مجوز</dt><dd>مجوز نمونه · v1</dd><dt>نوع مجوز</dt><dd>استفادهٔ غیرانحصاری مطابق شرایط ثبت‌شده</dd></dl><h3 class="mt-6 font-bold">شرایط ثبت‌شده هنگام خرید</h3><p class="mt-3 whitespace-pre-wrap break-words leading-8">شرایط منتشرشده فقط برای فایل نمونه</p><p class="mt-5 text-sm leading-7 text-muted">این سفارش برای فایل نمونهٔ محلی است؛ وجه واقعی دریافت نمی‌شود. بازپرداخت کامل آزمایشی تنها پیش از نخستین صدور فایل امکان دارد.</p></section><section class="mt-10"><h2 class="text-2xl font-bold">سابقهٔ عملیات</h2><ul class="mt-5 grid gap-3"><li class="surface-card min-w-0 p-4"><p class="break-all" dir="ltr">photo_refund.requested</p><time dateTime="1970-01-01T00:00:00.000Z">۱۳۴۸/۱۰/۱۱, ۳:۳۰:۰۰</time></li></ul></section></main>"
+
+ ❯ src/modules/commerce/application/photo-pages.test.ts:24:105
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  18:42:13
+   Duration  819ms (transform 43%, import 33%, tests 22%, worker 2%)
+

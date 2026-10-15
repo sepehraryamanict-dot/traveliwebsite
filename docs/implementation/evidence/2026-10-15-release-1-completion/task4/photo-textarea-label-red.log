@@ -1,0 +1,33 @@
+
+ RUN  v5.0.3 C:/sepehr/traveli/traveli-web
+
+ ❯ src/components/commerce/photo-forms.test.ts (3 tests | 1 failed) 29ms
+   × retained textarea values cannot become part of the accessible field label 9ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/commerce/photo-forms.test.ts > retained textarea values cannot become part of the accessible field label
+AssertionError: expected '<form aria-busy="true" class="mt-5 gr…' to match /دلیل عملیات<\/label><t…/label><textarea
+
+- Expected:
+/دلیل عملیات<\/label><textarea/
+
++ Received:
+"<form aria-busy=\"true\" class=\"mt-5 grid gap-4 rounded-2xl border border-line bg-white p-5\" action=\"javascript:throw new Error(&#x27;React form unexpectedly submitted.&#x27;)\"><fieldset disabled=\"\" class=\"grid min-w-0 gap-4\"><p role=\"status\">در حال آماده‌سازی فرم…</p><label for=\"_R_0_-reason\" class=\"grid gap-2\">دلیل عملیات<textarea id=\"_R_0_-reason\" name=\"reason\" required=\"\" minLength=\"5\" maxLength=\"500\" rows=\"2\" class=\"min-w-0 rounded-xl border border-line p-3\"></textarea></label><button class=\"button-primary justify-self-start\">ثبت درخواست</button></fieldset></form><script>addEventListener(\"submit\",function(a){if(!a.defaultPrevented){var b=a.target,d=a.submitter,c=b.action,e=d;if(d){var f=d.getAttribute(\"formAction\");null!=f&&(c=f,e=null)}\"javascript:throw new Error('React form unexpectedly submitted.')\"===c&&(a.preventDefault(),a=new FormData(b,e),c=b.ownerDocument||b,(c.$$reactFormReplay=c.$$reactFormReplay||[]).push(b,d,a))}});</script>"
+
+ ❯ src/components/commerce/photo-forms.test.ts:15:133
+     13| });
+     14| test('retained textarea values cannot become part of the accessible fi…
+     15|  const request=renderToStaticMarkup(createElement(PhotoActionForm,{id:…
+       |                                                                                                                                     ^
+     16|  const definition={title:'عنوان',description:'متن موجود',licenseName:'…
+     17|  const edit=renderToStaticMarkup(createElement(PhotoDefinitionForm,{id…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  18:41:03
+   Duration  699ms (import 62%, transform 29%, tests 7%, worker 2%)
+

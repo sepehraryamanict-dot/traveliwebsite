@@ -1,0 +1,25 @@
+
+ RUN  v5.0.3 C:/sepehr/traveli/traveli-web
+
+ ❯ src/modules/commerce/application/photo-pages.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/modules/commerce/application/photo-pages.test.ts [ src/modules/commerce/application/photo-pages.test.ts ]
+Error: Cannot find module '/src/app/fa/account/photos/[id]/page' imported from C:/sepehr/traveli/traveli-web/src/modules/commerce/application/photo-pages.test.ts
+ ❯ src/modules/commerce/application/photo-pages.test.ts:7:1
+      5| vi.mock('next/navigation',()=>({redirect:m.redirect,notFound:m.notFoun…
+      6| vi.mock('../../../components/commerce/photo-forms',()=>({PhotoActionFo…
+      7| import Receipt from '../../../app/fa/account/photos/[id]/page';import …
+       | ^
+      8| import {PhotoReceipt} from '../../../components/commerce/photo-receipt…
+      9| import type {PhotoOrderView} from '../infrastructure/photo-checkout';
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  18:22:19
+   Duration  712ms (worker 96%, environment 4%)
+

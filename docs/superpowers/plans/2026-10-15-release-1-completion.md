@@ -26,30 +26,30 @@
 
 ### Task 1: Photo command, price, rights and original-storage ports
 Modify src/modules/commerce/domain/pricing.ts to extract shared quoteSubtotal without changing quoteCart output. Files create src/modules/gallery/commerce-domain.ts and .test.ts; original-storage.ts and .test.ts. Add strict definition/commands, canonical digest/snapshot and shared exact-money photo quote; explicit nonexclusive sample policy. Define OriginalStorage/candidates with exact allowlisted private keys and deterministic distinct local originals; pure download/refund eligibility rules. Reuse payment/refund ports, not duplicate signatures.
-- [ ] Write missing-module RED for overflow/foreign currency/unknown fields, frozen digest changes, membership versus purchase download and post-download refund denial, unknown/path-like storage keys.
-- [ ] Run focused Vitest and inspect RED; implement minimal ports/policy and GREEN.
-- [ ] Run all units,typecheck/lint in independent installation; commit. Native task-done records actual gate.
+- [x] Write missing-module RED for overflow/foreign currency/unknown fields, frozen digest changes, membership versus purchase download and post-download refund denial, unknown/path-like storage keys.
+- [x] Run focused Vitest and inspect RED; implement minimal ports/policy and GREEN.
+- [x] Run all units,typecheck/lint in independent installation; commit. Native task-done records actual gate.
 
 ### Task 2: Durable photo publication aggregate and schema
 Modify prisma/schema.prisma; add prisma/migrations/202610150002_photo_licenses/migration.sql. Create src/modules/gallery/photo-offers.ts and shared photo-locks.ts. Add PhotoOffer/PhotoOfferRevision,PhotoOrder/PhotoPaymentEvent,PhotoLicense,PhotoRefund schema with FKs, version/money/state checks, immutable financial/revision/provider evidence and partial ACTIVE-license uniqueness. Do not change old GalleryItem viewing behavior. Explicit Admin creation may create selected allowlisted original MediaAsset only.
-- [ ] Real PostgreSQL RED for guarded create/workflow/CAS, draft/published snapshot separation, private-original validation, immutable revision/FK and fresh revoked Admin.
-- [ ] Implement publication repository with user-before-offer locks and strict projections; GREEN.
-- [ ] Update migration-count restore assertion12, add published photo revision/assets to cold fingerprints; run native publication,allunits,typecheck/lint,restore and commit.
+- [x] Real PostgreSQL RED for guarded create/workflow/CAS, draft/published snapshot separation, private-original validation, immutable revision/FK and fresh revoked Admin.
+- [x] Implement publication repository with user-before-offer locks and strict projections; GREEN.
+- [x] Update migration-count restore assertion12, add published photo revision/assets to cold fingerprints; run native publication,allunits,typecheck/lint,restore and commit.
 Tests tests/integration/photo-offers.test.ts; tests/operations/restore.test.ts.
 
 ### Task 3: Immutable digital purchase, license, download and refund
 Create src/modules/commerce/infrastructure/photo-checkout.ts,photo-download.ts,photo-runtime.ts; tests/integration/photo-commerce.test.ts. Reuse PhotoOffer repository projections/shared lock protocol and PaymentProvider/RefundProvider. Add a tx-aware entitlement helper in membership infrastructure using existing subscriptionGrantsAccess. Modify privacy/service.ts for photo export/deletion. Add protected download Route Handler src/app/api/photos/licenses/[id]/download/route.ts.
 Additional Task3 boundaries: shared domain/history-cursor.ts codec, production-guarded api/webhooks/photo-payment/route.ts and runtime/download route unit tests. Speculative HEAD/prefetch requests do not issue originals. The ledger defines issuance semantics and API-client origin cost.
-- [ ] Native RED for exact quote/conflict/forged amount, owner/duplicate/replay, active-right uniqueness/refunded repurchase, late/deleted success compensation and immutable snapshots.
-- [ ] Implement idempotent review/confirm/settle, paged owner reads, cancel/expiry, license grant and full-before-first-download reviewed/verified refunds; provider work outside DB locks. GREEN.
-- [ ] RED for storage outage(no download consumption), membership-only IDOR, refunded/deleted access and download/refund race; implement pre-read and final guard with private attachment headers; GREEN.
-- [ ] Extend cold restore to owned license/original references and approved photo refund resume. Run all native photo cases,units,restore,type/lint; commit.
+- [x] Native RED for exact quote/conflict/forged amount, owner/duplicate/replay, active-right uniqueness/refunded repurchase, late/deleted success compensation and immutable snapshots.
+- [x] Implement idempotent review/confirm/settle, paged owner reads, cancel/expiry, license grant and full-before-first-download reviewed/verified refunds; provider work outside DB locks. GREEN.
+- [x] RED for storage outage(no download consumption), membership-only IDOR, refunded/deleted access and download/refund race; implement pre-read and final guard with private attachment headers; GREEN.
+- [x] Extend cold restore to owned license/original references and approved photo refund resume. Run all native photo cases,units,restore,type/lint; commit.
 
 ### Task 4: Publish, buy and receive a photo license in Persian
 Create Admin /fa/admin/photos{/[id]} and /fa/admin/photo-orders{/[id]} pages/actions; public /fa/gallery/[id], update gallery page; owned /fa/account/photos/[id] and /fa/account/licenses. Add small photo forms/status components with bounded retained state and client readiness. Runtime selection fails closed in production. No original URL/key in any public page/JSON/log.
-- [ ] Action/page RED for guests, forged price/owner, stale publication/quote, pending versus verified payment/refund, production simulation guard; implement GREEN.
-- [ ] Browser tests/e2e/photo-licenses.spec.ts uses only disposable fixtures: Admin publishes private sample, member purchases, paid license appears/download works, other owner/VIP-only original denied, refund-before-download revokes once. Verify retained conflict input and mobile keyboard/no overflow/screenshots. No raised timeouts/skip.
-- [ ] Run focused UI/native/browser,allunits,type/lint; owner backup/migration12/client generation with all prior table fingerprints preserved, no seed; smoke private/public routes; commit.
+- [x] Action/page RED for guests, forged price/owner, stale publication/quote, pending versus verified payment/refund, production simulation guard; implement GREEN.
+- [x] Browser tests/e2e/photo-licenses.spec.ts uses only disposable fixtures: Admin publishes private sample, member purchases, paid license appears/download works, other owner/VIP-only original denied, refund-before-download revokes once. Verify retained conflict input and mobile keyboard/no overflow/screenshots. No raised timeouts/skip.
+- [x] Run focused UI/native/browser,allunits,type/lint; owner backup/migration12/client generation with all prior table fingerprints preserved, no seed; smoke private/public routes; commit.
 
 ### Task 5: Unified account, profile and older purchase navigation
 Create account dashboard/profile service/shared account navigation; modify public navigation to account entry and account orders page with owner-filtered20-row keyset page API. Preserve old PhysicalCheckoutRepository.list API. Add photo receipts/licenses paging, bounded cursor codec and fresh subscription summary. Do not invent auto-renewal/cancellation/commercial policy.
