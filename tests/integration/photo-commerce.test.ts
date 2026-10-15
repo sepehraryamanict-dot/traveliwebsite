@@ -104,6 +104,13 @@ test('deletion winning during a storage read prevents output and export is owner
  try{const deletion=await requestData(f.user.id,'DELETE');await processDataRequest(deletion.id);}finally{gate.release();}
  await expect(pending).rejects.toThrow('AUTH_REQUIRED');expect(await db.photoOrder.count({where:{id:f.order.id}})).toBe(1);await expect(downloadExport(request.id,f.user.id)).rejects.toThrow('FORBIDDEN');
 });
+test('photo refund retries the same provider success after failed application and revokes once',async()=>{
+ const f=await paid();await f.repo.requestRefund(f.user.id,f.order.id,{reason});await f.repo.reviewRefund(f.admin.id,f.order.id,{expectedVersion:0,decision:'APPROVED',reason});
+ const attempts:string[]=[],completed=new Map<string,Awaited<ReturnType<typeof refunds.execute>>>();const adapter={name:'local',verify:refunds.verify.bind(refunds),execute:async(input:Parameters<typeof refunds.execute>[0])=>{attempts.push(input.refundId);let result=completed.get(input.refundId);if(!result){result=await refunds.execute(input);completed.set(input.refundId,result);}return result;}};
+ const application=vi.spyOn(f.repo,'applyRefund').mockRejectedValueOnce(new Error('DB_APPLY_INTERRUPTED'));
+ try{await expect(f.repo.executeRefund(f.admin.id,f.order.id,adapter)).rejects.toThrow('DB_APPLY_INTERRUPTED');expect(completed.size).toBe(1);expect(await f.repo.read(f.user.id,f.order.id)).toMatchObject({license:{status:'ACTIVE'},refund:{status:'APPROVED'}});expect(await f.repo.executeRefund(f.admin.id,f.order.id,adapter)).toMatchObject({status:'PAID',license:{status:'REVOKED'},refund:{status:'SUCCEEDED'}});await f.repo.executeRefund(f.admin.id,f.order.id,adapter);expect(attempts).toHaveLength(2);expect(new Set(attempts).size).toBe(1);expect(completed.size).toBe(1);expect(await db.auditEvent.count({where:{resourceId:f.order.id,action:'photo_refund.verified'}})).toBe(1);}finally{application.mockRestore();}
+});
+
 test('photo history keyset pages keep equal timestamps stable and forged cursors cannot expose another owner',async()=>{
  const f=await fixture();const first=await confirm(f);const stored=await db.photoOrder.findUniqueOrThrow({where:{id:first.id}});
  const rows=Array.from({length:21},()=>{const id=randomUUID();return {...stored,snapshot:stored.snapshot as Prisma.InputJsonObject,id,number:`PHO-${id}`,idempotencyKey:`page-${id}`,providerReference:`local:${id}`};});await db.photoOrder.createMany({data:rows});

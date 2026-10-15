@@ -5,7 +5,7 @@ import {pageMetadata} from '../../../../modules/seo/metadata';
 import {formatProductPrice} from '../../../../modules/seo/product-data';
 import {physicalOrderStatus} from '../../../../modules/commerce/application/order-copy';
 export const dynamic='force-dynamic';export const metadata=pageMetadata('/fa/account/orders','سفارش‌های من');
-export default async function Orders({searchParams=Promise.resolve({})}:{searchParams?:Promise<{cursor?:string}>}={}){
+export default async function Orders({searchParams}:{searchParams:Promise<{cursor?:string}>}){
  const user=await requireUser().catch(error=>{if(error instanceof Error&&error.message==='AUTH_REQUIRED')redirect('/fa/login');throw error;});
  const result=await physicalOrderReader().page(user.id,(await searchParams).cursor).catch(error=>{if(error instanceof Error&&error.message==='INVALID_CURSOR')return null;throw error;});
  if(!result)return <main className="mx-auto max-w-5xl px-6 py-12"><h1 className="text-4xl font-bold">سفارش‌های من</h1><p role="alert" className="mt-8">نشانی صفحه معتبر نیست. <Link href="/fa/account/orders" className="underline">بازگشت به ابتدا</Link></p></main>;

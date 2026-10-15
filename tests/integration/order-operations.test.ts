@@ -27,6 +27,19 @@ const operations=new PhysicalOperationsRepository(db);
 const refundProvider=new LocalRefundProvider('physical-refund-test-secret-with-32-characters');
 async function paid(){const f=await fixture();const order=await f.repo.confirm(f.user.id,f.command);const payment=await event(order);await f.repo.settle(provider,payment.body,payment.signature);return {...f,order};}
 const move=(next:string,expectedVersion:number,extra={})=>({next,expectedVersion,reason:'Operational acceptance test',...extra});
+
+test('provider success before interrupted database apply retries one refund and releases stock once',async()=>{
+ const f=await paid();await operations.requestRefund(f.user.id,f.order.id,{reason:'Fault injection before local application'});await operations.reviewRefund(f.admin.id,f.order.id,{decision:'APPROVED',expectedVersion:0,reason:'Approve interruption regression'});
+ const attempts:string[]=[],completed=new Map<string,Awaited<ReturnType<typeof refundProvider.execute>>>();
+ const adapter={name:'local',verify:refundProvider.verify.bind(refundProvider),execute:async(input:Parameters<typeof refundProvider.execute>[0])=>{attempts.push(input.refundId);let result=completed.get(input.refundId);if(!result){result=await refundProvider.execute(input);completed.set(input.refundId,result);}return result;}};
+ const application=vi.spyOn(operations,'applyRefund').mockRejectedValueOnce(new Error('DB_APPLY_INTERRUPTED'));
+ try{
+  await expect(operations.executeRefund(f.admin.id,f.order.id,adapter)).rejects.toThrow('DB_APPLY_INTERRUPTED');expect(completed.size).toBe(1);const proof=[...completed.values()][0];expect(refundProvider.verify(proof.body,proof.signature).outcome).toBe('succeeded');
+  expect((await operations.read(f.user.id,f.order.id)).refund?.status).toBe('APPROVED');expect(await db.stock.findUniqueOrThrow({where:{productId:f.product.id}})).toMatchObject({onHand:1,reserved:0,committed:1});
+  expect((await operations.executeRefund(f.admin.id,f.order.id,adapter)).refund?.status).toBe('SUCCEEDED');await operations.executeRefund(f.admin.id,f.order.id,adapter);
+  expect(attempts).toHaveLength(2);expect(new Set(attempts).size).toBe(1);expect(completed.size).toBe(1);expect(await db.stock.findUniqueOrThrow({where:{productId:f.product.id}})).toMatchObject({onHand:1,reserved:0,committed:0});expect(await db.physicalOperationEvent.count({where:{orderId:f.order.id,kind:'refund_verified'}})).toBe(1);expect(await f.repo.read(f.user.id,f.order.id)).toMatchObject({status:'PAID',paymentStatus:'PAID'});
+ }finally{application.mockRestore();}
+});
 test('fresh roles and owner checks protect shipment; version and evidence guards preserve financial state',async()=>{
  const f=await paid();await expect(operations.adminList(f.user.id)).rejects.toThrow('FORBIDDEN');await expect(operations.read(f.other.id,f.order.id)).rejects.toThrow('NOT_FOUND');
  await expect(operations.move(f.user.id,f.order.id,move('PROCESSING',0))).rejects.toThrow('FORBIDDEN');
