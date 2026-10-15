@@ -37,6 +37,9 @@ test('fresh roles and owner checks protect shipment; version and evidence guards
  await operations.move(f.admin.id,f.order.id,move('SHIPPED',2,{carrier:'Test carrier',tracking:'TRACK-123'}));
  await operations.move(f.admin.id,f.order.id,move('DELIVERED',3,{evidence:'Signed recipient acknowledgement'}));
  const done=await operations.move(f.admin.id,f.order.id,move('COMPLETED',4));expect(done).toMatchObject({fulfillment:'COMPLETED',version:5,carrier:'Test carrier',tracking:'TRACK-123'});expect(await db.stock.findUnique({where:{productId:f.product.id}})).toMatchObject({onHand:0,reserved:0,committed:0});expect(await db.physicalOrderItem.findMany({where:{orderId:f.order.id}})).toEqual([expect.objectContaining({state:'FULFILLED'})]);
+ expect((await operations.read(f.admin.id,f.order.id,true)).admin).toMatchObject({deliveryEvidence:'Signed recipient acknowledgement'});
+ expect(JSON.stringify(await operations.read(f.user.id,f.order.id))).not.toContain('Signed recipient acknowledgement');
+ expect(JSON.stringify(await operations.adminList(f.admin.id))).not.toContain('Signed recipient acknowledgement');
  expect(await f.repo.read(f.user.id,f.order.id)).toMatchObject({status:'PAID',paymentStatus:'PAID',amountMinor:'120'});
  await expect(db.physicalOperationEvent.updateMany({where:{orderId:f.order.id},data:{reason:'changed'}})).rejects.toThrow();
 });

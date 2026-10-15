@@ -32,3 +32,7 @@ test('role removal between page guard and transactional read produces a controll
  mocks.read.mockRejectedValue(new Error('FORBIDDEN'));
  expect(renderToStaticMarkup(await AdminOrder({params:Promise.resolve({id:'id'})}))).toContain('دسترسی');
 });
+test('Admin detail displays the retained delivery proof after completion',async()=>{
+ mocks.read.mockResolvedValue({orderId:'id',number:'TRV-ID',fulfillment:'COMPLETED',version:5,carrier:'Carrier',tracking:'TRACK-1',refund:null,events:[],admin:{status:'PAID',paymentStatus:'PAID',amountMinor:'120',currency:'IRR',shipping:{recipient:'Recipient',city:'City',address:'Test address',phone:'09123456789',postalCode:'1234567890'},lines:[],deliveryEvidence:'Signed receipt ABC123'}});
+ expect(renderToStaticMarkup(await AdminOrder({params:Promise.resolve({id:'id'})}))).toContain('Signed receipt ABC123');
+});

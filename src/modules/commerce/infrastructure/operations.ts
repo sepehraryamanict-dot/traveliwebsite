@@ -19,7 +19,7 @@ async function locked(tx:Tx,actorId:string,orderId:string,mode:'admin'|'owner'|'
 }
 function projection(order:Order,privateAdmin=false){
  const operation=order.operation;
- return {orderId:order.id,number:order.number,admin:privateAdmin?{status:order.status,paymentStatus:order.paymentStatus,amountMinor:order.amountMinor.toString(),currency:order.currency,shipping:shippingAddress.parse(order.shipping),lines:(order.snapshot as unknown as CheckoutQuote).lines}:null,fulfillment:operation?.fulfillment??(order.status==='PAID'||order.paymentStatus==='REFUND_REQUIRED'?'PAID':'AWAITING_PAYMENT'),version:operation?.version??0,carrier:operation?.carrier??null,tracking:operation?.tracking??null,
+ return {orderId:order.id,number:order.number,admin:privateAdmin?{deliveryEvidence:operation?.deliveryEvidence??null,status:order.status,paymentStatus:order.paymentStatus,amountMinor:order.amountMinor.toString(),currency:order.currency,shipping:shippingAddress.parse(order.shipping),lines:(order.snapshot as unknown as CheckoutQuote).lines}:null,fulfillment:operation?.fulfillment??(order.status==='PAID'||order.paymentStatus==='REFUND_REQUIRED'?'PAID':'AWAITING_PAYMENT'),version:operation?.version??0,carrier:operation?.carrier??null,tracking:operation?.tracking??null,
   refund:order.refund?{id:order.refund.id,status:order.refund.status,version:order.refund.version,amountMinor:order.refund.amountMinor.toString(),currency:order.refund.currency}:null,
   events:order.operationEvents.map(event=>({id:event.id,kind:event.kind,after:event.after,createdAt:event.createdAt.toISOString(),...(privateAdmin?{reason:event.reason,requestId:event.requestId}:{})}))};
 }
