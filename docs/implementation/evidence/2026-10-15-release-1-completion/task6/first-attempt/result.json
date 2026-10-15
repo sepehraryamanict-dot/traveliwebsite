@@ -1,0 +1,93 @@
+{
+  "snapshot": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-WEgmpu",
+  "sourceHash": "867fca2535da2cbd452a1f3aa7d91e263d938bdeace278f85aad44b42a8a42af",
+  "node": "v24.19.0",
+  "startedAt": "2026-10-15T15:45:47.897Z",
+  "steps": [
+    {
+      "name": "ci",
+      "args": [
+        "ci"
+      ],
+      "exitCode": 0,
+      "seconds": 390,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-WEgmpu\\evidence-ci.log"
+    },
+    {
+      "name": "run db:generate",
+      "args": [
+        "run",
+        "db:generate"
+      ],
+      "exitCode": 0,
+      "seconds": 6,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-WEgmpu\\evidence-run-db-generate.log"
+    },
+    {
+      "name": "run lint",
+      "args": [
+        "run",
+        "lint"
+      ],
+      "exitCode": 0,
+      "seconds": 25,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-WEgmpu\\evidence-run-lint.log"
+    },
+    {
+      "name": "run typecheck",
+      "args": [
+        "run",
+        "typecheck"
+      ],
+      "exitCode": 0,
+      "seconds": 22,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-WEgmpu\\evidence-run-typecheck.log"
+    },
+    {
+      "name": "test",
+      "args": [
+        "test"
+      ],
+      "exitCode": 0,
+      "seconds": 25,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-WEgmpu\\evidence-test.log"
+    },
+    {
+      "name": "run test:integration",
+      "args": [
+        "run",
+        "test:integration"
+      ],
+      "exitCode": 0,
+      "seconds": 65,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-WEgmpu\\evidence-run-test-integration.log"
+    },
+    {
+      "name": "run test:restore",
+      "args": [
+        "run",
+        "test:restore"
+      ],
+      "exitCode": 0,
+      "seconds": 37,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-WEgmpu\\evidence-run-test-restore.log"
+    },
+    {
+      "name": "run test:e2e batch1",
+      "args": [
+        "run",
+        "test:e2e",
+        "--",
+        "tests/e2e/account.spec.ts",
+        "tests/e2e/admin-content.spec.ts",
+        "tests/e2e/admin-dashboard.spec.ts",
+        "tests/e2e/admin-products.spec.ts"
+      ],
+      "exitCode": 1,
+      "seconds": 254,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-WEgmpu\\evidence-run-test-e2e-batch1.log"
+    }
+  ],
+  "completedAt": "2026-10-15T15:59:31.674Z",
+  "passed": false
+}

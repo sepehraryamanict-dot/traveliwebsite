@@ -1,0 +1,34 @@
+{
+  "snapshot": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-narrative-9nQI7w",
+  "startedAt": "2026-10-15T16:14:30.859Z",
+  "steps": [
+    {
+      "name": "run typecheck",
+      "args": [
+        "run",
+        "typecheck"
+      ],
+      "exitCode": 0,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-narrative-9nQI7w\\release-completion-contracts-run-typecheck.log"
+    },
+    {
+      "name": "test",
+      "args": [
+        "test"
+      ],
+      "exitCode": 0,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-narrative-9nQI7w\\release-completion-contracts-test.log"
+    },
+    {
+      "name": "run lint",
+      "args": [
+        "run",
+        "lint"
+      ],
+      "exitCode": 0,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-narrative-9nQI7w\\release-completion-contracts-run-lint.log"
+    }
+  ],
+  "passed": true,
+  "completedAt": "2026-10-15T16:15:18.652Z"
+}

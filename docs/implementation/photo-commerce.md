@@ -1,6 +1,6 @@
 # Photo commerce implementation — 2026-10-15
 
-Release1 completion Tasks1–4 have passed their focused acceptance gates. Persian photo publishing, purchase, owner receipt/library and Admin refund interfaces are implemented. Unified account/profile/navigation and final whole-release gates remain Tasks5/6.
+Release1 completion Tasks1–5 have passed their focused acceptance gates. Persian photo publishing, purchase, owner receipt/library, Admin refund and unified account/profile/navigation interfaces are implemented. Task6 whole-release acceptance remains pending.
 
 Implemented boundaries: immutable exact-money quote and acquired license terms, one active owner/offer acquisition, verified idempotent payment callbacks, compensation-only late/deleted-owner payments, private original delivery with final owner/refund reauthorization, reviewed full development refunds and owner-scoped privacy export/deletion. Membership viewing does not grant an original-download right. Paid snapshots survive membership expiry and publication withdrawal.
 
@@ -12,4 +12,4 @@ First delivery is recorded after storage succeeds and final authorization comple
 
 Task4 final source passed typecheck,227 units/63files,lint and all3 browser flows at2026-10-15T15:19:17Z; owner smoke10 passed and341 exact source inputs matched. Fresh mobile Admin/library images were inspected. Selector and retained-textarea label bugs were reproduced and fixed RED→GREEN; Admin review displays retained request reasons without raw metadata. No timeout increase or skipped acceptance was introduced.
 
-Software completion is now estimated95%,5% remaining for unified account and final acceptance gates. Real imagery/rights, approved license/refund terms, real payment/storage/refund adapters and production deployment/operations remain external launch inputs. No real payment or external publication is performed here.
+Software completion is now estimated98%,2% remaining for final acceptance gates. Real imagery/rights, approved license/refund terms, real payment/storage/refund adapters and production deployment/operations remain external launch inputs. No real payment or external publication is performed here.
