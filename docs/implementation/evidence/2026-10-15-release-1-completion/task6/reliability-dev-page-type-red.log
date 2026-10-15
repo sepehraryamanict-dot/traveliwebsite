@@ -1,0 +1,8 @@
+
+> traveli-web@0.1.0 typecheck
+> next typegen && tsc --noEmit
+
+Generating route types...
+✓ Types generated successfully
+.next/dev/types/app/fa/account/orders/page.ts(39,29): error TS2344: Type '{ searchParams?: Promise<{ cursor?: string | undefined; }> | undefined; } | undefined' does not satisfy the constraint 'PageProps'.
+  Type 'undefined' is not assignable to type 'PageProps'.

@@ -1,0 +1,114 @@
+
+> traveli-web@0.1.0 test
+> vitest run src/modules/commerce/application/photo-payment-route.test.ts
+
+
+ RUN  v5.0.3 C:/Users/weedo/AppData/Local/Temp/traveli-narrative-9nQI7w
+
+stderr | src/modules/commerce/application/photo-payment-route.test.ts > disabled photo provider refuses before reading any body
+{"timestamp":"2026-10-15T15:42:33.642Z","level":"error","event":"api.failed","requestId":"1c3a9828-de4f-41df-9464-23793d887da6","status":403,"code":"FORBIDDEN"}
+
+stderr | src/modules/commerce/application/photo-payment-route.test.ts > photo callback stops and cancels chunked input at the byte bound
+{"timestamp":"2026-10-15T15:42:33.660Z","level":"error","event":"api.failed","requestId":"8abe6a87-250d-40c4-a51b-a67e0ea31fa6","status":403,"code":"FORBIDDEN"}
+
+ ❯ src/modules/commerce/application/photo-payment-route.test.ts (5 tests | 5 failed) 69ms
+   × disabled photo provider refuses before reading any body 55ms
+   × photo callback rejects oversized declared bytes before opening stream 2ms
+   × photo callback stops and cancels chunked input at the byte bound 3ms
+   × photo callback preserves signed UTF8 split across chunks 5ms
+   × photo callback rejects malformed UTF8 instead of replacing signed bytes 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/modules/commerce/application/photo-payment-route.test.ts > disabled photo provider refuses before reading any body
+AssertionError: expected 403 to be 503 // Object.is equality
+
+- Expected
++ Received
+
+- 503
++ 403
+
+ ❯ src/modules/commerce/application/photo-payment-route.test.ts:13:41
+     11| test('disabled photo provider refuses before reading any body',async()…
+     12|  mocks.payment.mockImplementation(()=>{throw new Error('LOCAL_PAYMENT_…
+     13|  expect((await POST(p.request)).status).toBe(503);expect(p.text).not.t…
+       |                                         ^
+     14| });
+     15| test('photo callback rejects oversized declared bytes before opening s…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  src/modules/commerce/application/photo-payment-route.test.ts > photo callback rejects oversized declared bytes before opening stream
+AssertionError: expected 200 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 200
+
+ ❯ src/modules/commerce/application/photo-payment-route.test.ts:16:87
+     14| });
+     15| test('photo callback rejects oversized declared bytes before opening s…
+     16|  const p=probe([] ,{'content-length':'16385'});expect((await POST(p.re…
+       |                                                                                       ^
+     17| });
+     18| test('photo callback stops and cancels chunked input at the byte bound…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  src/modules/commerce/application/photo-payment-route.test.ts > photo callback stops and cancels chunked input at the byte bound
+AssertionError: expected "vi.fn()" to be called 2 times, but got 0 times
+ ❯ src/modules/commerce/application/photo-payment-route.test.ts:20:66
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  src/modules/commerce/application/photo-payment-route.test.ts > photo callback preserves signed UTF8 split across chunks
+AssertionError: expected "vi.fn()" to not be called at all, but actually been called 1 times
+
+Received:
+
+  1st vi.fn() call:
+
+    Array []
+
+
+Number of calls: 1
+
+ ❯ src/modules/commerce/application/photo-payment-route.test.ts:24:137
+     22| test('photo callback preserves signed UTF8 split across chunks',async(…
+     23|  const raw='{"description":"عکس سفر"}',bytes=new TextEncoder().encode(…
+     24|  expect((await POST(p.request)).status).toBe(200);expect(mocks.settle)…
+       |                                                                                                                                         ^
+     25| });
+     26| test('photo callback rejects malformed UTF8 instead of replacing signe…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  src/modules/commerce/application/photo-payment-route.test.ts > photo callback rejects malformed UTF8 instead of replacing signed bytes
+AssertionError: expected 200 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 200
+
+ ❯ src/modules/commerce/application/photo-payment-route.test.ts:27:86
+     25| });
+     26| test('photo callback rejects malformed UTF8 instead of replacing signe…
+     27|  const p=probe([new Uint8Array([0xc3,0x28])]);expect((await POST(p.req…
+       |                                                                                      ^
+     28| });
+     29|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed (5)
+   Start at  19:12:33
+   Duration  630ms (import 51%, transform 26%, tests 20%, worker 3%)
+

@@ -28,3 +28,10 @@ test('unpublished photo has no public detail; public page exposes published text
  m.publicDetail.mockResolvedValue({id:'offer',galleryItemId:'photo',title:'مجوز منتشرشده',description:'شرح عمومی',terms:'شرایط عمومی',licenseName:'مجوز نمونه',licenseVersion:'v1',currency:'IRR',priceMinor:'100',requiredEntitlement:'gallery.public',publicPreview:'پیش‌نمایش عمومی'});m.user.mockRejectedValue(new Error('AUTH_REQUIRED'));
  const html=renderToStaticMarkup(await PublicPhoto({params:Promise.resolve({id:'photo'})}));expect(html).toContain('مجوز منتشرشده');expect(html).toContain('/fa/login');expect(html).not.toContain('originalMediaId');expect(html).not.toContain('licensed/');
 });
+
+test('publication between public read and checkout review requires refresh before purchase',async()=>{
+ m.publicDetail.mockResolvedValue({id:'offer',galleryItemId:'photo',revisionId:'old',...order().definition,publicPreview:'نمونه عمومی'});
+ m.review.mockResolvedValue({digest:'new-digest',ownedOrderId:null,quote:{revisionId:'new',amountMinor:'200',currency:'IRR',definition:{...order().definition,terms:'شرایط تازه و دیده‌نشده'}}});
+ const html=renderToStaticMarkup(await PublicPhoto({params:Promise.resolve({id:'photo'})}));
+ expect(html).toContain('شرایط این مجوز تغییر کرده است');expect(html).toContain('/fa/gallery/photo');expect(html).not.toContain('مبلغ تأیید سفارش');
+});
