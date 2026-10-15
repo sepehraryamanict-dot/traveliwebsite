@@ -11,3 +11,5 @@ No financial or stock-integrity defect was reported. Reviewed strengths include 
 Declined scopes and their costs are exhaustively recorded as Rulings in order-operations-ledger.md: real adapters, partial/post-shipment policy, unsupported arbitrary role SQL, production retention/PITR and pending final clean verification. These are explicit limits, not implied passes.
 
 Post-review runtime verification exposed separate development readiness and checkout navigation/readiness regressions. They were investigated with original failures and trace, fixed with strict browser assertions retained, and verified by196 units and focused checkout2/2. They are not represented as reviewer findings or a second review pass. Final fresh whole acceptance is required after source changes.
+
+2026-10-15 follow-up: the deferred after-provider-success/before-database-apply fault-injection gap is resolved for physical and photo refunds, with stable retry identity and once-only effects. Final fresh native suite78 passed; see release-1-completion.md.

@@ -1,0 +1,130 @@
+
+> traveli-web@0.1.0 test:e2e
+> tsx scripts/run-e2e.ts tests/e2e/public-content.spec.ts tests/e2e/public-search.spec.ts tests/e2e/upgrade.spec.ts tests/e2e/ux.spec.ts
+
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "traveli_test", schema "public" at "127.0.0.1:55819"
+
+12 migrations found in prisma/migrations
+
+Applying migration `202610050001_identity`
+Applying migration `202610050002_audit_append_only`
+Applying migration `202610050003_content`
+Applying migration `202610050004_membership`
+Applying migration `202610050005_payments`
+Applying migration `202610050006_privacy`
+Applying migration `202610120001_product_catalog`
+Applying migration `202610130001_narrative`
+Applying migration `202610140001_inventory_cart`
+Applying migration `202610140002_physical_checkout`
+Applying migration `202610150001_order_operations`
+Applying migration `202610150002_photo_licenses`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 202610050001_identity/
+    └─ migration.sql
+  └─ 202610050002_audit_append_only/
+    └─ migration.sql
+  └─ 202610050003_content/
+    └─ migration.sql
+  └─ 202610050004_membership/
+    └─ migration.sql
+  └─ 202610050005_payments/
+    └─ migration.sql
+  └─ 202610050006_privacy/
+    └─ migration.sql
+  └─ 202610120001_product_catalog/
+    └─ migration.sql
+  └─ 202610130001_narrative/
+    └─ migration.sql
+  └─ 202610140001_inventory_cart/
+    └─ migration.sql
+  └─ 202610140002_physical_checkout/
+    └─ migration.sql
+  └─ 202610150001_order_operations/
+    └─ migration.sql
+  └─ 202610150002_photo_licenses/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+[WebServer] (node:21028) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:20112) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:21896) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+Development route readiness: /fa status 200 in 4609ms
+[WebServer] (node:9672) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+Development route readiness: /api/auth/get-session status 200 in 6448ms
+Development route readiness: /fa/admin/products status 200 in 8681ms
+[WebServer] (node:9136) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+Development route readiness: /fa/jeweli/sample-ring status 200 in 3302ms
+[WebServer] (node:23012) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+Development route readiness: /fa/travel-shop/sample-tent status 200 in 4424ms
+Development route readiness: /fa/cart status 200 in 5050ms
+Development route readiness: /fa/account/privacy status 200 in 2177ms
+[WebServer] {"timestamp":"2026-10-15T16:50:10.521Z","level":"error","event":"api.failed","requestId":"11012bf3-b935-498a-9a50-522a31c07019","status":401,"code":"AUTH_REQUIRED"}
+Development route readiness: /api/account/privacy status 401 in 1843ms
+Development route readiness: /fa/register status 200 in 1352ms
+Development route readiness: /fa/account status 200 in 1557ms
+Development route readiness: /fa/account/profile status 200 in 1776ms
+Development route readiness: /fa/account/membership status 200 in 2542ms
+Development route readiness: /fa/account/orders status 200 in 2581ms
+Development route readiness: /fa/account/photos status 200 in 1957ms
+[WebServer] (node:14500) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+Development route readiness: /fa/account/photos/readiness status 200 in 5824ms
+Development route readiness: /fa/account/licenses status 200 in 3161ms
+[WebServer] (node:22680) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] {"timestamp":"2026-10-15T16:50:35.589Z","level":"error","event":"api.failed","requestId":"a92b1826-33f1-4d2a-8161-fe07bee9e5c9","status":403,"code":"FORBIDDEN"}
+Development route readiness: /api/photos/licenses/readiness/download status 403 in 4319ms
+Development route readiness: /fa/admin/photos status 200 in 2839ms
+[WebServer] (node:6484) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+Development route readiness: /fa/admin/photos/readiness status 200 in 4559ms
+Development route readiness: /fa/admin/photo-orders status 200 in 2658ms
+[WebServer] (node:19008) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+Development route readiness: /fa/admin/photo-orders/readiness status 200 in 3813ms
+[WebServer] (node:13660) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+Development route readiness: /fa/gallery/readiness status 404 in 3674ms
+
+Running 9 tests using 1 worker
+
+(node:24088) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:23884) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:22564) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:20976) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:20984) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 tests\e2e\public-content.spec.ts:3:1 › drafts stay private and publication produces canonical public content (26.6s)
+  ok 2 tests\e2e\public-search.spec.ts:8:1 › guests search published products and public gallery but cannot search drafts or VIP content (19.3s)
+  ok 3 tests\e2e\public-search.spec.ts:29:1 › pagination preserves query filters and sort and handles pages beyond the available results (4.6s)
+[WebServer] (node:2696) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ok 4 tests\e2e\public-search.spec.ts:50:1 › search navigation works on mobile with no overflow and the brand layout renders on desktop (4.0s)
+[WebServer] (node:9348) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:16560) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] {"timestamp":"2026-10-15T16:52:02.827Z","level":"error","event":"api.failed","requestId":"e530cdaf-c629-4a4a-bfd9-23a73fa6db0c","status":403,"code":"FORBIDDEN"}
+[WebServer] (node:9932) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ok 5 tests\e2e\upgrade.spec.ts:3:1 › local webhook upgrades once and rejects altered callbacks (18.1s)
+  ok 6 tests\e2e\ux.spec.ts:2:1 › mobile menu supports keyboard, active links and route dismissal without overflow (5.8s)
+  ok 7 tests\e2e\ux.spec.ts:18:1 › authentication offers registration, password visibility and accessible pending/error feedback (2.2s)
+  ok 8 tests\e2e\ux.spec.ts:40:1 › brand colors and useful membership copy appear without exposing technical benefit names (5.2s)
+  ok 9 tests\e2e\ux.spec.ts:51:1 › form inputs keep readable mobile type and distinct boundaries (1.8s)
+
+  9 passed (3.0m)

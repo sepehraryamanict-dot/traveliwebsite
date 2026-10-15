@@ -1,0 +1,90 @@
+{
+  "checkedAt": "2026-10-15T16:57:40.924Z",
+  "passed": true,
+  "checks": [
+    {
+      "path": "/api/health",
+      "expected": 200,
+      "status": 200,
+      "passed": true
+    },
+    {
+      "path": "/fa/account",
+      "expected": 307,
+      "status": 307,
+      "passed": true
+    },
+    {
+      "path": "/fa/account/profile",
+      "expected": 307,
+      "status": 307,
+      "passed": true
+    },
+    {
+      "path": "/fa/account/membership",
+      "expected": 307,
+      "status": 307,
+      "passed": true
+    },
+    {
+      "path": "/fa/account/orders",
+      "expected": 307,
+      "status": 307,
+      "passed": true
+    },
+    {
+      "path": "/fa/account/photos",
+      "expected": 307,
+      "status": 307,
+      "passed": true
+    },
+    {
+      "path": "/fa/account/licenses",
+      "expected": 307,
+      "status": 307,
+      "passed": true
+    },
+    {
+      "path": "/fa/account",
+      "actor": "existing-admin",
+      "expected": 200,
+      "status": 200,
+      "passed": true
+    },
+    {
+      "path": "/fa/account/profile",
+      "actor": "existing-admin",
+      "expected": 200,
+      "status": 200,
+      "passed": true
+    },
+    {
+      "path": "/fa/account/membership",
+      "actor": "existing-admin",
+      "expected": 200,
+      "status": 200,
+      "passed": true
+    },
+    {
+      "path": "/fa/account/orders",
+      "actor": "existing-admin",
+      "expected": 200,
+      "status": 200,
+      "passed": true
+    },
+    {
+      "path": "/fa/account/photos",
+      "actor": "existing-admin",
+      "expected": 200,
+      "status": 200,
+      "passed": true
+    },
+    {
+      "path": "/fa/account/licenses",
+      "actor": "existing-admin",
+      "expected": 200,
+      "status": 200,
+      "passed": true
+    }
+  ]
+}

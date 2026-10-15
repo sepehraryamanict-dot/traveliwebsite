@@ -9,3 +9,5 @@ Physical history adds20-row owner-filtered createdAt/id keyset pages and control
 Acceptance completed2026-10-15T15:32:00Z: typecheck0,231 units/64files,5 focused real PostgreSQL tests,lint0,2 real browser flows,13 owner-preview checks and355 exact source inputs. The browser traversed account→profile→membership→physical/photo history→paid license/download→privacy; tested equal-time older history, invalid-cursor recovery, single private robots metadata, keyboard/mobile width and a fresh screenshot. Mobile image inspected. Raw missing-module REDs, reader-Pick type failure and GREEN evidence are retained under evidence/2026-10-15-release-1-completion/task5.
 
 Local construction is estimated98%; final reliability review, complete fresh regression/build and packaging remain. Real external providers, commercial rights/terms and production operations remain launch inputs.
+
+Final whole-source acceptance is complete:237 units,78 native tests,restore1,46 browser cases and all13 clean gates exit0. See release-1-completion.md.
