@@ -5,7 +5,7 @@ export const operationCommand=z.object({expectedVersion:operationVersion,next:z.
  if(value.next==='SHIPPED'&&(!value.carrier||!value.tracking))ctx.addIssue({code:'custom',path:['tracking'],message:'Carrier and tracking are required'});
  if(value.next==='DELIVERED'&&!value.evidence)ctx.addIssue({code:'custom',path:['evidence'],message:'Delivery evidence is required'});
 });
-export const refundRequest=z.object({reason}).strict();
+export const refundRequest=z.object({reason,expectedVersion:operationVersion.optional()}).strict();
 export const refundReview=z.object({expectedVersion:operationVersion,decision:z.enum(['APPROVED','REJECTED']),reason}).strict();
 /** Replaceable development policy, not an approved commercial return policy. */
 export function refundEligibility(status:string,paymentStatus:string,fulfillment:string){

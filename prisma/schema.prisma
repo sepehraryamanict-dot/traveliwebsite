@@ -31,6 +31,7 @@ model User {
   narrativeRevisions NarrativeRevision[] @relation("NarrativeRevisionAuthor")
   cart Cart?
   physicalOrders PhysicalOrder[]
+  physicalOperationEvents PhysicalOperationEvent[]
   @@map("users")
 }
 model Session {
@@ -371,6 +372,9 @@ model PhysicalOrder {
   createdAt DateTime @default(now())
   items PhysicalOrderItem[]
   events PhysicalPaymentEvent[]
+  operation PhysicalOrderOperation?
+  refund PhysicalRefund?
+  operationEvents PhysicalOperationEvent[]
   @@unique([userId, idempotencyKey])
   @@index([userId, createdAt])
   @@index([status, expiresAt])
@@ -468,4 +472,46 @@ model NarrativeRevision {
   publications Narrative[] @relation("NarrativePublication")
   @@unique([narrativeId, version])
   @@unique([narrativeId, id])
+}
+
+model PhysicalOrderOperation {
+  orderId String @id
+  order PhysicalOrder @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  fulfillment String @default("PAID")
+  version Int @default(0)
+  carrier String?
+  tracking String?
+  deliveryEvidence String?
+  updatedAt DateTime @updatedAt
+}
+model PhysicalRefund {
+  id String @id @default(cuid())
+  orderId String @unique
+  order PhysicalOrder @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  status String @default("REQUESTED")
+  version Int @default(0)
+  amountMinor BigInt
+  currency String @db.Char(3)
+  policyVersion String
+  provider String
+  providerReference String
+  providerEventId String?
+  payloadHash String?
+  createdAt DateTime @default(now())
+  @@unique([provider, providerEventId])
+  @@index([status, createdAt])
+}
+model PhysicalOperationEvent {
+  id String @id @default(cuid())
+  orderId String
+  order PhysicalOrder @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  actorId String
+  actor User @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  kind String
+  before String
+  after String
+  reason String
+  requestId String
+  createdAt DateTime @default(now())
+  @@index([orderId, createdAt])
 }
