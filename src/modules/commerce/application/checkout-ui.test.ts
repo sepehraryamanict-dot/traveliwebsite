@@ -1,3 +1,4 @@
+import {createElement} from 'react';
 import {afterEach,beforeEach,expect,test,vi} from 'vitest';
 import {renderToStaticMarkup} from 'react-dom/server';
 const mocks=vi.hoisted(()=>({user:vi.fn(),confirm:vi.fn(),read:vi.fn(),cancel:vi.fn(),settle:vi.fn(),review:vi.fn(),runtime:vi.fn(),redirect:vi.fn(),refresh:vi.fn(),simulate:vi.fn()}));
@@ -6,6 +7,7 @@ vi.mock('../infrastructure/checkout-runtime',()=>({physicalCheckout:mocks.runtim
 vi.mock('../infrastructure/operations-runtime',()=>({orderOperations:{read:vi.fn(async()=>({fulfillment:'PAID',version:0,carrier:null,tracking:null,refund:null,events:[]}))}}));
 vi.mock('next/navigation',()=>({useRouter:()=>({refresh:mocks.refresh}),redirect:mocks.redirect,notFound:()=>{throw new Error('NOT_FOUND');}}));vi.mock('next/cache',()=>({revalidatePath:mocks.refresh}));
 import {confirmPhysicalOrder,cancelPhysicalOrder,simulatePhysicalPayment} from '../../../app/fa/checkout/actions';
+import {CheckoutForm} from '../../../components/commerce/checkout-form';
 import Checkout,{metadata} from '../../../app/fa/checkout/page';
 import OrderPage from '../../../app/fa/account/orders/[id]/page';
 import {routePolicy} from '../../seo/route-policy';
@@ -29,4 +31,10 @@ test('local simulation uses owned server amount and empty cart checkout is priva
 test('production retains existing owned receipts while hiding simulation controls',async()=>{
  vi.stubEnv('NODE_ENV','production');mocks.read.mockResolvedValue({id:'id',number:'TRV-EXISTING',status:'PAID',paymentStatus:'PAID',currency:'IRR',subtotalMinor:'100',taxMinor:'10',shippingMinor:'10',amountMinor:'120',expiresAt:'2026-10-14T10:00:00Z',shipping:{recipient:'خریدار',city:'تهران',address:'نشانی ثبت‌شده',postalCode:'1234567890'},lines:[]});
  const html=renderToStaticMarkup(await OrderPage({params:Promise.resolve({id:'id'})}));expect(html).toContain('TRV-EXISTING');expect(html).not.toContain('شبیه‌سازی پرداخت موفق');expect(mocks.read).toHaveBeenCalledWith('owner','id');
+});
+
+test('server checkout cannot accept address input or submit before client action readiness',()=>{
+ const html=renderToStaticMarkup(createElement(CheckoutForm,{cartVersion:1,digest:'a'.repeat(64),requestKey:'ready-request-123456'}));
+ expect(html).toMatch(/<fieldset[^>]*disabled=""/);
+ expect(html).toContain('در حال آماده‌سازی فرم');
 });
