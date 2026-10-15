@@ -1,0 +1,3 @@
+### Task 2: Durable operation/refund aggregate
+Files prisma/schema.prisma, migration202610150001_order_operations, commerce/infrastructure/operations.ts, integration/order-operations.test.ts, privacy/service.ts, operations/restore.test.ts. Add versioned state, unique full refund and append-only event table, DB checks/FKs. Fresh actor/owner ordered locks and CAS, fresh role/ownership guards; atomic event/audit and inventory release only after verified refund. Provider calls outside transaction, replay-safe failure recovery. Native RED to GREEN including dispatch/refund races, immutable financial evidence, deleted-owner compensation and privacy export; all units/typecheck/lint and cold restore; commit.
+
