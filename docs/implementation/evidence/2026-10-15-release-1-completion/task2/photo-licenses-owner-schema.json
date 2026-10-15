@@ -1,0 +1,13 @@
+{
+  "checkedAt": "2026-10-15T08:24:03.475Z",
+  "migrationCount": 12,
+  "tables": {
+    "PhotoOffer": 0,
+    "PhotoOfferRevision": 0,
+    "PhotoOrder": 0,
+    "PhotoPaymentEvent": 0,
+    "PhotoLicense": 0,
+    "PhotoRefund": 0
+  },
+  "passed": true
+}

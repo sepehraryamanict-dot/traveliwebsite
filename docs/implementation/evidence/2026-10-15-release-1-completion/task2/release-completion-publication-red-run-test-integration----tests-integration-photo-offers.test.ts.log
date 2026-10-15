@@ -1,0 +1,73 @@
+
+> traveli-web@0.1.0 test:integration
+> vitest run --config vitest.integration.config.ts tests/integration/photo-offers.test.ts
+
+
+ RUN  v5.0.3 C:/Users/weedo/AppData/Local/Temp/traveli-narrative-9nQI7w
+
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "traveli_test", schema "public" at "127.0.0.1:65496"
+
+11 migrations found in prisma/migrations
+
+Applying migration `202610050001_identity`
+Applying migration `202610050002_audit_append_only`
+Applying migration `202610050003_content`
+Applying migration `202610050004_membership`
+Applying migration `202610050005_payments`
+Applying migration `202610050006_privacy`
+Applying migration `202610120001_product_catalog`
+Applying migration `202610130001_narrative`
+Applying migration `202610140001_inventory_cart`
+Applying migration `202610140002_physical_checkout`
+Applying migration `202610150001_order_operations`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 202610050001_identity/
+    └─ migration.sql
+  └─ 202610050002_audit_append_only/
+    └─ migration.sql
+  └─ 202610050003_content/
+    └─ migration.sql
+  └─ 202610050004_membership/
+    └─ migration.sql
+  └─ 202610050005_payments/
+    └─ migration.sql
+  └─ 202610050006_privacy/
+    └─ migration.sql
+  └─ 202610120001_product_catalog/
+    └─ migration.sql
+  └─ 202610130001_narrative/
+    └─ migration.sql
+  └─ 202610140001_inventory_cart/
+    └─ migration.sql
+  └─ 202610140002_physical_checkout/
+    └─ migration.sql
+  └─ 202610150001_order_operations/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+ ❯ tests/integration/photo-offers.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/integration/photo-offers.test.ts [ tests/integration/photo-offers.test.ts ]
+Error: Cannot find module '../../src/modules/gallery/photo-offers' imported from C:/Users/weedo/AppData/Local/Temp/traveli-narrative-9nQI7w/tests/integration/photo-offers.test.ts
+ ❯ tests/integration/photo-offers.test.ts:3:1
+      1| import {afterAll,expect,test} from 'vitest';
+      2| import {db} from '../../src/lib/db';
+      3| import {PhotoOffersRepository} from '../../src/modules/gallery/photo-o…
+       | ^
+      4| import {LocalOriginalStorage} from '../../src/modules/gallery/original…
+      5| const storage=new LocalOriginalStorage();const offers=new PhotoOffersR…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  11:36:22
+   Duration  59.54s (setup 51%, transform 29%, worker 19%, environment 1%)
+

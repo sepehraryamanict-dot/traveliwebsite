@@ -94,12 +94,26 @@ test('cold physical backup restores paid access, Persian snapshots and immutable
     await operations.requestRefund(user.id,physicalOrder.id,{reason:'Restore full refund request'});
     const operationalSnapshot=await operations.reviewRefund(administrator.id,physicalOrder.id,{decision:'APPROVED',expectedVersion:0,reason:'Restore approved local refund'});
 
+    const {PhotoOffersRepository}=await import('../../src/modules/gallery/photo-offers');
+    const {LocalOriginalStorage}=await import('../../src/modules/gallery/original-storage');
+    const originalStorage=new LocalOriginalStorage();const photoOffers=new PhotoOffersRepository(db,originalStorage,'IRR');
+    const original=await photoOffers.registerOriginal(administrator.id,originalStorage.candidates()[0].key);
+    const photoDefinition={title:'مجوز عکس آزمون بازیابی',description:'فقط فایل نمونهٔ محلی برای آزمون.',licenseName:'مجوز غیرانحصاری نمونه',licenseVersion:'restore-v1',terms:'این شرایط آزمایشی فقط برای فایل نمونهٔ محلی است و حق استفاده از عکس واقعی را منتقل نمی‌کند.',originalMediaId:original.id,currency:'IRR',priceMinor:'1000000'};
+    let photo=await photoOffers.create(administrator.id,'public-sample',photoDefinition);
+    for(const next of ['Review','Published'])photo=await photoOffers.move(administrator.id,photo.id,{next,expectedVersion:photo.version,reason:'Publish restored photo license'});
+    const photoSnapshot=await photoOffers.publicList();expect(photoSnapshot).toHaveLength(1);
+    await photoOffers.edit(administrator.id,photo.id,photo.version,{...photoDefinition,title:'PRIVATE_RESTORE_PHOTO_DRAFT'});
+    const photoRevisions=await db.photoOfferRevision.findMany({orderBy:{id:'asc'}});
+    const originalKey=(await db.mediaAsset.findUniqueOrThrow({where:{id:original.id}})).storageKey;
+    const originalBytes=await originalStorage.read(originalKey);
+
     await commerce.add(user.id,products[0].id,1);
     const cartSnapshot=await commerce.read(user.id);
     const stockSnapshot=await db.stock.findMany({orderBy:{productId:'asc'}});
     expect(cartSnapshot.items).toHaveLength(1);expect(cartSnapshot.subtotalMinor).not.toBeNull();
     const before = await fingerprint(db);
-    expect(before._prisma_migrations.rows).toBe(11);
+    expect(before._prisma_migrations.rows).toBe(12);
+    expect(before.PhotoOffer.rows).toBe(1);expect(before.PhotoOfferRevision.rows).toBe(4);
     expect(before.PhysicalOrderOperation.rows).toBe(1);expect(before.PhysicalRefund.rows).toBe(1);expect(before.PhysicalOperationEvent.rows).toBe(3);
     expect(before.PhysicalOrder.rows).toBe(1);expect(before.PhysicalOrderItem.rows).toBe(1);expect(before.PhysicalPaymentEvent.rows).toBe(1);
     expect(before.Stock.rows).toBe(1);
@@ -144,6 +158,11 @@ test('cold physical backup restores paid access, Persian snapshots and immutable
     expect(await db.order.findUniqueOrThrow({ where: { id: order.id } })).toMatchObject({ status: 'PAID', amountMinor: 2000000n, currency: 'IRR' });
     expect(await db.subscription.count({ where: { orderId: order.id, status: 'ACTIVE' } })).toBe(1);
     expect(await db.userEntitlement.count({ where: { subscription: { orderId: order.id } } })).toBe(3);
+    expect(await photoOffers.publicList()).toEqual(photoSnapshot);expect(JSON.stringify(await photoOffers.publicList())).not.toContain('PRIVATE_RESTORE_PHOTO_DRAFT');
+    expect(await db.photoOfferRevision.findMany({orderBy:{id:'asc'}})).toEqual(photoRevisions);
+    expect((await db.mediaAsset.findUniqueOrThrow({where:{id:original.id}})).visibility).toBe('private');
+    expect(await originalStorage.read(originalKey)).toEqual(originalBytes);
+    await expect(db.photoOfferRevision.updateMany({data:{state:'Archived'}})).rejects.toThrow('append-only');
     await expect(db.auditEvent.updateMany({ where: { actorId: user.id }, data: { action: 'tampered' } })).rejects.toThrow('append-only');
     await expect(db.consentRecord.delete({ where: { id: consent.id } })).rejects.toThrow('append-only');
     await expect(db.productRevision.updateMany({ data: { state: 'Archived' } })).rejects.toThrow('append-only');
@@ -166,7 +185,7 @@ test('cold physical backup restores paid access, Persian snapshots and immutable
 
     const evidence = { passed: true, method: 'offline-physical-cluster-copy', recoverableAt, backupMs, restoreMs,
       postgresVersion: await db.$queryRaw`SELECT version()`, tables: before,
-      checks: ['all-table fingerprints', 'eleven migrations', 'operation/refund/event fingerprints and immutability', 'approved refund resumes after restore and releases committed stock once', 'paid physical order/items/verified event and committed stock', 'immutable physical financial snapshots/events', 'Stock/Cart/CartItem rows and approved cart subtotal', 'stock and cart quantity SQL bounds', 'paid subscription order and financial amount', 'VIP authorized/guest denied', 'Persian content and product snapshots', 'catalog media', 'Journey/Experience publication snapshots and parent references', 'narrative identity/revisions immutable', 'audit, consent and product revisions append-only', 'financial foreign key'],
+      checks: ['all-table fingerprints', 'twelve migrations', 'published photo snapshot/private original references and append-only photo revisions', 'operation/refund/event fingerprints and immutability', 'approved refund resumes after restore and releases committed stock once', 'paid physical order/items/verified event and committed stock', 'immutable physical financial snapshots/events', 'Stock/Cart/CartItem rows and approved cart subtotal', 'stock and cart quantity SQL bounds', 'paid subscription order and financial amount', 'VIP authorized/guest denied', 'Persian content and product snapshots', 'catalog media', 'Journey/Experience publication snapshots and parent references', 'narrative identity/revisions immutable', 'audit, consent and product revisions append-only', 'financial foreign key'],
       limits: ['disposable local fixtures only', 'not pg_dump/pg_restore', 'not managed encrypted backups or WAL/PITR', 'not production RPO/RTO or deployment smoke'],
     };
     writeFileSync(resolve(runDirectory, 'result.json'), `${JSON.stringify(evidence, null, 2)}\n`);
