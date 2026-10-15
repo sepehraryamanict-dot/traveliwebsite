@@ -1,0 +1,33 @@
+
+ RUN  v5.0.3 C:/sepehr/traveli/traveli-web
+
+ ❯ src/modules/commerce/application/photo-download-route.test.ts (5 tests | 1 failed) 85ms
+   × browser prefetch never consumes a purchased delivery 14ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/modules/commerce/application/photo-download-route.test.ts > browser prefetch never consumes a purchased delivery
+AssertionError: expected 200 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 200
+
+ ❯ src/modules/commerce/application/photo-download-route.test.ts:19:47
+     17|  for(const headers of [{'purpose':'prefetch'},{'sec-purpose':'prefetch…
+     18|   const probe=new Request(request(),{headers:{'sec-fetch-site':'same-o…
+     19|   expect((await GET(probe,context())).status).toBe(403);
+       |                                               ^
+     20|  }
+     21|  expect(mocks.factory).not.toHaveBeenCalled();expect(mocks.read).not.t…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  18:14:58
+   Duration  802ms (import 55%, transform 23%, tests 19%, worker 2%)
+

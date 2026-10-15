@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client';
+import type { Prisma,PrismaClient } from '@prisma/client';
 import { db } from '../../lib/db';
 import { subscriptionGrantsAccess } from './access';
 export async function assignPublic(database: PrismaClient, userId: string) {
@@ -12,10 +12,14 @@ export async function assignPublic(database: PrismaClient, userId: string) {
   });
 }
 export async function hasEntitlement(userId: string | null, code: string) {
+  return hasEntitlementIn(db,userId,code,new Date());
+}
+/** Caller may hold the owner's transaction lock; purchase checks share this authority. */
+export async function hasEntitlementIn(database:Prisma.TransactionClient,userId:string|null,code:string,now:Date) {
   if (code === 'gallery.public') return true;
   if (!userId) return false;
-  const user = await db.user.findUnique({ where: { id: userId } });
+  const user = await database.user.findUnique({ where: { id: userId } });
   if (!user || user.deletedAt) return false;
-  const grants = await db.userEntitlement.findMany({ where: { userId, entitlementCode: code }, include: { subscription: true } });
-  return grants.some(grant => subscriptionGrantsAccess(grant.subscription, new Date()));
+  const grants = await database.userEntitlement.findMany({ where: { userId, entitlementCode: code,subscription:{userId} }, include: { subscription: true } });
+  return grants.some(grant => subscriptionGrantsAccess(grant.subscription, now));
 }

@@ -106,6 +106,16 @@ test('cold physical backup restores paid access, Persian snapshots and immutable
     const photoRevisions=await db.photoOfferRevision.findMany({orderBy:{id:'asc'}});
     const originalKey=(await db.mediaAsset.findUniqueOrThrow({where:{id:original.id}})).storageKey;
     const originalBytes=await originalStorage.read(originalKey);
+    const {PhotoCheckoutRepository}=await import('../../src/modules/commerce/infrastructure/photo-checkout');
+    const {PhotoDownloadRepository}=await import('../../src/modules/commerce/infrastructure/photo-download');
+    const photoCheckout=new PhotoCheckoutRepository(db,localCommercePolicy());
+    const photoReview=await photoCheckout.review(user.id,photo.id);
+    const photoOrder=await photoCheckout.confirm(user.id,photo.id,{quoteDigest:photoReview.digest,idempotencyKey:'restore-photo-order-key'});
+    const photoEvent=provider.simulate({orderId:photoOrder.id,amountMinor:photoOrder.amountMinor,currency:photoOrder.currency,outcome:'success'});
+    await photoCheckout.settle(provider,photoEvent.body,photoEvent.signature);
+    await photoCheckout.requestRefund(user.id,photoOrder.id,{reason:'Restore photo refund request'});
+    const photoOrderSnapshot=await photoCheckout.reviewRefund(administrator.id,photoOrder.id,{decision:'APPROVED',expectedVersion:0,reason:'Restore approved photo refund'});
+    expect(photoOrderSnapshot.license?.status).toBe('ACTIVE');
 
     await commerce.add(user.id,products[0].id,1);
     const cartSnapshot=await commerce.read(user.id);
@@ -114,6 +124,7 @@ test('cold physical backup restores paid access, Persian snapshots and immutable
     const before = await fingerprint(db);
     expect(before._prisma_migrations.rows).toBe(12);
     expect(before.PhotoOffer.rows).toBe(1);expect(before.PhotoOfferRevision.rows).toBe(4);
+    for(const table of ['PhotoOrder','PhotoLicense','PhotoPaymentEvent','PhotoRefund'])expect(before[table].rows).toBe(1);
     expect(before.PhysicalOrderOperation.rows).toBe(1);expect(before.PhysicalRefund.rows).toBe(1);expect(before.PhysicalOperationEvent.rows).toBe(3);
     expect(before.PhysicalOrder.rows).toBe(1);expect(before.PhysicalOrderItem.rows).toBe(1);expect(before.PhysicalPaymentEvent.rows).toBe(1);
     expect(before.Stock.rows).toBe(1);
@@ -162,6 +173,11 @@ test('cold physical backup restores paid access, Persian snapshots and immutable
     expect(await db.photoOfferRevision.findMany({orderBy:{id:'asc'}})).toEqual(photoRevisions);
     expect((await db.mediaAsset.findUniqueOrThrow({where:{id:original.id}})).visibility).toBe('private');
     expect(await originalStorage.read(originalKey)).toEqual(originalBytes);
+    expect(await photoCheckout.read(user.id,photoOrder.id)).toEqual(photoOrderSnapshot);
+    await expect(new PhotoDownloadRepository(db,originalStorage).read(user.id,photoOrderSnapshot.license!.id)).rejects.toThrow('FORBIDDEN');
+    await expect(db.photoOrder.update({where:{id:photoOrder.id},data:{amountMinor:1n}})).rejects.toThrow('immutable');
+    await expect(db.photoPaymentEvent.deleteMany({where:{orderId:photoOrder.id}})).rejects.toThrow();
+    await expect(db.photoRefund.update({where:{orderId:photoOrder.id},data:{amountMinor:1n}})).rejects.toThrow('immutable');
     await expect(db.photoOfferRevision.updateMany({data:{state:'Archived'}})).rejects.toThrow('append-only');
     await expect(db.auditEvent.updateMany({ where: { actorId: user.id }, data: { action: 'tampered' } })).rejects.toThrow('append-only');
     await expect(db.consentRecord.delete({ where: { id: consent.id } })).rejects.toThrow('append-only');
@@ -179,7 +195,14 @@ test('cold physical backup restores paid access, Persian snapshots and immutable
     await expect(db.physicalRefund.update({where:{orderId:physicalOrder.id},data:{amountMinor:1n}})).rejects.toThrow('immutable');
     const {LocalRefundProvider}=await import('../../src/modules/commerce/infrastructure/local-refund');
     vi.stubEnv('PAYMENT_PROVIDER','local');
-    try{expect((await operations.executeRefund(administrator.id,physicalOrder.id,new LocalRefundProvider('restore-refund-secret-with-at-least-32-characters'))).refund?.status).toBe('SUCCEEDED');}
+    try{
+      const refundProvider=new LocalRefundProvider('restore-refund-secret-with-at-least-32-characters');
+      expect((await operations.executeRefund(administrator.id,physicalOrder.id,refundProvider)).refund?.status).toBe('SUCCEEDED');
+      const refundedPhoto=await photoCheckout.executeRefund(administrator.id,photoOrder.id,refundProvider);
+      expect(refundedPhoto.refund?.status).toBe('SUCCEEDED');expect(refundedPhoto.license?.status).toBe('REVOKED');expect(refundedPhoto.status).toBe('PAID');
+      expect((await photoCheckout.executeRefund(administrator.id,photoOrder.id,refundProvider)).refund?.status).toBe('SUCCEEDED');
+      await expect(new PhotoDownloadRepository(db,originalStorage).read(user.id,photoOrderSnapshot.license!.id)).rejects.toThrow('FORBIDDEN');
+    }
     finally{vi.unstubAllEnvs();}
     expect(await db.stock.findUnique({where:{productId:products[0].id}})).toMatchObject({reserved:0,committed:0});
 

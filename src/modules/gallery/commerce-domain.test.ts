@@ -10,6 +10,8 @@ test('photo quote uses exact shared money and binds original, published terms an
  expect(photoDigest(quote)).toMatch(/^[a-f0-9]{64}$/);
  for(const changed of [{...quote,revisionId:'revision-2'},{...quote,definition:{...quote.definition,terms:'محدودهٔ متفاوت استفادهٔ آزمایشی'}}])expect(photoDigest(changed)).not.toBe(photoDigest(quote));
  expect(photoDigest(photoQuote('offer-1','revision-1',{...definition},new DevelopmentCommercePolicy('IRR',100n)))).toBe(photoDigest(quote));
+ const reordered={...Object.fromEntries(Object.entries(quote).reverse()),definition:Object.fromEntries(Object.entries(quote.definition).reverse())} as typeof quote;
+ expect(photoDigest(reordered)).toBe(photoDigest(quote));
 });
 test('photo definitions and commands reject forged fields, fractional and foreign money or overflow',()=>{
  for(const priceMinor of ['0','01','1.2','-1','9223372036854775808'])expect(()=>photoDefinition.parse({...definition,priceMinor})).toThrow(z.ZodError);

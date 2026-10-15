@@ -1,0 +1,30 @@
+
+ RUN  v5.0.3 C:/sepehr/traveli/traveli-web
+
+ ❯ src/modules/gallery/commerce-domain.test.ts (5 tests | 1 failed) 41ms
+   × photo quote uses exact shared money and binds original, published terms and revision 28ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/modules/gallery/commerce-domain.test.ts > photo quote uses exact shared money and binds original, published terms and revision
+AssertionError: expected 'e400c355a5c4b65dc60984bb9162ea71a0cef…' to be 'afb1d098e9f0f68c9bfa4b2be5684010bbe9c…' // Object.is equality
+
+Expected: "afb1d098e9f0f68c9bfa4b2be5684010bbe9c6d88e65bc9c250d593b82245cb4"
+Received: "e400c355a5c4b65dc60984bb9162ea71a0cef1888bd1baa862551be3d86e6b38"
+
+ ❯ src/modules/gallery/commerce-domain.test.ts:14:33
+     12|  expect(photoDigest(photoQuote('offer-1','revision-1',{...definition},…
+     13|  const reordered={...Object.fromEntries(Object.entries(quote).reverse(…
+     14|  expect(photoDigest(reordered)).toBe(photoDigest(quote));
+       |                                 ^
+     15| });
+     16| test('photo definitions and commands reject forged fields, fractional …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  12:22:39
+   Duration  883ms (import 56%, transform 33%, tests 8%, worker 2%)
+

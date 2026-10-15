@@ -19,7 +19,12 @@ export function photoQuote(offerId:string,revisionId:string,input:unknown,policy
  return {offerId:reference.parse(offerId),revisionId:reference.parse(revisionId),definition,licenseType:'NON_EXCLUSIVE' as const,deliveryPolicy:'PURCHASED_ORIGINAL' as const,...totals};
 }
 export type PhotoQuote=ReturnType<typeof photoQuote>;
-export function photoDigest(quote:PhotoQuote){return createHash('sha256').update(JSON.stringify(quote)).digest('hex');}
+function canonical(value:unknown):unknown{
+ if(Array.isArray(value))return value.map(canonical);
+ if(value!==null&&typeof value==='object')return Object.fromEntries(Object.entries(value).sort(([a],[b])=>a<b?-1:a>b?1:0).map(([key,entry])=>[key,canonical(entry)]));
+ return value;
+}
+export function photoDigest(quote:PhotoQuote){return createHash('sha256').update(JSON.stringify(canonical(quote))).digest('hex');}
 export function photoTransition(current:string,next:string,hasPublished:boolean){
  if(next==='Unpublished'&&hasPublished&&current!=='Archived')return next;
  if(next==='Archived'&&hasPublished)throw new Error('INVALID_TRANSITION');

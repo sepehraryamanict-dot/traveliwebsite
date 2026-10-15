@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { db } from '../../lib/db';
 import { assertRequestOwner, consentAllows } from './policy';
 import {releasePendingPhysicalOrders} from '../commerce/infrastructure/checkout';
+import {closePendingPhotoOrders,photoOrderInclude,photoOrderView} from '../commerce/infrastructure/photo-checkout';
 export const purposes = ['analytics', 'travel_notifications'] as const;
 export const consentVersion = () => process.env.CONSENT_POLICY_VERSION ?? 'privacy-v1-dev';
 async function lockUser(tx: Prisma.TransactionClient, userId: string) {
@@ -49,6 +50,7 @@ export async function processDataRequest(id: string) {
     }
     if (request.kind === 'DELETE') {
       await releasePendingPhysicalOrders(tx,user.id,now,true);
+      await closePendingPhotoOrders(tx,user.id,now,true);
       await tx.cart.deleteMany({where:{userId:user.id}});
       await tx.session.deleteMany({ where: { userId: user.id } });
       await tx.account.deleteMany({ where: { userId: user.id } });
@@ -65,8 +67,9 @@ export async function processDataRequest(id: string) {
       const orders = await tx.order.findMany({ where: { userId: user.id }, select: { id: true, amountMinor: true, currency: true, status: true, createdAt: true } });
       const cart=await tx.cart.findUnique({where:{userId:user.id},select:{version:true,items:{select:{productId:true,quantity:true},orderBy:{productId:'asc'}}}});
       const physicalOrders=await tx.physicalOrder.findMany({where:{userId:user.id},select:{id:true,number:true,snapshot:true,shipping:true,amountMinor:true,currency:true,status:true,paymentStatus:true,createdAt:true,operation:true,refund:{select:{id:true,status:true,amountMinor:true,currency:true,policyVersion:true,createdAt:true}},operationEvents:{select:{kind:true,after:true,createdAt:true}}}});
+      const photoOrders=await tx.photoOrder.findMany({where:{userId:user.id},include:photoOrderInclude,orderBy:[{createdAt:'asc'},{id:'asc'}]});
       const auditEvents = await tx.auditEvent.findMany({ where: { actorId: user.id }, select: { action: true, resourceId: true, createdAt: true } });
-      const result = JSON.parse(JSON.stringify({ user: { id: user.id, name: user.name, email: user.email, createdAt: user.createdAt }, consents, subscriptions, orders: orders.map(order => ({ ...order, amountMinor: order.amountMinor.toString() })), physicalOrders:physicalOrders.map(order=>({...order,amountMinor:order.amountMinor.toString(),refund:order.refund?{...order.refund,amountMinor:order.refund.amountMinor.toString()}:null})), cart, auditEvents })) as Prisma.InputJsonObject;
+      const result = JSON.parse(JSON.stringify({ user: { id: user.id, name: user.name, email: user.email, createdAt: user.createdAt }, consents, subscriptions, orders: orders.map(order => ({ ...order, amountMinor: order.amountMinor.toString() })), physicalOrders:physicalOrders.map(order=>({...order,amountMinor:order.amountMinor.toString(),refund:order.refund?{...order.refund,amountMinor:order.refund.amountMinor.toString()}:null})),photoOrders:photoOrders.map(photoOrderView), cart, auditEvents })) as Prisma.InputJsonObject;
       const retention = await tx.retentionPolicy.findUnique({ where: { scope: 'export' } });
       const days = retention?.enabled ? retention.days : 7;
       if (days < 1 || days > 30) throw new Error('INVALID_RETENTION_POLICY');
