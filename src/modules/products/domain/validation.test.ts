@@ -2,10 +2,22 @@ import { describe, expect, it } from 'vitest';
 import { parseProductInput, parseProductEditInput } from './validation';
 import { storefrontPaths } from './types';
 const sample = { storefront: 'JEWELI', sku: 'J-SAMPLE', categoryId: 'jeweli-rings', slug: 'sample-ring', title: 'نمونه حلقه', body: 'شرح آزمایشی', specifications: [] };
+const souvenir = { destinationSlug: 'kerman', destinationName: 'کرمان', maker: 'کارگاه محلی', originStory: 'برآمده از سنت کرمان', productionMethod: 'ساخت دستی', kind: 'HANDCRAFT', authenticityStatus: 'UNVERIFIED' };
 describe('product definition validation', () => {
   it('accepts a dedicated Souvenir storefront and sends its products to the Souvenir catalog', () => {
-    expect(parseProductInput({ ...sample, storefront: 'SOUVENIR_SHOP', categoryId: 'souvenir-handcrafts' }, 'IRR').storefront).toBe('SOUVENIR_SHOP');
+    expect(parseProductInput({ ...sample, storefront: 'SOUVENIR_SHOP', categoryId: 'souvenir-handcrafts', souvenir }, 'IRR').storefront).toBe('SOUVENIR_SHOP');
     expect(storefrontPaths.SOUVENIR_SHOP).toBe('/fa/souvenirs');
+  });
+  it('requires provenance only for Souvenir products', () => {
+    expect(() => parseProductInput({ ...sample, storefront: 'SOUVENIR_SHOP' }, 'IRR')).toThrow();
+    expect(() => parseProductInput({ ...sample, souvenir }, 'IRR')).toThrow();
+    expect(parseProductInput({ ...sample, storefront: 'SOUVENIR_SHOP', souvenir }, 'IRR').souvenir).toMatchObject({ destinationSlug: 'kerman', maker: 'کارگاه محلی' });
+  });
+  it('requires authenticity evidence before accepting a verified claim', () => {
+    expect(() => parseProductInput({ ...sample, storefront: 'SOUVENIR_SHOP', souvenir: { ...souvenir, authenticityStatus: 'VERIFIED' } }, 'IRR')).toThrow();
+  });
+  it('allows food data to remain incomplete in a draft for later publication review', () => {
+    expect(parseProductInput({ ...sample, storefront: 'SOUVENIR_SHOP', souvenir: { ...souvenir, kind: 'FOOD', food: { ingredients: 'خرما' } } }, 'IRR').souvenir?.food).toMatchObject({ ingredients: 'خرما' });
   });
   it('preserves integer prices beyond JavaScript safe precision with configured currency', () => {
     expect(parseProductInput({ ...sample, priceMinor: '9007199254740993' }, 'IRR')).toMatchObject({ priceMinor: '9007199254740993', currency: 'IRR' });

@@ -333,6 +333,7 @@ model Product {
   createdById String
   createdBy User @relation("ProductAuthor", fields: [createdById], references: [id], onDelete: Restrict)
   revisions ProductRevision[] @relation("ProductRevisions")
+  souvenirProfile SouvenirProfile?
   stock Stock?
   cartItems CartItem[]
   publishedRevisionId String?
@@ -343,6 +344,21 @@ model Product {
   updatedAt DateTime @updatedAt
   @@unique([storefront, slug])
   @@unique([storefront, publishedSlug])
+}
+
+model SouvenirProfile {
+  productId String @id
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+  destinationSlug String
+  destinationName String
+  maker String
+  originStory String
+  productionMethod String
+  kind String
+  authenticityStatus String @default("UNVERIFIED")
+  authenticityEvidence String?
+  food Json?
+  @@index([destinationSlug])
 }
 
 model Stock {

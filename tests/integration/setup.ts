@@ -2,13 +2,18 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, writeFileSync, unlinkSync, existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { PrismaClient } from '@prisma/client';
-import { arch, platform } from 'node:os';
+import { arch, platform, tmpdir } from 'node:os';
 import { createServer } from 'node:net';
 import type { TestProject } from 'vitest/node';
 export async function startTestDatabase() {
-  mkdirSync('.local/test-db', { recursive: true });
-  const databaseDir = mkdtempSync(resolve('.local/test-db/run-'));
-  const { pg_ctl, initdb } = await import(`@embedded-postgres/${platform() === 'win32' ? 'windows' : platform()}-${arch()}`);
+  const databaseRoot = process.env.TRAVELI_TEST_POSTGRES_BIN ? resolve(tmpdir(), 'traveli-test-db') : resolve('.local/test-db');
+  mkdirSync(databaseRoot, { recursive: true });
+  const databaseDir = mkdtempSync(resolve(databaseRoot, 'run-'));
+  const bundled = await import(`@embedded-postgres/${platform() === 'win32' ? 'windows' : platform()}-${arch()}`);
+  const binDir = process.env.TRAVELI_TEST_POSTGRES_BIN;
+  const { pg_ctl, initdb } = binDir
+    ? { pg_ctl: resolve(binDir, platform() === 'win32' ? 'pg_ctl.exe' : 'pg_ctl'), initdb: resolve(binDir, platform() === 'win32' ? 'initdb.exe' : 'initdb') }
+    : bundled;
   const port = await new Promise<number>((accept, reject) => {
     const server = createServer();
     server.once('error', reject);

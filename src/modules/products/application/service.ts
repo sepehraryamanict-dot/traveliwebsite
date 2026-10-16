@@ -12,7 +12,9 @@ export class ProductManagementService {
   async list(actor: ProductActor, storefront?: Storefront) { admin(actor); return this.repository.list(storefront); }
   async edit(actor: ProductActor, id: string, expectedVersion: number, input: unknown) {
     admin(actor);
-    return this.repository.mutate(actor.id, id, versionInput.parse(expectedVersion), { kind: 'edit', input: parseProductEditInput(input, this.currency) });
+    const current = await this.repository.get(id);
+    if (current.version !== expectedVersion) throw new Error('CONFLICT');
+    return this.repository.mutate(actor.id, id, versionInput.parse(expectedVersion), { kind: 'edit', input: parseProductEditInput(input, this.currency, current.storefront) });
   }
   async move(actor: ProductActor, id: string, expectedVersion: number, next: ContentState) {
     admin(actor); versionInput.parse(expectedVersion); z.enum(states).parse(next);

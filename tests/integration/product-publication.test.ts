@@ -9,6 +9,7 @@ let actor: { id: string; roles: string[] };
 const categoryId = `publication-rings-${crypto.randomUUID()}`;
 const otherCategoryId = `publication-necklaces-${crypto.randomUUID()}`;
 const travelCategoryId = `publication-camping-${crypto.randomUUID()}`;
+const souvenirCategoryId = `publication-souvenirs-${crypto.randomUUID()}`;
 const firstMediaId = 'catalog-jeweli-sample';
 const secondMediaId = 'catalog-jeweli-alt-sample';
 beforeAll(async () => {
@@ -17,6 +18,7 @@ beforeAll(async () => {
     { id: categoryId, storefront: 'JEWELI', slug: categoryId, name: 'حلقه' },
     { id: otherCategoryId, storefront: 'JEWELI', slug: otherCategoryId, name: 'گردنبند' },
     { id: travelCategoryId, storefront: 'TRAVEL_SHOP', slug: travelCategoryId, name: 'کمپینگ' },
+    { id: souvenirCategoryId, storefront: 'SOUVENIR_SHOP', slug: souvenirCategoryId, name: 'سوغات' },
   ] });
 });
 afterAll(() => db.$disconnect());
@@ -95,4 +97,30 @@ test('published slug collisions roll back the losing revision, state and audit',
   expect(await db.productRevision.count({ where: { productId: candidate.id } })).toBe(3);
   expect(await db.auditEvent.count({ where: { resourceId: candidate.id } })).toBe(3);
   expect(await publishedProduct('JEWELI', original.slug)).toMatchObject({ id: live.id });
+});
+
+function souvenirInput() {
+  const id = crypto.randomUUID();
+  return { sku: id, storefront: 'SOUVENIR_SHOP', categoryId: souvenirCategoryId, slug: id, title: 'سوغات آزمایشی', body: 'روایت مبدأ', specifications: [], currency: 'IRR',
+    souvenir: { destinationSlug: 'kerman', destinationName: 'کرمان', maker: 'کارگاه محلی', originStory: 'روایت ساخت', productionMethod: 'ساخت دستی', kind: 'HANDCRAFT', authenticityStatus: 'UNVERIFIED' } };
+}
+test('a draft provenance edit cannot change the published souvenir snapshot', async () => {
+  const values = souvenirInput();
+  let item = await service.create(actor, values);
+  for (const state of ['Internal Review', 'Approved', 'Published'] as const) item = await service.move(actor, item.id, item.version, state);
+  const { sku, storefront, ...editableSouvenir } = values; void sku; void storefront;
+  await service.edit(actor, item.id, item.version, { ...editableSouvenir, souvenir: { ...values.souvenir, maker: 'سازندهٔ تازه' } });
+  expect((await publishedProduct('SOUVENIR_SHOP', values.slug))?.souvenir).toMatchObject({ maker: 'کارگاه محلی' });
+  expect((await service.get(actor, item.id)).souvenir).toMatchObject({ maker: 'سازندهٔ تازه' });
+});
+test('food souvenir with incomplete labeling cannot be published', async () => {
+  const values = souvenirInput();
+  let item = await service.create(actor, { ...values, souvenir: { ...values.souvenir, kind: 'FOOD', food: { ingredients: 'خرما' } } });
+  for (const state of ['Internal Review', 'Approved'] as const) item = await service.move(actor, item.id, item.version, state);
+  await expect(service.move(actor, item.id, item.version, 'Published')).rejects.toThrow('INCOMPLETE_FOOD_INFORMATION');
+  expect(await publishedProduct('SOUVENIR_SHOP', values.slug)).toBeNull();
+});
+test('a Souvenir product cannot use a Travel Shop category', async () => {
+  const values = souvenirInput();
+  await expect(service.create(actor, { ...values, categoryId: travelCategoryId })).rejects.toThrow('INVALID_CATEGORY');
 });
