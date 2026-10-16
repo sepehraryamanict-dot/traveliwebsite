@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { parseProductInput, parseProductEditInput } from './validation';
+import { storefrontPaths } from './types';
 const sample = { storefront: 'JEWELI', sku: 'J-SAMPLE', categoryId: 'jeweli-rings', slug: 'sample-ring', title: 'نمونه حلقه', body: 'شرح آزمایشی', specifications: [] };
 describe('product definition validation', () => {
+  it('accepts a dedicated Souvenir storefront and sends its products to the Souvenir catalog', () => {
+    expect(parseProductInput({ ...sample, storefront: 'SOUVENIR_SHOP', categoryId: 'souvenir-handcrafts' }, 'IRR').storefront).toBe('SOUVENIR_SHOP');
+    expect(storefrontPaths.SOUVENIR_SHOP).toBe('/fa/souvenirs');
+  });
   it('preserves integer prices beyond JavaScript safe precision with configured currency', () => {
     expect(parseProductInput({ ...sample, priceMinor: '9007199254740993' }, 'IRR')).toMatchObject({ priceMinor: '9007199254740993', currency: 'IRR' });
     expect(parseProductInput({ ...sample, priceMinor: '0' }, 'IRR')).toMatchObject({ priceMinor: '0' });

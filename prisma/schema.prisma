@@ -300,6 +300,7 @@ model RetentionPolicy {
 enum ProductStorefront {
   JEWELI
   TRAVEL_SHOP
+  SOUVENIR_SHOP
 }
 model ProductCategory {
   id String @id

@@ -1,0 +1,1 @@
+ALTER TYPE "ProductStorefront" ADD VALUE 'SOUVENIR_SHOP';

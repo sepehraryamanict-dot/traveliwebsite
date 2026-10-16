@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client';
 import { z } from 'zod';
-const taxonomy = z.array(z.object({ id: z.string().min(1).max(120).regex(/^[a-zA-Z0-9_-]+$/), storefront: z.enum(['JEWELI', 'TRAVEL_SHOP']), slug: z.string().max(120).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/), name: z.string().trim().min(1).max(180) }).strict()).min(1).max(100).refine(rows => new Set(rows.map(row => row.id)).size === rows.length && new Set(rows.map(row => `${row.storefront}:${row.slug}`)).size === rows.length, 'Duplicate category identity');
+const taxonomy = z.array(z.object({ id: z.string().min(1).max(120).regex(/^[a-zA-Z0-9_-]+$/), storefront: z.enum(['JEWELI', 'TRAVEL_SHOP', 'SOUVENIR_SHOP']), slug: z.string().max(120).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/), name: z.string().trim().min(1).max(180) }).strict()).min(1).max(100).refine(rows => new Set(rows.map(row => row.id)).size === rows.length && new Set(rows.map(row => `${row.storefront}:${row.slug}`)).size === rows.length, 'Duplicate category identity');
 export async function provisionCatalogCategories(database: PrismaClient, input: unknown) {
   const categories = taxonomy.parse(input);
   return database.$transaction(async tx => {

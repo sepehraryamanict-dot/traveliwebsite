@@ -15,7 +15,7 @@ function withCurrency<T extends { currency?: string }>(schema: z.ZodType<T>, inp
   return { ...value, currency: configured };
 }
 export function parseProductInput(input: unknown, currency: string): ProductInput {
-  return withCurrency(editable.extend({ storefront: z.enum(['JEWELI', 'TRAVEL_SHOP']), sku: z.string().trim().min(1).max(80) }), input, currency);
+  return withCurrency(editable.extend({ storefront: z.enum(['JEWELI', 'TRAVEL_SHOP', 'SOUVENIR_SHOP']), sku: z.string().trim().min(1).max(80) }), input, currency);
 }
 export function parseProductEditInput(input: unknown, currency: string): ProductEditInput { return withCurrency(editable, input, currency); }
 export function parseCatalogQuery(input: Record<string, string | string[] | undefined>): CatalogQuery {
@@ -24,6 +24,6 @@ export function parseCatalogQuery(input: Record<string, string | string[] | unde
   return parsed.success ? { category: parsed.data, invalid: false } : { invalid: true };
 }
 export function parseAdminProductQuery(input: Record<string, string | string[] | undefined>): { invalid: boolean; storefront?: Storefront; categoryId?: string } {
-  const parsed = z.object({ storefront: z.enum(['JEWELI', 'TRAVEL_SHOP']).optional(), categoryId: z.string().min(1).max(120).regex(/^[a-zA-Z0-9_-]+$/).optional() }).safeParse({ storefront: input.storefront === '' ? undefined : input.storefront, categoryId: input.categoryId === '' ? undefined : input.categoryId });
+  const parsed = z.object({ storefront: z.enum(['JEWELI', 'TRAVEL_SHOP', 'SOUVENIR_SHOP']).optional(), categoryId: z.string().min(1).max(120).regex(/^[a-zA-Z0-9_-]+$/).optional() }).safeParse({ storefront: input.storefront === '' ? undefined : input.storefront, categoryId: input.categoryId === '' ? undefined : input.categoryId });
   return parsed.success ? { invalid: false, ...(parsed.data.storefront ? { storefront: parsed.data.storefront } : {}), ...(parsed.data.categoryId ? { categoryId: parsed.data.categoryId } : {}) } : { invalid: true };
 }

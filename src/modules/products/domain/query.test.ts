@@ -8,6 +8,7 @@ test('catalog facets accept one valid category and cannot change storefront or p
   expect(parseCatalogQuery({ category: '' })).toEqual({ invalid: true });
 });
 test('manager filters permit scoped store/category values and reject repeated or invalid input', () => {
+  expect(parseAdminProductQuery({ storefront: 'SOUVENIR_SHOP', categoryId: 'souvenir-handcrafts' })).toEqual({ storefront: 'SOUVENIR_SHOP', categoryId: 'souvenir-handcrafts', invalid: false });
   expect(parseAdminProductQuery({ storefront: 'JEWELI', categoryId: 'jeweli-rings' })).toEqual({ storefront: 'JEWELI', categoryId: 'jeweli-rings', invalid: false });
   expect(parseAdminProductQuery({ storefront: '', categoryId: '' })).toEqual({ invalid: false });
   expect(parseAdminProductQuery({ storefront: ['JEWELI', 'TRAVEL_SHOP'] })).toEqual({ invalid: true });
