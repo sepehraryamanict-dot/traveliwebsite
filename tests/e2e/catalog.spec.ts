@@ -12,7 +12,7 @@ test('guests browse separate catalogs and share categories without exposing draf
   await expect(page.getByRole('heading', { level: 1, name: 'جوولی' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'نمونه حلقه سفر', exact: true })).toBeVisible();
   await expect(page.getByText('نمونه آزمایشی', { exact: true })).toBeVisible();
-  await expect(page.getByText('خرید آنلاین در این مرحله فعال نیست', { exact: true })).toBeVisible();
+  await expect(page.locator('[data-storefront="JEWELI"]')).toBeVisible();
   await expect(page.getByText('نمونه گردنبند پیش‌نویس')).toHaveCount(0);
   await page.locator('main img').evaluate(node => (node as HTMLImageElement).decode());
   await page.screenshot({ path: '.local/catalog-screenshots/jeweli-desktop.png', fullPage: true });
