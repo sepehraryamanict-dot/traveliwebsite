@@ -32,7 +32,8 @@ Based on approved 2026-10-16 souvenir design and plan in the parent document wor
 - Detail tests cover missing/unpublished lookup boundary and rendering of food/provenance/unverified status. They are not a live sale or real checkout test.
 - Desktop 1440×1000 and mobile 390×844 inspected in browser; mobile width and scrollWidth both 375px. Invalid destination recovery and empty catalog displayed. Screenshots are in parent outputs/souvenir-desktop-2026-10-16.jpg and souvenir-mobile-2026-10-16.jpg.
 - Fresh independent static review: no Critical/Important findings. Deferred Minor: provenance section is outside the shared ProductDetail main landmark; consolidate landmarks in a later accessibility polish pass.
-- Final build, typecheck and lint outcomes are recorded at handoff, not assumed here.
+- Final verification 2026-10-17: typecheck and full lint exited 0; production build passed with build-only placeholder AUTH_SECRET/APP_URL/DATABASE_URL. First build without AUTH_SECRET correctly refused configuration; no production secret or database was used.
+- Browser reattachment on 2026-10-17 was blocked by tool URL policy; no workaround attempted. Visual evidence above is from the successful 2026-10-16 session, not a claimed new browser run.
 
 ## Implementation rulings
 
