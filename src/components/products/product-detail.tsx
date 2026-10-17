@@ -8,7 +8,7 @@ import { formatProductPrice, productStructuredData } from '../../modules/seo/pro
 export const detailProduct = cache(publishedProduct);
 export function ProductDetail({ product,purchase }: { product: PublicProduct;purchase?:ReactNode }) {
   const base = storefrontPaths[product.storefront];
-  const store = product.storefront === 'JEWELI' ? 'جوولی' : 'تجهیزات سفر';
+  const store = product.storefront === 'SOUVENIR_SHOP' ? 'سوغات' : product.storefront === 'JEWELI' ? 'جوولی' : 'تجهیزات سفر';
   const price = formatProductPrice(product.priceMinor, product.currency);
   return <main className="mx-auto max-w-6xl px-6 py-12">
     <Link href={base} className="inline-block py-3 text-sm font-bold underline underline-offset-4">بازگشت به {store}</Link>

@@ -8,6 +8,9 @@ export async function seedProducts(database: PrismaClient, actorId: string) {
   const actor = { id: actorId, roles: roles.map(row => row.role) };
   const service = new ProductManagementService(new PrismaProductRepository(database), currency);
   for (const category of [
+    { id: 'souvenir-handcraft', storefront: 'SOUVENIR_SHOP' as const, slug: 'handcraft', name: 'صنایع دستی و هنر محلی' },
+    { id: 'souvenir-food', storefront: 'SOUVENIR_SHOP' as const, slug: 'food', name: 'خوراکی‌های محلی' },
+    { id: 'souvenir-gifts', storefront: 'SOUVENIR_SHOP' as const, slug: 'gifts', name: 'هدیه و یادگاری' },
     { id: 'jeweli-rings', storefront: 'JEWELI' as const, slug: 'rings', name: 'حلقه‌ها' },
     { id: 'jeweli-necklaces', storefront: 'JEWELI' as const, slug: 'necklaces', name: 'گردنبندها' },
     { id: 'travel-camping', storefront: 'TRAVEL_SHOP' as const, slug: 'camping', name: 'کمپینگ' },

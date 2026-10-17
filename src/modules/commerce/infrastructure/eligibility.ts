@@ -2,7 +2,7 @@ import {z} from 'zod';
 import type {Prisma,PrismaClient} from '@prisma/client';
 import {readPublishedNarrativesUncached} from '../../narrative/infrastructure/published';
 import {storefrontPaths} from '../../products/domain/types';
-const snapshot=z.object({title:z.string().trim().min(1).max(180),sku:z.string().min(1).max(80),slug:z.string().max(120).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),currency:z.string().regex(/^[A-Z]{3}$/),storefront:z.enum(['JEWELI','TRAVEL_SHOP']),priceMinor:z.string().max(19).regex(/^[1-9]\d*$/).refine(v=>v.length<=19&&/^[1-9]\d*$/.test(v)&&BigInt(v)<=9223372036854775807n).optional(),seedOnly:z.boolean().optional()});
+const snapshot=z.object({title:z.string().trim().min(1).max(180),sku:z.string().min(1).max(80),slug:z.string().max(120).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),currency:z.string().regex(/^[A-Z]{3}$/),storefront:z.enum(['JEWELI','TRAVEL_SHOP','SOUVENIR_SHOP']),priceMinor:z.string().max(19).regex(/^[1-9]\d*$/).refine(v=>v.length<=19&&/^[1-9]\d*$/.test(v)&&BigInt(v)<=9223372036854775807n).optional(),seedOnly:z.boolean().optional()});
 export type ApprovedCartProduct={productId:string;publishedRevisionId:string;title:string;sku:string;href:string;currency:string;unitPriceMinor?:string};
 export type Availability={productId:string;product:ApprovedCartProduct|null;canAdd:boolean;maxQuantity:number};
 export async function availabilities(client:PrismaClient|Prisma.TransactionClient,ids:string[],currency=process.env.SETTLEMENT_CURRENCY??'IRR'):Promise<Map<string,Availability>>{

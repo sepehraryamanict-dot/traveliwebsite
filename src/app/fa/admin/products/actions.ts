@@ -15,7 +15,7 @@ export async function createProduct(_previous: ProductFormState, data: FormData)
   redirect(`/fa/admin/products/${id}`);
 }
 export async function editProduct(id: string, expectedVersion: number, _previous: ProductFormState, data: FormData): Promise<ProductFormState> {
-  try { const current = await actor(); await productService.edit(current, id, expectedVersion, readProductForm(data, process.env.SETTLEMENT_CURRENCY ?? 'IRR', 'edit')); }
+  try { const current = await actor(); const product = await productService.get(current, id); await productService.edit(current, id, expectedVersion, readProductForm(data, process.env.SETTLEMENT_CURRENCY ?? 'IRR', 'edit', product.storefront)); }
   catch (error) { return productFormError(error, data); }
   revalidateManager(id);
   return { status: 'idle' };

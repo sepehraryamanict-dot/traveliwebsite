@@ -1,6 +1,11 @@
 import { expect, test, vi } from 'vitest';
 import { normalizeSearch, parseSearchQuery, searchPublic, searchHref, type SearchDocument } from './search';
 const documents: SearchDocument[] = Array.from({ length: 15 }, (_, i) => ({ id: String(i), kind: i % 2 ? 'news' : 'jeweli', title: `سفر ${i}`, text: 'تجهیزات کمپ و حلقه', href: `/fa/news/story-${i}`, publishedAt: new Date(2026, 0, i + 1) }));
+test('Souvenir results have their own searchable kind', async () => {
+  const provider = { documents: async () => [...documents, { id: 'souvenir', kind: 'souvenirs' as const, title: 'سوغات سفر', text: 'کرمان', href: '/fa/souvenirs/test' }] };
+  const result = await searchPublic(provider, parseSearchQuery({ q: 'سفر', type: 'souvenirs' }));
+  expect(result.items.map(item => item.id)).toEqual(['souvenir']);
+});
 test('Persian Arabic letters, diacritics, half spaces and casing normalize together', () => {
   expect(normalizeSearch('  كِيف‌سفر يَزد  RING ')).toBe('کیف سفر یزد ring');
 });

@@ -30,3 +30,16 @@ button:not(:disabled), summary { cursor: pointer; }
 .field-input:focus { border-color: var(--foreground); }
 .field-input.password-input { padding-inline-end: 5rem; }
 .surface-card { border: 1px solid #dbe5ea; border-radius: 24px; background: white; box-shadow: 0 12px 40px rgb(23 43 54 / 5%); }
+/* Souvenir owns its visual identity; commerce and account primitives remain shared. */
+.souvenir-world { background: #faf7ef; color: #243d32; }
+.souvenir-container { max-width: 1152px; margin-inline: auto; padding-inline: 24px; }
+.souvenir-hero { background: #f1eadc; border-bottom: 1px solid #d6ccbc; }
+.souvenir-hero-grid { display: grid; gap: 48px; align-items: center; padding-block: 64px; }
+.souvenir-eyebrow { font-size: 12px; letter-spacing: .12em; font-weight: 700; color: #805039; }
+.souvenir-story { position: relative; padding: 50px 32px 32px; border: 1px solid #bcae98; border-radius: 120px 120px 12px 12px; background: #e5ddcb; }
+.souvenir-seal { display: flex; align-items: center; justify-content: center; width: 80px; height: 80px; margin-bottom: 32px; border: 1px solid #a64b32; border-radius: 50%; color: #8c3c27; text-align: center; line-height: 1.8; transform: rotate(-10deg); }
+.souvenir-button { border-radius: 8px; background: #294b3b; color: white; padding: 13px 24px; font-weight: 700; cursor: pointer; }
+.souvenir-button:hover { background: #183327; }
+.souvenir-world a:focus-visible, .souvenir-world button:focus-visible, .souvenir-world select:focus-visible { outline: 3px solid #a64b32; outline-offset: 4px; }
+.souvenir-empty { background: #eee8dc; border: 1px dashed #bcad96; border-radius: 16px; text-align: center; padding: 56px 24px; }
+@media (min-width: 900px) { .souvenir-hero-grid { grid-template-columns: 1.4fr 1fr; padding-block: 80px; } }
