@@ -1,4 +1,10 @@
 import Link from 'next/link';
+const sections = [
+  { title: 'کشف تراولی', links: [['روایت‌ها', '/fa/journeys'], ['تجربه‌ها', '/fa/experiences'], ['گالری سفر', '/fa/gallery'], ['اخبار سفر', '/fa/news'], ['پیشنهاد سفر', '/fa/tours']] },
+  { title: 'فروشگاه‌ها', links: [['جوولی', '/fa/jeweli'], ['تجهیزات سفر', '/fa/travel-shop'], ['سوغات', '/fa/souvenirs']] },
+  { title: 'درباره و پشتیبانی', links: [['درباره الی', '/fa/about-eli'], ['ارتباط', '/fa/contact'], ['حریم خصوصی حساب', '/fa/account/privacy'], ['ورود', '/fa/login'], ['ساخت حساب', '/fa/register']] },
+];
 export function PublicFooter() {
-  return <footer className="mt-12 border-t border-line bg-surface"><div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-6 py-9"><div><Link href="/fa" className="text-xl font-bold tracking-widest">TRAVELI</Link><p className="mt-3 text-sm text-muted">روایت‌های سفر، تصویرها و کشف</p></div><nav aria-label="پیوندهای تراولی" className="flex flex-wrap gap-4"><Link href="/fa/about-eli" className="rounded-xl px-4 py-3 font-bold hover:bg-primary/20">درباره الی</Link><Link href="/fa/contact" className="rounded-xl px-4 py-3 font-bold hover:bg-primary/20">ارتباط</Link></nav></div></footer>;
+  // eslint-disable-next-line @next/next/no-html-link-for-pages -- Keep English locale switching as document navigation.
+  return <footer className="public-footer"><div className="home-container public-footer-grid"><div className="public-footer-brand"><Link href="/fa" className="public-wordmark">TRAVELI<span aria-hidden="true" className="brand-dot" /></Link><p>روایت‌های سفر، تصویرها و کشف.</p><p>جهان را ببینید؛ داستان خودتان را بسازید.</p><Link className="public-footer-membership" href="/fa/plans">همراهی با تراولی</Link></div><nav aria-label="پیوندهای تراولی" className="public-footer-links">{sections.map(section => <div key={section.title}><h2>{section.title}</h2><ul>{section.links.map(([label, href]) => <li key={href}><Link href={href}>{label}</Link></li>)}</ul></div>)}</nav></div><div className="home-container public-footer-bottom"><span>TRAVELI — سفر، تجربه، روایت</span><a href="/en/coming-soon" lang="en" dir="ltr">English</a></div></footer>;
 }
