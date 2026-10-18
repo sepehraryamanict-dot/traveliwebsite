@@ -29,6 +29,8 @@ model User {
   productRevisions ProductRevision[] @relation("ProductRevisionAuthor")
   narratives Narrative[] @relation("NarrativeAuthor")
   narrativeRevisions NarrativeRevision[] @relation("NarrativeRevisionAuthor")
+  accommodations Accommodation[] @relation("AccommodationAuthor")
+  accommodationRevisions AccommodationRevision[] @relation("AccommodationRevisionAuthor")
   cart Cart?
   physicalOrders PhysicalOrder[]
   physicalOperationEvents PhysicalOperationEvent[]
@@ -495,6 +497,46 @@ model NarrativeRevision {
   publications Narrative[] @relation("NarrativePublication")
   @@unique([narrativeId, version])
   @@unique([narrativeId, id])
+}
+
+model Accommodation {
+  id String @id @default(cuid())
+  slug String @unique
+  definition Json
+  state String @default("Draft")
+  version Int @default(1)
+  createdById String
+  createdBy User @relation("AccommodationAuthor", fields: [createdById], references: [id], onDelete: Restrict)
+  revisions AccommodationRevision[] @relation("AccommodationRevisions")
+  publishedRevisionId String?
+  publishedRevision AccommodationRevision? @relation("AccommodationPublication", fields: [id, publishedRevisionId], references: [accommodationId, id], onDelete: Restrict, onUpdate: NoAction)
+  publishedSlug String? @unique
+  publishedAt DateTime?
+  publishedTitle String?
+  publishedIntroduction String?
+  publishedType String?
+  publishedDestinationSlug String?
+  publishedDestinationName String?
+  publishedCapacity Int?
+  publishedAmenities String[] @default([])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([publishedAt, id])
+  @@index([publishedType, publishedDestinationSlug])
+}
+model AccommodationRevision {
+  id String @id @default(cuid())
+  accommodationId String
+  accommodation Accommodation @relation("AccommodationRevisions", fields: [accommodationId], references: [id], onDelete: Restrict)
+  version Int
+  state String
+  definition Json
+  authorId String
+  author User @relation("AccommodationRevisionAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+  createdAt DateTime @default(now())
+  publications Accommodation[] @relation("AccommodationPublication")
+  @@unique([accommodationId, version])
+  @@unique([accommodationId, id])
 }
 
 model PhysicalOrderOperation {
