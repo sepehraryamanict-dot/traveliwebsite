@@ -36,7 +36,8 @@ export function validatePublication(value: AccommodationDefinition): void {
 }
 export function publicDefinition(value: AccommodationDefinition) {
   const { sourceEvidence: _evidence, officialGrade, media, related: _related, ...publicFields } = value;
-  return { ...publicFields, media: media.map(({ rightsEvidence: _rights, ...item }) => item),
+  void _evidence; void _related;
+  return { ...publicFields, media: media.map(({ rightsEvidence: _rights, ...item }) => { void _rights; return item; }),
     ...(officialGrade ? { officialGrade: { stars: officialGrade.stars, source: officialGrade.source, checkedDate: officialGrade.checkedDate } } : {}) };
 }
 export type StayQuery = { invalid: boolean; q?: string; type?: typeof stayTypes[number]; destination?: string; minCapacity?: number; amenities: typeof amenityCodes[number][]; page: number; sort: 'newest' | 'name' };

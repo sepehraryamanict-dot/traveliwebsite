@@ -2,7 +2,7 @@ import { afterAll, beforeAll, expect, test } from 'vitest';
 import { db } from '../../src/lib/db';
 import { AccommodationService } from '../../src/modules/accommodations/application/service';
 import { PrismaAccommodationRepository } from '../../src/modules/accommodations/infrastructure/repository';
-import { readPublishedStay, readPublishedStays, publishedStayMedia } from '../../src/modules/accommodations/infrastructure/published';
+import { readPublishedStay, readPublishedStays, publishedStayMedia, publishedStaySitemapEntries } from '../../src/modules/accommodations/infrastructure/published';
 import { parseStayQuery } from '../../src/modules/accommodations/domain/validation';
 import type { AccommodationActor } from '../../src/modules/accommodations/domain/types';
 const provider = { supports: (key: string) => key.startsWith('stays/test-'), read: async () => ({ body: new Uint8Array([82, 73, 70, 70]), mimeType: 'image/webp' }) };
@@ -26,6 +26,23 @@ test('draft edits cannot change published search, filters, slug or public fields
   expect((await readPublishedStays(parseStayQuery({ q: 'عنوان محرمانه' }), db)).total).toBe(0);
   await service.move(actor, item.id, edited.version, 'Archived');
   expect(await readPublishedStay(values.slug, db)).toBeNull();
+  expect((await publishedStaySitemapEntries(db)).some(row => row.publishedSlug === values.slug)).toBe(false);
+});
+test('an experience loses related-link eligibility when its last public journey is withdrawn', async () => {
+  async function narrative(kind: 'JOURNEY' | 'EXPERIENCE', parents: string[]) {
+    const definition = { kind, locale: 'fa', slug: `${run}-${crypto.randomUUID()}`, title: 'روایت آزمون', body: 'متن', journeyIds: parents, links: [] };
+    const row = await db.narrative.create({ data: { kind, slug: definition.slug, definition, createdById: actor.id } });
+    const revision = await db.narrativeRevision.create({ data: { narrativeId: row.id, version: 1, state: 'Published', definition, authorId: actor.id } });
+    return db.narrative.update({ where: { id: row.id }, data: { publishedRevisionId: revision.id, publishedSlug: definition.slug, publishedAt: new Date() } });
+  }
+  const parent = await narrative('JOURNEY', []); const child = await narrative('EXPERIENCE', [parent.id]);
+  const values = input({ related: [{ kind: 'EXPERIENCE', id: child.id }] }); const stay = await publish(values);
+  expect((await readPublishedStay(stay.slug, db))?.links).toHaveLength(1);
+  await db.narrative.update({ where: { id: parent.id }, data: { publishedRevisionId: null, publishedAt: null, publishedSlug: null } });
+  expect((await readPublishedStay(stay.slug, db))?.links).toEqual([]);
+  let draft = await service.edit(actor, stay.id, stay.version, values);
+  draft = await service.move(actor, draft.id, draft.version, 'Internal Review'); draft = await service.move(actor, draft.id, draft.version, 'Approved');
+  await expect(service.move(actor, draft.id, draft.version, 'Published')).rejects.toThrow('UNPUBLISHED_LINK');
 });
 test('concurrent stale writes leave exactly one revision and audit event', async () => {
   const values = input(); const item = await service.create(actor, values);

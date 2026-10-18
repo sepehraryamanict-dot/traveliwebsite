@@ -5,6 +5,9 @@ import type { PublishedAccommodation, StayQuery } from '../domain/types';
 import { accommodationMediaProvider, type AccommodationMediaProvider } from '../media';
 import { resolveStayLinks } from './references';
 const published = { publishedRevisionId: { not: null }, publishedAt: { not: null }, publishedSlug: { not: null } } as const;
+export async function publishedStaySitemapEntries(client: PrismaClient = db) {
+  return (await client.accommodation.findMany({ where: published, select: { publishedSlug: true, publishedAt: true }, orderBy: { id: 'asc' } })).filter(row => staySlug.safeParse(row.publishedSlug).success);
+}
 type Row = Prisma.AccommodationGetPayload<{ include: { publishedRevision: true } }>;
 async function project(row: Row, client: PrismaClient): Promise<PublishedAccommodation | null> {
   const value = accommodationSchema.safeParse(row.publishedRevision?.definition);
