@@ -1,7 +1,7 @@
 import { z } from 'zod';
 export const stayTypes = ['HOTEL', 'BOUTIQUE_HOTEL', 'ECO_LODGE', 'VILLA', 'CAMP'] as const;
 export const amenityCodes = ['WIFI', 'PARKING', 'BREAKFAST', 'POOL', 'RESTAURANT', 'AIR_CONDITIONING', 'KITCHEN', 'ACCESSIBLE'] as const;
-const text = (max: number) => z.string().trim().min(1).max(max);
+const text = (max: number) => z.string().trim().min(1).max(max).refine(value => !value.includes('\u0000'), 'نویسهٔ نامعتبر در متن');
 export const staySlug = z.string().max(120).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(value => {
   const parsed = new Date(value + 'T00:00:00Z');

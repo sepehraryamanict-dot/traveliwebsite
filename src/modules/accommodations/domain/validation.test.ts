@@ -8,7 +8,7 @@ describe('accommodation validation', () => {
     expect(() => validatePublication(parseAccommodation(draft))).toThrow();
     expect(() => validatePublication(parseAccommodation(complete))).not.toThrow();
   });
-  it.each([{ type: 'PALACE' }, { amenities: ['FAKE'] }, { latitude: 35 }, { latitude: 91, longitude: 50 }, { price: 200 }, { checkedDate: '2026-02-30' }, { checkedDate: '2999-01-01' }])('rejects invalid supplied facts %j', extra => {
+  it.each([{ title: 'bad\u0000text' }, { type: 'PALACE' }, { amenities: ['FAKE'] }, { latitude: 35 }, { latitude: 91, longitude: 50 }, { price: 200 }, { checkedDate: '2026-02-30' }, { checkedDate: '2999-01-01' }])('rejects invalid supplied facts %j', extra => {
     expect(() => parseAccommodation({ ...complete, ...extra })).toThrow();
   });
   it('requires official grading evidence and media publication rights', () => {
@@ -24,7 +24,7 @@ describe('accommodation validation', () => {
   });
 });
 describe('bounded URL filters', () => {
-  it.each([{ type: ['HOTEL', 'VILLA'] }, { destination: 'invalid/slug' }, { minCapacity: '-2' }, { minCapacity: '1.5' }, { page: '10001' }, { q: 'x'.repeat(201) }, { sort: 'rating' }, { amenity: 'FAKE' }])('rejects malformed query %j', query => {
+  it.each([{ q: '\u0000' }, { type: ['HOTEL', 'VILLA'] }, { destination: 'invalid/slug' }, { minCapacity: '-2' }, { minCapacity: '1.5' }, { page: '10001' }, { q: 'x'.repeat(201) }, { sort: 'rating' }, { amenity: 'FAKE' }])('rejects malformed query %j', query => {
     expect(parseStayQuery(query).invalid).toBe(true);
   });
   it.each(['HOTEL', 'BOUTIQUE_HOTEL', 'ECO_LODGE', 'VILLA', 'CAMP'])('accepts type %s with Unicode search', type => {

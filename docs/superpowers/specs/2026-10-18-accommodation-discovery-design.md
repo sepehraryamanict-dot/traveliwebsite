@@ -1,7 +1,7 @@
 # Accommodation discovery and editorial management
 
 Date: 2026-10-18  
-Status: proposed technical design for product-owner review; not implementation approval  
+Status: approved by product owner in chat on 2026-10-18; implementation plan also approved.
 Approved scope: discovery and informational listings with internal management, without direct booking.  
 Source: C:/sepehr/Т Я Λ V 'Σ L i/DOCS/صفحه اقامتگاه‌ها.docx, TRV-PRD-ACC-001 v0.1.0.
 
@@ -94,6 +94,8 @@ ACC-08: metadata/sitemap and structured data reflect actual published records, w
 Source mapping: sections 3–5 cover discovery/details, section 6 covers source/grade integrity, section 7 booking limitation, section 8 proposed data and sections 10–11 acceptance. Keep the source DOCX unchanged; record implementation coverage/findings/open decisions in a versioned implementation log instead.
 
 ## 8. Open decisions outside the approved slice
+
+Owner clarification (2026-10-18): direct booking must be implemented in a future phase. The informational directory is approved for implementation now; booking is a required roadmap capability, not cancelled or considered complete.
 
 Reservation provider/internal booking model, dates/inventory/payment/refund rules, supplier contracts, recommendation/experience badges, reviews moderation/calculation and pricing validity remain open. None blocks the approved informational directory and none will be implemented by assumption.
 
