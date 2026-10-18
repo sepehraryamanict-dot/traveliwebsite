@@ -6,6 +6,7 @@ import '@fontsource/vazirmatn/600.css';
 import '@fontsource/vazirmatn/700.css';
 import '@fontsource/vazirmatn/800.css';
 import './home.css';
+import './stays.css';
 export const metadata: Metadata = { title: 'TRAVELI', description: 'سفر، تجربه و روایت' };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return <html lang="fa" dir="rtl"><body>{children}</body></html>;

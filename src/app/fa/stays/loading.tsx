@@ -1,0 +1,1 @@
+export default function Loading() { return <main id="main" className="stay-container py-16" aria-busy="true"><h1 className="text-3xl font-bold">اقامتگاه‌ها</h1><p role="status" className="mt-6">در حال دریافت اطلاعات اقامتگاه‌ها…</p></main>; }

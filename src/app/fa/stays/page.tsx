@@ -1,0 +1,13 @@
+import { StayDirectory } from '../../../components/accommodations/stay-directory';
+import { parseStayQuery } from '../../../modules/accommodations/domain/validation';
+import { readPublishedStays } from '../../../modules/accommodations/infrastructure/published';
+import { pageMetadata } from '../../../modules/seo/metadata';
+export const dynamic = 'force-dynamic';
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+export async function generateMetadata({ searchParams }: Props) { return pageMetadata('/fa/stays', 'کشف اقامتگاه‌ها', { filtered: Object.keys(await searchParams).length > 0 }); }
+export default async function Stays({ searchParams }: Props) {
+  const query = parseStayQuery(await searchParams); const result = await readPublishedStays(query);
+  const origin = process.env.APP_URL ?? 'http://localhost:3000';
+  const schema = { '@context': 'https://schema.org', '@type': 'ItemList', name: 'اقامتگاه‌های تراولی', itemListElement: result.items.map((item, index) => ({ '@type': 'ListItem', position: (result.page - 1) * 12 + index + 1, name: item.title, url: `${origin}/fa/stays/${item.slug}` })) };
+  return <><StayDirectory query={query} result={result} /><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }} /></>;
+}

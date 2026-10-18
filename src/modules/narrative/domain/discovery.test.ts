@@ -1,4 +1,5 @@
 import {expect,test,vi} from 'vitest';
+vi.mock('../../accommodations/infrastructure/published',()=>({publishedStaySitemapEntries:async()=>[]}));
 vi.mock('../../content/infrastructure/published',()=>({publishedContent:async()=>[]}));vi.mock('../../products/infrastructure/published',()=>({publishedProducts:async()=>[]}));
 vi.mock('../infrastructure/published',()=>({readPublishedNarratives:async()=>[{id:'parent',kind:'JOURNEY',slug:'parent',publishedAt:new Date()},{id:'child',kind:'EXPERIENCE',slug:'child',publishedAt:new Date()}]}));
 import sitemap from '../../../app/sitemap';import {parseSearchQuery} from '../../search/search';
