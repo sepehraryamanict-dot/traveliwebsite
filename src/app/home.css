@@ -252,8 +252,8 @@
 .public-home-secondary { display: flex; align-items: center; gap: 18px; }
 .public-home-secondary a { display: inline-flex; align-items: center; min-height: 48px; white-space: nowrap; font-weight: 600; font-size: 14px; }
 .public-home-secondary a:hover { color: #95f0f4; }
-@media (min-width:1321px) { .public-header--home .public-primary-nav > .public-home-mobile-link { display: none; } }
-@media (max-width:1320px) { .public-home-left { display: contents; } .public-home-secondary { display: none; } }
+.public-header--home .public-primary-nav > .public-home-mobile-link { display: none; }
+@media (max-width:1320px) { .public-home-left { display: contents; } .public-home-secondary { display: none; } .public-header--home .public-primary-nav > .public-home-mobile-link { display: inline-flex; } }
 @media (min-width:1321px) and (max-width:1439px) { .public-home-secondary { gap: 10px; } .public-home-secondary a { font-size: 12px; } .public-header--home .public-home-left .public-utilities a { width: 34px; } .public-header--home .public-home-left .public-utilities .public-language { width: auto; padding-inline: 3px; margin: 0; } }
 .public-header .public-nav-group > button,
 .public-header .public-nav-group > button:hover,

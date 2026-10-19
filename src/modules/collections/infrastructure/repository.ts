@@ -41,7 +41,8 @@ export class PrismaCollectionRepository implements CollectionRepository {
   if(current.version!==expectedVersion)throw new Error('CONFLICT');
   if(change.kind==='move'&&!(change.next==='Archived'&&current.publishedAt))transition(current.state as ContentState,change.next,['Admin']);
   const input=change.kind==='edit'?change.input:definition(current);
-  await references(tx,input,change.kind==='move'&&change.next==='Published');
+  // Withdrawal must not depend on the continued eligibility of revoked assets.
+  if(!(change.kind==='move'&&change.next==='Archived'))await references(tx,input,change.kind==='move'&&change.next==='Published');
   const updated=await tx.productCollection.updateMany({where:{id,version:expectedVersion},data:{...(change.kind==='edit'?{...fields(input),state:'Draft'}:{state:change.next}),version:{increment:1}}});
   if(updated.count!==1)throw new Error('CONFLICT');
   if(change.kind==='edit'){

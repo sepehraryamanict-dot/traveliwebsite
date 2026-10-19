@@ -49,3 +49,25 @@ test('published pointer belongs to its collection and cover access is publicatio
  const revision=await db.productCollectionRevision.findFirstOrThrow({where:{collectionId:b.id}});
  await expect(db.productCollection.update({where:{id:a.id},data:{publishedRevisionId:revision.id}})).rejects.toThrow();
 });
+test('publication waits for a concurrent product archival and validates the committed reference',async()=>{
+ const p=await product();let c=await service.create(actor,input([p.id]));c=await service.move(actor,c.id,c.version,'Internal Review');c=await service.move(actor,c.id,c.version,'Approved');
+ const ready=Promise.withResolvers<void>(),release=Promise.withResolvers<void>();
+ const archiving=db.$transaction(async tx=>{await tx.product.update({where:{id:p.id},data:{state:'Archived',publishedRevisionId:null,publishedSlug:null,publishedAt:null,version:{increment:1}}});ready.resolve();await release.promise;},{timeout:15000});
+ await ready.promise;
+ const publishing=service.move(actor,c.id,c.version,'Published').then(value=>({value,error:null}),error=>({value:null,error}));
+ try {
+  let blocked=false;const deadline=Date.now()+5000;
+  while(Date.now()<deadline){const rows=await db.$queryRaw<{waiting:boolean}[]>`SELECT EXISTS(SELECT 1 FROM pg_stat_activity WHERE wait_event_type='Lock' AND query LIKE '%FROM "Product"%' AND query LIKE '%FOR UPDATE%') AS waiting`;if(rows[0].waiting){blocked=true;break;}await new Promise(resolve=>setTimeout(resolve,10));}
+  expect(blocked).toBe(true);
+ }finally{release.resolve();await archiving;}
+ expect((await publishing).error).toMatchObject({message:'UNPUBLISHED_COLLECTION_PRODUCT'});expect(await publishedCollection(c.slug)).toBeNull();
+});
+test('withdrawal remains possible after the cover loses its public eligibility',async()=>{
+ const p=await product();let c=await service.create(actor,{...input([p.id]),coverMediaId:'catalog-jeweli-alt-sample'});
+ for(const state of ['Internal Review','Approved','Published'] as const)c=await service.move(actor,c.id,c.version,state);
+ await db.mediaAsset.update({where:{id:'catalog-jeweli-alt-sample'},data:{visibility:'private'}});
+ try{
+  const archived=await service.move(actor,c.id,c.version,'Archived');expect(archived.publishedAt).toBeNull();expect(await publishedCollection(c.slug)).toBeNull();
+  expect(await db.auditEvent.count({where:{resourceId:c.id,action:'collection.Archived'}})).toBe(1);
+ }finally{await db.mediaAsset.update({where:{id:'catalog-jeweli-alt-sample'},data:{visibility:'public'}});}
+});

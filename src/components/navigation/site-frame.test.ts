@@ -1,9 +1,13 @@
-import { createElement } from 'react';
+import { createElement,type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it, vi } from 'vitest';
 const route = vi.hoisted(() => ({ pathname: '/fa' }));
 vi.mock('next/navigation', () => ({ usePathname: () => route.pathname }));
-import { SiteFrame } from './site-frame';
+import { SiteFrame as Frame,StorefrontHeader } from './site-frame';
+import {storefrontAt} from './storefront-brand';
+import {catalogTaxonomy} from '../../modules/products/domain/taxonomy';
+// The Jeweli/Travel Shop server layouts now supply their persisted header slots.
+function SiteFrame({children}:{children?:ReactNode}){const store=storefrontAt(route.pathname);return createElement(Frame,null,store&&store!=='SOUVENIR_SHOP'?createElement(StorefrontHeader,{storefront:store,categories:catalogTaxonomy.filter(row=>row.storefront===store)}):null,children);}
 it('shows complete independent shop navigation and real child filters',()=>{
  route.pathname='/fa/travel-shop';
  const gear=renderToStaticMarkup(createElement(SiteFrame,null,'catalog'));

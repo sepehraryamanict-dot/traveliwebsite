@@ -1,12 +1,12 @@
 # Home navigation and storefront taxonomy
 
-Status: Written specification approved by owner on 2026-10-19; implementation plan awaiting review; not implemented.
+Status: Written specification and execution plan approved by owner on 2026-10-19; core implementation delivered; browser/visual acceptance and two minor polish items remain open.
 Date: 2026-10-19
 Baseline: e5f0e26, branch codex/home-navigation-redesign.
 
 ## Intent and approval boundary
 
-The owner approved the conversational design and subsequently this written specification: home-only left navigation, complete Jeweli categories, Travel Shop parent/child categories, and genuine cross-category Collections. The next gate is approval of the written implementation plan and execution method, not yet database migration or implementation. Existing storefront identities, home palette, products, URLs and publication safeguards must remain intact. The unrelated local-integration report edit is preserved.
+The owner approved the conversational design, this written specification, and then the written implementation plan with Native execution: home-only left navigation, complete Jeweli categories, Travel Shop parent/child categories, and genuine cross-category Collections. Implementation was authorized within the isolated worktree and disposable test/preview environments; owner/production migration, merge and deployment were not authorized. Existing storefront identities, home palette, products, URLs and publication safeguards remain protected. The unrelated local-integration report edit is preserved.
 
 ## Selected approach and alternatives
 
@@ -74,3 +74,4 @@ Deliver a versioned change report listing files, migration/provisioning commands
 
 - 2026-10-19: Initial specification committed as c5eb64a.
 - 2026-10-19: Recorded the owner's explicit written-spec approval; no product code or database changed.
+- 2026-10-19: Recorded plan/Native execution approval and implementation status; requirements unchanged. See docs/implementation/storefront-taxonomy-v0.1.0.md for evidence, review fixes and open acceptance items.

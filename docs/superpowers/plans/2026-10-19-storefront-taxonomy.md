@@ -10,7 +10,7 @@
 
 **Spec:** `docs/superpowers/specs/2026-10-19-storefront-taxonomy-design.md` (owner-approved 2026-10-19).
 
-**Status:** Awaiting owner review and execution-method selection. No implementation tasks completed.
+**Status:** Owner approved this plan and Native execution on 2026-10-19. Core implementation and independent-review fix pass completed; final browser/visual acceptance remains open because browser access was policy-blocked. See the versioned delivery report for actual evidence rather than interpreting unchecked historical steps as execution claims.
 
 ## Global Constraints
 
