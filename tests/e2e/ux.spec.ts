@@ -1,4 +1,16 @@
 import { test, expect } from '@playwright/test';
+test('home secondary links are unique and accessible at the header breakpoints', async ({page})=>{
+ for(const width of [390,1320,1321,1440]) {
+  await page.setViewportSize({width,height:900}); await page.goto('/fa');
+  const header=page.getByRole('navigation',{name:'ناوبری اصلی'});
+  if(width<=1320) await header.getByRole('button',{name:'باز کردن منو',exact:true}).click();
+  await expect(header.getByRole('link',{name:'گالری',exact:true})).toHaveCount(1);
+  await expect(header.getByRole('link',{name:'عضویت',exact:true})).toHaveCount(1);
+  const trigger=header.getByRole('button',{name:'کشف تراولی'}); await trigger.click();
+  await page.keyboard.press('Escape'); await expect(trigger).toBeFocused();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ }
+});
 test('mobile menu supports keyboard, active links and route dismissal without overflow', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/fa/login');

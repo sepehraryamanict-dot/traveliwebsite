@@ -246,6 +246,15 @@
  .public-header--home .public-primary-nav > a, .public-header--home .public-nav-group > button { font-size: 14px; }
 }
 /* Unframed navigation triggers; only their disclosure panels retain glass styling. */
+.public-service-wrap { display: contents; }
+.public-home-left { grid-column: 3; grid-row: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; min-width: 0; }
+.public-header--home .public-home-left .public-utilities { padding: 0; }
+.public-home-secondary { display: flex; align-items: center; gap: 18px; }
+.public-home-secondary a { display: inline-flex; align-items: center; min-height: 48px; white-space: nowrap; font-weight: 600; font-size: 14px; }
+.public-home-secondary a:hover { color: #95f0f4; }
+@media (min-width:1321px) { .public-header--home .public-primary-nav > .public-home-mobile-link { display: none; } }
+@media (max-width:1320px) { .public-home-left { display: contents; } .public-home-secondary { display: none; } }
+@media (min-width:1321px) and (max-width:1439px) { .public-home-secondary { gap: 10px; } .public-home-secondary a { font-size: 12px; } .public-header--home .public-home-left .public-utilities a { width: 34px; } .public-header--home .public-home-left .public-utilities .public-language { width: auto; padding-inline: 3px; margin: 0; } }
 .public-header .public-nav-group > button,
 .public-header .public-nav-group > button:hover,
 .public-header .public-nav-group > button[aria-expanded="true"] { color: inherit; background: transparent; border: 0; border-radius: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }

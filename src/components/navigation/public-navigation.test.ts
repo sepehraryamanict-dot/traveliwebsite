@@ -4,6 +4,19 @@ import { expect, it, vi } from 'vitest';
 const route = vi.hoisted(() => ({ pathname: '/fa' }));
 vi.mock('next/navigation', () => ({ usePathname: () => route.pathname }));
 import { PublicNavigation } from './public-navigation';
+it('places home secondary links before utilities in the left group but keeps internal primary links', () => {
+ route.pathname='/fa';
+ const html=renderToStaticMarkup(createElement(PublicNavigation));
+ const left=html.slice(html.indexOf('class="public-home-left"'));
+ expect(left).toContain('href="/fa/gallery"');
+ expect(left.indexOf('href="/fa/gallery"')).toBeLessThan(left.indexOf('href="/fa/plans"'));
+ expect(left.indexOf('href="/fa/plans"')).toBeLessThan(left.indexOf('aria-label="جست‌وجو"'));
+ route.pathname='/fa/tours';
+ const internal=renderToStaticMarkup(createElement(PublicNavigation));
+ expect(internal).not.toContain('public-home-left');
+ expect(internal.slice(internal.indexOf('id="public-navigation-links"'),internal.indexOf('class="public-utilities"'))).toContain('href="/fa/gallery"');
+ route.pathname='/fa';
+});
 it('exposes tours as a dedicated group with four working filters',()=>{
  const html=renderToStaticMarkup(createElement(PublicNavigation));expect(html).toMatch(/aria-controls="nav-tours"/);
  for(const category of ['nature','domestic','international','festival-event'])expect(html).toContain('href="/fa/tours?category='+category+'"');

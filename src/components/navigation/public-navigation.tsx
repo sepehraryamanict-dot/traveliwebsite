@@ -33,6 +33,7 @@ export function PublicNavigation() {
     return () => document.removeEventListener('pointerdown', outside);
   }, []);
   const active = (href: string) => pathname === href.split('?')[0] || pathname.startsWith(href.split('?')[0] + '/');
+  const secondaryLinks = (className?: string) => <><Link href="/fa/gallery" className={`${className ?? ''} ${active('/fa/gallery') ? 'is-active' : ''}`} aria-current={active('/fa/gallery') ? 'page' : undefined} onClick={close}>گالری</Link><Link href="/fa/plans" className={`${className ?? ''} ${active('/fa/plans') ? 'is-active' : ''}`} aria-current={active('/fa/plans') ? 'page' : undefined} onClick={close}>عضویت</Link></>;
   const renderGroup = (key: Group) => <div className="public-nav-group" key={key}>
     <button ref={node => { groupButtons.current[key] = node; }} type="button" aria-expanded={group === key} aria-controls={`nav-${key}`} className={((key === 'discover' && pathname === '/fa') || groups[key].links.some(([, href]) => active(href))) ? 'is-active' : ''} onClick={() => setDisclosure(group === key ? null : { group: key, path: pathname })}>{groups[key].label}<CaretDownIcon size={14} aria-hidden="true" /></button>
     <div id={`nav-${key}`} className="public-nav-panel" hidden={group !== key}><p>{key === 'shops' ? 'سه فروشگاه، سه جهان مستقل' : key === 'traveli' ? 'با تراولی آشنا شوید' : key === 'stays' ? 'جایی برای ماندن؛ فرصتی برای کشف' : 'مسیر خودت را پیدا کن'}</p><ul>{groups[key].links.map(([label, href, description]) => <li key={href}><Link href={href} aria-current={!href.includes('?') && active(href) ? 'page' : undefined} onClick={close}><strong>{label}</strong><span>{description}</span></Link></li>)}</ul></div>
@@ -41,11 +42,13 @@ export function PublicNavigation() {
     <nav aria-label="ناوبری اصلی" className="public-nav-row">
       <Link href="/fa" className="public-wordmark" aria-label="TRAVELI خانه" onClick={close}><BrandLogo />{pathname === '/fa' && <span className="home-brand-tagline" lang="en" dir="ltr">ART OF TRAVEL AND ADVENTURE</span>}</Link>
       <div id="public-navigation-links" className={`public-primary-nav ${open ? 'is-open' : ''}`}>
-        {renderGroup('traveli')}{renderGroup('discover')}{renderGroup('shops')}{renderGroup('tours')}{renderGroup('stays')}<Link href="/fa/gallery" className={active('/fa/gallery') ? 'is-active' : ''} aria-current={active('/fa/gallery') ? 'page' : undefined} onClick={close}>گالری</Link><Link href="/fa/plans" className={active('/fa/plans') ? 'is-active' : ''} aria-current={active('/fa/plans') ? 'page' : undefined} onClick={close}>عضویت</Link>
+        {renderGroup('traveli')}{renderGroup('discover')}{renderGroup('shops')}{renderGroup('tours')}{renderGroup('stays')}{secondaryLinks(pathname === '/fa' ? 'public-home-mobile-link' : undefined)}
       </div>
+      <div className={pathname === '/fa' ? 'public-home-left' : 'public-service-wrap'}>
+      {pathname === '/fa' && <div className="public-home-secondary">{secondaryLinks()}</div>}
       <div className="public-utilities"><Link href="/fa/search" aria-label="جست‌وجو" title="جست‌وجو" onClick={close}><MagnifyingGlassIcon size={23} weight="regular" aria-hidden="true" /></Link><Link href="/fa/account" aria-label="حساب من" title="حساب من" onClick={close}><UserIcon size={23} aria-hidden="true" /></Link><Link href="/fa/cart" aria-label="سبد خرید" title="سبد خرید" onClick={close}><ShoppingCartIcon size={23} aria-hidden="true" /></Link>
       {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- Locale switch needs document navigation. */}
-      <a href="/en/coming-soon" lang="en" dir="ltr" className="public-language">English</a></div>
+      <a href="/en/coming-soon" lang="en" dir="ltr" className="public-language">English</a></div></div>
       <button ref={toggle} type="button" className="public-menu-toggle" aria-label={open ? 'بستن منو' : 'باز کردن منو'} aria-expanded={open} aria-controls="public-navigation-links" onClick={() => { setMenuPath(open ? null : pathname); setDisclosure(null); }}>{open ? <XIcon size={23} aria-hidden="true" /> : <ListIcon size={23} aria-hidden="true" />}</button>
     </nav>
   </header>;
