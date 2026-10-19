@@ -11,8 +11,8 @@ function Alert({ state }: { state: ProductFormState }) {
   if (state.status !== 'error') return null;
   return <div role="alert" className="mb-6 rounded-xl border border-ink bg-accent/20 p-4 text-sm leading-7">{state.code === 'CONFLICT' ? 'نسخه جدیدتری ثبت شده است. متن شما حفظ شده؛ برای بررسی تغییرات، نسخه جدید را بازخوانی کنید.' : state.code === 'FORBIDDEN' ? 'اجازه انجام این عملیات را ندارید.' : 'اطلاعات فرم را بررسی کنید؛ تغییرات ذخیره نشده است.'}{state.fieldErrors?.form?.map(text => <p key={text}>{text}</p>)}{state.code === 'CONFLICT' && <button type="button" className="mt-3 block font-bold underline" onClick={() => window.location.reload()}>بازخوانی نسخه جدید</button>}</div>;
 }
-export function ProductForm({ product, categories, media, currency }: Props) {
-  categories=[...categories].sort((a,b)=>(a.sortOrder??0)-(b.sortOrder??0)||a.name.localeCompare(b.name)).map(category=>({...category,name:category.parentId?`${categories.find(parent=>parent.id===category.parentId)?.name??''} / ${category.name}`:category.name}));
+export function ProductForm({ product, categories:sourceCategories, media, currency }: Props) {
+  const categories=[...sourceCategories].sort((a,b)=>(a.sortOrder??0)-(b.sortOrder??0)||a.name.localeCompare(b.name)).map(category=>({...category,name:category.parentId?`${sourceCategories.find(parent=>parent.id===category.parentId)?.name??''} / ${category.name}`:category.name}));
   const action = product ? editProduct.bind(null, product.id, product.version) : createProduct;
   const [state, submit, pending] = useActionState(action, { status: 'idle' } as ProductFormState);
   const [storefront, setStorefront] = useState<Storefront>(product?.storefront ?? 'JEWELI');
