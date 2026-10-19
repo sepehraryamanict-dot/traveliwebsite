@@ -1,12 +1,12 @@
 # Home navigation and storefront taxonomy
 
-Status: Written specification awaiting owner review; not implemented.
+Status: Written specification approved by owner on 2026-10-19; implementation plan awaiting review; not implemented.
 Date: 2026-10-19
 Baseline: e5f0e26, branch codex/home-navigation-redesign.
 
 ## Intent and approval boundary
 
-The owner approved the conversational design: home-only left navigation, complete Jeweli categories, Travel Shop parent/child categories, and genuine cross-category Collections. This approves writing this specification, not database migration or implementation. Existing storefront identities, home palette, products, URLs and publication safeguards must remain intact. The unrelated local-integration report edit is preserved.
+The owner approved the conversational design and subsequently this written specification: home-only left navigation, complete Jeweli categories, Travel Shop parent/child categories, and genuine cross-category Collections. The next gate is approval of the written implementation plan and execution method, not yet database migration or implementation. Existing storefront identities, home palette, products, URLs and publication safeguards must remain intact. The unrelated local-integration report edit is preserved.
 
 ## Selected approach and alternatives
 
@@ -69,3 +69,8 @@ Before code, approve this specification and the subsequent implementation plan. 
 - Browser verification at desktop/mobile widths, including header overflow and collection/category interactions. Record unexecuted checks explicitly.
 
 Deliver a versioned change report listing files, migration/provisioning commands, actual test evidence and access limitations. Do not claim local integration, production readiness or production database changes unless independently executed and verified. Deployment, external push, new collections content and product reassignment are not implicit approvals.
+
+## Change log
+
+- 2026-10-19: Initial specification committed as c5eb64a.
+- 2026-10-19: Recorded the owner's explicit written-spec approval; no product code or database changed.
