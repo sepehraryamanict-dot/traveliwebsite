@@ -2,6 +2,7 @@ import { db } from '../../../lib/db';
 import type { Storefront, CatalogQuery, PublicProduct, ProductDefinition } from '../domain/types';
 import type { Prisma } from '@prisma/client';
 import { catalogMediaProvider } from '../media';
+import {resolveCatalogCategory} from '../domain/taxonomy';
 type PublishedRow = Prisma.ProductGetPayload<{ include: { publishedRevision: true } }>;
 function project(row: PublishedRow): PublicProduct | null {
   if (!row.publishedRevision || !row.publishedAt || !row.publishedSlug) return null;
@@ -10,8 +11,10 @@ function project(row: PublishedRow): PublicProduct | null {
 }
 export async function publishedProducts(storefront: Storefront, query: CatalogQuery = { invalid: false }): Promise<PublicProduct[]> {
   if (query.invalid) return [];
+  const category=resolveCatalogCategory(await db.productCategory.findMany({where:{storefront}}),storefront,query);
+  if(category.invalid)return [];
   const rows = await db.product.findMany({ where: { storefront, publishedRevisionId: { not: null } }, include: { publishedRevision: true }, orderBy: { publishedAt: 'desc' } });
-  return rows.map(project).filter((item): item is PublicProduct => item !== null && (!query.category || item.categorySlug === query.category));
+  return rows.map(project).filter((item): item is PublicProduct => item !== null && (!category.slugs || category.slugs.includes(item.categorySlug)));
 }
 export async function publishedProduct(storefront: Storefront, slug: string): Promise<PublicProduct | null> {
   const row = await db.product.findUnique({ where: { storefront_publishedSlug: { storefront, publishedSlug: slug } }, include: { publishedRevision: true } });

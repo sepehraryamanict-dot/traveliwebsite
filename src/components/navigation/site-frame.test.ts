@@ -4,6 +4,15 @@ import { expect, it, vi } from 'vitest';
 const route = vi.hoisted(() => ({ pathname: '/fa' }));
 vi.mock('next/navigation', () => ({ usePathname: () => route.pathname }));
 import { SiteFrame } from './site-frame';
+it('shows complete independent shop navigation and real child filters',()=>{
+ route.pathname='/fa/travel-shop';
+ const gear=renderToStaticMarkup(createElement(SiteFrame,null,'catalog'));
+ for(const slug of ['hiking','camping','yoga-sports','water-sports','gadgets-tools','gaiters','boats','tents']) expect(gear).toContain('href="/fa/travel-shop?category='+slug+'"');
+ expect(gear).toContain('aria-label="زیرگروه‌های Hiking"');
+ route.pathname='/fa/jeweli';const jeweli=renderToStaticMarkup(createElement(SiteFrame,null,'catalog'));
+ for(const slug of ['necklaces','earrings','bracelets','rings','other'])expect(jeweli).toContain('href="/fa/jeweli?category='+slug+'"');
+ expect(jeweli).toContain('href="/fa/jeweli/collections"');expect(jeweli).not.toContain('?category=collections');
+});
 
 it.each([
   ['/fa/jeweli', 'JEWELI'],

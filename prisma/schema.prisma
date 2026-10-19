@@ -26,6 +26,8 @@ model User {
   consents ConsentRecord[]
   dataRequests DataRequest[]
   products Product[] @relation("ProductAuthor")
+  collections ProductCollection[] @relation("CollectionAuthor")
+  collectionRevisions ProductCollectionRevision[] @relation("CollectionRevisionAuthor")
   productRevisions ProductRevision[] @relation("ProductRevisionAuthor")
   narratives Narrative[] @relation("NarrativeAuthor")
   narrativeRevisions NarrativeRevision[] @relation("NarrativeRevisionAuthor")
@@ -147,6 +149,7 @@ model MediaAsset {
   contents Content[]
   galleryItems GalleryItem[]
   products Product[]
+  collectionCovers ProductCollection[]
   photoRevisions PhotoOfferRevision[]
   photoOrders PhotoOrder[]
   createdAt DateTime @default(now())
@@ -312,13 +315,19 @@ model ProductCategory {
   storefront ProductStorefront
   slug String
   name String
+  parentId String?
+  sortOrder Int @default(0)
+  parent ProductCategory? @relation("CategoryTree",fields:[parentId, storefront],references:[id, storefront],onDelete:Restrict,onUpdate:NoAction)
+  children ProductCategory[] @relation("CategoryTree")
   products Product[]
+  @@index([parentId, storefront])
   @@unique([storefront, slug])
   @@unique([id, storefront])
 }
 model Product {
   id String @id @default(cuid())
   sku String @unique
+  collectionMembers ProductCollectionMember[]
   storefront ProductStorefront
   categoryId String
   category ProductCategory @relation(fields: [categoryId, storefront], references: [id, storefront], onDelete: Restrict)
@@ -349,6 +358,51 @@ model Product {
   updatedAt DateTime @updatedAt
   @@unique([storefront, slug])
   @@unique([storefront, publishedSlug])
+}
+
+model ProductCollection {
+  id String @id @default(cuid())
+  slug String @unique
+  title String
+  description String
+  coverMediaId String?
+  coverMedia MediaAsset? @relation(fields:[coverMediaId],references:[id],onDelete:Restrict)
+  createdById String
+  createdBy User @relation("CollectionAuthor",fields:[createdById],references:[id],onDelete:Restrict)
+  state String @default("Draft")
+  version Int @default(1)
+  members ProductCollectionMember[]
+  revisions ProductCollectionRevision[] @relation("CollectionRevisions")
+  publishedRevisionId String?
+  publishedRevision ProductCollectionRevision? @relation("CollectionPublishedRevision",fields:[id,publishedRevisionId],references:[collectionId,id],onDelete:Restrict,onUpdate:NoAction)
+  publishedSlug String? @unique
+  publishedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+model ProductCollectionMember {
+  collectionId String
+  collection ProductCollection @relation(fields:[collectionId],references:[id],onDelete:Restrict)
+  productId String
+  product Product @relation(fields:[productId],references:[id],onDelete:Restrict)
+  position Int
+  @@id([collectionId,productId])
+  @@unique([collectionId,position])
+  @@index([productId])
+}
+model ProductCollectionRevision {
+  id String @id @default(cuid())
+  collectionId String
+  collection ProductCollection @relation("CollectionRevisions",fields:[collectionId],references:[id],onDelete:Restrict)
+  version Int
+  state String
+  authorId String
+  author User @relation("CollectionRevisionAuthor",fields:[authorId],references:[id],onDelete:Restrict)
+  definition Json
+  createdAt DateTime @default(now())
+  publishedBy ProductCollection[] @relation("CollectionPublishedRevision")
+  @@unique([collectionId,version])
+  @@unique([collectionId,id])
 }
 
 model SouvenirProfile {

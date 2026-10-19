@@ -141,3 +141,12 @@
  .panoramic-gallery-copy { padding: 100px 22px 80px; }
  .panoramic-hero .store-hero-actions { gap: 12px; }
 }
+.store-category-groups { display:flex; align-items:center; gap:24px; flex-wrap:wrap; }
+.store-category-group { position:relative; }
+.store-category-trigger { display:flex; align-items:center; gap:4px; }
+.store-category-trigger button { min-width:36px; min-height:44px; cursor:pointer; border-radius:6px; }
+.store-category-trigger button:hover { background:var(--store-soft,#edf5f5); }
+.store-category-panel:not([hidden]) { display:grid; grid-template-columns:repeat(2,minmax(120px,1fr)); gap:4px; position:absolute; z-index:60; top:100%; inset-inline-start:0; min-width:300px; padding:16px; background:var(--store-paper,#fff); color:var(--store-ink,#083d60); border:1px solid currentColor; border-radius:12px; box-shadow:0 16px 40px #0002; }
+.store-category-panel a { padding:10px; border-radius:6px; }
+.store-category-panel a:hover { background:#2bcec625; }
+@media(max-width:850px) { .store-category-groups { align-items:stretch; flex-direction:column; gap:8px; width:100%; } .store-category-panel:not([hidden]) { position:static; min-width:0; box-shadow:none; } .store-category-trigger { justify-content:space-between; } }

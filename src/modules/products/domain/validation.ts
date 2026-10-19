@@ -32,14 +32,17 @@ function withCurrency<T extends { currency?: string }>(schema: z.ZodType<T>, inp
 export function parseProductInput(input: unknown, currency: string): ProductInput {
   const value = withCurrency(editable.extend({ storefront: z.enum(['JEWELI', 'TRAVEL_SHOP', 'SOUVENIR_SHOP']), sku: z.string().trim().min(1).max(80) }), input, currency);
   validateSouvenir(value.storefront, value.souvenir);
+  validatePublicSlug(value.storefront,value.slug);
   return value;
 }
+function validatePublicSlug(storefront:Storefront,value:string) { if(storefront==='JEWELI'&&value==='collections')throw new z.ZodError([{code:'custom',path:['slug'],message:'This URL is reserved for Collections'}]); }
 function validateSouvenir(storefront: Storefront, value: z.infer<typeof souvenir> | undefined) {
   if ((storefront === 'SOUVENIR_SHOP') !== !!value) throw new z.ZodError([{ code: 'custom', path: ['souvenir'], message: 'Souvenir provenance must match its storefront' }]);
 }
 export function parseProductEditInput(input: unknown, currency: string, storefront: Storefront = 'JEWELI'): ProductEditInput {
   const value = withCurrency(editable, input, currency);
   validateSouvenir(storefront, value.souvenir);
+  validatePublicSlug(storefront,value.slug);
   return value;
 }
 export function parseCatalogQuery(input: Record<string, string | string[] | undefined>): CatalogQuery {
