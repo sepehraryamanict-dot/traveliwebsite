@@ -106,6 +106,8 @@ model Content {
   slug String
   title String
   body String
+  tourDraft Json?
+  publishedTour Json?
   state String @default("Draft")
   version Int @default(1)
   createdById String
@@ -129,6 +131,7 @@ model ContentRevision {
   version Int
   title String
   body String
+  tourDefinition Json?
   state String
   authorId String
   author User @relation(fields: [authorId], references: [id], onDelete: Restrict)

@@ -1,0 +1,17 @@
+import {describe,it,expect} from 'vitest';
+import {parseTourDraft,parseTourPublication,parseTourQuery} from './validation';
+import {classifySchedules,buildTourSections} from './discovery';
+const schedule={id:'one',startsAt:'2026-10-20T09:00:00+03:30',endsAt:'2026-10-20T18:00:00+03:30',timeZone:'Asia/Tehran',status:'SCHEDULED' as const};
+const draft={schemaVersion:1,category:'NATURE',experienceIds:['experience'],schedules:[schedule]};
+describe('tour contracts',()=>{
+ it.each(['NATURE','DOMESTIC','INTERNATIONAL','FESTIVAL_EVENT'])('publishes category %s',category=>expect(parseTourPublication({...draft,category}).category).toBe(category));
+ it('permits incomplete draft only',()=>{const incomplete={schemaVersion:1,experienceIds:[],schedules:[]};expect(parseTourDraft(incomplete).category).toBeUndefined();expect(()=>parseTourPublication(incomplete)).toThrow();});
+ it.each([{endsAt:schedule.startsAt},{startsAt:'2026-02-30T09:00:00Z'},{startsAt:'2026-10-20T09:00:00'},{timeZone:'Made/Up'},{id:'bad\u0000'}])('rejects schedule %j',change=>expect(()=>parseTourDraft({...draft,schedules:[{...schedule,...change}]})).toThrow());
+ it('rejects duplicate IDs and ranges',()=>{expect(()=>parseTourDraft({...draft,schedules:[schedule,schedule]})).toThrow();expect(()=>parseTourDraft({...draft,schedules:[schedule,{...schedule,id:'two'}]})).toThrow();});
+ it('bounds schedule count at 52',()=>{const schedules=Array.from({length:53},(_,i)=>({...schedule,id:String(i),startsAt:new Date(Date.UTC(2027,0,i+1)).toISOString(),endsAt:new Date(Date.UTC(2027,0,i+1,1)).toISOString()}));expect(parseTourDraft({...draft,schedules:schedules.slice(0,52)}).schedules).toHaveLength(52);expect(()=>parseTourDraft({...draft,schedules})).toThrow();});
+ it.each([{destination:'bad\u0000'},{unknown:true},{experienceIds:['one','one']},{organizer:'x'.repeat(181)}])('rejects draft %j',change=>expect(()=>parseTourDraft({...draft,...change})).toThrow());
+ it.each([{category:['nature','domestic']},{q:'\u0000'},{q:'x'.repeat(201)},{upcomingPage:'10001'},{completedPage:'1.5'},{category:'off-road'}])('recovers query %j',query=>expect(parseTourQuery(query).invalid).toBe(true));
+ it('uses independent pages',()=>expect(parseTourQuery({category:'nature',q:'کویر',completedPage:'2'})).toMatchObject({invalid:false,category:'NATURE',q:'کویر',completedPage:2,upcomingPage:1}));
+ it('classifies exact boundaries and offsets',()=>{const now=new Date('2026-10-20T05:30:00Z');expect(classifySchedules([schedule],now).active).toHaveLength(1);expect(classifySchedules([schedule],new Date(schedule.endsAt)).completed).toHaveLength(1);expect(classifySchedules([{...schedule,status:'CANCELLED'}],now).cancelled).toHaveLength(1);});
+ it('keeps upcoming separate from long archives',()=>{const now=new Date('2026-10-20T05:30:00Z');const past={...schedule,startsAt:'2026-10-18T00:00:00Z',endsAt:'2026-10-19T00:00:00Z'};const future={...schedule,id:'future',startsAt:'2026-10-21T00:00:00Z',endsAt:'2026-10-22T00:00:00Z'};const items=Array.from({length:13},(_,i)=>({id:String(i),slug:'tour-'+i,title:'سفر',body:'متن',publishedAt:now,tour:{schemaVersion:1 as const,category:'NATURE' as const,experienceIds:['x'],schedules:i===0?[past,future]:[past]}}));const pages=buildTourSections(items,parseTourQuery({}),now);expect(pages.find(x=>x.section==='upcoming')?.items.map(x=>x.tour.id)).toEqual(['0']);expect(pages.find(x=>x.section==='completed')).toMatchObject({total:13,pageCount:2});expect(pages.find(x=>x.section==='completed')?.items).toHaveLength(12);});
+});
