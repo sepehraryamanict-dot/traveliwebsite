@@ -58,4 +58,6 @@ Collections remains a real Jeweli capability: a curated grouping that can contai
 
 ## Change log
 
+- 2026-10-19 delivery update: GAP-20261019-01 and GAP-20261019-11 are implemented for the approved initial no-paid-booking scope. Evidence, review fixes and one deferred Minor are in `docs/implementation/tours-events-v0.1.0.md`. Other gaps remain open; this does not finalize the comprehensive project audit or claim production readiness.
+
 - v0.1.0 / 2026-10-19: initial local sitemap/source comparison, latest owner amendments identified, tour route partial implementation distinguished from missing route, material gaps and next-slice recommendation recorded. No implementation completion claimed.
