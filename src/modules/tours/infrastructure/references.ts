@@ -10,8 +10,8 @@ export async function readTourExperienceLinks(ids:string[],client:Client){
 }
 export async function validateTourExperiences(client:Client,ids:string[]){
  // Lock linked records and their parents in the same transaction as publication.
- const rows=await client.narrative.findMany({where:{id:{in:ids}},select:{definition:true}});
- const parentIds=rows.flatMap(x=>{const d=narrativeInput.safeParse(x.definition);return d.success?d.data.journeyIds:[];});
+ const rows=await client.narrative.findMany({where:{id:{in:ids}},select:{publishedRevision:{select:{definition:true}}}});
+ const parentIds=rows.flatMap(x=>{const d=narrativeInput.safeParse(x.publishedRevision?.definition);return d.success?d.data.journeyIds:[];});
  const locks=[...new Set([...ids,...parentIds])].sort();
  if(locks.length)await client.$queryRaw(Prisma.sql`SELECT id FROM "Narrative" WHERE id IN (${Prisma.join(locks)}) ORDER BY id FOR UPDATE`);
  const found=await readTourExperienceLinks(ids,client);

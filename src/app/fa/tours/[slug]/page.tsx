@@ -1,12 +1,15 @@
-import { ContentDetail } from '../../../../components/content/content-detail';
-import { publishedContent } from '../../../../modules/content/infrastructure/published';
+import {TourDetailView} from '../../../../components/tours/tour-detail';
+import {getPublishedTour} from '../../../../modules/tours/infrastructure/published';
+import {readTourExperienceLinks} from '../../../../modules/tours/infrastructure/references';
+import {tourStructuredData} from '../../../../modules/tours/seo';
+import {db} from '../../../../lib/db';
 import { pageMetadata } from '../../../../modules/seo/metadata';
 import { notFound } from 'next/navigation';
 export const dynamic = 'force-dynamic';
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const content = (await publishedContent()).find(item => item.kind === 'tours' && item.slug === slug);
+  const content = await getPublishedTour(slug);
   if (!content) notFound();
   return pageMetadata(`/fa/tours/${slug}`, content.title);
 }
-export default async function TourDetail({ params }: { params: Promise<{ slug: string }> }) { return <ContentDetail kind="tours" slug={(await params).slug} />; }
+export default async function TourDetail({ params }: { params: Promise<{ slug: string }> }) { const item=await getPublishedTour((await params).slug);if(!item)notFound();const links=await readTourExperienceLinks(item.tour?.experienceIds??[],db);return <><TourDetailView now={new Date()} item={item} links={links}/><script type="application/ld+json" dangerouslySetInnerHTML={{__html:tourStructuredData(item,process.env.APP_URL??'http://localhost:3000')}}/></>; }

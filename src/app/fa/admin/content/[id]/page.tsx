@@ -13,6 +13,7 @@ export default async function Editor({ params, searchParams }: { params: Promise
   const { id } = await params;
   const item = await db.content.findUnique({ where: { id } });
   if (!item) notFound();
+  if(item.kind==='tours')redirect('/fa/admin/tours/'+item.id);
   const preview = (await searchParams).preview;
   const publicPath = contentPublicPath(item.kind,item.slug);
   return <main className="mx-auto max-w-3xl px-6 py-12"><h1 className="text-3xl font-bold">{item.title}</h1><p className="my-6" role="status">{item.state}</p><p>نسخه: {item.version}</p>

@@ -1,5 +1,5 @@
 import {Prisma,type PrismaClient} from '@prisma/client';
-import {parseTourDraft,parseTourPublication,tourDraftSchema} from '../../tours/domain/validation';
+import {parseTourDraft,parseTourPublication,tourPublicationSchema} from '../../tours/domain/validation';
 import type {TourDefinition} from '../../tours/domain/types';
 import {validateTourExperiences} from '../../tours/infrastructure/references';
 import type { ContentRepository, ContentInput, ContentDocument } from '../application/service';
@@ -43,7 +43,7 @@ export class PrismaContentRepository implements ContentRepository {
     const rows = await this.database.content.findMany({ where: { locale, publishedTitle: { not: null } }, orderBy: { publishedAt: 'desc' } });
     return rows.flatMap(row => {
       if(!row.publishedAt||row.publishedBody===null||row.publishedRevision===null)return [];
-      const parsed=row.kind==='tours'&&row.publishedTour!==null?tourDraftSchema.safeParse(row.publishedTour):null;
+      const parsed=row.kind==='tours'&&row.publishedTour!==null?tourPublicationSchema.safeParse(row.publishedTour):null;
       if(parsed&&!parsed.success)return [];
       return [{ id: row.id, kind: row.kind, locale: row.locale, slug: row.slug, title: row.publishedTitle!, body: row.publishedBody, state: 'Published', version: row.publishedRevision, publishedAt: row.publishedAt,...(row.kind==='tours'?{tour:parsed?.success?parsed.data:null}:{}) }];
     }) as ContentDocument[];

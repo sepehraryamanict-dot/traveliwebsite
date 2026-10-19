@@ -26,6 +26,7 @@ export default async function Dashboard() {
     db.accommodation.count({ where: { publishedRevisionId: { not: null } } }),
   ]);
   const sections = [
+    {title:'تور و رویداد',description:'زمان‌بندی، شرایط و انتشار برنامه‌های سفر؛ بدون دریافت رزرو.',total:await db.content.count({where:{kind:'tours',locale:'fa'}}),published:await db.content.count({where:{kind:'tours',locale:'fa',publishedAt:{not:null}}}),href:'/fa/admin/tours',label:'مدیریت تور و رویداد',color:'bg-primary/20'},
     { title: 'اقامتگاه‌ها', description: 'معرفی، امکانات، شرایط و انتشار اقامتگاه‌ها را مدیریت کنید؛ بدون رزرو مستقیم.', total: staysTotal, published: staysPublished, href: '/fa/admin/stays', label: 'مدیریت اقامتگاه‌ها', color: 'bg-primary/20' },
     { title: 'محتوای فارسی', description: 'خبرها، پیشنهادهای سفر و صفحات سایت را ثبت، بررسی و منتشر کنید.', total: contentTotal, published: contentPublished, href: '/fa/admin/content', label: 'مدیریت محتوا', color: 'bg-primary/20' },
     { title: 'جوولی', description: 'معرفی، مشخصات و انتشار محصولات جوولی را مدیریت کنید.', total: jeweliTotal, published: jeweliPublished, href: '/fa/admin/products?storefront=JEWELI', label: 'مدیریت جوولی', color: 'bg-accent/20' },

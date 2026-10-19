@@ -7,7 +7,8 @@ export const tourDraftSchema=z.object({schemaVersion:z.literal(1),category:z.enu
  if(new Set(x.schedules.map(s=>s.id)).size!==x.schedules.length||new Set(x.schedules.map(s=>Date.parse(s.startsAt)+':'+Date.parse(s.endsAt))).size!==x.schedules.length)c.addIssue({code:'custom',path:['schedules'],message:'شناسه و بازه برنامه‌ها نباید تکراری باشند'});
 });
 export function parseTourDraft(input:unknown):TourDefinition{return tourDraftSchema.parse(input);}
-export function parseTourPublication(input:unknown):TourDefinition{return tourDraftSchema.refine(x=>!!x.category&&x.experienceIds.length>0,'دسته و تجربه منتشرشده الزامی است').parse(input);}
+export const tourPublicationSchema=tourDraftSchema.refine(x=>!!x.category&&x.experienceIds.length>0,'دسته و تجربه منتشرشده الزامی است');
+export function parseTourPublication(input:unknown):TourDefinition{return tourPublicationSchema.parse(input);}
 export function parseTourQuery(input:Record<string,string|string[]|undefined>):TourQuery{
  const base:TourQuery={invalid:false,upcomingPage:1,activePage:1,completedPage:1,undatedPage:1,cancelledPage:1};
  for(const key of ['q','category',...tourSections.map(s=>s+'Page')])if(Array.isArray(input[key]))return {...base,invalid:true};

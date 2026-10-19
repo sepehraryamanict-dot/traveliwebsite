@@ -1,7 +1,7 @@
 # TRAVELI Tours & Events — implementation design v1.0.0
 
 Date: 2026-10-19
-Status: owner approved the feature scope in chat; written technical design awaiting review. Not an implementation completion claim.
+Status: owner approved the written technical design for the initial website on 2026-10-19. Implementation plan/execution review remains pending. Not an implementation completion claim.
 
 ## 1. Intent and authority
 
@@ -84,6 +84,6 @@ Acceptance requires all of the following evidence:
 
 ## 9. Change log and next gate
 
-v1.0.0 / 2026-10-19: translates the approved feature scope into a concrete Content-based design. Technical details above are recommendations pending written review, not new product-owner decisions. Original DOCX files remain unchanged.
+v1.0.0 / 2026-10-19: translates the approved feature scope into a concrete Content-based design; written design approved by the owner for the initial website. Original DOCX files remain unchanged.
 
 After the owner reviews this written design, prepare the checkbox implementation plan with exact files, interfaces and tests, then obtain plan/execution approval before product code changes. Native implementation in this session is recommended because the content/publication/schema tasks share tight interfaces; no parallel delegation is required.

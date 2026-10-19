@@ -9,7 +9,9 @@ import { contentEditInput } from '../../../../modules/content/application/servic
 import { pageFormError, type PageFormState } from '../../../../modules/content/application/page-form';
 async function actor() { const user = await requireRole('Admin'); return { id: user.id, roles: user.roles.map(item => item.role) }; }
 export async function createContent(data: FormData) {
-  const result = await contentService.create(await actor(), { title: String(data.get('title')), body: String(data.get('body')), slug: String(data.get('slug')), kind: z.enum(['news', 'tours']).parse(data.get('kind')), locale: 'fa', mediaId: String(data.get('mediaId') ?? '') || undefined });
+  const current=await actor();const kind=z.enum(['news','tours']).parse(data.get('kind'));
+  if(kind==='tours')redirect('/fa/admin/tours');
+  const result = await contentService.create(current, { title: String(data.get('title')), body: String(data.get('body')), slug: String(data.get('slug')), kind, locale: 'fa', mediaId: String(data.get('mediaId') ?? '') || undefined });
   redirect(`/fa/admin/content/${result.id}`);
 }
 export async function moveContent(id: string, version: number, state: string) {
