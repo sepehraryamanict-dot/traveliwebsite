@@ -3,7 +3,7 @@
 Version: 0.1.0
 Date: 2026-10-19
 Baseline: 574a9ac, codex/home-navigation-redesign.
-Status: Written design awaiting owner review. No product code or database changes authorized by this document alone.
+Status: Written design approved by owner on 2026-10-19. Implementation plan awaiting review; product code and database unchanged.
 
 ## 1. Intent, scope and approval record
 
@@ -16,7 +16,7 @@ Only the following policy choices have explicit owner approval in the current co
 | retail-verified-delivery-rating | Only the buyer of a delivered order can rate its product | Owner: «اولی یعنی خریدار سفارش تحویل شده» | Travel Shop and Souvenirs; no admin-created ratings or ratings from merely paid/shipped orders |
 | retail-independent-purchase | Remove the published Experience association as a prerequisite for purchase | Owner answered «بله» to the explicit removal proposal | Travel Shop and Souvenirs only; all other availability and payment protections remain |
 
-These descriptive local references do not allocate or replace canonical DEC-P0 IDs. The historical DOCX Decision Log is not modified. Requirements below that go beyond these two choices are implementation proposals pending review of this written design, not silently approved product decisions.
+These descriptive local references do not allocate or replace canonical DEC-P0 IDs. The historical DOCX Decision Log is not modified. The owner subsequently approved this entire written design on 2026-10-19. Technical execution awaits approval of its implementation plan; approval does not authorize production rollout or real payments.
 
 ## 2. Evidence from the current code
 
@@ -47,7 +47,7 @@ Rating is an integer 1–5. One rating per active user/product, editable by its 
 
 Use a new ProductRating record with id, productId, userId, qualifyingOrderId, score, version and timestamps; unique userId/productId, score CHECK 1..5 and restrictive identity references. The repository validates the qualifying order line, ownership and delivery evidence transactionally; database references alone do not prove this business condition. Qualifying order/product IDs are internal evidence, never public response fields. No free-text review or public buyer identity is added.
 
-Create/edit operations require authenticated active-user authorization, strict input bounds, CSRF/origin protections, rate limiting via the existing application mechanism, optimistic version checks, deterministic lock ordering and audited mutation. Concurrent submissions must not create duplicate votes or corrupt totals. Archived/unpublished products do not accept a new rating; existing ratings remain tied to their historical product and become visible again only with a public product. A legitimate existing rating is not silently deleted just because a product is temporarily unpublished or a later refund occurs; negative feedback must not be erased as a refund side effect. Any future change to this policy requires explicit approval.
+Create/edit operations require authenticated active-user authorization, strict input bounds, CSRF/origin protections, rate limiting, optimistic version checks, deterministic lock ordering and audited mutation. Planning inspection found no reusable application rating limiter; the plan therefore proposes a bounded persisted limiter rather than claiming an existing one. Concurrent submissions must not create duplicate votes or corrupt totals. Archived/unpublished products do not accept a new rating; existing ratings remain tied to their historical product and become visible again only with a public product. A legitimate existing rating is not silently deleted just because a product is temporarily unpublished or a later refund occurs; negative feedback must not be erased as a refund side effect. Any future change to this policy requires explicit approval.
 
 Public totals derive only from eligible stored scores, excluding deleted-account contributions. Extend the existing account privacy export with the user's ratings; account deletion must immediately prevent rating writes and exclude that account from public aggregates, consistent with existing anonymization and audit-retention mechanisms. Do not expose account/order/shipping information through aggregates, errors or logs.
 
@@ -98,3 +98,4 @@ Preserve Jeweli's current sale policy, all collection behavior, independent stor
 ## Change log
 
 - 2026-10-19 / 0.1.0: Initial written design. Recorded the two explicit owner approvals above; all remaining implementation proposals await written-spec review. No product code, database, payment provider, historical DOCX or canonical DEC-P0 record changed.
+- 2026-10-19: Owner approved the written design. Planning corrected the unsupported assumption that an application rating limiter already exists; the plan specifies its implementation for owner review. No product code/database changes.
