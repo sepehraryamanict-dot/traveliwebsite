@@ -1,4 +1,20 @@
 .public-header, .public-footer, .traveli-home { font-family: 'Vazirmatn', Tahoma, sans-serif; color: #172b36; }
+.traveli-brand-logo { display: inline-block; width: 230px; aspect-ratio: 3.3; overflow: hidden; vertical-align: middle; background: transparent; flex-shrink: 0; }
+.traveli-brand-logo img { width: 100%; height: 100%; object-fit: contain; }
+.store-bridge .traveli-brand-logo { width: 125px; }
+@media (max-width: 850px) { .public-header .traveli-brand-logo { width: 145px; } }
+.traveli-home { --home-highlight: #ffd4e8; --home-highlight-ink: #71334e; }
+.traveli-home .home-hero-photo { transform: scaleX(-1); }
+.traveli-home .home-hero-copy { text-align: right; }
+.traveli-home .home-hero-inner { justify-content: flex-start; }
+.traveli-home .home-hero-actions { direction: rtl; justify-content: flex-start; }
+.traveli-home .home-hero h1 { margin-inline-start: 0; }
+.traveli-home .home-story-copy .home-eyebrow,
+.traveli-home .home-store-copy .home-eyebrow { display: inline-block; background: var(--home-highlight); color: var(--home-highlight-ink); padding: 4px 12px; border-radius: 6px; opacity: 1; }
+.traveli-home .home-store-symbol { background: var(--home-highlight); color: var(--home-highlight-ink); width: 60px; height: 60px; align-items: center; justify-content: center; border-radius: 50%; }
+.traveli-home .home-store-copy h2 { text-decoration: underline; text-decoration-color: var(--home-highlight); text-decoration-thickness: 7px; text-underline-offset: 12px; }
+.traveli-home .home-story-copy .home-text-link { border-bottom-color: #f49fc8; }
+.traveli-home .home-store-action:hover { background: var(--home-highlight); color: var(--home-highlight-ink); }
 .home-container { width: 100%; max-width: 1440px; padding-inline: 60px; margin-inline: auto; }
 .public-header { position: relative; z-index: 30; background: white; border-bottom: 1px solid #e4edef; }
 .public-nav-row { max-width: 1400px; margin: auto; padding: 16px 32px; display: flex; align-items: center; gap: 44px; min-height: 86px; }
@@ -138,4 +154,99 @@
   .public-footer-links > div:last-child ul { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
   .public-footer li a { min-height: 44px; padding-block: 9px; }
 }
+.home-store-section { padding-block: 72px; background: #fff; color: #172b36; --store-accent: #5ee6ed; --store-button-text: #132c36; }
+.home-store-section:nth-child(even) { background: #effcfd; }
+.home-store-inner { display: grid; grid-template-columns: 1.2fr 1fr; align-items: center; gap: clamp(32px, 6vw, 88px); }
+.home-store-photo { position: relative; display: block; min-height: 420px; overflow: hidden; }
+.home-store-photo img { object-fit: cover; }
+.home-store-copy { padding-block: 24px; }
+.home-store-symbol { display: inline-flex; margin-bottom: 20px; color: #0b6870; }
+.home-store-copy .home-eyebrow { color: inherit; opacity: .8; }
+.home-store-copy h2 { font-size: clamp(36px, 4vw, 58px); line-height: 1.6; font-weight: 800; margin-block: 12px 18px; }
+.home-store-description { font-size: 19px; line-height: 2.1; max-width: 430px; }
+.home-store-action { display: inline-flex; align-items: center; gap: 24px; min-height: 54px; padding: 12px 26px; margin-top: 30px; background: var(--store-accent); color: var(--store-button-text); font-size: 16px; font-weight: 700; }
+.home-store-action:hover { text-decoration: underline; text-underline-offset: 5px; }
+.home-store-souvenirs .home-store-photo { order: 2; }
+@media (max-width: 700px) {
+  .home-store-section { padding-block: 36px; }
+  .home-store-inner { grid-template-columns: 1fr; gap: 12px; }
+  .home-store-photo { min-height: 0; aspect-ratio: 1.25; }
+  .home-store-souvenirs .home-store-photo { order: 0; }
+  .home-store-copy { padding-block: 18px 8px; }
+  .home-store-copy h2 { font-size: 36px; }
+  .home-store-description { font-size: 17px; }
+}
 @media (prefers-reduced-motion: reduce) { .home-shop-photo img { transition: none; } }
+/* Home-only merged navigation, inspired by the approved centered crest reference. */
+.public-header--home { position: absolute; inset: 6px 6px auto; background: transparent; border: 0; color: white; }
+.public-header--home .public-nav-row { display: grid; grid-template-columns: 1fr 280px 1fr; gap: 24px; max-width: 1440px; padding: 0 32px; min-height: 96px; align-items: start; }
+.public-header--home .public-wordmark { grid-column: 2; grid-row: 1; position: relative; justify-content: center; padding: 10px 24px 16px; color: #172b36; isolation: isolate; }
+.public-header--home .public-wordmark::before { content: ''; position: absolute; inset: -6px -12px 0; background: white; z-index: -1; border-radius: 0 0 18px 18px; clip-path: polygon(0 0,100% 0,91% 100%,9% 100%); }
+.public-header--home .public-nav-row { grid-template-columns: minmax(0,1fr) 240px minmax(0,1fr); }
+.public-header--home .public-wordmark { padding: 8px 20px 12px; }
+.public-header--home .public-wordmark::before { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 70' preserveAspectRatio='none'%3E%3Cpath fill='white' d='M0 0H260C247 0 245 10 240 23L226 58Q222 70 208 70H52Q38 70 34 58L20 23C15 10 13 0 0 0Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; clip-path: none; border-radius: 0; }
+.public-header--home .traveli-brand-logo { width: 190px; aspect-ratio: 4.8; }
+.public-header--home .traveli-brand-logo img { object-fit: cover; object-position: center top; }
+.home-brand-tagline { position: absolute; top: calc(100% + 12px); left: 50%; transform: translateX(-50%); color: white; font: 11px/1.6 Arial,sans-serif; letter-spacing: .08em; white-space: nowrap; text-shadow: 0 1px 4px #000c; }
+.public-header--home .public-primary-nav { grid-column: 1; grid-row: 1; padding-top: 12px; justify-content: space-between; gap: 16px; }
+.public-nav-group > button { padding: 10px 12px; background: #e4f3f6b8; border: 1px solid #ffffffc4; border-radius: 12px; box-shadow: 0 4px 14px #172b360c; backdrop-filter: blur(16px) saturate(135%); -webkit-backdrop-filter: blur(16px) saturate(135%); }
+.public-nav-group > button:hover, .public-nav-group > button[aria-expanded="true"] { background: #d7f6f1eb; }
+.public-nav-panel { background: #f6fcffed; border: 1px solid #ffffffbf; backdrop-filter: blur(24px) saturate(135%); -webkit-backdrop-filter: blur(24px) saturate(135%); }
+.public-header--home .public-nav-group > button { background: #102c4080; border-color: #ffffff66; color: white; box-shadow: inset 0 1px #ffffff26,0 5px 18px #00000014; font-size: 14px; padding-inline: 10px; }
+.public-header--home .public-nav-group > button:hover, .public-header--home .public-nav-group > button[aria-expanded="true"] { background: #174a61b8; }
+.public-header--home .public-primary-nav { gap: 9px; }
+.public-header--home .public-nav-panel { color: white; background: #0d2b40e8; border-color: #ffffff66; box-shadow: 0 18px 40px #04132140,inset 0 1px #ffffff26; }
+.public-header--home .public-nav-panel > p, .public-header--home .public-nav-panel span { color: #d5e9ef; }
+.public-header--home .public-nav-panel a:hover, .public-header--home .public-nav-panel a[aria-current] { background: #ffffff1f; }
+@media (prefers-reduced-transparency: reduce) { .public-nav-panel { background: #f6fcff; } .public-header--home .public-nav-panel, .public-header--home .public-nav-group > button { background: #0d2b40; } }
+.public-header--home .public-utilities { grid-column: 3; grid-row: 1; padding-top: 12px; justify-content: flex-end; }
+.public-header--home .public-utilities a:hover { background: #ffffff26; }
+.public-header--home .public-primary-nav > a:hover, .public-header--home .public-nav-group > button:hover { color: #95f0f4; }
+.public-header--home :focus-visible { outline-color: #5ee6ed; }
+.public-header--home + .traveli-home .home-hero { margin: 6px; border-radius: 18px; overflow: hidden; height: calc(clamp(490px,42vw,640px) + 100px); }
+.public-header--home + .traveli-home .home-hero-inner { padding-top: 240px; }
+@media (min-width: 851px) and (max-width: 1100px) {
+ .public-header--home .public-nav-row { grid-template-columns: 1fr 220px 1fr; gap: 16px; padding-inline: 22px; }
+ .public-header--home .traveli-brand-logo { width: 190px; }
+ .public-header--home .public-primary-nav { gap: 12px; }
+ .public-header--home .public-primary-nav > a, .public-header--home .public-nav-group > button { font-size: 13px; }
+}
+@media (max-width: 1320px) {
+ .public-header--home .public-nav-row { grid-template-columns: minmax(0,1fr) 180px minmax(0,1fr); min-height: 140px; padding: 0 12px; gap: 6px; }
+ .public-header--home .public-wordmark { padding: 8px 14px 14px; }
+ .public-header--home .public-wordmark::before { inset-inline: -8px; }
+ .public-header--home .traveli-brand-logo { width: 145px; }
+ .public-header--home .home-brand-tagline { top: calc(100% + 7px); font-size: 8px; letter-spacing: .04em; }
+ .public-header--home .public-utilities { transform: translateY(10px); }
+ .public-header--home .public-utilities { grid-column: 1/-1; grid-row: 2; justify-content: center; padding: 0; margin: 0; }
+ .public-header--home .public-utilities a { background: #0a273980; }
+ .public-header--home .public-menu-toggle { display: flex; position: absolute; right: 14px; top: 15px; }
+ .public-header--home .public-primary-nav { display: none; }
+ .public-header--home .public-primary-nav.is-open { display: flex; flex-direction: column; align-items: stretch; position: absolute; top: 136px; right: 8px; left: 8px; background: white; color: #172b36; padding: 14px; border-radius: 12px; margin: 0; }
+ .public-header--home .public-primary-nav > a, .public-header--home .public-nav-group > button { width: 100%; justify-content: space-between; }
+ .public-header--home .public-nav-panel { position: static; min-width: 0; margin-top: 8px; }
+ .public-header--home .public-primary-nav.is-open { max-height: calc(100dvh - 164px); overflow-y: auto; background: #f6fcffed; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid #ffffffbf; }
+ .public-header--home .public-primary-nav > a:hover, .public-header--home .public-nav-group > button:hover { color: #0b6870; }
+ .public-header--home .public-nav-group > button { color: #172b36; background: #e4f3f6d9; border-color: #b9d2db; }
+ .public-header--home .public-nav-group > button:hover, .public-header--home .public-nav-group > button[aria-expanded="true"] { color: #172b36; background: #d2f3f1; }
+ .public-header--home + .traveli-home .home-hero { height: calc(clamp(490px,42vw,640px) + 140px); }
+ .public-header--home + .traveli-home .home-hero-inner { padding-top: 280px; }
+}
+@media (max-width: 600px) {
+ .public-header--home + .traveli-home .home-hero { height: 670px; }
+ .public-header--home + .traveli-home .home-hero-inner { padding-top: 196px; padding-bottom: 56px; }
+}
+@media (min-width: 851px) and (max-width: 1100px) {
+ .public-header:not(.public-header--home) .public-nav-row { flex-wrap: wrap; gap: 10px 24px; }
+ .public-header:not(.public-header--home) .public-primary-nav { order: 3; flex-basis: 100%; justify-content: center; }
+ .public-header:not(.public-header--home) .public-utilities { margin-inline-start: auto; }
+}
+@media (min-width: 1321px) and (max-width: 1439px) {
+ .public-header--home .public-primary-nav { gap: 8px; }
+ .public-header--home .public-primary-nav > a, .public-header--home .public-nav-group > button { font-size: 14px; }
+}
+/* Unframed navigation triggers; only their disclosure panels retain glass styling. */
+.public-header .public-nav-group > button,
+.public-header .public-nav-group > button:hover,
+.public-header .public-nav-group > button[aria-expanded="true"] { color: inherit; background: transparent; border: 0; border-radius: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.public-header .public-nav-group > button:hover { text-decoration: underline; text-underline-offset: 7px; }

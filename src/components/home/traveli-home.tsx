@@ -4,13 +4,18 @@ import { ArrowLeftIcon } from '@phosphor-icons/react/dist/ssr/ArrowLeft';
 import { GiftIcon } from '@phosphor-icons/react/dist/ssr/Gift';
 import { BackpackIcon } from '@phosphor-icons/react/dist/ssr/Backpack';
 import { SparkleIcon } from '@phosphor-icons/react/dist/ssr/Sparkle';
+import { HouseLineIcon } from '@phosphor-icons/react/dist/ssr/HouseLine';
+import {HomeTours} from '../tours/home-tours';
 import type { ContentDocument } from '../../modules/content/application/service';
 import { contentPublicPath } from '../../modules/content/domain/pages';
 
 const shops = [
-  { title: 'جوولی', href: '/fa/jeweli', image: 'store-jeweli', accent: 'jeweli', Icon: SparkleIcon, copy: 'جزئیات کوچک برای همراهی با روایت‌های بزرگ سفر.' },
   { title: 'تجهیزات سفر', href: '/fa/travel-shop', image: 'store-gear', accent: 'gear', Icon: BackpackIcon, copy: 'همراه‌های کاربردی برای مسیرها و تجربه‌های تازه.' },
   { title: 'سوغات', href: '/fa/souvenirs', image: 'store-souvenirs', accent: 'souvenirs', Icon: GiftIcon, copy: 'یادگاری‌هایی از مقصد، فرهنگ و دست‌های سازنده.' },
+  { title: 'گالری سفر', href: '/fa/gallery', image: 'hero-gallery', accent: 'gallery', Icon: SparkleIcon, copy: 'روایت‌های تصویری سفر را ببینید و جهان را از دریچه‌ای تازه کشف کنید.' },
+  { title: 'تور و رویداد', href: '/fa/tours', image: 'editorial-desert', accent: 'tours', Icon: BackpackIcon, copy: 'برنامه‌های سفر و رویدادها' },
+  { title: 'اقامتگاه‌ها', href: '/fa/stays', image: 'hero-stays', accent: 'stays', Icon: HouseLineIcon, copy: 'جایی برای ماندن و فرصتی برای کشف؛ اقامتگاه‌ها، امکانات و شرایطشان را آگاهانه بشناسید.' },
+  { title: 'جوولی', href: '/fa/jeweli', image: 'store-jeweli', accent: 'jeweli', Icon: SparkleIcon, copy: 'جزئیات کوچک برای همراهی با روایت‌های بزرگ سفر.' },
 ];
 
 export function TraveliHome({ content }: { content: ContentDocument[] }) {
@@ -29,7 +34,7 @@ export function TraveliHome({ content }: { content: ContentDocument[] }) {
     <section id="discover-traveli" className="home-container home-editorial" aria-label="کشف TRAVELI">
       {stories.map(story => <article key={story.href} className="home-story"><div className="home-story-photo"><Image src={`/images/home/${story.image}.webp`} alt="تصویر مفهومی برای الهام سفر؛ عکس این مطلب نیست" fill sizes="(max-width: 700px) 100vw, 24vw" /><span className="home-photo-caption">تصویر مفهومی</span></div><div className="home-story-copy"><p className="home-eyebrow">{story.label}</p><h2><Link href={story.href}>{story.title}</Link></h2><p>{story.body.length > 180 ? `${story.body.slice(0, 180)}…` : story.body}</p><Link href={story.href} className="home-text-link">{story.action}<ArrowLeftIcon size={17} aria-hidden="true" /></Link></div></article>)}
     </section>
-    <section className="home-shops" aria-labelledby="home-shops-title"><div className="home-container"><header className="home-section-heading"><p className="home-eyebrow">جهان‌های مستقل تراولی</p><h2 id="home-shops-title">سه مسیر، یک جهان تجربه</h2><p>از الهام گرفتن تا انتخاب و همراه داشتن؛ هر فروشگاه با هویت خودش.</p></header><div className="home-shop-grid">{shops.map(({ title, href, image, accent, Icon, copy }) => <article key={href} className={`home-shop-card home-shop-${accent}`}><Link href={href} className="home-shop-photo" aria-label={`کشف ${title}`}><Image src={`/images/home/${image}.webp`} alt={`تصویر مفهومی دستهٔ ${title}؛ نمایش کالای واقعی نیست`} width={960} height={560} sizes="(max-width: 700px) 100vw, 33vw" /><span className="home-photo-caption">تصویر مفهومی</span></Link><div className="home-shop-content"><span className="home-shop-icon"><Icon size={26} weight="regular" aria-hidden="true" /></span><h3><Link href={href}>{title}</Link></h3><p>{copy}</p><Link href={href} className="home-text-link">مشاهده {title}<ArrowLeftIcon size={17} aria-hidden="true" /></Link></div></article>)}</div></div></section>
+    <div className="home-store-sections">{shops.map(({ title, href, image, accent, Icon, copy }) => accent==='tours'?<HomeTours key={href} content={content}/>:<section key={href} className={`home-store-section home-store-${accent}`} aria-labelledby={`home-store-${accent}`}><div className="home-container home-store-inner"><Link href={href} className="home-store-photo" aria-label={`کشف ${title}`}><Image src={`/images/home/${image}.webp`} alt={`تصویر مفهومی دستهٔ ${title}؛ نمایش کالای واقعی نیست`} fill sizes="(max-width: 700px) 100vw, 55vw" /><span className="home-photo-caption">تصویر مفهومی</span></Link><div className="home-store-copy"><span className="home-store-symbol"><Icon size={32} aria-hidden="true" /></span><p className="home-eyebrow">جهانی مستقل در تراولی</p><h2 id={`home-store-${accent}`}>{title}</h2><p className="home-store-description">{copy}</p><Link href={href} className="home-store-action">کشف {title}<ArrowLeftIcon size={20} aria-hidden="true" /></Link></div></div></section>)}</div>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebSite', name: 'TRAVELI', url: `${process.env.APP_URL ?? 'http://localhost:3000'}/fa`, inLanguage: 'fa' }).replace(/</g, '\\u003c') }} />
   </main>;
 }

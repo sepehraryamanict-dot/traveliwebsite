@@ -1,6 +1,7 @@
 'use client';
 import { useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
+import { BrandLogo } from './brand-logo';
 import { usePathname } from 'next/navigation';
 import { PublicNavigation } from './public-navigation';
 import { PublicFooter } from './public-footer';
@@ -15,7 +16,7 @@ function StorefrontHeader({ storefront, pathname }: { storefront: Storefront; pa
   const open = openPath === pathname;
   return <header className="store-header" onKeyDown={event => { if (event.key === 'Escape' && open) { setOpenPath(null); toggle.current?.focus(); } }}>
     {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- Preserve full document navigation across the English locale boundary. */}
-    <div className="store-bridge"><div className="store-container flex items-center justify-between gap-3"><Link href="/fa">بازگشت به تراولی</Link><span className="flex items-center gap-5"><span>بخشی از جهان TRAVELI</span><a href="/en/coming-soon" lang="en" dir="ltr">English</a></span></div></div>
+    <div className="store-bridge"><div className="store-container flex items-center justify-between gap-3"><Link href="/fa" aria-label="بازگشت به تراولی"><BrandLogo /></Link><span className="flex items-center gap-5"><span>بخشی از جهان TRAVELI</span><a href="/en/coming-soon" lang="en" dir="ltr">English</a></span></div></div>
     <div className="store-container store-masthead"><Link href={base} className="store-wordmark" aria-label={`${brand.name}؛ صفحه اصلی فروشگاه`}><span lang="en" dir="ltr">{brand.wordmark}</span><span className="store-wordmark-caption">{brand.name} / {brand.subtitle}</span></Link><nav aria-label={`خدمات ${brand.name}`} className="store-services"><Link href={`/fa/search?type=${brand.searchKind}`}>جست‌وجو</Link><Link href="/fa/account">حساب من</Link><Link href="/fa/cart">سبد خرید</Link></nav><button ref={toggle} type="button" className="store-menu-toggle" aria-label={open ? `بستن منوی ${brand.name}` : `باز کردن منوی ${brand.name}`} aria-expanded={open} aria-controls="store-local-menu" onClick={() => setOpenPath(open ? null : pathname)}>منو</button></div>
     <nav id="store-local-menu" aria-label={`دسته‌بندی‌های ${brand.name}`} className={`store-local-nav ${open ? 'is-open' : ''}`}><div className="store-container"><Link href={base} aria-current={pathname === base ? 'page' : undefined} onClick={() => setOpenPath(null)}>همهٔ مجموعه</Link>{brand.categories.map(([label, slug]) => <Link key={slug} href={`${base}?category=${slug}`} onClick={() => setOpenPath(null)}>{label}</Link>)}<Link href={`${base}#store-guide`} onClick={() => setOpenPath(null)}>راهنمای انتخاب</Link></div></nav>
   </header>;
