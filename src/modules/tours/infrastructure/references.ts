@@ -14,6 +14,11 @@ export async function validateTourExperiences(client:Client,ids:string[]){
  const parentIds=rows.flatMap(x=>{const d=narrativeInput.safeParse(x.publishedRevision?.definition);return d.success?d.data.journeyIds:[];});
  const locks=[...new Set([...ids,...parentIds])].sort();
  if(locks.length)await client.$queryRaw(Prisma.sql`SELECT id FROM "Narrative" WHERE id IN (${Prisma.join(locks)}) ORDER BY id FOR UPDATE`);
+ // A concurrent republish may have replaced parents while this transaction waited.
+ // Abort rather than validate a parent which was never included in the lock set.
+ const lockedRows=await client.narrative.findMany({where:{id:{in:ids}},select:{publishedRevision:{select:{definition:true}}}});
+ const lockedIds=new Set(locks);
+ for(const row of lockedRows){const current=narrativeInput.safeParse(row.publishedRevision?.definition);if(current.success&&current.data.journeyIds.some(id=>!lockedIds.has(id)))throw new Error('CONFLICT');}
  const found=await readTourExperienceLinks(ids,client);
  if(found.length!==ids.length)throw new Error('INVALID_TOUR_EXPERIENCE');
 }

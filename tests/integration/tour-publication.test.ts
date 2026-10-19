@@ -3,8 +3,35 @@ import {db} from '../../src/lib/db';
 import {ContentManagementService} from '../../src/modules/content/application/service';
 import {PrismaContentRepository} from '../../src/modules/content/infrastructure/repository';
 import {PrismaNarrativeRepository} from '../../src/modules/narrative/infrastructure/repository';
-import {readTourExperienceLinks} from '../../src/modules/tours/infrastructure/references';
+import {readTourExperienceLinks,validateTourExperiences} from '../../src/modules/tours/infrastructure/references';
+import type {Prisma} from '@prisma/client';
 afterAll(()=>db.$disconnect());
+test('two tour edits on one version commit only one revision and one audit event',async()=>{
+ const user=await db.user.findUniqueOrThrow({where:{email:'admin@example.test'}}),actor={id:user.id,roles:['Admin']};
+ const service=new ContentManagementService(new PrismaContentRepository(db));
+ const row=await service.create(actor,{kind:'tours',locale:'fa',slug:'cas-'+crypto.randomUUID(),title:'QA CAS',body:'Test only',tourDraft:{schemaVersion:1,experienceIds:[],schedules:[]}});
+ const results=await Promise.allSettled(['First','Second'].map(title=>service.edit(actor,row.id,row.version,{title,body:'Test only'})));
+ expect(results.filter(x=>x.status==='fulfilled')).toHaveLength(1);
+ expect(results.filter(x=>x.status==='rejected')).toHaveLength(1);
+ expect(await db.contentRevision.count({where:{contentId:row.id}})).toBe(2);
+ expect(await db.auditEvent.count({where:{resourceId:row.id}})).toBe(2);
+});
+test('parent replacement between discovery and locking is rejected before tour publication',async()=>{
+ const actor=(await db.user.findUniqueOrThrow({where:{email:'admin@example.test'}})).id;
+ const repository=new PrismaNarrativeRepository(db);
+ const input=(kind:'JOURNEY'|'EXPERIENCE',journeyIds:string[]=[])=>({kind,locale:'fa' as const,slug:'lock-'+crypto.randomUUID(),title:'QA lock fixture',body:'Test',journeyIds,links:[]});
+ const publish=async(row:Awaited<ReturnType<typeof repository.create>>)=>{for(const next of ['Internal Review','Media Review','SEO Review','Published'] as const)row=await repository.mutate(actor,row.id,row.version,{kind:'move',next});return row;};
+ const oldParent=await publish(await repository.create(actor,input('JOURNEY')));
+ const newParent=await publish(await repository.create(actor,input('JOURNEY')));
+ let child=await publish(await repository.create(actor,input('EXPERIENCE',[oldParent.id])));
+ child=await repository.mutate(actor,child.id,child.version,{kind:'edit',input:{...input('EXPERIENCE',[newParent.id]),slug:child.slug}});
+ for(const next of ['Internal Review','Media Review','SEO Review'] as const)child=await repository.mutate(actor,child.id,child.version,{kind:'move',next});
+ await expect(db.$transaction(async tx=>{
+   // Real publication interleaved immediately before the real row-lock query.
+   const interleaved=new Proxy(tx,{get(target,key){if(key==='$queryRaw')return async(query:Prisma.Sql)=>{await repository.mutate(actor,child.id,child.version,{kind:'move',next:'Published'});return target.$queryRaw(query);};return Reflect.get(target,key);}});
+   await validateTourExperiences(interleaved,[child.id]);
+ })).rejects.toThrow('CONFLICT');
+});
 test('tour snapshots are atomic, legacy-safe and cannot be bypassed through generic CMS',async()=>{
  const user=await db.user.findUniqueOrThrow({where:{email:'admin@example.test'}}),actor={id:user.id,roles:['Admin']};
  const service=new ContentManagementService(new PrismaContentRepository(db));
