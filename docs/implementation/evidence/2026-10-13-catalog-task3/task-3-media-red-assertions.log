@@ -1,0 +1,41 @@
+
+> traveli-web@0.1.0 test
+> vitest run src/modules/products/media.test.ts
+
+
+ RUN  v5.0.3 C:/sepehr/traveli/traveli-web
+
+ ❯ src/modules/products/media.test.ts (1 test | 1 failed) 49ms
+   × catalog media is deterministic and cannot serve protected gallery originals 45ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/modules/products/media.test.ts > catalog media is deterministic and cannot serve protected gallery originals
+AssertionError: promise resolved "{ body: 'protected/vip', …(1) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "body": "protected/vip",
++   "mimeType": "image/svg+xml",
+  }
+
+ ❯ src/modules/products/media.test.ts:5:47
+      3| test('catalog media is deterministic and cannot serve protected galler…
+      4|   const provider = new LocalCatalogMediaProvider();
+      5|   await expect(provider.read('protected/vip')).rejects.toThrow('NOT_FO…
+       |                                               ^
+      6|   await expect(provider.read('../protected/public')).rejects.toThrow('…
+      7|   await expect(provider.read('catalog/unknown')).rejects.toThrow('NOT_…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  17:09:28
+   Duration  1.06s (transform 51%, import 23%, tests 19%, worker 6%)
+

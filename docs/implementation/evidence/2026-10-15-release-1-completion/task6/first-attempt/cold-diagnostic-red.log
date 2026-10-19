@@ -1,0 +1,123 @@
+
+> traveli-web@0.1.0 test:e2e
+> tsx scripts/run-e2e.ts tests/e2e/account.spec.ts --grep unified account --trace on
+
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "traveli_test", schema "public" at "127.0.0.1:53697"
+
+12 migrations found in prisma/migrations
+
+Applying migration `202610050001_identity`
+Applying migration `202610050002_audit_append_only`
+Applying migration `202610050003_content`
+Applying migration `202610050004_membership`
+Applying migration `202610050005_payments`
+Applying migration `202610050006_privacy`
+Applying migration `202610120001_product_catalog`
+Applying migration `202610130001_narrative`
+Applying migration `202610140001_inventory_cart`
+Applying migration `202610140002_physical_checkout`
+Applying migration `202610150001_order_operations`
+Applying migration `202610150002_photo_licenses`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 202610050001_identity/
+    └─ migration.sql
+  └─ 202610050002_audit_append_only/
+    └─ migration.sql
+  └─ 202610050003_content/
+    └─ migration.sql
+  └─ 202610050004_membership/
+    └─ migration.sql
+  └─ 202610050005_payments/
+    └─ migration.sql
+  └─ 202610050006_privacy/
+    └─ migration.sql
+  └─ 202610120001_product_catalog/
+    └─ migration.sql
+  └─ 202610130001_narrative/
+    └─ migration.sql
+  └─ 202610140001_inventory_cart/
+    └─ migration.sql
+  └─ 202610140002_physical_checkout/
+    └─ migration.sql
+  └─ 202610150001_order_operations/
+    └─ migration.sql
+  └─ 202610150002_photo_licenses/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+[WebServer] (node:10592) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:23044) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:22212) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+Development route readiness: /fa status 200 in 11505ms
+[WebServer] (node:2736) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+Development route readiness: /api/auth/get-session status 200 in 7614ms
+Development route readiness: /fa/admin/products status 200 in 8592ms
+[WebServer] (node:23184) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+Development route readiness: /fa/jeweli/sample-ring status 200 in 3872ms
+[WebServer] (node:17516) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+Development route readiness: /fa/travel-shop/sample-tent status 200 in 2605ms
+Development route readiness: /fa/cart status 200 in 1731ms
+Development route readiness: /fa/account/privacy status 200 in 2267ms
+[WebServer] {"timestamp":"2026-10-15T16:01:43.759Z","level":"error","event":"api.failed","requestId":"cc81d037-0126-4d21-bea9-cdceacd0cff0","status":401,"code":"AUTH_REQUIRED"}
+Development route readiness: /api/account/privacy status 401 in 1776ms
+
+Running 1 test using 1 worker
+
+(node:18052) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:12024) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:17100) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:22028) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:23208) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:22752) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 tests\e2e\account.spec.ts:5:1 › unified account links membership profile paid photo library and privacy with private metadata (1.1m)
+
+
+  1) tests\e2e\account.spec.ts:5:1 › unified account links membership profile paid photo library and privacy with private metadata 
+
+    Test timeout of 60000ms exceeded.
+
+    Error: locator.click: Test timeout of 60000ms exceeded.
+    Call log:
+      - waiting for getByRole('navigation', { name: 'ناوبری حساب', exact: true }).getByRole('link', { name: 'حریم خصوصی', exact: true })
+        - locator resolved to <a href="/fa/account/privacy" class="rounded-xl px-4 py-3 text-sm font-bold hover:bg-primary/20">حریم خصوصی</a>
+
+
+       7 |  const admin=await db.user.findUniqueOrThrow({where:{email:'admin@example.test'}}),source=await db.galleryItem.findUniqueOrThrow({where:{id:'public-sample'}});const item=await db.galleryItem.create({data:{id:`${prefix}-photo`,galleryId:source.galleryId,mediaId:source.mediaId,title:'تصویر حساب',publicPreview:'نمونه عمومی حساب',protectedBody:'PRIVATE_ACCOUNT_PHOTO'}});const offers=new PhotoOffersRepository(db,new LocalOriginalStorage(),'IRR');const original=await offers.registerOriginal(admin.id,'licensed/public-sample-original');let offer=await offers.create(admin.id,item.id,{title:'مجوز حساب آزمون',description:'نمونهٔ خصوصی آزمون حساب',licenseName:'مجوز نمونه',licenseVersion:'account-v1',terms:'این شرایط فقط برای دریافت فایل نمونهٔ محلی آزمون است و حق تصویر واقعی را منتقل نمی‌کند.',originalMediaId:original.id,currency:'IRR',priceMinor:'1000000'});for(const next of ['Review','Published'])offer=await offers.move(admin.id,offer.id,{next,expectedVersion:offer.version,reason:'Publish disposable account fixture'});const checkout=new PhotoCheckoutRepository(db,localCommercePolicy());const review=await checkout.review(user.id,offer.id);const order=await checkout.confirm(user.id,offer.id,{quoteDigest:review.digest,idempotencyKey:`${prefix}-photo-key`});const provider=new LocalPaymentProvider(process.env.AUTH_SECRET!);const event=provider.simulate({orderId:order.id,amountMinor:order.amountMinor,currency:order.currency,outcome:'success'});await checkout.settle(provider,event.body,event.signature);
+       8 |  await page.getByRole('navigation',{name:'ناوبری اصلی',exact:true}).getByRole('link',{name:'حساب من',exact:true}).click();await expect(page.getByRole('heading',{name:'حساب من',exact:true})).toBeVisible();await expect(page.locator('meta[name="robots"]')).toHaveCount(1);await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content',/noindex/);
+    >  9 |  const nav=page.getByRole('navigation',{name:'ناوبری حساب',exact:true});await nav.getByRole('link',{name:'مشخصات من',exact:true}).click();await page.getByLabel('نام نمایشی',{exact:true}).fill('مسافر با نام تازه');await page.getByRole('button',{name:'ذخیره نام نمایشی',exact:true}).click();await expect(page.getByRole('status')).toContainText('ذخیره شد');await page.reload();await expect(page.getByLabel('نام نمایشی',{exact:true})).toHaveValue('مسافر با نام تازه');await nav.getByRole('link',{name:'عضویت من',exact:true}).click();await expect(page.locator('main')).toContainText('گالری عمومی');await nav.getByRole('link',{name:'سفارش‌های کالا',exact:true}).click();await expect(page.locator('main')).toContainText('هنوز سفارشی ثبت نشده');await nav.getByRole('link',{name:'سفارش‌های عکس',exact:true}).click();await expect(page.locator('main')).toContainText('مجوز حساب آزمون');await nav.getByRole('link',{name:'مجوزهای من',exact:true}).click();await page.getByRole('link',{name:'مجوز حساب آزمون',exact:true}).click();const downloaded=page.waitForEvent('download');await page.getByRole('link',{name:'دریافت اصل نمونهٔ خریداری‌شده',exact:true}).click();await downloaded;await nav.getByRole('link',{name:'حریم خصوصی',exact:true}).click();await expect(page.getByRole('heading',{name:'حریم خصوصی حساب',exact:true})).toBeVisible();
+         |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          ^
+      10 | });
+      11 | test('older physical history is scoped, invalid cursors recover and mobile account stays within screen',async({page})=>{
+      12 |  const user=await register(page,'history');const now=new Date();for(let i=0;i<22;i++){const id=randomUUID();await db.physicalOrder.create({data:{id,number:`TRV-${id}`,userId:user.id,idempotencyKey:id,requestHash:'fixture',snapshot:{lines:[]},shipping:{recipient:'مسافر آزمون',phone:'09123456789',city:'تهران',address:'خیابان آزمون پلاک یک',postalCode:'1234567890'},subtotalMinor:100n,taxMinor:0n,shippingMinor:0n,amountMinor:100n,currency:'IRR',policyVersion:'pagination-fixture',status:'CANCELED',provider:'local',providerReference:`local:${id}`,createdAt:now,expiresAt:new Date(now.getTime()+3600000)}});}
+        at C:\Users\weedo\AppData\Local\Temp\traveli-web-clean-WEgmpu\tests\e2e\account.spec.ts:9:1226
+
+    Error Context: test-results\account-unified-account-li-43c12-ivacy-with-private-metadata\error-context.md
+
+    Error Context: test-results\account-unified-account-li-43c12-ivacy-with-private-metadata\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\account-unified-account-li-43c12-ivacy-with-private-metadata\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\account-unified-account-li-43c12-ivacy-with-private-metadata\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests\e2e\account.spec.ts:5:1 › unified account links membership profile paid photo library and privacy with private metadata 

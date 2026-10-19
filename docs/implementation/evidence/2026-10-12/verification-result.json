@@ -1,0 +1,58 @@
+{
+  "snapshot": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-lqJ2lu",
+  "sourceHash": "b45c4689db4191771b8bb835a6e0c70f6f89fe42351cbe82d9ddaeb3324b3835",
+  "node": "v24.19.0",
+  "startedAt": "2026-10-12T08:25:51.553Z",
+  "steps": [
+    {
+      "name": "ci",
+      "exitCode": 0,
+      "seconds": 255,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-lqJ2lu\\evidence-ci.log"
+    },
+    {
+      "name": "run db:generate",
+      "exitCode": 0,
+      "seconds": 12,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-lqJ2lu\\evidence-run-db-generate.log"
+    },
+    {
+      "name": "run lint",
+      "exitCode": 0,
+      "seconds": 113,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-lqJ2lu\\evidence-run-lint.log"
+    },
+    {
+      "name": "run typecheck",
+      "exitCode": 0,
+      "seconds": 32,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-lqJ2lu\\evidence-run-typecheck.log"
+    },
+    {
+      "name": "test",
+      "exitCode": 0,
+      "seconds": 16,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-lqJ2lu\\evidence-test.log"
+    },
+    {
+      "name": "run test:integration",
+      "exitCode": 0,
+      "seconds": 51,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-lqJ2lu\\evidence-run-test-integration.log"
+    },
+    {
+      "name": "run test:e2e",
+      "exitCode": 0,
+      "seconds": 183,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-lqJ2lu\\evidence-run-test-e2e.log"
+    },
+    {
+      "name": "run build",
+      "exitCode": 0,
+      "seconds": 62,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-lqJ2lu\\evidence-run-build.log"
+    }
+  ],
+  "completedAt": "2026-10-12T08:37:56.085Z",
+  "passed": true
+}

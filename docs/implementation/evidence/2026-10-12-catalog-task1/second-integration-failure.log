@@ -1,0 +1,79 @@
+
+> traveli-web@0.1.0 test:integration
+> vitest run --config vitest.integration.config.ts
+
+
+ RUN  v5.0.3 C:/Users/weedo/AppData/Local/Temp/traveli-web-clean-A5kFhz
+
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "traveli_test", schema "public" at "127.0.0.1:57952"
+
+7 migrations found in prisma/migrations
+
+Applying migration `202610050001_identity`
+Applying migration `202610050002_audit_append_only`
+Applying migration `202610050003_content`
+Applying migration `202610050004_membership`
+Applying migration `202610050005_payments`
+Applying migration `202610050006_privacy`
+Applying migration `202610120001_product_catalog`
+
+┌─────────────────────────────────────────────────────────┐
+│  Update available 6.19.3 -> 8.0.0-rc.22                 │
+│                                                         │
+│  This is a major update - please follow the guide at    │
+│  https://pris.ly/d/major-version-upgrade                │
+│                                                         │
+│  Run the following to update                            │
+│    npm i --save-dev prisma@latest                       │
+│    npm i @prisma/client@latest                          │
+└─────────────────────────────────────────────────────────┘
+The following migration(s) have been applied:
+
+migrations/
+  └─ 202610050001_identity/
+    └─ migration.sql
+  └─ 202610050002_audit_append_only/
+    └─ migration.sql
+  └─ 202610050003_content/
+    └─ migration.sql
+  └─ 202610050004_membership/
+    └─ migration.sql
+  └─ 202610050005_payments/
+    └─ migration.sql
+  └─ 202610050006_privacy/
+    └─ migration.sql
+  └─ 202610120001_product_catalog/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+ ❯ tests/integration/privacy.test.ts (2 tests | 1 failed) 767ms
+   × retention expires export payloads without touching audit history 63ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/integration/privacy.test.ts > retention expires export payloads without touching audit history
+AssertionError: expected 46 to be 41 // Object.is equality
+
+- Expected
++ Received
+
+- 41
++ 46
+
+ ❯ tests/integration/privacy.test.ts:55:39
+     53|   expect((await db.dataRequest.findUniqueOrThrow({ where: { id: reques…
+     54|   await expect(downloadExport(request.id, user.id)).rejects.toThrow('F…
+     55|   expect(await db.auditEvent.count()).toBe(audits);
+       |                                       ^
+     56| });
+     57|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 6 passed (7)
+      Tests  1 failed | 15 passed (16)
+   Start at  16:36:08
+   Duration  32.45s (import 69%, tests 26%, transform 3%, setup 1%, worker 1%)
+

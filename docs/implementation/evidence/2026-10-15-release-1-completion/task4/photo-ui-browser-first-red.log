@@ -1,0 +1,121 @@
+
+> traveli-web@0.1.0 test:e2e
+> tsx scripts/run-e2e.ts tests/e2e/photo-licenses.spec.ts
+
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "traveli_test", schema "public" at "127.0.0.1:58541"
+
+12 migrations found in prisma/migrations
+
+Applying migration `202610050001_identity`
+Applying migration `202610050002_audit_append_only`
+Applying migration `202610050003_content`
+Applying migration `202610050004_membership`
+Applying migration `202610050005_payments`
+Applying migration `202610050006_privacy`
+Applying migration `202610120001_product_catalog`
+Applying migration `202610130001_narrative`
+Applying migration `202610140001_inventory_cart`
+Applying migration `202610140002_physical_checkout`
+Applying migration `202610150001_order_operations`
+Applying migration `202610150002_photo_licenses`
+
+┌─────────────────────────────────────────────────────────┐
+│  Update available 6.19.3 -> 8.0.0-rc.23                 │
+│                                                         │
+│  This is a major update - please follow the guide at    │
+│  https://pris.ly/d/major-version-upgrade                │
+│                                                         │
+│  Run the following to update                            │
+│    npm i --save-dev prisma@latest                       │
+│    npm i @prisma/client@latest                          │
+└─────────────────────────────────────────────────────────┘
+The following migration(s) have been applied:
+
+migrations/
+  └─ 202610050001_identity/
+    └─ migration.sql
+  └─ 202610050002_audit_append_only/
+    └─ migration.sql
+  └─ 202610050003_content/
+    └─ migration.sql
+  └─ 202610050004_membership/
+    └─ migration.sql
+  └─ 202610050005_payments/
+    └─ migration.sql
+  └─ 202610050006_privacy/
+    └─ migration.sql
+  └─ 202610120001_product_catalog/
+    └─ migration.sql
+  └─ 202610130001_narrative/
+    └─ migration.sql
+  └─ 202610140001_inventory_cart/
+    └─ migration.sql
+  └─ 202610140002_physical_checkout/
+    └─ migration.sql
+  └─ 202610150001_order_operations/
+    └─ migration.sql
+  └─ 202610150002_photo_licenses/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+[WebServer] (node:22392) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:18680) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:22300) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+Development route readiness: /fa status 200 in 18754ms
+[WebServer] (node:4344) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+Development route readiness: /api/auth/get-session status 200 in 7506ms
+Development route readiness: /fa/admin/products status 200 in 10650ms
+[WebServer] (node:8564) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+Development route readiness: /fa/jeweli/sample-ring status 200 in 5774ms
+[WebServer] (node:20944) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+Development route readiness: /fa/travel-shop/sample-tent status 200 in 5799ms
+Development route readiness: /fa/cart status 200 in 4758ms
+Development route readiness: /fa/account/privacy status 200 in 4242ms
+[WebServer] {"timestamp":"2026-10-15T15:03:17.811Z","level":"error","event":"api.failed","requestId":"85642b57-6844-4506-8a49-3c211d0c0c1c","status":401,"code":"AUTH_REQUIRED"}
+Development route readiness: /api/account/privacy status 401 in 4448ms
+
+Running 3 tests using 1 worker
+
+(node:11116) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:19500) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:2480) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 tests\e2e\photo-licenses.spec.ts:17:2 › licensed photography vertical slice › Admin creates and publishes a private sample, preserving input through publication conflict (1.0m)
+  -  2 tests\e2e\photo-licenses.spec.ts:26:2 › licensed photography vertical slice › owner pays, receives a private attachment and keeps acquired terms; other owner cannot download
+  -  3 tests\e2e\photo-licenses.spec.ts:34:2 › licensed photography vertical slice › reviewed refund before issuance revokes once and preserves the payment receipt
+
+
+  1) tests\e2e\photo-licenses.spec.ts:17:2 › licensed photography vertical slice › Admin creates and publishes a private sample, preserving input through publication conflict 
+
+    Test timeout of 60000ms exceeded.
+
+    Error: locator.selectOption: Test timeout of 60000ms exceeded.
+    Call log:
+      - waiting for getByLabel('تصویر گالری', { exact: true })
+
+
+      16 |  test.afterAll(()=>db.$disconnect());
+      17 |  test('Admin creates and publishes a private sample, preserving input through publication conflict',async({page})=>{
+    > 18 |   await loginAdmin(page);await page.goto('/fa/admin/photos');await page.getByLabel('تصویر گالری',{exact:true}).selectOption(itemId);await page.getByLabel('اصل نمونهٔ خصوصی',{exact:true}).selectOption('licensed/public-sample-original');
+         |                                                                                                                ^
+      19 |   for(const [label,value] of Object.entries({'عنوان مجوز عکس':'مجوز منظرهٔ آزمون مرورگر','توضیحات عمومی':'فایل نمونهٔ محلی برای آزمون خرید','نام مجوز':'مجوز غیرانحصاری نمونه','نسخه شرایط':'browser-v1','شرایط استفاده':'این مجوز فقط برای فایل نمونهٔ محلی آزمون است و حق استفاده از عکس واقعی را منتقل نمی‌کند.','قیمت به ریال':'1000000'}))await page.getByLabel(label,{exact:true}).fill(value);
+      20 |   await page.getByRole('button',{name:'ایجاد پیش‌نویس عکس',exact:true}).click();await expect(page).toHaveURL(/\/fa\/admin\/photos\/[^/?]+$/);offerId=page.url().split('/').at(-1)!;
+      21 |   const stale=await page.context().newPage();await stale.goto(page.url());const action=page.locator('form').filter({has:page.getByRole('button',{name:'ارسال برای بررسی مجوز',exact:true})});await action.getByLabel('دلیل عملیات',{exact:true}).fill('دلیل حفظ شده هنگام تعارض');
+        at C:\Users\weedo\AppData\Local\Temp\traveli-narrative-9nQI7w\tests\e2e\photo-licenses.spec.ts:18:112
+
+    Error Context: test-results\photo-licenses-licensed-ph-7a24d-hrough-publication-conflict\error-context.md
+
+    Error Context: test-results\photo-licenses-licensed-ph-7a24d-hrough-publication-conflict\error-context.md
+
+  1 failed
+    tests\e2e\photo-licenses.spec.ts:17:2 › licensed photography vertical slice › Admin creates and publishes a private sample, preserving input through publication conflict 
+  2 did not run

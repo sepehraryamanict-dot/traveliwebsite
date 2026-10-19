@@ -1,0 +1,34 @@
+[
+  {
+    "path": "src/modules/commerce/domain/cart.ts",
+    "sha256": "180cbdf8b3d034ac03ad26c6063e403fa0ee4bacc314bdf100964b9fdf8aaa7f"
+  },
+  {
+    "path": "src/modules/commerce/domain/pricing.ts",
+    "sha256": "95971b30af63dbe1299878040fa33c3ac2db2f94fc51ccd309efe41c61a69e86"
+  },
+  {
+    "path": "src/modules/commerce/domain/inventory.ts",
+    "sha256": "d5e8e135b873786c3eb14a6f39c64c4425612807ebd9454bbbae8fdef2342d09"
+  },
+  {
+    "path": "src/modules/commerce/domain/fulfillment.ts",
+    "sha256": "423241338b6e05dc8970e2cd12cd47623917d4be3781632cdd12664785646f80"
+  },
+  {
+    "path": "src/modules/commerce/domain/contract.test.ts",
+    "sha256": "c3cca1996a8e9746b0094c845ab5ee0ec631fcdbd94af97c234614d28aada4ed"
+  },
+  {
+    "path": "src/modules/payments/money.ts",
+    "sha256": "fbde08879090265f0129eeb4f80b3361e0669cbed793743fec19512e4f511f63"
+  },
+  {
+    "path": "src/modules/orders/policy.ts",
+    "sha256": "2aec635628d7f38da06fc7960c06bc0ff7a7fca96285ba6715827d25997c3960"
+  },
+  {
+    "path": "package-lock.json",
+    "sha256": "e0f2d5a55aa0338d96882475d51894dc94e256fdc627a124ad4cc002d4e99941"
+  }
+]

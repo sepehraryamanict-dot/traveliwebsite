@@ -1,0 +1,34 @@
+
+> traveli-web@0.1.0 test
+> vitest run src/modules/commerce/application/photo-pages.test.ts
+
+
+ RUN  v5.0.3 C:/Users/weedo/AppData/Local/Temp/traveli-narrative-9nQI7w
+
+ ❯ src/modules/commerce/application/photo-pages.test.ts (7 tests | 1 failed) 148ms
+   × publication between public read and checkout review requires refresh before purchase 28ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/modules/commerce/application/photo-pages.test.ts > publication between public read and checkout review requires refresh before purchase
+AssertionError: expected '<main class="mx-auto max-w-5xl px-6 p…' to contain 'شرایط این مجوز تغییر کرده است'
+
+Expected: "شرایط این مجوز تغییر کرده است"
+Received: "<main class="mx-auto max-w-5xl px-6 py-12"><a class="underline" href="/fa/gallery">بازگشت به گالری</a><section class="surface-card mt-8 overflow-hidden p-6 sm:p-10"><p class="text-sm font-bold text-muted">مجوز غیرانحصاری تصویر</p><h1 class="mt-4 text-4xl font-bold">مجوز منتشرشده</h1><p class="mt-5 leading-8">توضیحات</p><p class="mt-4 leading-8 text-muted">نمونه عمومی</p><p class="mt-6 text-2xl font-bold">۱۰۰ ریال</p><h2 class="mt-8 text-xl font-bold">مجوز نمونه · v1</h2><p class="mt-4 whitespace-pre-wrap break-words leading-8">شرایط منتشرشده فقط برای فایل نمونه</p><p class="mt-6 rounded-xl bg-primary/20 p-5 leading-8">فقط نمونهٔ محلی برای آزمون خرید و دریافت فایل؛ وجه واقعی دریافت نمی‌شود. عضویت به‌تنهایی مجوز دریافت اصل عکس نیست.</p><p class="mt-5">مبلغ تأیید سفارش: ۲۰۰ ریال</p></section></main>"
+
+ ❯ src/modules/commerce/application/photo-pages.test.ts:36:15
+     34|  m.review.mockResolvedValue({digest:'new-digest',ownedOrderId:null,quo…
+     35|  const html=renderToStaticMarkup(await PublicPhoto({params:Promise.res…
+     36|  expect(html).toContain('شرایط این مجوز تغییر کرده است');expect(html).…
+       |               ^
+     37| });
+     38|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 passed (7)
+   Start at  19:13:33
+   Duration  1.24s (transform 43%, import 32%, tests 23%, worker 2%)
+

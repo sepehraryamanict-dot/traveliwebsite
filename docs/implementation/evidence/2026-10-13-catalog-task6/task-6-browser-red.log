@@ -1,0 +1,145 @@
+
+> traveli-web@0.1.0 test:e2e
+> tsx scripts/run-e2e.ts tests/e2e/admin-products.spec.ts
+
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "traveli_test", schema "public" at "127.0.0.1:53606"
+
+7 migrations found in prisma/migrations
+
+Applying migration `202610050001_identity`
+Applying migration `202610050002_audit_append_only`
+Applying migration `202610050003_content`
+Applying migration `202610050004_membership`
+Applying migration `202610050005_payments`
+Applying migration `202610050006_privacy`
+Applying migration `202610120001_product_catalog`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 202610050001_identity/
+    └─ migration.sql
+  └─ 202610050002_audit_append_only/
+    └─ migration.sql
+  └─ 202610050003_content/
+    └─ migration.sql
+  └─ 202610050004_membership/
+    └─ migration.sql
+  └─ 202610050005_payments/
+    └─ migration.sql
+  └─ 202610050006_privacy/
+    └─ migration.sql
+  └─ 202610120001_product_catalog/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+[WebServer] (node:22032) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:27740) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 3 tests using 1 worker
+
+(node:2116) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:23828) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 tests\e2e\admin-products.spec.ts:16:1 › guest redirects and ordinary members see no private catalog fields (25.5s)
+(node:27368) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:26756) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:23556) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  x  2 tests\e2e\admin-products.spec.ts:25:1 › admin creates both storefronts, validates input and publishes and withdraws through the form (2.0m)
+(node:17052) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:4168) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:10204) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  x  3 tests\e2e\admin-products.spec.ts:55:1 › stale edits preserve typed values and member replay of an Admin action writes nothing (1.0m)
+
+
+  1) tests\e2e\admin-products.spec.ts:16:1 › guest redirects and ordinary members see no private catalog fields 
+
+    Error: expect(page).toHaveURL(expected) failed
+
+    Expected: "http://127.0.0.1:3001/fa/login"
+    Received: "http://127.0.0.1:3001/fa/admin/products"
+    Timeout:  15000ms
+
+    Call log:
+      - Expect "toHaveURL" with timeout 15000ms
+        9 × locator resolved to <html lang="fa" dir="rtl">…</html>
+          - unexpected value "http://127.0.0.1:3001/fa/admin/products"
+        - waiting for "http://127.0.0.1:3001/fa/admin/products" navigation to finish...
+        - navigated to "http://127.0.0.1:3001/fa/admin/products"
+        19 × locator resolved to <html lang="fa" dir="rtl">…</html>
+           - unexpected value "http://127.0.0.1:3001/fa/admin/products"
+
+
+      15 | }
+      16 | test('guest redirects and ordinary members see no private catalog fields', async ({ page }) => {
+    > 17 |   await page.goto('/fa/admin/products'); await expect(page).toHaveURL(`${appOrigin}/fa/login`);
+         |                                                             ^
+      18 |   const email = `product-member-${Date.now()}@example.test`;
+      19 |   await page.request.post('/api/auth/sign-up/email', { headers: { origin: appOrigin }, data: { email, name: 'عضو آزمون', password: 'Product-member-password-123' } });
+      20 |   await page.goto('/fa/admin/products');
+        at C:\Users\weedo\AppData\Local\Temp\traveli-catalog-focus-8VjQtG\tests\e2e\admin-products.spec.ts:17:61
+
+    Error Context: test-results\admin-products-guest-redir-130a1-e-no-private-catalog-fields\error-context.md
+
+    Error Context: test-results\admin-products-guest-redir-130a1-e-no-private-catalog-fields\error-context.md
+
+  2) tests\e2e\admin-products.spec.ts:25:1 › admin creates both storefronts, validates input and publishes and withdraws through the form 
+
+    Test timeout of 120000ms exceeded.
+
+    Error: locator.selectOption: Test timeout of 120000ms exceeded.
+    Call log:
+      - waiting for getByLabel('مجموعه')
+
+
+       7 | async function admin(page: Page) { expect((await page.request.post('/api/auth/sign-in/email', { headers: { origin: appOrigin }, data: { email: 'admin@example.test', password: 'Local-test-admin-password-123' } })).ok()).toBe(true); }
+       8 | async function createFields(page: Page, storefront: 'JEWELI' | 'TRAVEL_SHOP', slug: string) {
+    >  9 |   await page.getByLabel('مجموعه').selectOption(storefront);
+         |                                   ^
+      10 |   await page.getByLabel('دسته‌بندی', { exact: true }).selectOption(storefront === 'JEWELI' ? 'jeweli-rings' : 'travel-camping');
+      11 |   await page.getByLabel('شناسه کالا (SKU)').fill(slug);
+      12 |   await page.getByLabel('شناسه URL').fill(slug);
+        at createFields (C:\Users\weedo\AppData\Local\Temp\traveli-catalog-focus-8VjQtG\tests\e2e\admin-products.spec.ts:9:35)
+        at C:\Users\weedo\AppData\Local\Temp\traveli-catalog-focus-8VjQtG\tests\e2e\admin-products.spec.ts:31:11
+
+    Error Context: test-results\admin-products-admin-creat-6f5eb--withdraws-through-the-form\error-context.md
+
+    Error Context: test-results\admin-products-admin-creat-6f5eb--withdraws-through-the-form\error-context.md
+
+  3) tests\e2e\admin-products.spec.ts:55:1 › stale edits preserve typed values and member replay of an Admin action writes nothing 
+
+    Test timeout of 60000ms exceeded.
+
+    Error: locator.selectOption: Test timeout of 60000ms exceeded.
+    Call log:
+      - waiting for getByLabel('مجموعه')
+
+
+       7 | async function admin(page: Page) { expect((await page.request.post('/api/auth/sign-in/email', { headers: { origin: appOrigin }, data: { email: 'admin@example.test', password: 'Local-test-admin-password-123' } })).ok()).toBe(true); }
+       8 | async function createFields(page: Page, storefront: 'JEWELI' | 'TRAVEL_SHOP', slug: string) {
+    >  9 |   await page.getByLabel('مجموعه').selectOption(storefront);
+         |                                   ^
+      10 |   await page.getByLabel('دسته‌بندی', { exact: true }).selectOption(storefront === 'JEWELI' ? 'jeweli-rings' : 'travel-camping');
+      11 |   await page.getByLabel('شناسه کالا (SKU)').fill(slug);
+      12 |   await page.getByLabel('شناسه URL').fill(slug);
+        at createFields (C:\Users\weedo\AppData\Local\Temp\traveli-catalog-focus-8VjQtG\tests\e2e\admin-products.spec.ts:9:35)
+        at C:\Users\weedo\AppData\Local\Temp\traveli-catalog-focus-8VjQtG\tests\e2e\admin-products.spec.ts:58:9
+
+    Error Context: test-results\admin-products-stale-edits-22540-Admin-action-writes-nothing\error-context.md
+
+    Error Context: test-results\admin-products-stale-edits-22540-Admin-action-writes-nothing\error-context.md
+
+  3 failed
+    tests\e2e\admin-products.spec.ts:16:1 › guest redirects and ordinary members see no private catalog fields 
+    tests\e2e\admin-products.spec.ts:25:1 › admin creates both storefronts, validates input and publishes and withdraws through the form 
+    tests\e2e\admin-products.spec.ts:55:1 › stale edits preserve typed values and member replay of an Admin action writes nothing 

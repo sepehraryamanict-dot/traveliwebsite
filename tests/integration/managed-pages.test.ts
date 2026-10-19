@@ -1,0 +1,26 @@
+import { afterAll, expect, test } from 'vitest';
+import { db } from '../../src/lib/db';
+import { ContentManagementService } from '../../src/modules/content/application/service';
+import { PrismaContentRepository } from '../../src/modules/content/infrastructure/repository';
+import { readSitePage } from '../../src/modules/content/infrastructure/site-pages';
+import { LocalPublicSearchProvider } from '../../src/modules/search/local-provider';
+import { contentPublicPath } from '../../src/modules/content/domain/pages';
+afterAll(() => db.$disconnect());
+test('managed page public reader and search retain published copy through drafts and withdraw on archive', async () => {
+  const actor = { id: (await db.user.findUniqueOrThrow({ where: { email: 'admin@example.test' } })).id, roles: ['Admin'] };
+  const service = new ContentManagementService(new PrismaContentRepository(db));
+  const provider = new LocalPublicSearchProvider();
+  let item = await service.create(actor, { locale: 'fa', kind: 'page', slug: 'about-eli', title: 'ABOUT_PUBLIC_TEST', body: 'PUBLIC_BIOGRAPHY_TEST' });
+  expect((await readSitePage('about-eli')).page).toBeNull();
+  expect((await provider.documents()).some(doc => doc.id === item.id)).toBe(false);
+  for (const state of ['Internal Review', 'Approved', 'Published'] as const) item = await service.move(actor, item.id, item.version, state);
+  expect((await readSitePage('about-eli')).page).toMatchObject({ title: 'ABOUT_PUBLIC_TEST', body: 'PUBLIC_BIOGRAPHY_TEST' });
+  expect((await provider.documents()).find(doc => doc.id === item.id)).toMatchObject({ kind: 'pages', href: '/fa/about-eli' });
+  item = await service.edit(actor, item.id, item.version, { title: 'PRIVATE_PAGE_DRAFT', body: 'PRIVATE_PAGE_BODY' });
+  expect((await readSitePage('about-eli')).page?.title).toBe('ABOUT_PUBLIC_TEST');
+  expect(JSON.stringify(await provider.documents())).not.toContain('PRIVATE_PAGE');
+  expect(contentPublicPath(item.kind, item.slug)).toBe('/fa/about-eli');
+  await service.move(actor, item.id, item.version, 'Archived');
+  expect((await readSitePage('about-eli')).page).toBeNull();
+  expect((await provider.documents()).some(doc => doc.id === item.id)).toBe(false);
+});

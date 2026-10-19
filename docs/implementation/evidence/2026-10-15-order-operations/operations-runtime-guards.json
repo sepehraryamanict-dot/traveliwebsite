@@ -1,0 +1,33 @@
+{
+  "checkedAt": "2026-10-15T03:20:44.790Z",
+  "passed": true,
+  "checks": [
+    {
+      "mode": "production",
+      "provider": "local",
+      "exitCode": 0,
+      "result": {
+        "code": "LOCAL_REFUND_DISABLED"
+      },
+      "passed": true
+    },
+    {
+      "mode": "test",
+      "provider": "external",
+      "exitCode": 0,
+      "result": {
+        "code": "LOCAL_REFUND_DISABLED"
+      },
+      "passed": true
+    },
+    {
+      "mode": "test",
+      "provider": "local",
+      "exitCode": 0,
+      "result": {
+        "provider": "local"
+      },
+      "passed": true
+    }
+  ]
+}

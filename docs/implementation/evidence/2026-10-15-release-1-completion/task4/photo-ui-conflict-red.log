@@ -1,0 +1,124 @@
+
+> traveli-web@0.1.0 test:e2e
+> tsx scripts/run-e2e.ts tests/e2e/photo-licenses.spec.ts
+
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "traveli_test", schema "public" at "127.0.0.1:51356"
+
+12 migrations found in prisma/migrations
+
+Applying migration `202610050001_identity`
+Applying migration `202610050002_audit_append_only`
+Applying migration `202610050003_content`
+Applying migration `202610050004_membership`
+Applying migration `202610050005_payments`
+Applying migration `202610050006_privacy`
+Applying migration `202610120001_product_catalog`
+Applying migration `202610130001_narrative`
+Applying migration `202610140001_inventory_cart`
+Applying migration `202610140002_physical_checkout`
+Applying migration `202610150001_order_operations`
+Applying migration `202610150002_photo_licenses`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 202610050001_identity/
+    └─ migration.sql
+  └─ 202610050002_audit_append_only/
+    └─ migration.sql
+  └─ 202610050003_content/
+    └─ migration.sql
+  └─ 202610050004_membership/
+    └─ migration.sql
+  └─ 202610050005_payments/
+    └─ migration.sql
+  └─ 202610050006_privacy/
+    └─ migration.sql
+  └─ 202610120001_product_catalog/
+    └─ migration.sql
+  └─ 202610130001_narrative/
+    └─ migration.sql
+  └─ 202610140001_inventory_cart/
+    └─ migration.sql
+  └─ 202610140002_physical_checkout/
+    └─ migration.sql
+  └─ 202610150001_order_operations/
+    └─ migration.sql
+  └─ 202610150002_photo_licenses/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+[WebServer] (node:18608) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:11848) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:15036) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+Development route readiness: /fa status 200 in 15020ms
+[WebServer] (node:10996) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+Development route readiness: /api/auth/get-session status 200 in 5150ms
+Development route readiness: /fa/admin/products status 200 in 7900ms
+[WebServer] (node:11932) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+Development route readiness: /fa/jeweli/sample-ring status 200 in 3297ms
+[WebServer] (node:20648) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+Development route readiness: /fa/travel-shop/sample-tent status 200 in 4185ms
+Development route readiness: /fa/cart status 200 in 4046ms
+Development route readiness: /fa/account/privacy status 200 in 2001ms
+[WebServer] {"timestamp":"2026-10-15T15:08:29.404Z","level":"error","event":"api.failed","requestId":"da813065-592f-4f9e-8358-252ee348fd65","status":401,"code":"AUTH_REQUIRED"}
+Development route readiness: /api/account/privacy status 401 in 1621ms
+
+Running 3 tests using 1 worker
+
+(node:12212) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:11852) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:22360) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:19916) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:8924) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:18380) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:10780) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 tests\e2e\photo-licenses.spec.ts:17:2 › licensed photography vertical slice › Admin creates and publishes a private sample, preserving input through publication conflict (38.7s)
+  -  2 tests\e2e\photo-licenses.spec.ts:26:2 › licensed photography vertical slice › owner pays, receives a private attachment and keeps acquired terms; other owner cannot download
+  -  3 tests\e2e\photo-licenses.spec.ts:34:2 › licensed photography vertical slice › reviewed refund before issuance revokes once and preserves the payment receipt
+
+
+  1) tests\e2e\photo-licenses.spec.ts:17:2 › licensed photography vertical slice › Admin creates and publishes a private sample, preserving input through publication conflict 
+
+    Error: expect(locator).toHaveValue(expected) failed
+
+    Locator: locator('form').filter({ has: getByRole('button', { name: 'ارسال برای بررسی مجوز', exact: true }) }).getByLabel('دلیل عملیات', { exact: true })
+    Expected: "دلیل حفظ شده هنگام تعارض"
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveValue" locator('form').filter({ has: getByRole('button', { name: 'ارسال برای بررسی مجوز', exact: true }) }).getByLabel('دلیل عملیات', { exact: true }) with timeout 15000ms
+      - waiting for locator('form').filter({ has: getByRole('button', { name: 'ارسال برای بررسی مجوز', exact: true }) }).getByLabel('دلیل عملیات', { exact: true })
+
+
+      20 |   await page.getByRole('button',{name:'ایجاد پیش‌نویس عکس',exact:true}).click();await expect(page).toHaveURL(/\/fa\/admin\/photos\/[^/?]+$/);offerId=page.url().split('/').at(-1)!;
+      21 |   const stale=await page.context().newPage();await stale.goto(page.url());const action=page.locator('form').filter({has:page.getByRole('button',{name:'ارسال برای بررسی مجوز',exact:true})});await action.getByLabel('دلیل عملیات',{exact:true}).fill('دلیل حفظ شده هنگام تعارض');
+    > 22 |   const second=stale.locator('form').filter({has:stale.getByRole('button',{name:'ارسال برای بررسی مجوز',exact:true})});await second.getByLabel('دلیل عملیات',{exact:true}).fill('ارسال پیش‌نویس برای بررسی');await second.getByRole('button').click();await expect(stale.locator('[data-photo-state]')).toHaveAttribute('data-photo-state','Review');await action.getByRole('button',{name:'ارسال برای بررسی مجوز',exact:true}).click();await expect(action.getByRole('alert')).toContainText('تغییر کرده');await expect(action.getByLabel('دلیل عملیات',{exact:true})).toHaveValue('دلیل حفظ شده هنگام تعارض');await action.getByRole('button',{name:'تازه‌سازی وضعیت',exact:true}).click();await expect(page.locator('[data-photo-state]')).toHaveAttribute('data-photo-state','Review');
+         |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         ^
+      23 |   const publish=page.locator('form').filter({has:page.getByRole('button',{name:'انتشار مجوز عکس',exact:true})});await expect(publish.getByLabel('دلیل عملیات',{exact:true})).toHaveValue('دلیل حفظ شده هنگام تعارض');await publish.getByRole('button',{name:'انتشار مجوز عکس',exact:true}).click();await expect(page.locator('[data-photo-state]')).toHaveAttribute('data-photo-state','Published');await stale.close();
+      24 |   await page.setViewportSize({width:390,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);mkdirSync('.local/acceptance',{recursive:true});await page.screenshot({path:'.local/acceptance/photo-admin-mobile.png',fullPage:true});
+      25 |  });
+        at C:\Users\weedo\AppData\Local\Temp\traveli-narrative-9nQI7w\tests\e2e\photo-licenses.spec.ts:22:553
+
+    Error Context: test-results\photo-licenses-licensed-ph-7a24d-hrough-publication-conflict\error-context.md
+
+    Error Context: test-results\photo-licenses-licensed-ph-7a24d-hrough-publication-conflict\error-context.md
+
+  1 failed
+    tests\e2e\photo-licenses.spec.ts:17:2 › licensed photography vertical slice › Admin creates and publishes a private sample, preserving input through publication conflict 
+  2 did not run

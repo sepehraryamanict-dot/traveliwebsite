@@ -1,0 +1,46 @@
+{
+  "checkedAt": "2026-10-14T08:16:25.997Z",
+  "passed": true,
+  "checks": [
+    {
+      "path": "/fa/journeys",
+      "status": 200,
+      "expected": 200,
+      "location": null,
+      "passed": true
+    },
+    {
+      "path": "/fa/jeweli/sample-ring",
+      "status": 200,
+      "expected": 200,
+      "location": null,
+      "passed": true
+    },
+    {
+      "path": "/fa/travel-shop/sample-tent",
+      "status": 200,
+      "expected": 200,
+      "location": null,
+      "passed": true
+    },
+    {
+      "path": "/fa/cart",
+      "status": 307,
+      "expected": 307,
+      "location": "/fa/login",
+      "passed": true
+    },
+    {
+      "path": "/fa/admin/inventory",
+      "status": 307,
+      "expected": 307,
+      "location": "/fa/login",
+      "passed": true
+    }
+  ],
+  "limits": [
+    "unauthenticated owner preview smoke",
+    "no data writes or seeding",
+    "authorized workflows tested in isolated browser acceptance"
+  ]
+}

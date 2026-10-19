@@ -1,0 +1,5 @@
+[
+  { "id": "souvenir-handcraft", "storefront": "SOUVENIR_SHOP", "slug": "handcraft", "name": "صنایع دستی و هنر محلی" },
+  { "id": "souvenir-food", "storefront": "SOUVENIR_SHOP", "slug": "food", "name": "خوراکی‌های محلی" },
+  { "id": "souvenir-gifts", "storefront": "SOUVENIR_SHOP", "slug": "gifts", "name": "هدیه و یادگاری" }
+]

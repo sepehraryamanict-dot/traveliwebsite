@@ -1,0 +1,81 @@
+{
+  "snapshot": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-Or9p0u",
+  "sourceHash": "da4939e25e98555e78c81de06f1157f92aaa0cbf3059ecd0e247ebf5842902ef",
+  "node": "v24.19.0",
+  "startedAt": "2026-10-13T13:32:53.974Z",
+  "steps": [
+    {
+      "name": "ci",
+      "exitCode": 0,
+      "seconds": 142,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-Or9p0u\\evidence-ci.log"
+    },
+    {
+      "name": "run db:generate",
+      "exitCode": 0,
+      "seconds": 8,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-Or9p0u\\evidence-run-db-generate.log"
+    },
+    {
+      "name": "run lint",
+      "exitCode": 0,
+      "seconds": 97,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-Or9p0u\\evidence-run-lint.log"
+    },
+    {
+      "name": "run typecheck",
+      "exitCode": 0,
+      "seconds": 41,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-Or9p0u\\evidence-run-typecheck.log"
+    },
+    {
+      "name": "test",
+      "exitCode": 0,
+      "seconds": 23,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-Or9p0u\\evidence-test.log"
+    },
+    {
+      "name": "run test:integration",
+      "exitCode": 0,
+      "seconds": 62,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-Or9p0u\\evidence-run-test-integration.log"
+    },
+    {
+      "name": "run test:restore",
+      "exitCode": 0,
+      "seconds": 39,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-Or9p0u\\evidence-run-test-restore.log"
+    },
+    {
+      "name": "run test:e2e",
+      "exitCode": 1073807364,
+      "seconds": 296,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-Or9p0u\\evidence-run-test-e2e.log"
+    }
+  ],
+  "completedAt": "2026-10-13T13:44:41.195Z",
+  "passed": true,
+  "recovery": {
+    "reason": "Process-level interruption code1073807364 before browser suite summary, no failed assertion reported. Resume identical installed frozen source; standard readiness and timeouts unchanged.",
+    "steps": [
+      {
+        "name": "test:e2e",
+        "exitCode": 0,
+        "seconds": 400,
+        "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-Or9p0u\\evidence-resumed-test-e2e.log"
+      },
+      {
+        "name": "build",
+        "exitCode": 0,
+        "seconds": 62,
+        "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-Or9p0u\\evidence-resumed-build.log"
+      }
+    ],
+    "completedAt": "2026-10-13T17:37:38.038Z"
+  },
+  "finalExecutableInputs": {
+    "count": 201,
+    "sha256": "41f41c2e634a77e8fcacf14df4be3b8165d6d8686dfc1b5c08d6e2fc1843b646",
+    "byteEqualToSnapshot": true
+  }
+}

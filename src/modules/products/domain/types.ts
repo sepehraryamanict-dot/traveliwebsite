@@ -1,0 +1,12 @@
+import type { ContentState } from '../../content/domain/workflow';
+export type Storefront = 'JEWELI' | 'TRAVEL_SHOP' | 'SOUVENIR_SHOP';
+export type Specification = { key: string; value: string };
+export type SouvenirFood = { ingredients?: string; allergens?: string; netWeight?: string; bestBeforeOrShelfLife?: string };
+export type SouvenirProvenance = { destinationSlug: string; destinationName: string; maker: string; originStory: string; productionMethod: string; kind: 'HANDCRAFT' | 'REGIONAL_GIFT' | 'FOOD' | 'LOCAL_ART' | 'CULTURAL' | 'LIMITED_COLLECTION' | 'MEMORABILIA'; authenticityStatus: 'UNVERIFIED' | 'VERIFIED'; authenticityEvidence?: string; food?: SouvenirFood };
+export type ProductEditInput = { categoryId: string; slug: string; title: string; body: string; specifications: Specification[]; currency: string; priceMinor?: string; mediaId?: string; brand?: string; warranty?: string; souvenir?: SouvenirProvenance };
+export type ProductInput = ProductEditInput & { storefront: Storefront; sku: string };
+export type ProductDefinition = ProductInput & { categorySlug: string; categoryName: string; seedOnly: boolean };
+export type ProductDocument = ProductDefinition & { id: string; state: ContentState; version: number; publishedAt: Date | null; publishedSlug: string | null };
+export const storefrontPaths: Record<Storefront, string> = { JEWELI: '/fa/jeweli', TRAVEL_SHOP: '/fa/travel-shop', SOUVENIR_SHOP: '/fa/souvenirs' };
+export type PublicProduct = ProductDefinition & { id: string; publishedAt: Date; mediaUrl?: string };
+export type CatalogQuery = { category?: string; invalid: boolean };

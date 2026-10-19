@@ -1,0 +1,16 @@
+
+> traveli-web@0.1.0 test
+> vitest run
+
+
+ RUN  v5.0.3 C:/sepehr/traveli/traveli-web
+
+
+ Test Files  20 passed (20)
+      Tests  76 passed (76)
+   Start at  09:10:00
+   Duration  3.49s (import 59%, tests 18%, transform 15%, worker 7%)
+
+    Isolate  20 workers spawned · ~320ms startup each (spawn + environment, per file)
+             at least ~1.82s faster with isolate: false — reuses workers across files instead of one per file
+

@@ -1,0 +1,25 @@
+
+ RUN  v5.0.3 C:/sepehr/traveli/traveli-web
+
+ ❯ src/modules/commerce/application/photo-actions.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/modules/commerce/application/photo-actions.test.ts [ src/modules/commerce/application/photo-actions.test.ts ]
+Error: Cannot find module '/src/app/fa/account/photos/actions' imported from C:/sepehr/traveli/traveli-web/src/modules/commerce/application/photo-actions.test.ts
+ ❯ src/modules/commerce/application/photo-actions.test.ts:6:1
+      4| vi.mock('../infrastructure/photo-runtime',()=>({photoCheckout:m.factor…
+      5| vi.mock('next/navigation',()=>({redirect:m.redirect}));vi.mock('next/c…
+      6| import {confirmPhoto,simulatePhoto,cancelPhoto,requestPhotoRefund,revi…
+       | ^
+      7| import {createPhoto,editPhoto,movePhoto} from '../../../app/fa/admin/p…
+      8| const idle={status:'idle' as const};const form=(values:Record<string,s…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  18:20:58
+   Duration  391ms (worker 93%, environment 7%)
+

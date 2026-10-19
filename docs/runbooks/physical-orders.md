@@ -1,0 +1,21 @@
+# Physical orders — local operation
+
+Entry points: /fa/cart → /fa/checkout → /fa/account/orders/[id]; history /fa/account/orders. The current adapter is explicitly local-only: no real payment or shipment occurs. Creation and simulation fail closed in production or with PAYMENT_PROVIDER=external. Existing owned receipts remain readable in production; disabling a payment adapter never removes financial history.
+
+Prerequisites: an Admin records actual stock in /fa/admin/inventory, the product has a complete published revision and positive price in SETTLEMENT_CURRENCY, and a published Experience links it under a live published Journey. Zero stock/missing links remain unavailable; do not seed the owner's database to make checkout appear active.
+
+LOCAL_TAX_BASIS_POINTS (0–10000, default0), LOCAL_SHIPPING_MINOR (canonical nonnegative bigint, default0), and SETTLEMENT_CURRENCY (defaultIRR) configure the deterministic development policy. The review shows subtotal/tax/shipping/final total explicitly as development amounts. This is not approved commercial/legal policy, a real delivery quote or a formal invoice.
+
+Confirmation requires the displayed cart version and quote digest, validates all published relationships under ordered locks, and atomically creates the immutable financial/shipping snapshot plus 15-minute reservations and clears that cart. A repeated identical owner request returns its existing order. A different address/cart/quote under the same request key conflicts. A stale price/cart or unavailable product leaves cart and stock untouched.
+
+Verified success before expiry converts reserved to committed once. Cancel, failed payment and expiry release reserved units once. Late verified success preserves released stock and records REFUND_REQUIRED; no refund has occurred. Paid cancellation, physical fulfillment, refund execution and photo rights are separate remaining software workflows. Do not enable live sales until those launch gates and production adapters/policies are accepted.
+
+Run `npm run commerce:expire` for one bounded cleanup batch (up to100 distinct owners). Run `npm run commerce:worker` as a supervised Node process for batches every60seconds, restarting on failure; run additional workers only after measuring lock/throughput behavior. It requires DATABASE_URL and a valid SETTLEMENT_CURRENCY, with no local payment secret or provider credentials. Graceful process supervision/log retention belongs to deployment configuration. The local owner preview runner starts this worker beside Next and stops it when Next exits. Reading an owned expired receipt or its history also releases that owner's expired reservation(s).
+
+Deletion releases all pending orders transactionally under the same user lock used by settlement, removes the cart and pseudonymizes the account. Financial snapshots/events remain immutable and retained; incoming verified late-payment evidence can record compensation after deletion without restoring access. Owner export includes only that user's physical orders and shipping snapshot. Retention/legal policy for financial shipping evidence must be approved before production use.
+
+Migration10 is additive: PhysicalOrder, PhysicalOrderItem and PhysicalPaymentEvent; existing subscription Order/PaymentAttempt/ProviderEvent stay independent. Before owner deployment, verify the exact data directory, stop the exact database for a cold backup, deploy without seeds/reset and compare every preexisting table's row count/hash. Managed encrypted backups/WAL/PITR and production load/RPO/RTO remain external acceptance work.
+
+Stale quote recovery refreshes the server summary, cart version and digest together while retaining the five entered shipping fields in the existing client form; the customer must explicitly confirm the new total. Shipping input is never placed in the URL or diagnostic logs. If products become unavailable or the cart is empty, return to the cart to resolve eligibility before confirming.
+
+Current history lists the latest100 owned orders. Older receipts remain stored and readable by their owned private URL; discoverable older-history pagination is deferred to account refinement. This limitation must not be described as deletion or loss of financial evidence.

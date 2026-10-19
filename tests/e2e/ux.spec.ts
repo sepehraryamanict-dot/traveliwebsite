@@ -1,0 +1,68 @@
+import { test, expect } from '@playwright/test';
+test('mobile menu supports keyboard, active links and route dismissal without overflow', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/fa/login');
+  const toggle = page.getByRole('button', { name: 'باز کردن منو' });
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await toggle.click();
+  await expect(page.getByRole('button', { name: 'بستن منو' })).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByRole('link', { name: 'ورود', exact: true })).toHaveAttribute('aria-current', 'page');
+  await page.keyboard.press('Escape');
+  await expect(toggle).toBeFocused();
+  await toggle.click();
+  await page.getByRole('link', { name: 'گالری', exact: true }).click();
+  await expect(page).toHaveURL(/\/fa\/gallery$/);
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+test('authentication offers registration, password visibility and accessible pending/error feedback', async ({ page }) => {
+  await page.goto('/fa/login');
+  await expect(page.getByRole('link', { name: 'ساخت حساب رایگان' })).toHaveAttribute('href', '/fa/register');
+  const password = page.getByLabel('رمز عبور', { exact: true });
+  await password.fill('Local-user-password-123');
+  await page.getByRole('button', { name: 'نمایش رمز عبور' }).click();
+  await expect(password).toHaveAttribute('type', 'text');
+  await page.getByRole('button', { name: 'پنهان کردن رمز عبور' }).click();
+  await expect(password).toHaveAttribute('type', 'password');
+  await page.getByLabel('ایمیل', { exact: true }).fill('ux-fixture@example.test');
+  let release!: () => void;
+  await page.route('**/api/auth/sign-in/email', async route => { await new Promise<void>(resolve => { release = resolve; }); await route.fulfill({ status: 401, json: { error: 'INVALID_CREDENTIALS' } }); });
+  await page.getByRole('button', { name: 'ورود', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'در حال ورود…' })).toBeDisabled();
+  await expect(page.locator('form')).toHaveAttribute('aria-busy', 'true');
+  release();
+  await expect(page.locator('form').getByRole('alert')).toContainText('اطلاعات ورود');
+  await expect(page.getByRole('button', { name: 'ورود', exact: true })).toBeEnabled();
+  await page.getByRole('link', { name: 'ساخت حساب رایگان' }).click();
+  await expect(page.getByRole('link', { name: 'ورود به حساب' })).toHaveAttribute('href', '/fa/login');
+  await expect(page.getByText('حداقل ۱۲ نویسه')).toBeVisible();
+});
+test('brand colors and useful membership copy appear without exposing technical benefit names', async ({ page }) => {
+  await page.goto('/fa/plans');
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(255, 255, 255)');
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--brand-primary').trim())).toBe('#5ee6ed');
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--brand-pink').trim())).toBe('#f579d8');
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--brand-yellow').trim())).toBe('#fbc448');
+  await expect(page.getByText('دسترسی به گالری عمومی', { exact: true })).toHaveCount(3);
+  await expect(page.getByText('gallery.', { exact: false })).toHaveCount(0);
+  await page.goto('/fa/gallery');
+  await expect(page.getByRole('link', { name: 'مشاهده طرح‌های عضویت' })).toHaveCount(2);
+});
+test('form inputs keep readable mobile type and distinct boundaries', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/fa/login');
+  const style = await page.getByLabel('ایمیل', { exact: true }).evaluate(input => {
+    const css = getComputedStyle(input);
+    return { fontSize: parseFloat(css.fontSize), border: css.borderTopColor, background: css.backgroundColor };
+  });
+  expect(style.fontSize).toBeGreaterThanOrEqual(16);
+  const passwordPadding = await page.getByLabel('رمز عبور', { exact: true }).evaluate(input => parseFloat(getComputedStyle(input).paddingInlineEnd));
+  expect(passwordPadding).toBeGreaterThanOrEqual(64);
+  const luminance = (rgb: string) => {
+    const [r, g, b] = rgb.match(/\d+/g)!.slice(0, 3).map(Number).map(value => { const channel = value / 255; return channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4; });
+    return .2126 * r + .7152 * g + .0722 * b;
+  };
+  const light = Math.max(luminance(style.border), luminance(style.background));
+  const dark = Math.min(luminance(style.border), luminance(style.background));
+  expect((light + .05) / (dark + .05)).toBeGreaterThanOrEqual(3);
+});

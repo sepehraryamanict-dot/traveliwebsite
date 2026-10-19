@@ -1,0 +1,5 @@
+
+> traveli-web@0.1.0 verify:clean
+> node scripts/verify-clean.mjs
+
+Clean verification: ci

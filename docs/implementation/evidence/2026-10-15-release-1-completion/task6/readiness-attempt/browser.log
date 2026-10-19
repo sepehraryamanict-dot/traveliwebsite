@@ -1,0 +1,263 @@
+
+> traveli-web@0.1.0 test:e2e
+> tsx scripts/run-e2e.ts tests/e2e/account.spec.ts tests/e2e/photo-licenses.spec.ts --trace on
+
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "traveli_test", schema "public" at "127.0.0.1:63651"
+
+12 migrations found in prisma/migrations
+
+Applying migration `202610050001_identity`
+Applying migration `202610050002_audit_append_only`
+Applying migration `202610050003_content`
+Applying migration `202610050004_membership`
+Applying migration `202610050005_payments`
+Applying migration `202610050006_privacy`
+Applying migration `202610120001_product_catalog`
+Applying migration `202610130001_narrative`
+Applying migration `202610140001_inventory_cart`
+Applying migration `202610140002_physical_checkout`
+Applying migration `202610150001_order_operations`
+Applying migration `202610150002_photo_licenses`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 202610050001_identity/
+    └─ migration.sql
+  └─ 202610050002_audit_append_only/
+    └─ migration.sql
+  └─ 202610050003_content/
+    └─ migration.sql
+  └─ 202610050004_membership/
+    └─ migration.sql
+  └─ 202610050005_payments/
+    └─ migration.sql
+  └─ 202610050006_privacy/
+    └─ migration.sql
+  └─ 202610120001_product_catalog/
+    └─ migration.sql
+  └─ 202610130001_narrative/
+    └─ migration.sql
+  └─ 202610140001_inventory_cart/
+    └─ migration.sql
+  └─ 202610140002_physical_checkout/
+    └─ migration.sql
+  └─ 202610150001_order_operations/
+    └─ migration.sql
+  └─ 202610150002_photo_licenses/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+[WebServer] (node:22332) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:14344) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:21680) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+Development route readiness: /fa status 200 in 24084ms
+[WebServer] (node:21368) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+Development route readiness: /api/auth/get-session status 200 in 11967ms
+Development route readiness: /fa/admin/products status 200 in 20677ms
+[WebServer] (node:13688) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+Development route readiness: /fa/jeweli/sample-ring status 200 in 8402ms
+[WebServer] (node:22992) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+Development route readiness: /fa/travel-shop/sample-tent status 200 in 4789ms
+Development route readiness: /fa/cart status 200 in 2613ms
+Development route readiness: /fa/account/privacy status 200 in 4107ms
+[WebServer] {"timestamp":"2026-10-15T16:07:19.090Z","level":"error","event":"api.failed","requestId":"55900b0f-949c-4990-83bf-e03aae1b7bee","status":401,"code":"AUTH_REQUIRED"}
+Development route readiness: /api/account/privacy status 401 in 2497ms
+Development route readiness: /fa/register status 200 in 1863ms
+Development route readiness: /fa/account status 200 in 4853ms
+Development route readiness: /fa/account/profile status 200 in 6497ms
+Development route readiness: /fa/account/membership status 200 in 3323ms
+Development route readiness: /fa/account/orders status 200 in 4843ms
+Development route readiness: /fa/account/photos status 200 in 3352ms
+[WebServer] (node:23508) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+Development route readiness: /fa/account/photos/readiness status 200 in 6561ms
+Development route readiness: /fa/account/licenses status 200 in 3016ms
+[WebServer] (node:20784) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] {"timestamp":"2026-10-15T16:08:02.143Z","level":"error","event":"api.failed","requestId":"2bc12a2d-6462-4a73-acec-8ca1b6fe1838","status":403,"code":"FORBIDDEN"}
+Development route readiness: /api/photos/licenses/readiness/download status 403 in 8749ms
+Development route readiness: /fa/admin/photos status 200 in 8460ms
+[WebServer] (node:23576) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+Development route readiness: /fa/admin/photos/readiness status 200 in 7705ms
+Development route readiness: /fa/admin/photo-orders status 200 in 3617ms
+[WebServer] (node:21044) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+Development route readiness: /fa/admin/photo-orders/readiness status 200 in 4380ms
+[WebServer] (node:9648) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+Development route readiness: /fa/gallery/readiness status 404 in 3624ms
+
+Running 5 tests using 1 worker
+
+(node:23920) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:17500) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:19868) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:22704) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:784) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:17292) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:236) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 tests\e2e\account.spec.ts:5:1 › unified account links membership profile paid photo library and privacy with private metadata (1.0m)
+(node:13560) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:1244) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:4888) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  x  2 tests\e2e\account.spec.ts:11:1 › older physical history is scoped, invalid cursors recover and mobile account stays within screen (13.5s)
+(node:13072) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:23888) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:12328) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:21196) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:23712) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:10920) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ok 3 tests\e2e\photo-licenses.spec.ts:17:2 › licensed photography vertical slice › Admin creates and publishes a private sample, preserving input through publication conflict (29.8s)
+[WebServer] (node:22516) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:11932) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:21224) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:2368) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:1244) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] {"timestamp":"2026-10-15T16:10:43.818Z","level":"error","event":"api.failed","requestId":"dcddc37f-4d82-4fbb-8cb8-02b1844e73e8","status":403,"code":"FORBIDDEN"}
+[WebServer] (node:7776) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:21736) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:16704) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:10920) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:16028) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ok 4 tests\e2e\photo-licenses.spec.ts:26:2 › licensed photography vertical slice › owner pays, receives a private attachment and keeps acquired terms; other owner cannot download (38.4s)
+[WebServer] (node:23076) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:7988) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:23724) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:3696) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:5428) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:20112) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:18360) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:21412) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:11932) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:8820) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:7996) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:17500) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] {"timestamp":"2026-10-15T16:11:42.315Z","level":"error","event":"api.failed","requestId":"db559134-8458-477d-b79d-32fe86b1bb18","status":403,"code":"FORBIDDEN"}
+[WebServer] (node:24244) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ok 5 tests\e2e\photo-licenses.spec.ts:34:2 › licensed photography vertical slice › reviewed refund before issuance revokes once and preserves the payment receipt (37.3s)
+
+
+  1) tests\e2e\account.spec.ts:5:1 › unified account links membership profile paid photo library and privacy with private metadata 
+
+    Test timeout of 60000ms exceeded.
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: 'حریم خصوصی حساب', exact: true })
+    Expected: visible
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: 'حریم خصوصی حساب', exact: true }) with timeout 15000ms
+      - waiting for getByRole('heading', { name: 'حریم خصوصی حساب', exact: true })
+      - Test timeout of 60000ms exceeded.
+
+
+       7 |  const admin=await db.user.findUniqueOrThrow({where:{email:'admin@example.test'}}),source=await db.galleryItem.findUniqueOrThrow({where:{id:'public-sample'}});const item=await db.galleryItem.create({data:{id:`${prefix}-photo`,galleryId:source.galleryId,mediaId:source.mediaId,title:'تصویر حساب',publicPreview:'نمونه عمومی حساب',protectedBody:'PRIVATE_ACCOUNT_PHOTO'}});const offers=new PhotoOffersRepository(db,new LocalOriginalStorage(),'IRR');const original=await offers.registerOriginal(admin.id,'licensed/public-sample-original');let offer=await offers.create(admin.id,item.id,{title:'مجوز حساب آزمون',description:'نمونهٔ خصوصی آزمون حساب',licenseName:'مجوز نمونه',licenseVersion:'account-v1',terms:'این شرایط فقط برای دریافت فایل نمونهٔ محلی آزمون است و حق تصویر واقعی را منتقل نمی‌کند.',originalMediaId:original.id,currency:'IRR',priceMinor:'1000000'});for(const next of ['Review','Published'])offer=await offers.move(admin.id,offer.id,{next,expectedVersion:offer.version,reason:'Publish disposable account fixture'});const checkout=new PhotoCheckoutRepository(db,localCommercePolicy());const review=await checkout.review(user.id,offer.id);const order=await checkout.confirm(user.id,offer.id,{quoteDigest:review.digest,idempotencyKey:`${prefix}-photo-key`});const provider=new LocalPaymentProvider(process.env.AUTH_SECRET!);const event=provider.simulate({orderId:order.id,amountMinor:order.amountMinor,currency:order.currency,outcome:'success'});await checkout.settle(provider,event.body,event.signature);
+       8 |  await page.getByRole('navigation',{name:'ناوبری اصلی',exact:true}).getByRole('link',{name:'حساب من',exact:true}).click();await expect(page.getByRole('heading',{name:'حساب من',exact:true})).toBeVisible();await expect(page.locator('meta[name="robots"]')).toHaveCount(1);await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content',/noindex/);
+    >  9 |  const nav=page.getByRole('navigation',{name:'ناوبری حساب',exact:true});await nav.getByRole('link',{name:'مشخصات من',exact:true}).click();await page.getByLabel('نام نمایشی',{exact:true}).fill('مسافر با نام تازه');await page.getByRole('button',{name:'ذخیره نام نمایشی',exact:true}).click();await expect(page.getByRole('status')).toContainText('ذخیره شد');await page.reload();await expect(page.getByLabel('نام نمایشی',{exact:true})).toHaveValue('مسافر با نام تازه');await nav.getByRole('link',{name:'عضویت من',exact:true}).click();await expect(page.locator('main')).toContainText('گالری عمومی');await nav.getByRole('link',{name:'سفارش‌های کالا',exact:true}).click();await expect(page.locator('main')).toContainText('هنوز سفارشی ثبت نشده');await nav.getByRole('link',{name:'سفارش‌های عکس',exact:true}).click();await expect(page.locator('main')).toContainText('مجوز حساب آزمون');await nav.getByRole('link',{name:'مجوزهای من',exact:true}).click();await page.getByRole('link',{name:'مجوز حساب آزمون',exact:true}).click();const downloaded=page.waitForEvent('download');await page.getByRole('link',{name:'دریافت اصل نمونهٔ خریداری‌شده',exact:true}).click();await downloaded;await nav.getByRole('link',{name:'حریم خصوصی',exact:true}).click();await expect(page.getByRole('heading',{name:'حریم خصوصی حساب',exact:true})).toBeVisible();
+         |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              ^
+      10 | });
+      11 | test('older physical history is scoped, invalid cursors recover and mobile account stays within screen',async({page})=>{
+      12 |  const user=await register(page,'history');const now=new Date();for(let i=0;i<22;i++){const id=randomUUID();await db.physicalOrder.create({data:{id,number:`TRV-${id}`,userId:user.id,idempotencyKey:id,requestHash:'fixture',snapshot:{lines:[]},shipping:{recipient:'مسافر آزمون',phone:'09123456789',city:'تهران',address:'خیابان آزمون پلاک یک',postalCode:'1234567890'},subtotalMinor:100n,taxMinor:0n,shippingMinor:0n,amountMinor:100n,currency:'IRR',policyVersion:'pagination-fixture',status:'CANCELED',provider:'local',providerReference:`local:${id}`,createdAt:now,expiresAt:new Date(now.getTime()+3600000)}});}
+        at C:\Users\weedo\AppData\Local\Temp\traveli-web-clean-WEgmpu\tests\e2e\account.spec.ts:9:1310
+
+    Error Context: test-results\account-unified-account-li-43c12-ivacy-with-private-metadata\error-context.md
+
+    Error Context: test-results\account-unified-account-li-43c12-ivacy-with-private-metadata\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\account-unified-account-li-43c12-ivacy-with-private-metadata\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\account-unified-account-li-43c12-ivacy-with-private-metadata\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests\e2e\account.spec.ts:11:1 › older physical history is scoped, invalid cursors recover and mobile account stays within screen 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('alert')
+    Expected substring: "نشانی صفحه معتبر نیست"
+    Error: strict mode violation: getByRole('alert') resolved to 2 elements:
+        1) <p role="alert" class="mt-8">…</p> aka getByText('نشانی صفحه معتبر نیست. بازگشت به ابتدا')
+        2) <div role="alert" aria-live="assertive" id="__next-route-announcer__"></div> aka locator('[id="__next-route-announcer__"]')
+
+    Call log:
+      - Expect "toContainText" getByRole('alert') with timeout 15000ms
+      - waiting for getByRole('alert')
+
+
+      11 | test('older physical history is scoped, invalid cursors recover and mobile account stays within screen',async({page})=>{
+      12 |  const user=await register(page,'history');const now=new Date();for(let i=0;i<22;i++){const id=randomUUID();await db.physicalOrder.create({data:{id,number:`TRV-${id}`,userId:user.id,idempotencyKey:id,requestHash:'fixture',snapshot:{lines:[]},shipping:{recipient:'مسافر آزمون',phone:'09123456789',city:'تهران',address:'خیابان آزمون پلاک یک',postalCode:'1234567890'},subtotalMinor:100n,taxMinor:0n,shippingMinor:0n,amountMinor:100n,currency:'IRR',policyVersion:'pagination-fixture',status:'CANCELED',provider:'local',providerReference:`local:${id}`,createdAt:now,expiresAt:new Date(now.getTime()+3600000)}});}
+    > 13 |  await page.goto('/fa/account/orders');await expect(page.locator('main li')).toHaveCount(20);const first=await page.locator('main li a').allTextContents();await page.getByRole('link',{name:'سفارش‌های قدیمی‌تر',exact:true}).click();await expect(page.locator('main li')).toHaveCount(2);expect((await page.locator('main li a').allTextContents()).some(number=>first.includes(number))).toBe(false);await page.goto('/fa/account/orders?cursor=invalid');await expect(page.getByRole('alert')).toContainText('نشانی صفحه معتبر نیست');await page.getByRole('link',{name:'بازگشت به ابتدا',exact:true}).click();await expect(page.locator('main li')).toHaveCount(20);await page.goto('/fa/account');await page.setViewportSize({width:390,height:844});await page.keyboard.press('Tab');expect(await page.evaluate(()=>document.activeElement?.tagName)).toBe('A');expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);mkdirSync('.local/acceptance',{recursive:true});await page.screenshot({path:'.local/acceptance/account-mobile.png',fullPage:true});
+         |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     ^
+      14 | });
+      15 |
+        at C:\Users\weedo\AppData\Local\Temp\traveli-web-clean-WEgmpu\tests\e2e\account.spec.ts:13:485
+
+    Error Context: test-results\account-older-physical-his-9da3c-account-stays-within-screen\error-context.md
+
+    Error Context: test-results\account-older-physical-his-9da3c-account-stays-within-screen\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\account-older-physical-his-9da3c-account-stays-within-screen\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\account-older-physical-his-9da3c-account-stays-within-screen\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    tests\e2e\account.spec.ts:5:1 › unified account links membership profile paid photo library and privacy with private metadata 
+    tests\e2e\account.spec.ts:11:1 › older physical history is scoped, invalid cursors recover and mobile account stays within screen 
+  3 passed (6.4m)

@@ -1,0 +1,13 @@
+{
+  "snapshot": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-kb6dZh",
+  "accountInspectedAt": "2026-10-15T16:30:46.0759451Z",
+  "account": "account-mobile.png",
+  "inspected": true,
+  "photosInspectedAt": "2026-10-15T16:49:11.8806491Z",
+  "files": [
+    "account-mobile.png",
+    "photo-admin-mobile.png",
+    "photo-library-mobile.png"
+  ],
+  "observations": "Fresh390px RTL account,Admin photo form and owned library viewed; labels,buttons and wrapping readable; automated keyboard/width assertions retained."
+}

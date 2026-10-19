@@ -1,0 +1,128 @@
+
+> traveli-web@0.1.0 test:e2e
+> tsx scripts/run-e2e.ts tests/e2e/admin-products.spec.ts
+
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "traveli_test", schema "public" at "127.0.0.1:63413"
+
+7 migrations found in prisma/migrations
+
+Applying migration `202610050001_identity`
+Applying migration `202610050002_audit_append_only`
+Applying migration `202610050003_content`
+Applying migration `202610050004_membership`
+Applying migration `202610050005_payments`
+Applying migration `202610050006_privacy`
+Applying migration `202610120001_product_catalog`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 202610050001_identity/
+    └─ migration.sql
+  └─ 202610050002_audit_append_only/
+    └─ migration.sql
+  └─ 202610050003_content/
+    └─ migration.sql
+  └─ 202610050004_membership/
+    └─ migration.sql
+  └─ 202610050005_payments/
+    └─ migration.sql
+  └─ 202610050006_privacy/
+    └─ migration.sql
+  └─ 202610120001_product_catalog/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+[WebServer] (node:13552) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:26148) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 3 tests using 1 worker
+
+(node:27520) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:13272) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:19724) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 tests\e2e\admin-products.spec.ts:16:1 › guest redirects and ordinary members see no private catalog fields (40.5s)
+[WebServer] (node:14012) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  x  2 tests\e2e\admin-products.spec.ts:25:1 › admin creates both storefronts, validates input and publishes and withdraws through the form (4.1s)
+(node:25800) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:13860) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:20552) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:28708) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:9208) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  x  3 tests\e2e\admin-products.spec.ts:55:1 › stale edits preserve typed values and member replay of an Admin action writes nothing (11.3s)
+
+
+  1) tests\e2e\admin-products.spec.ts:25:1 › admin creates both storefronts, validates input and publishes and withdraws through the form 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('alert')
+    Expected: visible
+    Error: strict mode violation: getByRole('alert') resolved to 2 elements:
+        1) <div role="alert" class="mb-6 rounded-xl border border-ink bg-accent/20 p-4 text-sm leading-7">اطلاعات فرم را بررسی کنید؛ تغییرات ذخیره نشده است.</div> aka getByText('اطلاعات فرم را بررسی کنید؛ تغییرات ذخیره نشده است')
+        2) <div role="alert" aria-live="assertive" id="__next-route-announcer__"></div> aka locator('[id="__next-route-announcer__"]')
+
+    Call log:
+      - Expect "toBeVisible" getByRole('alert') with timeout 15000ms
+      - waiting for getByRole('alert')
+
+
+      38 |     await page.getByLabel('مشخصات محصول').fill('{broken');
+      39 |     await page.getByRole('button', { name: 'ایجاد پیش‌نویس' }).click();
+    > 40 |     await expect(page.getByRole('alert')).toBeVisible();
+         |                                           ^
+      41 |     await page.getByLabel('مشخصات محصول').fill('[{"key":"جنس","value":"نمونه"}]');
+      42 |     await page.getByRole('button', { name: 'ایجاد پیش‌نویس' }).click();
+      43 |     await expect(page).toHaveURL(/\/fa\/admin\/products\/[^/]+$/);
+        at C:\Users\weedo\AppData\Local\Temp\traveli-catalog-focus-8VjQtG\tests\e2e\admin-products.spec.ts:40:43
+
+    Error Context: test-results\admin-products-admin-creat-6f5eb--withdraws-through-the-form\error-context.md
+
+    Error Context: test-results\admin-products-admin-creat-6f5eb--withdraws-through-the-form\error-context.md
+
+  2) tests\e2e\admin-products.spec.ts:55:1 › stale edits preserve typed values and member replay of an Admin action writes nothing 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('alert')
+    Expected substring: "نسخه جدیدتری"
+    Error: strict mode violation: getByRole('alert') resolved to 2 elements:
+        1) <div role="alert" class="mb-6 rounded-xl border border-ink bg-accent/20 p-4 text-sm leading-7">…</div> aka getByText('نسخه جدیدتری ثبت شده است. متن شما حفظ شده؛ برای بررسی تغییرات، نسخه جدید را بازخ')
+        2) <div role="alert" aria-live="assertive" id="__next-route-announcer__">ویرایش محصول | TRAVELI</div> aka getByText('ویرایش محصول | TRAVELI')
+
+    Call log:
+      - Expect "toContainText" getByRole('alert') with timeout 15000ms
+      - waiting for getByRole('alert')
+        6 × locator resolved to <div role="alert" aria-live="assertive" id="__next-route-announcer__">ویرایش محصول | TRAVELI</div>
+          - unexpected value "ویرایش محصول | TRAVELI"
+
+
+      67 |   await page.getByLabel('عنوان', { exact: true }).fill('متن محفوظ در تعارض');
+      68 |   await page.getByRole('button', { name: 'ذخیره تغییرات' }).click();
+    > 69 |   await expect(page.getByRole('alert')).toContainText('نسخه جدیدتری');
+         |                                         ^
+      70 |   await expect(page.getByLabel('عنوان', { exact: true })).toHaveValue('متن محفوظ در تعارض');
+      71 |   await expect(page.getByRole('button', { name: 'بازخوانی نسخه جدید' })).toBeVisible();
+      72 |   const member = await browser.newContext();
+        at C:\Users\weedo\AppData\Local\Temp\traveli-catalog-focus-8VjQtG\tests\e2e\admin-products.spec.ts:69:41
+
+    Error Context: test-results\admin-products-stale-edits-22540-Admin-action-writes-nothing\error-context.md
+
+    Error Context: test-results\admin-products-stale-edits-22540-Admin-action-writes-nothing\error-context.md
+
+  2 failed
+    tests\e2e\admin-products.spec.ts:25:1 › admin creates both storefronts, validates input and publishes and withdraws through the form 
+    tests\e2e\admin-products.spec.ts:55:1 › stale edits preserve typed values and member replay of an Admin action writes nothing 
+  1 passed (1.2m)

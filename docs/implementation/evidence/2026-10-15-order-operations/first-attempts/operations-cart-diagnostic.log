@@ -1,0 +1,185 @@
+
+> traveli-web@0.1.0 test:e2e
+> tsx scripts/run-e2e.ts tests/e2e/first-user.spec.ts tests/e2e/gallery-access.spec.ts tests/e2e/guest-upgrade.spec.ts tests/e2e/inventory-cart.spec.ts --trace=on
+
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "traveli_test", schema "public" at "127.0.0.1:53490"
+
+11 migrations found in prisma/migrations
+
+Applying migration `202610050001_identity`
+Applying migration `202610050002_audit_append_only`
+Applying migration `202610050003_content`
+Applying migration `202610050004_membership`
+Applying migration `202610050005_payments`
+Applying migration `202610050006_privacy`
+Applying migration `202610120001_product_catalog`
+Applying migration `202610130001_narrative`
+Applying migration `202610140001_inventory_cart`
+Applying migration `202610140002_physical_checkout`
+Applying migration `202610150001_order_operations`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 202610050001_identity/
+    └─ migration.sql
+  └─ 202610050002_audit_append_only/
+    └─ migration.sql
+  └─ 202610050003_content/
+    └─ migration.sql
+  └─ 202610050004_membership/
+    └─ migration.sql
+  └─ 202610050005_payments/
+    └─ migration.sql
+  └─ 202610050006_privacy/
+    └─ migration.sql
+  └─ 202610120001_product_catalog/
+    └─ migration.sql
+  └─ 202610130001_narrative/
+    └─ migration.sql
+  └─ 202610140001_inventory_cart/
+    └─ migration.sql
+  └─ 202610140002_physical_checkout/
+    └─ migration.sql
+  └─ 202610150001_order_operations/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+[WebServer] (node:17060) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:920) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:12492) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+Development route readiness: /fa status 200 in 6079ms
+[WebServer] (node:14540) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+Development route readiness: /api/auth/get-session status 200 in 8638ms
+Development route readiness: /fa/admin/products status 200 in 12072ms
+
+Running 7 tests using 1 worker
+
+(node:14972) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:6476) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:14904) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] ⚠ Fast Refresh had to perform a full reload. Read more: https://nextjs.org/docs/messages/fast-refresh-reload
+[WebServer] (node:6316) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:7132) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:14528) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:17140) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:16404) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:9988) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] {"timestamp":"2026-10-15T03:49:38.706Z","level":"error","event":"api.failed","requestId":"34becfc3-8c76-463f-b2e1-c72828bfe39a","status":403,"code":"FORBIDDEN"}
+[WebServer] (node:16020) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:13968) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:12820) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:14528) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 tests\e2e\first-user.spec.ts:3:1 › first user registers, signs in, upgrades once, opens VIP and sees admin publication (1.2m)
+[WebServer] (node:1096) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:8740) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] {"timestamp":"2026-10-15T03:50:16.643Z","level":"error","event":"api.failed","requestId":"9125d2bd-8db4-422e-b415-1d98a08269dd","status":403,"code":"FORBIDDEN"}
+[WebServer] {"timestamp":"2026-10-15T03:50:16.888Z","level":"error","event":"api.failed","requestId":"4f829e66-9e4f-4069-bcc2-7d87ea5db532","status":403,"code":"FORBIDDEN"}
+[WebServer] (node:11740) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ok 2 tests\e2e\gallery-access.spec.ts:3:1 › registration assigns Public and forged VIP claims cannot expose protected data or media (13.7s)
+  ok 3 tests\e2e\guest-upgrade.spec.ts:2:1 › an anonymous plan selection opens login instead of an application error (17.2s)
+[WebServer] (node:16824) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ok 4 tests\e2e\inventory-cart.spec.ts:21:2 › inventory and personal cart acceptance › guests and members cannot administer stock and an empty cart is private (21.6s)
+[WebServer] (node:16664) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:8556) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:16684) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:3540) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ok 5 tests\e2e\inventory-cart.spec.ts:26:2 › inventory and personal cart acceptance › admin sets stock, retains stale reason and publishes the required product relationships (39.2s)
+[WebServer] (node:288) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:15328) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:1496) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:17012) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:16436) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:17292) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:16600) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:10516) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:9032) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:13528) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ok 6 tests\e2e\inventory-cart.spec.ts:31:2 › inventory and personal cart acceptance › both catalogs persist an owner cart across sessions; stale quantity and another owner are isolated (53.4s)
+[WebServer] (node:9412) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:12048) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:11760) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:16064) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:16628) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:13304) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  x  7 tests\e2e\inventory-cart.spec.ts:41:2 › inventory and personal cart acceptance › stock shortage and parent withdrawal leave removable lines; deleting the account invalidates cart and export access (43.4s)
+
+
+  1) tests\e2e\inventory-cart.spec.ts:41:2 › inventory and personal cart acceptance › stock shortage and parent withdrawal leave removable lines; deleting the account invalidates cart and export access 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('link', { name: 'دریافت اطلاعات حساب', exact: true })
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('link', { name: 'دریافت اطلاعات حساب', exact: true }) with timeout 15000ms
+      - waiting for getByRole('link', { name: 'دریافت اطلاعات حساب', exact: true })
+
+
+      44 |   await administrator.goto(journeyEditor);await administrator.getByRole('button',{name:'آرشیو',exact:true}).click();await expect(administrator.locator('main').getByRole('status')).toHaveText('آرشیوشده');await page.reload();await expect(page.locator('main article')).toHaveCount(2);for(const id of [ringId,tentId])await expect(stock(page,id)).toContainText('در حال حاضر قابل سفارش نیست');await expect(page.getByRole('spinbutton')).toHaveCount(0);await stock(page,ringId).getByRole('button',{name:'حذف از سبد',exact:true}).click();await expect(page.locator('main')).toHaveAttribute('data-cart-version','6');await expect(page.locator('main article')).toHaveCount(1);
+      45 |   await page.goto('/fa/jeweli/sample-ring');await expect(page.getByRole('button',{name:'افزودن به سبد',exact:true})).toHaveCount(0);await expect(page.getByText('خرید آنلاین در این مرحله فعال نیست',{exact:true})).toBeVisible();
+    > 46 |   expect((await page.request.get('/api/account/me')).status()).toBe(200);await page.goto('/fa/account/privacy');await page.getByRole('button',{name:'درخواست خروجی اطلاعات',exact:true}).click();const link=page.getByRole('link',{name:'دریافت اطلاعات حساب',exact:true});await expect(link).toBeVisible();const path=(await link.getAttribute('href'))!;const exportResult=await page.request.get(path);expect(exportResult.status()).toBe(200);expect(await exportResult.text()).toContain(tentId);const deletion=page.waitForResponse(response=>response.url().endsWith('/api/account/privacy')&&response.request().method()==='POST'&&response.request().postDataJSON()?.action==='DELETE');await page.getByRole('button',{name:'حذف حساب و مشخصات شخصی',exact:true}).click();expect((await deletion).status()).toBe(201);expect((await page.request.get('/api/account/me')).status()).toBe(401);await expect(page).toHaveURL(`${appOrigin}/fa/login`);expect((await page.request.get('/api/account/me')).status()).toBe(401);expect((await page.request.get(path)).status()).toBe(401);await page.goto('/fa/cart');await expect(page).toHaveURL(`${appOrigin}/fa/login`);await context.close();
+         |                                                                                                                                                                                                                                                                                               ^
+      47 |  });
+      48 | });
+      49 |
+        at C:\Users\weedo\AppData\Local\Temp\traveli-web-clean-zZEw01\tests\e2e\inventory-cart.spec.ts:46:287
+
+    Error Context: test-results\inventory-cart-inventory-a-8e4db-ates-cart-and-export-access\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\inventory-cart-inventory-a-8e4db-ates-cart-and-export-access\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\inventory-cart-inventory-a-8e4db-ates-cart-and-export-access\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests\e2e\inventory-cart.spec.ts:41:2 › inventory and personal cart acceptance › stock shortage and parent withdrawal leave removable lines; deleting the account invalidates cart and export access 
+  6 passed (5.1m)

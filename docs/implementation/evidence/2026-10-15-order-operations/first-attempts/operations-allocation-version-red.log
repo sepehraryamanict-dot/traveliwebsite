@@ -1,0 +1,132 @@
+
+> traveli-web@0.1.0 test:integration
+> vitest run --config vitest.integration.config.ts tests/integration/order-operations.test.ts
+
+
+ RUN  v5.0.3 C:/Users/weedo/AppData/Local/Temp/traveli-narrative-9nQI7w
+
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "traveli_test", schema "public" at "127.0.0.1:52241"
+
+11 migrations found in prisma/migrations
+
+Applying migration `202610050001_identity`
+Applying migration `202610050002_audit_append_only`
+Applying migration `202610050003_content`
+Applying migration `202610050004_membership`
+Applying migration `202610050005_payments`
+Applying migration `202610050006_privacy`
+Applying migration `202610120001_product_catalog`
+Applying migration `202610130001_narrative`
+Applying migration `202610140001_inventory_cart`
+Applying migration `202610140002_physical_checkout`
+Applying migration `202610150001_order_operations`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 202610050001_identity/
+    └─ migration.sql
+  └─ 202610050002_audit_append_only/
+    └─ migration.sql
+  └─ 202610050003_content/
+    └─ migration.sql
+  └─ 202610050004_membership/
+    └─ migration.sql
+  └─ 202610050005_payments/
+    └─ migration.sql
+  └─ 202610050006_privacy/
+    └─ migration.sql
+  └─ 202610120001_product_catalog/
+    └─ migration.sql
+  └─ 202610130001_narrative/
+    └─ migration.sql
+  └─ 202610140001_inventory_cart/
+    └─ migration.sql
+  └─ 202610140002_physical_checkout/
+    └─ migration.sql
+  └─ 202610150001_order_operations/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+ ❯ tests/integration/order-operations.test.ts (5 tests | 2 failed) 2415ms
+   × fresh roles and owner checks protect shipment; version and evidence guards preserve financial state 589ms
+   × re-request after rejection requires the current refund version and revoked admins cannot mutate 282ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/integration/order-operations.test.ts > fresh roles and owner checks protect shipment; version and evidence guards preserve financial state
+AssertionError: expected { …(7) } to match object { onHand: +0, reserved: +0, …(1) }
+(4 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "committed": 0,
+-   "onHand": 0,
++   "committed": 1,
++   "onHand": 1,
+    "reserved": 0,
+  }
+
+ ❯ tests/integration/order-operations.test.ts:39:254
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/integration/order-operations.test.ts > re-request after rejection requires the current refund version and revoked admins cannot mutate
+AssertionError: promise resolved "{ …(8) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "carrier": null,
++   "events": [
++     {
++       "after": "REQUESTED",
++       "createdAt": "2026-10-15T02:59:13.935Z",
++       "id": "cmv8y9r4f00ezlw5kmfobf8mo",
++       "kind": "refund_request",
++     },
++     {
++       "after": "REJECTED",
++       "createdAt": "2026-10-15T02:59:13.952Z",
++       "id": "cmv8y9r4v00f3lw5ke0b8enhk",
++       "kind": "refund_review",
++     },
++     {
++       "after": "REQUESTED",
++       "createdAt": "2026-10-15T02:59:13.966Z",
++       "id": "cmv8y9r5900f7lw5kzjzsnyzx",
++       "kind": "refund_request",
++     },
++   ],
++   "fulfillment": "PAID",
++   "number": "TRV-D1968A85C705458D95C3FE0D4D09C5E8",
++   "orderId": "d1968a85-c705-458d-95c3-fe0d4d09c5e8",
++   "refund": {
++     "amountMinor": "120",
++     "currency": "IRR",
++     "id": "cmv8y9r4d00exlw5k2xwm4wgg",
++     "status": "REQUESTED",
++     "version": 2,
++   },
++   "tracking": null,
++   "version": 0,
+  }
+
+ ❯ tests/integration/order-operations.test.ts:72:99
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 3 passed (5)
+   Start at  06:28:49
+   Duration  24.86s (tests 77%, transform 13%, import 9%, setup 1%, worker 1%)
+

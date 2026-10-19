@@ -1,0 +1,142 @@
+{
+  "AuditEvent": {
+    "rows": 26,
+    "sha256": "7d68690d25c30007297d532bc6ba19da799fc43658956b3cf8fa85ee6b7d3acd"
+  },
+  "Cart": {
+    "rows": 0,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "CartItem": {
+    "rows": 0,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "ConsentRecord": {
+    "rows": 0,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "Content": {
+    "rows": 2,
+    "sha256": "dab925d9f1dfdc105dcb833a17453488307486d546b662d7a093dee90219bdef"
+  },
+  "ContentRevision": {
+    "rows": 8,
+    "sha256": "95465afa645790374cd383cd984bdd52c23b42892ca3e10abd48bcfca072c66e"
+  },
+  "DataRequest": {
+    "rows": 0,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "Entitlement": {
+    "rows": 3,
+    "sha256": "187c31879d3030bd3e7764996806de6a8b665f6122b4ca235074302955f49229"
+  },
+  "Gallery": {
+    "rows": 3,
+    "sha256": "c03622d58554c8586faf4dc4da1a71d5277388c7f6eb50ccf7aaab0655a22f71"
+  },
+  "GalleryItem": {
+    "rows": 3,
+    "sha256": "aa5f6c7517260e08ae2b04fa80fa627112b36f3ca271a8b5048cf29b9df1e1f8"
+  },
+  "MediaAsset": {
+    "rows": 5,
+    "sha256": "00a0f923b6b0b921885614009d213cabb2c65ef66c04a2ab6cf9c6f42da7bf0b"
+  },
+  "Narrative": {
+    "rows": 0,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "NarrativeRevision": {
+    "rows": 0,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "Order": {
+    "rows": 0,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "PaymentAttempt": {
+    "rows": 0,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "PhysicalOrder": {
+    "rows": 0,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "PhysicalOrderItem": {
+    "rows": 0,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "PhysicalPaymentEvent": {
+    "rows": 0,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "Plan": {
+    "rows": 3,
+    "sha256": "1bbc2dfd4944e4d3d9e0e1be362869d713753b5a59b5d91be6346e382d29b261"
+  },
+  "PlanVersion": {
+    "rows": 3,
+    "sha256": "035a988cc001dba375a696062565d2abedeb90995608159b2f738a2be53084ab"
+  },
+  "PlanVersionEntitlement": {
+    "rows": 6,
+    "sha256": "09e31e2ee723d7b4b74ecba883f5bd19c2baaf1f91427409d52d79f19bbf2c14"
+  },
+  "PreviewToken": {
+    "rows": 0,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "Product": {
+    "rows": 3,
+    "sha256": "db66e516a2c616b0db5c30290466fd053e2683c63654cf8fb4cc5f9c642a0103"
+  },
+  "ProductCategory": {
+    "rows": 4,
+    "sha256": "ed3a172154c8ff646c0868b56ddef169ac6d75c1016e4352733a884846bd9721"
+  },
+  "ProductRevision": {
+    "rows": 9,
+    "sha256": "3a115ee3b43db48aada5eb7ce2698474ba2d00a6bb1fac2792fa6ffbfa660d1c"
+  },
+  "ProviderEvent": {
+    "rows": 0,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "RetentionPolicy": {
+    "rows": 1,
+    "sha256": "48138ff95fc96c1cb9c3b2904f7fb57a74aa4dfe567e627fc682fa0dd2ca44b8"
+  },
+  "RoleAssignment": {
+    "rows": 2,
+    "sha256": "b0e140b291dabc75503b9e574028f8ba80abbea61d2d0a3045630284616e6fd6"
+  },
+  "Stock": {
+    "rows": 0,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "Subscription": {
+    "rows": 1,
+    "sha256": "56958e5c519e672873d13e453bd00a8c50e92c088441b6fb2a5a505fb64c6cbb"
+  },
+  "UserEntitlement": {
+    "rows": 1,
+    "sha256": "aef0cd26d6191b0f08c7350f8e7ef2e36412d4bb300395ccb08fd94694d506c4"
+  },
+  "accounts": {
+    "rows": 1,
+    "sha256": "647a8ea0ebf0f49856b887e957166bc52758dc9493a90d327e79d050bb2f3503"
+  },
+  "sessions": {
+    "rows": 3,
+    "sha256": "d26e85a0e64588f2c3484755bb88d595fdd271d049fbde8b7cf6276a29ea4318"
+  },
+  "users": {
+    "rows": 1,
+    "sha256": "081891e103c2395638c8bb92daaee577e272680c1da304ceb51b5db146412e40"
+  },
+  "verifications": {
+    "rows": 0,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  }
+}

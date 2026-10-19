@@ -1,0 +1,233 @@
+{
+  "actions": [
+    {
+      "method": "newPage",
+      "seconds": 0.459
+    },
+    {
+      "method": "goto",
+      "url": "/fa/account",
+      "seconds": 6.184
+    },
+    {
+      "method": "expect",
+      "seconds": 0.37
+    },
+    {
+      "method": "goto",
+      "url": "/fa/register",
+      "seconds": 11.595
+    },
+    {
+      "method": "fill",
+      "selector": "internal:label=\"نام\"s",
+      "seconds": 0.081
+    },
+    {
+      "method": "fill",
+      "selector": "internal:label=\"ایمیل\"s",
+      "seconds": 0.033
+    },
+    {
+      "method": "fill",
+      "selector": "internal:label=\"رمز عبور\"s",
+      "seconds": 0.066
+    },
+    {
+      "method": "click",
+      "selector": "internal:role=button[name=\"ثبت‌نام\"s]",
+      "seconds": 0.077
+    },
+    {
+      "method": "expect",
+      "seconds": 13.039
+    },
+    {
+      "method": "click",
+      "selector": "internal:role=navigation[name=\"ناوبری اصلی\"s] >> internal:role=link[name=\"حساب من\"s]",
+      "seconds": 0.053
+    },
+    {
+      "method": "expect",
+      "selector": "internal:role=heading[name=\"حساب من\"s]",
+      "seconds": 0.425
+    },
+    {
+      "method": "expect",
+      "selector": "meta[name=\"robots\"]",
+      "seconds": 0.035
+    },
+    {
+      "method": "expect",
+      "selector": "meta[name=\"robots\"]",
+      "seconds": 0.01
+    },
+    {
+      "method": "click",
+      "selector": "internal:role=navigation[name=\"ناوبری حساب\"s] >> internal:role=link[name=\"مشخصات من\"s]",
+      "seconds": 0.067
+    },
+    {
+      "method": "fill",
+      "selector": "internal:label=\"نام نمایشی\"s",
+      "seconds": 4.527
+    },
+    {
+      "method": "click",
+      "selector": "internal:role=button[name=\"ذخیره نام نمایشی\"s]",
+      "seconds": 0.076
+    },
+    {
+      "method": "expect",
+      "selector": "internal:role=status",
+      "seconds": 1.39
+    },
+    {
+      "method": "reload",
+      "seconds": 3.262
+    },
+    {
+      "method": "expect",
+      "selector": "internal:label=\"نام نمایشی\"s",
+      "seconds": 0.047
+    },
+    {
+      "method": "click",
+      "selector": "internal:role=navigation[name=\"ناوبری حساب\"s] >> internal:role=link[name=\"عضویت من\"s]",
+      "seconds": 0.094
+    },
+    {
+      "method": "expect",
+      "selector": "main",
+      "seconds": 3.443
+    },
+    {
+      "method": "click",
+      "selector": "internal:role=navigation[name=\"ناوبری حساب\"s] >> internal:role=link[name=\"سفارش‌های کالا\"s]",
+      "seconds": 0.1
+    },
+    {
+      "method": "expect",
+      "selector": "main",
+      "seconds": 3.423
+    },
+    {
+      "method": "click",
+      "selector": "internal:role=navigation[name=\"ناوبری حساب\"s] >> internal:role=link[name=\"سفارش‌های عکس\"s]",
+      "seconds": 0.106
+    },
+    {
+      "method": "expect",
+      "selector": "main",
+      "seconds": 3.448
+    },
+    {
+      "method": "click",
+      "selector": "internal:role=navigation[name=\"ناوبری حساب\"s] >> internal:role=link[name=\"مجوزهای من\"s]",
+      "seconds": 0.109
+    },
+    {
+      "method": "click",
+      "selector": "internal:role=link[name=\"مجوز حساب آزمون\"s]",
+      "seconds": 0.067
+    }
+  ],
+  "slowNetwork": [
+    {
+      "url": "/fa/account",
+      "method": "GET",
+      "status": 307,
+      "seconds": 3.315
+    },
+    {
+      "url": "/_next/static/chunks/main-app.js",
+      "method": "GET",
+      "status": 200,
+      "seconds": 1.035
+    },
+    {
+      "url": "/fa/register",
+      "method": "GET",
+      "status": 200,
+      "seconds": 7.751
+    },
+    {
+      "url": "/_next/static/chunks/main-app.js",
+      "method": "GET",
+      "status": 200,
+      "seconds": 1.878
+    },
+    {
+      "url": "/api/auth/sign-up/email",
+      "method": "POST",
+      "status": 200,
+      "seconds": 12.155
+    },
+    {
+      "url": "/fa/account/profile",
+      "method": "GET",
+      "status": 200,
+      "seconds": 4.004
+    },
+    {
+      "url": "/fa/account/profile",
+      "method": "POST",
+      "status": 200,
+      "seconds": 0.877
+    },
+    {
+      "url": "/_next/static/chunks/main-app.js",
+      "method": "GET",
+      "status": 200,
+      "seconds": 0.651
+    },
+    {
+      "url": "/fa/account/membership",
+      "method": "GET",
+      "status": 200,
+      "seconds": 2.958
+    },
+    {
+      "url": "/fa/account/orders",
+      "method": "GET",
+      "status": 200,
+      "seconds": 3.146
+    },
+    {
+      "url": "/fa/account/photos",
+      "method": "GET",
+      "status": 200,
+      "seconds": 3.141
+    },
+    {
+      "url": "/fa/account/photos/180d27ee-3ef3-47c0-8677-b851efb0a7aa",
+      "method": "GET",
+      "status": 200,
+      "seconds": 4.327
+    },
+    {
+      "url": "/fa/account/licenses",
+      "method": "GET",
+      "status": 200,
+      "seconds": 4.433
+    },
+    {
+      "url": "/_next/hmr",
+      "method": "GET",
+      "status": 101,
+      "seconds": 6.527
+    },
+    {
+      "url": "/_next/hmr",
+      "method": "GET",
+      "status": 101,
+      "seconds": 21.202
+    },
+    {
+      "url": "/_next/hmr",
+      "method": "GET",
+      "status": 101,
+      "seconds": 16.926
+    }
+  ]
+}

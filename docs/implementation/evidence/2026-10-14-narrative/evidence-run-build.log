@@ -1,0 +1,77 @@
+
+> traveli-web@0.1.0 build
+> next build
+
+▲ Next.js 16.3.8 (Turbopack)
+✓ Running next.config.ts took 66ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 50s
+  Running TypeScript ...
+  Finished TypeScript in 15.0s ...
+  Collecting page data using 3 workers ...
+  Generating static pages using 3 workers (0/19) ...
+  Generating static pages using 3 workers (4/19) 
+  Generating static pages using 3 workers (9/19) 
+  Generating static pages using 3 workers (14/19) 
+✓ Generating static pages using 3 workers (19/19) in 850ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ƒ /[locale]
+├ ƒ /api/account/me
+├ ƒ /api/account/privacy
+├ ƒ /api/account/privacy/export/[id]
+├ ƒ /api/admin/content
+├ ƒ /api/auth/[...all]
+├ ƒ /api/catalog/[id]/media
+├ ƒ /api/gallery
+├ ƒ /api/gallery/[id]/media
+├ ƒ /api/health
+├ ƒ /api/narrative/[id]/media
+├ ƒ /api/orders
+├ ƒ /api/payments/local/complete
+├ ƒ /api/payments/webhook
+├ ƒ /api/ready
+├ ƒ /api/v1/locales
+├ ○ /en/coming-soon
+├ ○ /fa/about
+├ ƒ /fa/about-eli
+├ ƒ /fa/account/privacy
+├ ƒ /fa/account/subscription
+├ ƒ /fa/admin
+├ ƒ /fa/admin/content
+├ ƒ /fa/admin/content/[id]
+├ ƒ /fa/admin/narratives
+├ ƒ /fa/admin/narratives/[id]
+├ ƒ /fa/admin/pages
+├ ƒ /fa/admin/products
+├ ƒ /fa/admin/products/[id]
+├ ƒ /fa/contact
+├ ƒ /fa/experiences
+├ ƒ /fa/experiences/[slug]
+├ ƒ /fa/gallery
+├ ƒ /fa/jeweli
+├ ƒ /fa/jeweli/[slug]
+├ ƒ /fa/journeys
+├ ƒ /fa/journeys/[slug]
+├ ○ /fa/login
+├ ƒ /fa/news
+├ ƒ /fa/news/[slug]
+├ ƒ /fa/plans
+├ ƒ /fa/preview/[id]
+├ ○ /fa/register
+├ ƒ /fa/search
+├ ƒ /fa/tours
+├ ƒ /fa/tours/[slug]
+├ ƒ /fa/travel-shop
+├ ƒ /fa/travel-shop/[slug]
+├ ○ /robots.txt
+└ ƒ /sitemap.xml
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

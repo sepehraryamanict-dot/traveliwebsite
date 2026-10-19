@@ -1,0 +1,48 @@
+import {test,expect,type Page} from '@playwright/test';
+import {appOrigin} from './origin';
+const firstTitle='روایت آزمایشی نخست';const childTitle='تجربه آزمایشی پیوندها';const secondTitle='روایت آزمایشی دوم';const updatedTitle='تجربه آزمایشی پیوند دوم';
+let firstEditor='',childEditor='',secondEditor='',firstId='',secondId='',galleryToken='';
+async function save(page:Page){const version=page.getByText(/^نسخه: \d+$/);const before=Number((await version.textContent())!.split(':')[1].trim());await page.getByRole('button',{name:'ذخیره ویرایش',exact:true}).click();await expect(version).toHaveText(`نسخه: ${before+1}`);await expect(page.locator('main').getByRole('alert')).toHaveCount(0);}
+async function admin(page:Page){expect((await page.request.post('/api/auth/sign-in/email',{headers:{origin:appOrigin},data:{email:'admin@example.test',password:'Local-test-admin-password-123'}})).ok()).toBe(true);}
+async function create(page:Page,kind:'JOURNEY'|'EXPERIENCE',slug:string,title:string,body:string,parents:string[]=[]){
+ await page.goto('/fa/admin/narratives');await page.getByRole('combobox',{name:'نوع محتوا',exact:true}).selectOption(kind);await page.getByRole('textbox',{name:'عنوان روایت',exact:true}).fill(title);await page.getByRole('textbox',{name:/^شناسه نشانی/}).fill(slug);await page.getByRole('textbox',{name:'متن روایت',exact:true}).fill(body);
+ if(parents.length)await page.getByRole('listbox',{name:'روایت‌های والد',exact:true}).selectOption(parents);
+ if(kind==='EXPERIENCE'){galleryToken=(await page.getByRole('listbox',{name:/^محتوای مرتبط/}).locator('option').filter({hasText:/^گالری عمومی/}).first().getAttribute('value'))!;expect(galleryToken).toBeTruthy();await page.getByRole('listbox',{name:/^محتوای مرتبط/}).selectOption(galleryToken);}
+ await page.getByRole('button',{name:'ایجاد پیش‌نویس',exact:true}).click();await expect(page).toHaveURL(/\/fa\/admin\/narratives\/[^/?]+$/);return page.url();
+}
+async function publish(page:Page){
+ for(const [button,status] of [['ارسال برای بررسی','بررسی داخلی'],['ارسال به بررسی رسانه','بررسی رسانه'],['ارسال به بررسی سئو','بررسی سئو'],['انتشار','منتشرشده']]){await page.getByRole('button',{name:button,exact:true}).click();await expect(page.locator('main').getByRole('status')).toHaveText(status);}
+}
+test.describe.serial('narrative website acceptance',()=>{
+ test('public empty collections, canonical metadata and unauthorized administration are controlled',async({page})=>{
+  test.setTimeout(120000);
+  for(const path of ['/fa/journeys','/fa/experiences']){await page.goto(path);await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content',/noindex/);await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href',`${appOrigin}${path}`);}
+  expect((await page.goto('/fa/experiences/guessed-private'))?.status()).toBe(404);await page.goto('/fa/admin/narratives');await expect(page).toHaveURL(`${appOrigin}/fa/login`);
+ });
+ test('admin publishes linked narratives and stale edits retain text and selected relationships',async({page})=>{
+  test.setTimeout(120000);await admin(page);
+  firstEditor=await create(page,'JOURNEY','browser-journey-first',firstTitle,'روایت آزمایشی برای کنترل انتشار.\nاین متن فقط در دیتابیس آزمون ثبت می‌شود.');firstId=firstEditor.split('/').at(-1)!;await publish(page);
+  childEditor=await create(page,'EXPERIENCE','browser-experience',childTitle,'NARRATIVE_BROWSER_PUBLIC\nمتن آزمایشی تجربه و ارتباط‌های آن.',[firstId]);await publish(page);
+  await page.goto('/fa/journeys/browser-journey-first');await expect(page.getByRole('link',{name:childTitle,exact:true})).toHaveAttribute('href','/fa/experiences/browser-experience');
+  await page.goto('/fa/experiences/browser-experience');await expect(page.getByRole('heading',{name:childTitle,exact:true})).toBeVisible();await expect(page.getByRole('link',{name:firstTitle,exact:true})).toBeVisible();await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content',/index, follow/);
+  await page.goto('/fa/search?q=NARRATIVE_BROWSER_PUBLIC&type=experiences');await expect(page.getByRole('link',{name:childTitle,exact:true})).toHaveAttribute('href','/fa/experiences/browser-experience');
+  await page.goto(childEditor);const stale=await page.context().newPage();await stale.goto(childEditor);await page.getByRole('textbox',{name:'عنوان روایت',exact:true}).fill('پیش‌نویس آزمایشی تجربه');await page.getByRole('textbox',{name:'متن روایت',exact:true}).fill('PRIVATE_NARRATIVE_DRAFT');await save(page);await expect(page.locator('main').getByRole('status')).toHaveText('پیش‌نویس');
+  await stale.getByRole('textbox',{name:'متن روایت',exact:true}).fill('STALE_TYPED_NARRATIVE');await stale.getByRole('button',{name:'ذخیره ویرایش',exact:true}).click();await expect(stale.locator('main').getByRole('alert')).toContainText('نسخهٔ جدیدتری');await expect(stale.getByRole('textbox',{name:'متن روایت',exact:true})).toHaveValue('STALE_TYPED_NARRATIVE');await expect(stale.getByRole('listbox',{name:'روایت‌های والد',exact:true})).toHaveValues([firstId]);await expect(stale.getByRole('listbox',{name:/^محتوای مرتبط/})).toHaveValues([galleryToken]);await stale.close();
+  await page.goto('/fa/experiences/browser-experience');await expect(page.getByRole('heading',{name:childTitle,exact:true})).toBeVisible();await expect(page.locator('main')).not.toContainText('PRIVATE_NARRATIVE_DRAFT');
+ });
+ test('multiple parents preserve visibility until the last parent archives and republication restores approved discovery',async({page})=>{
+  test.setTimeout(120000);await admin(page);secondEditor=await create(page,'JOURNEY','browser-journey-second',secondTitle,'متن آزمایشی روایت دوم برای کنترل پیوند تجربه.');secondId=secondEditor.split('/').at(-1)!;await publish(page);
+  await page.goto(childEditor);await page.getByRole('textbox',{name:'عنوان روایت',exact:true}).fill(updatedTitle);await page.getByRole('textbox',{name:'متن روایت',exact:true}).fill('NARRATIVE_BROWSER_UPDATED\nمتن آزمایشی منتشرشده با دو روایت والد.');await page.getByRole('listbox',{name:'روایت‌های والد',exact:true}).selectOption([firstId,secondId]);await save(page);await expect(page.locator('main').getByRole('status')).toHaveText('پیش‌نویس');await publish(page);
+  await page.goto(firstEditor);await page.getByRole('button',{name:'آرشیو',exact:true}).click();await expect(page.locator('main').getByRole('status')).toHaveText('آرشیوشده');await page.goto('/fa/experiences/browser-experience');await expect(page.getByRole('heading',{name:updatedTitle,exact:true})).toBeVisible();await expect(page.getByRole('link',{name:secondTitle,exact:true})).toBeVisible();await expect(page.getByRole('link',{name:firstTitle,exact:true})).toHaveCount(0);
+  await page.goto(secondEditor);await page.getByRole('button',{name:'آرشیو',exact:true}).click();await expect(page.locator('main').getByRole('status')).toHaveText('آرشیوشده');expect((await page.goto('/fa/experiences/browser-experience'))?.status()).toBe(404);
+  expect(await (await page.request.get('/sitemap.xml')).text()).not.toContain(`${appOrigin}/fa/experiences/browser-experience`);await page.goto('/fa/search?q=NARRATIVE_BROWSER_UPDATED&type=experiences');await expect(page.getByText('نتیجه‌ای برای این جست‌وجو پیدا نشد.',{exact:true})).toBeVisible();
+  await page.goto(secondEditor);await page.getByRole('button',{name:'بازگشت به پیش‌نویس',exact:true}).click();await expect(page.locator('main').getByRole('status')).toHaveText('پیش‌نویس');await publish(page);await page.goto('/fa/experiences/browser-experience');await expect(page.getByRole('heading',{name:updatedTitle,exact:true})).toBeVisible();expect(await (await page.request.get('/sitemap.xml')).text()).toContain(`${appOrigin}/fa/experiences/browser-experience`);
+ });
+ test('members cannot reach drafts and public narratives work with keyboard on mobile and desktop',async({page})=>{
+  test.setTimeout(120000);expect((await page.request.post('/api/auth/sign-up/email',{headers:{origin:appOrigin},data:{name:'خواننده روایت',email:`narrative-member-${Date.now()}@example.test`,password:'Narrative-member-password-123'}})).ok()).toBe(true);
+  for(const path of ['/fa/admin/narratives','/fa/admin/narratives/guessed']){await page.goto(path);await expect(page.getByRole('heading',{name:'دسترسی مجاز نیست',exact:true})).toBeVisible();await expect(page.getByRole('textbox',{name:'متن روایت',exact:true})).toHaveCount(0);}
+  await page.setViewportSize({width:390,height:844});await page.goto('/fa');await page.getByRole('button',{name:'باز کردن منو',exact:true}).click();const navigation=page.getByRole('navigation',{name:'ناوبری اصلی'});await navigation.getByRole('link',{name:'روایت‌ها',exact:true}).focus();await page.keyboard.press('Enter');await expect(page).toHaveURL(`${appOrigin}/fa/journeys`);await expect(page.getByRole('button',{name:'باز کردن منو',exact:true})).toHaveAttribute('aria-expanded','false');
+  await page.getByRole('link',{name:secondTitle,exact:true}).focus();await page.keyboard.press('Enter');await expect(page).toHaveURL(`${appOrigin}/fa/journeys/browser-journey-second`);await page.getByRole('link',{name:updatedTitle,exact:true}).focus();await page.keyboard.press('Enter');await expect(page).toHaveURL(`${appOrigin}/fa/experiences/browser-experience`);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.screenshot({path:'test-results/narrative-experience-mobile.png',fullPage:true});
+  await page.setViewportSize({width:1440,height:1000});await page.goto('/fa/journeys/browser-journey-second');expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.screenshot({path:'test-results/narrative-journey-desktop.png',fullPage:true});
+ });
+});

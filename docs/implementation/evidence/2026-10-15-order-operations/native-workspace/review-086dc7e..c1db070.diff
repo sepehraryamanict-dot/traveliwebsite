@@ -1,0 +1,1003 @@
+# Review package: 086dc7e..HEAD
+
+## Commits
+c1db070 feat(commerce): add guarded order management and owned refund progress
+c87d2a0 feat(commerce): persist fulfillment and verified full refunds transactionally
+44c7a70 feat(commerce): define guarded fulfillment and signed local refund contracts
+fec540c docs(commerce): plan guarded fulfillment and refund workflow
+
+## Files changed
+ docs/implementation/order-operations-ledger.md     |  16 +++
+ docs/runbooks/order-operations.md                  |  17 ++++
+ .../plans/2026-10-15-order-operations.md           |  17 ++++
+ .../specs/2026-10-15-order-operations-design.md    |  15 +++
+ .../202610150001_order_operations/migration.sql    |  36 +++++++
+ prisma/schema.prisma                               |  46 +++++++++
+ src/app/fa/account/orders/[id]/page.tsx            |   6 +-
+ src/app/fa/admin/layout.tsx                        |   2 +-
+ src/app/fa/admin/orders/[id]/page.tsx              |  18 ++++
+ src/app/fa/admin/orders/actions.ts                 |  20 ++++
+ src/app/fa/admin/orders/page.tsx                   |  14 +++
+ src/components/commerce/operations-form.test.ts    |  13 +++
+ src/components/commerce/operations-form.tsx        |  12 +++
+ src/components/commerce/order-progress.tsx         |  10 ++
+ .../commerce/application/checkout-ui.test.ts       |   3 +-
+ .../commerce/application/operations-copy.ts        |   3 +
+ .../commerce/application/operations-form-state.ts  |  14 +++
+ .../commerce/application/operations-ui.test.ts     |  34 +++++++
+ src/modules/commerce/domain/operations.test.ts     |  16 +++
+ src/modules/commerce/domain/operations.ts          |  16 +++
+ .../commerce/infrastructure/local-refund.test.ts   |  18 ++++
+ .../commerce/infrastructure/local-refund.ts        |  21 ++++
+ .../commerce/infrastructure/operations-runtime.ts  |   8 ++
+ src/modules/commerce/infrastructure/operations.ts  | 107 +++++++++++++++++++++
+ src/modules/privacy/service.ts                     |   4 +-
+ tests/e2e/order-operations.spec.ts                 |  33 +++++++
+ tests/integration/order-operations.test.ts         |  75 +++++++++++++++
+ tests/operations/restore.test.ts                   |  22 ++++-
+ 28 files changed, 608 insertions(+), 8 deletions(-)
+
+## Diff
+diff --git a/docs/implementation/order-operations-ledger.md b/docs/implementation/order-operations-ledger.md
+new file mode 100644
+index 0000000..1655ab1
+--- /dev/null
++++ b/docs/implementation/order-operations-ledger.md
+@@ -0,0 +1,16 @@
++# SDD ledger - plan: docs/superpowers/plans/2026-10-15-order-operations.md
++Base086dc7e. Native inline, first Task1.
++Ruling: Continue the owner-selected Native approach without repeating design approval - original instruction says begin coding and only ask missing unconfigurable business facts - cost if wrong: revise written spec and reversible local commits.
++Ruling: Use existing checkout on a new local branch with independent test installation - preserves preview and selected workflow - cost if wrong: preview can observe unfinished source until acceptance.
++Ruling: Local full refunds before shipment are a replaceable development policy; post-shipment returns and partial refunds remain unavailable - no approved commercial return rules exist - cost if wrong: replace policy/extend return workflow before external sales, never silently restock shipped goods.
++Preflight: Task1 command/provider/policy interfaces feed Task2 transactions; Task2 projections feed Task3 private UI and privacy/restore. Existing physical financial records remain separate; no shared interface conflict found.
++
++Task 1: complete - missing operations/local-refund modules RED; four focused tests GREEN. Independent typecheck/lint0 and all187 units/54 files passed. TS2556 in the tuple-spread test corrected with explicit tuple members; no runtime policy change.
++
++Task2 supplemental RED: shipment left onHand/committed at1 instead of0; rejected refund request replay reopened without version. Add transactional shipment consumption with FULFILLED item state and require rejected-refund version CAS. Cold restore RED observed11 migrations versus previous10.
++Ruling: Shipment consumes onHand and committed together, with FULFILLED item evidence - keeps stock counters aligned with goods dispatched without changing financial snapshots - cost if wrong: revise stock movement semantics and reconcile recorded shipment allocations before external sales.
++
++Task 2: complete - missing operations repository RED, initial native4 GREEN; additional shipment consumption/rejected-request CAS tests RED2 then native5 plus physical11 GREEN16. Independent generate/typecheck/lint0,all187 units,restore1 GREEN after migration-count RED11vs10. Restored operation/refund/event fingerprints and append-only evidence match; approved refund resumes and releases committed units after restore. Owner database has NOT been migrated yet; no owner fixtures/seeds. Automatic approval review timed out once on a local read/helper command; scoped retry succeeded, no safety rejection or permission request was needed.
++
++Task 3: complete - missing Admin actions/page RED; guarded pages/actions/progress and retained operational forms implemented. Browser conflict recovery missing button RED at the unchanged180s journey deadline; two focused form regressions RED then GREEN with router.refresh retaining reason and fresh server version. Refunded-order misleading preparation guidance RED then GREEN. Role removal between page guard and repository read RED then controlled denial GREEN. Independent latest typecheck/lint0,all194 units/56files; browser2 GREEN (shipment through completed delivery, reviewed/verified refund with stock conservation). Browser passed before the final denial-only handler; latest units/typecheck/lint cover that handler; final clean browser run remains Task4.
++Owner deployment passed: exact existing R1TdaW database resumed after no preview/database processes were present; verified cold backup .local/backups/order-operations-before-1792034341297, additive migration11/client generation0, every preexisting table count/hash unchanged. No owner test inventory, narrative, order or seed created. Same3000/55567 preview/worker resumed; smoke is in progress. Direct runtime factory checks passed production/local and test/external denial plus test/local selection. Mobile Admin shipment and owned refund images inspected, readable RTL/no observed clipping.
+diff --git a/docs/runbooks/order-operations.md b/docs/runbooks/order-operations.md
+new file mode 100644
+index 0000000..c487aa7
+--- /dev/null
++++ b/docs/runbooks/order-operations.md
+@@ -0,0 +1,17 @@
++# Order operations - local workflow
++
++Admin entry: /fa/admin/orders; owner progress: /fa/account/orders/[id]. Admin/Super Admin checks run again in every repository transaction, in addition to page/action guards. Lists show the newest100 records and support exact business-number search for older receipts. Addresses appear only on guarded detail pages, never list rows or error logs.
++
++Paid -> Processing -> Packed -> Shipped -> Delivered -> Completed. A reason is required for every move; shipment additionally requires a real carrier/method and tracking reference, and delivery requires explicit evidence. These are manually recorded facts, not a carrier booking or an automatic delivery notification. The original financial receipt remains PAID. Shipping atomically decreases onHand and committed, and marks item evidence FULFILLED; a repeated or stale move cannot consume units twice.
++
++The development-full-before-shipment-v1 policy accepts full requests before shipment. Partial refunds and post-shipment returns are unavailable pending their own approved policy/workflow. REQUESTED and APPROVED stop dispatch, but neither means funds were returned. Rejection requires a reason and permits fulfillment; a new request after rejection requires the current refund version. Late verified payments marked REFUND_REQUIRED can be queued by an Admin, including after the owner's deletion.
++
++Only a verified normalized refund result can mark SUCCEEDED and release pre-shipment committed items once. Amount/currency/original-provider reference come from the immutable server snapshot. The persisted refund ID is the provider's retry key. Calls and verification run outside database locks; a provider outage or lost response leaves APPROVED retryable with the same ID. Operators inspect pending approvals and retry through the same order, never create a replacement financial record or directly edit status.
++
++Local execution requires PAYMENT_PROVIDER=local and a sufficiently long AUTH_SECRET, is disabled in production, and transfers no real money. Real sales remain gated on approved commercial/return rules and a real refund adapter with the same idempotency/verification contract. Never present the local result as a bank refund.
++
++Operation events, refund financial snapshots and settled proofs are immutable. Deletion preserves financial evidence; owner export includes operational progress/refund evidence for that owner only. Audit records reference operational event/request IDs without copying shipping input. Legal retention and necessary processing of retained financial shipping records require approval before launch.
++
++Migration11 adds PhysicalOrderOperation, PhysicalRefund and PhysicalOperationEvent, and adds FULFILLED to the item-state check. Do not edit the ten historical migrations. Before owner deployment, cold-backup the exact existing cluster and compare every preexisting table's count/hash after applying migrations without seeds/reset. Local restore proof does not certify managed backups, PITR, production capacity or deployed RPO/RTO.
++
++Acceptance is in progress. Read docs/implementation/order-operations-ledger.md for completed gates; the new UI and the whole-slice clean gate must pass before this slice is called accepted.
+diff --git a/docs/superpowers/plans/2026-10-15-order-operations.md b/docs/superpowers/plans/2026-10-15-order-operations.md
+new file mode 100644
+index 0000000..43541b0
+--- /dev/null
++++ b/docs/superpowers/plans/2026-10-15-order-operations.md
+@@ -0,0 +1,17 @@
++# Order operations implementation plan
++Spec: docs/superpowers/specs/2026-10-15-order-operations-design.md
++Execution: Native inline, TDD, commit per task. Base086dc7e. Do not mutate owner data with test fixtures.
++
++### Task 1: Guarded operational commands and refund port
++Files commerce/domain/operations.ts, operations.test.ts; commerce/infrastructure/local-refund.ts and test. Strict version/reason, shipment and delivery evidence; full-refund policy before dispatch; signed idempotent deterministic local provider, production guard. Write missing-module RED, implement GREEN; all units/typecheck/lint; commit.
++
++### Task 2: Durable operation/refund aggregate
++Files prisma/schema.prisma, migration202610150001_order_operations, commerce/infrastructure/operations.ts, integration/order-operations.test.ts, privacy/service.ts, operations/restore.test.ts. Add versioned state, unique full refund and append-only event table, DB checks/FKs. Fresh actor/owner ordered locks and CAS, fresh role/ownership guards; atomic event/audit and inventory release only after verified refund. Provider calls outside transaction, replay-safe failure recovery. Native RED to GREEN including dispatch/refund races, immutable financial evidence, deleted-owner compensation and privacy export; all units/typecheck/lint and cold restore; commit.
++
++### Task 3: Admin workflow and owned receipt progress
++Files app/fa/admin/orders/{page.tsx,[id]/page.tsx,actions.ts}, components/commerce/operations-form.tsx, app/fa/account/orders/[id]/page.tsx, checkout/actions.ts, admin/layout.tsx; action/unit and e2e/order-operations.spec.ts. Guarded lists/detail, status timeline, bounded retained forms, request/review/signed local execution. Native owner data migrates only after cold backup/hash preservation and independent gates. Browser shipment and refund acceptance; commit.
++
++### Task 4: Review and whole-slice acceptance
++One fresh final reviewer as Native skill requires. Important fixes one RED/GREEN pass; minor findings ledgered. Fresh install/generate/lint/typecheck/all unit/native/restore/browser/build, source equality and mobile inspection; update reports/progress without claiming all15% complete prematurely; commit and retain local branch.
++
++Review Focus: actor/owner lock ordering and role removal races; refund versus dispatch; retry after provider success/process failure; paid versus late-payment compensation; exact amount/reference and append-only events; no stock double release; no private shipping in lists/logs; production local refund disabled; owner deletion retains financial evidence.
+diff --git a/docs/superpowers/specs/2026-10-15-order-operations-design.md b/docs/superpowers/specs/2026-10-15-order-operations-design.md
+new file mode 100644
+index 0000000..d93dee5
+--- /dev/null
++++ b/docs/superpowers/specs/2026-10-15-order-operations-design.md
+@@ -0,0 +1,15 @@
++# Physical order operations design - 2026-10-15
++
++Intent: finish the next limited-commerce vertical slice: administrators process paid orders, record shipment/delivery, review full-refund requests and execute verified local refunds; owners see operational progress. Brand and existing financial snapshots remain intact. Native inline and deterministic local ports remain the owner's selected approach; do not repeat approval loops or block on vendor credentials.
++
++Alternatives: overwrite PhysicalOrder.status (reject: erases financial truth); external shipping/refund SaaS first (reject: credential dependency); separate versioned operations/refund aggregate (selected: preserves immutable order/payment evidence).
++
++Fulfillment: separate OrderOperations row, initial PAID, transitions PAID -> PROCESSING -> PACKED -> SHIPPED -> DELIVERED -> COMPLETED using existing domain transition. Admin-only, expected version CAS, fresh roles inside transaction, actor/owner locks ordered by user id, then operations/product/stock locks. Shipment atomically decrements both onHand and committed under sorted product/stock locks and marks items FULFILLED once; no automatic restock of shipped items. Shipment requires bounded carrier and tracking reference; delivery requires explicit evidence text. No fabricated carrier URLs or actual carrier booking. Every move writes append-only operational event and audit with actor, before/after, reason, timestamp and request ID. No buyer can mark shipment/delivery or payment success.
++
++Refund: one full-amount request per physical order, immutable amount/currency/provider reference from saved order; REQUESTED -> APPROVED/REJECTED, APPROVED -> SUCCEEDED only via a verified provider result. Rejected requests can be re-requested with version CAS and preserved events. Policy port development-full-before-shipment-v1 allows full refunds before SHIPPED, including compensation orders marked REFUND_REQUIRED. Post-shipment returns/partial refunds need separately approved policy and remain explicitly unavailable. REQUESTED/APPROVED/SUCCEEDED blocks new fulfillment; REJECTED permits it. Request/approval never releases stock or claims money returned. Verified success releases COMMITTED items only before shipment, once; late-payment compensation already RELEASED never changes stock. Original paid order/payment remains immutable, refund outcome is separate. Provider idempotency key is persisted refund ID; provider call/verification outside DB transaction; verified result rechecks approved refund and amount/currency/reference under shared owner lock. If provider fails or process stops, APPROVED remains retryable with the same ID. Production local execution disabled.
++
++Privacy: strict bounded forms, address absent from audit/error/URLs. Admin detail alone sees necessary retained shipping; list contains minimal order identity/status/amount. Owner pages read only their own operation/refund projection. Financial operations persist after account deletion and are included in owner export when account is active. All new records/events survive restore; no modification of prior migration files.
++
++UI: /fa/admin/orders list/detail, shared Admin navigation; paid receipt has request-refund form and progress timeline. Status feedback distinguishes request, approval and actual verified refund, and marks local simulation. Conflict keeps entered operational reason/evidence. Failed actions do not silently retry transitions. Private pages noindex and every action has fresh guard.
++
++Acceptance: meaningful unit/real PostgreSQL races, event immutability, ownership/role replay, duplicate provider result, forged amount, refund/dispatch interleaving, deleted-owner compensation; mobile browser admin shipment and owner refund; cold restore including new records; final whole-branch review and clean lint/typecheck/all tests/build. Real carrier booking, real payments/refunds and approved commercial/return policy remain launch inputs.
+diff --git a/prisma/migrations/202610150001_order_operations/migration.sql b/prisma/migrations/202610150001_order_operations/migration.sql
+new file mode 100644
+index 0000000..8720ae2
+--- /dev/null
++++ b/prisma/migrations/202610150001_order_operations/migration.sql
+@@ -0,0 +1,36 @@
++CREATE TABLE "PhysicalOrderOperation" (
++ "orderId" TEXT PRIMARY KEY REFERENCES "PhysicalOrder"("id") ON DELETE RESTRICT ON UPDATE CASCADE,
++ "fulfillment" TEXT NOT NULL DEFAULT 'PAID' CHECK ("fulfillment" IN ('PAID','PROCESSING','PACKED','SHIPPED','DELIVERED','COMPLETED')),
++ "version" INTEGER NOT NULL DEFAULT 0 CHECK ("version">=0), "carrier" TEXT, "tracking" TEXT, "deliveryEvidence" TEXT, "updatedAt" TIMESTAMP(3) NOT NULL,
++ CHECK ("fulfillment" NOT IN ('SHIPPED','DELIVERED','COMPLETED') OR (length("carrier") BETWEEN 2 AND 120 AND length("tracking") BETWEEN 3 AND 120 AND "carrier" IS NOT NULL AND "tracking" IS NOT NULL)),
++ CHECK ("fulfillment" NOT IN ('DELIVERED','COMPLETED') OR ("deliveryEvidence" IS NOT NULL AND length("deliveryEvidence") BETWEEN 5 AND 500))
++);
++CREATE TABLE "PhysicalRefund" (
++ "id" TEXT PRIMARY KEY, "orderId" TEXT NOT NULL UNIQUE REFERENCES "PhysicalOrder"("id") ON DELETE RESTRICT ON UPDATE CASCADE,
++ "status" TEXT NOT NULL DEFAULT 'REQUESTED' CHECK ("status" IN ('REQUESTED','APPROVED','REJECTED','SUCCEEDED')),
++ "version" INTEGER NOT NULL DEFAULT 0 CHECK ("version">=0), "amountMinor" BIGINT NOT NULL CHECK ("amountMinor">0), "currency" CHAR(3) NOT NULL,
++ "policyVersion" TEXT NOT NULL, "provider" TEXT NOT NULL, "providerReference" TEXT NOT NULL, "providerEventId" TEXT, "payloadHash" TEXT, "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
++ CHECK ("status"<>'SUCCEEDED' OR ("providerEventId" IS NOT NULL AND "payloadHash" IS NOT NULL))
++);
++CREATE UNIQUE INDEX "PhysicalRefund_provider_providerEventId_key" ON "PhysicalRefund"("provider","providerEventId");
++CREATE INDEX "PhysicalRefund_status_createdAt_idx" ON "PhysicalRefund"("status","createdAt");
++CREATE TABLE "PhysicalOperationEvent" (
++ "id" TEXT PRIMARY KEY, "orderId" TEXT NOT NULL REFERENCES "PhysicalOrder"("id") ON DELETE RESTRICT ON UPDATE CASCADE,
++ "actorId" TEXT NOT NULL REFERENCES users(id) ON DELETE RESTRICT ON UPDATE CASCADE,
++ "kind" TEXT NOT NULL, "before" TEXT NOT NULL, "after" TEXT NOT NULL, "reason" TEXT NOT NULL CHECK (length("reason") BETWEEN 5 AND 500),
++ "requestId" TEXT NOT NULL, "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
++);
++CREATE INDEX "PhysicalOperationEvent_orderId_createdAt_idx" ON "PhysicalOperationEvent"("orderId","createdAt");
++CREATE FUNCTION physical_operations_append_only() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'physical operation events are append-only'; END $$;
++CREATE TRIGGER physical_operations_append_only BEFORE UPDATE OR DELETE ON "PhysicalOperationEvent" FOR EACH ROW EXECUTE FUNCTION physical_operations_append_only();
++CREATE FUNCTION physical_refund_immutable() RETURNS trigger LANGUAGE plpgsql AS $$
++BEGIN
++ IF TG_OP='DELETE' THEN RAISE EXCEPTION 'refund evidence is immutable'; END IF;
++ IF (to_jsonb(NEW)-'status'-'version'-'providerEventId'-'payloadHash') IS DISTINCT FROM (to_jsonb(OLD)-'status'-'version'-'providerEventId'-'payloadHash') THEN RAISE EXCEPTION 'refund snapshot is immutable'; END IF;
++ IF OLD."status"='SUCCEEDED' AND to_jsonb(NEW) IS DISTINCT FROM to_jsonb(OLD) THEN RAISE EXCEPTION 'settled refund is immutable'; END IF;
++ RETURN NEW;
++END $$;
++CREATE TRIGGER physical_refund_immutable BEFORE UPDATE OR DELETE ON "PhysicalRefund" FOR EACH ROW EXECUTE FUNCTION physical_refund_immutable();
++
++ALTER TABLE "PhysicalOrderItem" DROP CONSTRAINT "PhysicalOrderItem_state_check";
++ALTER TABLE "PhysicalOrderItem" ADD CONSTRAINT "PhysicalOrderItem_state_check" CHECK ("state" IN ('RESERVED','COMMITTED','RELEASED','FULFILLED'));
+diff --git a/prisma/schema.prisma b/prisma/schema.prisma
+index 166f601..5869433 100644
+--- a/prisma/schema.prisma
++++ b/prisma/schema.prisma
+@@ -24,20 +24,21 @@ model User {
+   entitlements UserEntitlement[]
+   orders Order[]
+   consents ConsentRecord[]
+   dataRequests DataRequest[]
+   products Product[] @relation("ProductAuthor")
+   productRevisions ProductRevision[] @relation("ProductRevisionAuthor")
+   narratives Narrative[] @relation("NarrativeAuthor")
+   narrativeRevisions NarrativeRevision[] @relation("NarrativeRevisionAuthor")
+   cart Cart?
+   physicalOrders PhysicalOrder[]
++  physicalOperationEvents PhysicalOperationEvent[]
+   @@map("users")
+ }
+ model Session {
+   id String @id
+   token String @unique
+   expiresAt DateTime
+   createdAt DateTime @default(now())
+   updatedAt DateTime @updatedAt
+   ipAddress String?
+   userAgent String?
+@@ -364,20 +365,23 @@ model PhysicalOrder {
+   currency String @db.Char(3)
+   policyVersion String
+   status String @default("PENDING")
+   paymentStatus String @default("PENDING")
+   provider String
+   providerReference String @unique
+   expiresAt DateTime
+   createdAt DateTime @default(now())
+   items PhysicalOrderItem[]
+   events PhysicalPaymentEvent[]
++  operation PhysicalOrderOperation?
++  refund PhysicalRefund?
++  operationEvents PhysicalOperationEvent[]
+   @@unique([userId, idempotencyKey])
+   @@index([userId, createdAt])
+   @@index([status, expiresAt])
+ }
+ model PhysicalOrderItem {
+   orderId String
+   order PhysicalOrder @relation(fields: [orderId], references: [id], onDelete: Restrict)
+   productId String
+   stock Stock @relation(fields: [productId], references: [productId], onDelete: Restrict)
+   quantity Int
+@@ -462,10 +466,52 @@ model NarrativeRevision {
+   version Int
+   state String
+   definition Json
+   authorId String
+   author User @relation("NarrativeRevisionAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+   createdAt DateTime @default(now())
+   publications Narrative[] @relation("NarrativePublication")
+   @@unique([narrativeId, version])
+   @@unique([narrativeId, id])
+ }
++
++model PhysicalOrderOperation {
++  orderId String @id
++  order PhysicalOrder @relation(fields: [orderId], references: [id], onDelete: Restrict)
++  fulfillment String @default("PAID")
++  version Int @default(0)
++  carrier String?
++  tracking String?
++  deliveryEvidence String?
++  updatedAt DateTime @updatedAt
++}
++model PhysicalRefund {
++  id String @id @default(cuid())
++  orderId String @unique
++  order PhysicalOrder @relation(fields: [orderId], references: [id], onDelete: Restrict)
++  status String @default("REQUESTED")
++  version Int @default(0)
++  amountMinor BigInt
++  currency String @db.Char(3)
++  policyVersion String
++  provider String
++  providerReference String
++  providerEventId String?
++  payloadHash String?
++  createdAt DateTime @default(now())
++  @@unique([provider, providerEventId])
++  @@index([status, createdAt])
++}
++model PhysicalOperationEvent {
++  id String @id @default(cuid())
++  orderId String
++  order PhysicalOrder @relation(fields: [orderId], references: [id], onDelete: Restrict)
++  actorId String
++  actor User @relation(fields: [actorId], references: [id], onDelete: Restrict)
++  kind String
++  before String
++  after String
++  reason String
++  requestId String
++  createdAt DateTime @default(now())
++  @@index([orderId, createdAt])
++}
+diff --git a/src/app/fa/account/orders/[id]/page.tsx b/src/app/fa/account/orders/[id]/page.tsx
+index f57735a..38e4515 100644
+--- a/src/app/fa/account/orders/[id]/page.tsx
++++ b/src/app/fa/account/orders/[id]/page.tsx
+@@ -1,15 +1,19 @@
+ import Link from 'next/link';import {notFound,redirect} from 'next/navigation';
+ import {requireUser} from '../../../../../lib/auth/guards';
+ import {physicalOrderReader} from '../../../../../modules/commerce/infrastructure/checkout-runtime';
+ import {pageMetadata} from '../../../../../modules/seo/metadata';
+ import {formatProductPrice} from '../../../../../modules/seo/product-data';
+ import {physicalOrderStatus} from '../../../../../modules/commerce/application/order-copy';
++import {OrderProgress} from '../../../../../components/commerce/order-progress';
++import {orderOperations} from '../../../../../modules/commerce/infrastructure/operations-runtime';
++import {correlationId,logEvent} from '../../../../../lib/observability/logging';
+ import {LocalOrderControls} from '../../../../../components/commerce/checkout-form';
+ export const dynamic='force-dynamic';
+ export async function generateMetadata({params}:{params:Promise<{id:string}>}){return pageMetadata(`/fa/account/orders/${encodeURIComponent((await params).id)}`,'رسید سفارش');}
+ export default async function Order({params}:{params:Promise<{id:string}>}){
+  const user=await requireUser().catch(error=>{if(error instanceof Error&&error.message==='AUTH_REQUIRED')redirect('/fa/login');throw error;});
+  const {id}=await params;
+  const order=await physicalOrderReader().read(user.id,id).catch(error=>{if(error instanceof Error&&error.message==='NOT_FOUND')notFound();throw error;});
+- return <main className="mx-auto max-w-4xl px-6 py-12"><header className="surface-card bg-primary/10 p-6 sm:p-8"><h1 className="text-3xl font-bold">رسید سفارش</h1><p className="mt-5 break-all" dir="ltr">{order.number}</p><p data-order-status={order.status} role="status" className="mt-5 text-xl font-bold">{physicalOrderStatus(order.status)}</p>{order.paymentStatus==='REFUND_REQUIRED'&&<p role="alert" className="mt-4 rounded-xl bg-accent/20 p-4 leading-8">پرداخت پس از آزادشدن رزرو دریافت شده است و نیاز به بازپرداخت دارد. بازپرداخت هنوز انجام نشده است.</p>}{order.status==='PENDING'&&<p className="mt-4 leading-8">مهلت رزرو: <time dateTime={order.expiresAt}>{new Intl.DateTimeFormat('fa-IR',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Tehran'}).format(new Date(order.expiresAt))}</time></p>}</header><section className="surface-card mt-6 p-6 sm:p-8"><h2 className="text-2xl font-bold">کالاهای ثبت‌شده</h2><ul className="mt-5 grid gap-4">{order.lines.map(line=><li key={line.productId} className="border-b border-line pb-4"><p className="break-words font-bold">{line.title}</p><p className="mt-2 break-all" dir="ltr">{line.sku}</p><p className="mt-2">تعداد: {line.quantity} — {formatProductPrice(line.lineTotalMinor,order.currency)}</p></li>)}</ul><dl className="mt-6 grid gap-3">{[['جمع کالاها',order.subtotalMinor],['مالیات آزمایشی',order.taxMinor],['ارسال آزمایشی',order.shippingMinor],['مبلغ نهایی آزمایشی',order.amountMinor]].map(([label,value])=><div key={label} className="flex flex-wrap justify-between gap-3"><dt>{label}</dt><dd className="font-bold">{formatProductPrice(value,order.currency)}</dd></div>)}</dl><p className="mt-5 text-sm text-muted">این رسید آزمایشی است و فاکتور رسمی محسوب نمی‌شود.</p></section><section className="surface-card mt-6 p-6 sm:p-8"><h2 className="text-xl font-bold">نشانی ثبت‌شده</h2><p className="mt-4 break-words leading-8">{order.shipping.recipient}، {order.shipping.city}، {order.shipping.address}</p><p className="mt-3">کد پستی: <bdi>{order.shipping.postalCode}</bdi></p></section>{process.env.NODE_ENV!=='production'&&<LocalOrderControls id={id} pending={order.status==='PENDING'}/>}<Link href="/fa/account/orders" className="mt-8 inline-block underline">همه سفارش‌های من</Link></main>;
++ const progress=await orderOperations.read(user.id,id).catch(()=>{logEvent('error','physical_operations.read_failed',{requestId:correlationId(null)});return null;});
++ return <main className="mx-auto max-w-4xl px-6 py-12"><header className="surface-card bg-primary/10 p-6 sm:p-8"><h1 className="text-3xl font-bold">رسید سفارش</h1><p className="mt-5 break-all" dir="ltr">{order.number}</p><p data-order-status={order.status} role="status" className="mt-5 text-xl font-bold">{physicalOrderStatus(order.status)}</p>{order.paymentStatus==='REFUND_REQUIRED'&&progress?.refund?.status!=='SUCCEEDED'&&<p role="alert" className="mt-4 rounded-xl bg-accent/20 p-4 leading-8">پرداخت پس از آزادشدن رزرو دریافت شده است و نیاز به بازپرداخت دارد. بازپرداخت هنوز انجام نشده است.</p>}{order.status==='PENDING'&&<p className="mt-4 leading-8">مهلت رزرو: <time dateTime={order.expiresAt}>{new Intl.DateTimeFormat('fa-IR',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Tehran'}).format(new Date(order.expiresAt))}</time></p>}</header><section className="surface-card mt-6 p-6 sm:p-8"><h2 className="text-2xl font-bold">کالاهای ثبت‌شده</h2><ul className="mt-5 grid gap-4">{order.lines.map(line=><li key={line.productId} className="border-b border-line pb-4"><p className="break-words font-bold">{line.title}</p><p className="mt-2 break-all" dir="ltr">{line.sku}</p><p className="mt-2">تعداد: {line.quantity} — {formatProductPrice(line.lineTotalMinor,order.currency)}</p></li>)}</ul><dl className="mt-6 grid gap-3">{[['جمع کالاها',order.subtotalMinor],['مالیات آزمایشی',order.taxMinor],['ارسال آزمایشی',order.shippingMinor],['مبلغ نهایی آزمایشی',order.amountMinor]].map(([label,value])=><div key={label} className="flex flex-wrap justify-between gap-3"><dt>{label}</dt><dd className="font-bold">{formatProductPrice(value,order.currency)}</dd></div>)}</dl><p className="mt-5 text-sm text-muted">این رسید آزمایشی است و فاکتور رسمی محسوب نمی‌شود.</p></section><section className="surface-card mt-6 p-6 sm:p-8"><h2 className="text-xl font-bold">نشانی ثبت‌شده</h2><p className="mt-4 break-words leading-8">{order.shipping.recipient}، {order.shipping.city}، {order.shipping.address}</p><p className="mt-3">کد پستی: <bdi>{order.shipping.postalCode}</bdi></p></section><OrderProgress id={id} state={progress} status={order.status} paymentStatus={order.paymentStatus}/>{process.env.NODE_ENV!=='production'&&<LocalOrderControls id={id} pending={order.status==='PENDING'}/>}<Link href="/fa/account/orders" className="mt-8 inline-block underline">همه سفارش‌های من</Link></main>;
+ }
+diff --git a/src/app/fa/admin/layout.tsx b/src/app/fa/admin/layout.tsx
+index 2e8506e..9885275 100644
+--- a/src/app/fa/admin/layout.tsx
++++ b/src/app/fa/admin/layout.tsx
+@@ -1,4 +1,4 @@
+ import Link from 'next/link';
+ export default function AdminLayout({ children }: { children: React.ReactNode }) {
+-  return <><nav aria-label="ناوبری مدیریت" className="border-b border-line bg-white"><div className="mx-auto flex max-w-6xl flex-wrap gap-2 px-6 py-3">{[['/fa/admin', 'پیشخوان'], ['/fa/admin/content', 'محتوا'], ['/fa/admin/pages', 'صفحات سایت'], ['/fa/admin/products', 'محصولات'], ['/fa/admin/narratives','روایت‌ها و تجربه‌ها'], ['/fa/admin/inventory','موجودی کالا'], ['/fa', 'مشاهده سایت']].map(([href, title]) => <Link key={href} href={href} className="rounded-xl px-4 py-3 font-bold hover:bg-primary/20">{title}</Link>)}</div></nav>{children}</>;
++  return <><nav aria-label="ناوبری مدیریت" className="border-b border-line bg-white"><div className="mx-auto flex max-w-6xl flex-wrap gap-2 px-6 py-3">{[['/fa/admin', 'پیشخوان'], ['/fa/admin/content', 'محتوا'], ['/fa/admin/pages', 'صفحات سایت'], ['/fa/admin/products', 'محصولات'], ['/fa/admin/narratives','روایت‌ها و تجربه‌ها'], ['/fa/admin/inventory','موجودی کالا'], ['/fa/admin/orders','سفارش‌ها'], ['/fa', 'مشاهده سایت']].map(([href, title]) => <Link key={href} href={href} className="rounded-xl px-4 py-3 font-bold hover:bg-primary/20">{title}</Link>)}</div></nav>{children}</>;
+ }
+diff --git a/src/app/fa/admin/orders/[id]/page.tsx b/src/app/fa/admin/orders/[id]/page.tsx
+new file mode 100644
+index 0000000..09838db
+--- /dev/null
++++ b/src/app/fa/admin/orders/[id]/page.tsx
+@@ -0,0 +1,18 @@
++import Link from 'next/link';
++import {notFound,redirect} from 'next/navigation';
++import {requireRole} from '../../../../../lib/auth/guards';
++import {orderOperations} from '../../../../../modules/commerce/infrastructure/operations-runtime';
++import {pageMetadata} from '../../../../../modules/seo/metadata';
++import {formatProductPrice} from '../../../../../modules/seo/product-data';
++import {operationLabel,nextFulfillment} from '../../../../../modules/commerce/application/operations-copy';
++import {OperationForm} from '../../../../../components/commerce/operations-form';
++import {correlationId,logEvent} from '../../../../../lib/observability/logging';
++import {OrderProgress} from '../../../../../components/commerce/order-progress';
++export const dynamic='force-dynamic';
++export async function generateMetadata({params}:{params:Promise<{id:string}>}){return pageMetadata(`/fa/admin/orders/${encodeURIComponent((await params).id)}`,'عملیات سفارش');}
++export default async function AdminOrder({params}:{params:Promise<{id:string}>}){
++ let actor;try{actor=await requireRole('Admin');}catch(error){if(error instanceof Error&&error.message==='AUTH_REQUIRED')redirect('/fa/login');return <main className="p-8">دسترسی به سفارش ندارید.</main>;}
++ const {id}=await params;let state;try{state=await orderOperations.read(actor.id,id,true);}catch(error){const code=error instanceof Error?error.message:'';if(code==='AUTH_REQUIRED')redirect('/fa/login');if(code==='NOT_FOUND')notFound();if(code==='FORBIDDEN')return <main className="p-8">دسترسی به سفارش ندارید.</main>;logEvent('error','physical_operations.admin_read_failed',{requestId:correlationId(null)});return <main className="p-8">عملیات سفارش موقتاً در دسترس نیست.</main>;}const order=state.admin;if(!order)notFound();
++ const next=nextFulfillment[state.fulfillment];const canMove=order.status==='PAID'&&order.paymentStatus==='PAID'&&next&&(!state.refund||state.refund.status==='REJECTED');
++ return <main className="mx-auto max-w-4xl px-6 py-12"><header className="surface-card bg-primary/10 p-8"><h1 className="text-3xl font-bold">عملیات سفارش</h1><p className="mt-5 break-all" dir="ltr">{state.number}</p><p className="mt-4 font-bold">{formatProductPrice(order.amountMinor,order.currency)}</p></header><section className="surface-card mt-6 p-6"><h2 className="text-xl font-bold">مشخصات ارسال ثبت‌شده</h2><p className="mt-4 break-words leading-8">{order.shipping.recipient}، {order.shipping.city}، {order.shipping.address}</p><p className="mt-3">تماس: <bdi>{order.shipping.phone}</bdi> · کد پستی: <bdi>{order.shipping.postalCode}</bdi></p><ul className="mt-5 grid gap-3">{order.lines.map(line=><li key={line.productId}>{line.title} · تعداد {line.quantity}</li>)}</ul></section><OrderProgress id={id} state={state} status={order.status} paymentStatus={order.paymentStatus}/>{canMove&&<section className="surface-card mt-6 p-6"><h2 className="text-xl font-bold">مرحلهٔ بعد: {operationLabel(next)}</h2><p className="mt-4 leading-8 text-muted">اطلاعات واقعی ارسال و تحویل را ثبت کنید. این فرم به شرکت حمل درخواست ارسال نمی‌کند.</p><OperationForm id={id} kind="move" version={state.version} next={next} label="ثبت مرحلهٔ بعد"/></section>}{state.refund?.status==='REQUESTED'&&<section className="surface-card mt-6 p-6"><h2 className="text-xl font-bold">بررسی درخواست بازپرداخت</h2><OperationForm id={id} kind="review" version={state.refund.version} next="APPROVED" label="تأیید بازپرداخت کامل"/><OperationForm id={id} kind="review" version={state.refund.version} next="REJECTED" label="رد درخواست بازپرداخت"/></section>}{state.refund?.status==='APPROVED'&&<section className="surface-card mt-6 p-6"><h2 className="text-xl font-bold">اجرای بازپرداخت</h2><p className="mt-4 leading-8">بازپرداخت هنوز انجام نشده است. اجرای محلی فقط شبیه‌سازی است و وجه واقعی جابه‌جا نمی‌کند.</p>{process.env.NODE_ENV!=='production'?<OperationForm id={id} kind="execute" label="اجرای بازپرداخت آزمایشی"/>:<p className="mt-4">اجرای آزمایشی در محیط نهایی غیرفعال است.</p>}</section>}<section className="surface-card mt-6 p-6"><h2 className="text-xl font-bold">سوابق عملیات مدیریت</h2><ol className="mt-5 grid gap-4">{state.events.map(event=><li key={event.id} className="break-words border-b border-line pb-4 leading-8"><p>{operationLabel(event.after)} · {event.reason}</p><p dir="ltr" className="break-all text-sm text-muted">{event.requestId}</p></li>)}</ol></section><Link href="/fa/admin/orders" className="mt-8 inline-block underline">همه سفارش‌ها</Link></main>;
++}
+diff --git a/src/app/fa/admin/orders/actions.ts b/src/app/fa/admin/orders/actions.ts
+new file mode 100644
+index 0000000..55e13e3
+--- /dev/null
++++ b/src/app/fa/admin/orders/actions.ts
+@@ -0,0 +1,20 @@
++'use server';
++import {redirect} from 'next/navigation';
++import {revalidatePath} from 'next/cache';
++import {requireRole,requireUser} from '../../../../lib/auth/guards';
++import {orderOperations,localRefundProvider} from '../../../../modules/commerce/infrastructure/operations-runtime';
++import {operationFields,operationFailure,type OperationFormState} from '../../../../modules/commerce/application/operations-form-state';
++function failed(error:unknown,data:FormData,submittedVersion?:number|null){if(error instanceof Error&&error.message==='AUTH_REQUIRED')redirect('/fa/login');return {...operationFailure(error,data),...(submittedVersion===undefined?{}:{submittedVersion})};}
++function refresh(id:string){for(const path of ['/fa/admin/orders',`/fa/admin/orders/${id}`,`/fa/account/orders/${id}`,'/fa/admin/inventory','/fa/cart'])revalidatePath(path);}
++export async function movePhysicalOrder(id:string,version:number,next:string,_previous:OperationFormState,data:FormData):Promise<OperationFormState>{
++ try{const actor=await requireRole('Admin');await orderOperations.move(actor.id,id,{...operationFields(data,['reason','carrier','tracking','evidence']),expectedVersion:version,next});refresh(id);return {status:'success'};}catch(error){return failed(error,data,version);}
++}
++export async function requestPhysicalRefund(id:string,version:number|null,_previous:OperationFormState,data:FormData):Promise<OperationFormState>{
++ try{const actor=await requireUser();await orderOperations.requestRefund(actor.id,id,{...operationFields(data,['reason']),...(version===null?{}:{expectedVersion:version})});refresh(id);return {status:'success'};}catch(error){return failed(error,data,version);}
++}
++export async function reviewPhysicalRefund(id:string,version:number,decision:string,_previous:OperationFormState,data:FormData):Promise<OperationFormState>{
++ try{const actor=await requireRole('Admin');await orderOperations.reviewRefund(actor.id,id,{...operationFields(data,['reason']),expectedVersion:version,decision});refresh(id);return {status:'success'};}catch(error){return failed(error,data,version);}
++}
++export async function executePhysicalRefund(id:string,_previous:OperationFormState,data:FormData):Promise<OperationFormState>{
++ try{const actor=await requireRole('Admin');operationFields(data,[]);await orderOperations.executeRefund(actor.id,id,localRefundProvider());refresh(id);return {status:'success'};}catch(error){return failed(error,data);}
++}
+diff --git a/src/app/fa/admin/orders/page.tsx b/src/app/fa/admin/orders/page.tsx
+new file mode 100644
+index 0000000..0928d93
+--- /dev/null
++++ b/src/app/fa/admin/orders/page.tsx
+@@ -0,0 +1,14 @@
++import Link from 'next/link';
++import {redirect} from 'next/navigation';
++import {requireRole} from '../../../../lib/auth/guards';
++import {orderOperations} from '../../../../modules/commerce/infrastructure/operations-runtime';
++import {operationLabel} from '../../../../modules/commerce/application/operations-copy';
++import {physicalOrderStatus} from '../../../../modules/commerce/application/order-copy';
++import {formatProductPrice} from '../../../../modules/seo/product-data';
++import {pageMetadata} from '../../../../modules/seo/metadata';
++export const dynamic='force-dynamic';export const metadata=pageMetadata('/fa/admin/orders','مدیریت سفارش‌ها');
++export default async function AdminOrders({searchParams}:{searchParams:Promise<{q?:string}>}){
++ let actor;try{actor=await requireRole('Admin');}catch(error){if(error instanceof Error&&error.message==='AUTH_REQUIRED')redirect('/fa/login');return <main className="mx-auto max-w-6xl px-6 py-12"><h1 className="text-2xl font-bold">دسترسی به مدیریت سفارش‌ها ندارید.</h1></main>;}
++ const {q=''}=await searchParams;let rows;try{rows=await orderOperations.adminList(actor.id,q);}catch{return <main className="p-8"><h1>فهرست سفارش‌ها موقتاً در دسترس نیست.</h1></main>;}
++ return <main className="mx-auto max-w-6xl px-6 py-12"><header className="surface-card bg-primary/10 p-8"><h1 className="text-3xl font-bold">مدیریت سفارش‌ها</h1><p className="mt-4 leading-8 text-muted">۱۰۰ سفارش آخر نمایش داده می‌شود. برای سفارش قدیمی‌تر، شمارهٔ کامل رسید را جست‌وجو کنید. پرداخت و بازپرداخت این محیط آزمایشی‌اند.</p><form className="mt-6 flex flex-wrap items-end gap-3"><label className="grid flex-1 gap-2">شمارهٔ کامل سفارش<input name="q" defaultValue={q} maxLength={120} dir="ltr" className="min-w-0 rounded-xl border border-line bg-white px-4 py-3"/></label><button className="button-primary">جست‌وجوی سفارش</button></form></header><section className="mt-8 grid gap-5" aria-label="سفارش‌های ثبت‌شده">{rows.length?rows.map(row=><article key={row.id} className="surface-card min-w-0 p-6"><Link href={`/fa/admin/orders/${row.id}`} className="break-all font-bold underline" dir="ltr">{row.number}</Link><p className="mt-4">{physicalOrderStatus(row.status)} — {formatProductPrice(row.amountMinor,row.currency)}</p>{row.operation&&<p className="mt-3">{operationLabel(row.operation.fulfillment)}</p>}{row.refund&&<p className="mt-3">{operationLabel(row.refund.status)}</p>}{row.paymentStatus==='REFUND_REQUIRED'&&row.refund?.status!=='SUCCEEDED'&&<p className="mt-3 rounded-xl bg-accent/20 p-3">نیازمند بررسی بازپرداخت</p>}</article>):<p className="surface-card p-8">سفارشی برای نمایش نیست.</p>}</section></main>;
++}
+diff --git a/src/components/commerce/operations-form.test.ts b/src/components/commerce/operations-form.test.ts
+new file mode 100644
+index 0000000..3d959ce
+--- /dev/null
++++ b/src/components/commerce/operations-form.test.ts
+@@ -0,0 +1,13 @@
++import {expect,test,vi} from 'vitest';
++import {createElement} from 'react';
++import {renderToStaticMarkup} from 'react-dom/server';
++vi.mock('react',async original=>({...await original<typeof import('react')>(),useActionState:()=>[{status:'error',code:'CONFLICT',submittedVersion:0,values:{reason:'Retain this operational reason'}},()=>{},false]}));
++vi.mock('next/navigation',()=>({useRouter:()=>({refresh:vi.fn()})}));
++vi.mock('../../app/fa/admin/orders/actions',()=>({movePhysicalOrder:vi.fn(),requestPhysicalRefund:vi.fn(),reviewPhysicalRefund:vi.fn(),executePhysicalRefund:vi.fn()}));
++import {OperationForm} from './operations-form';
++test('a conflict offers an in-place refresh without discarding the entered reason',()=>{
++ const html=renderToStaticMarkup(createElement(OperationForm,{id:'id',kind:'move',version:0,next:'PROCESSING',label:'Continue'}));expect(html).toContain('Retain this operational reason');expect(html).toContain('تازه‌سازی وضعیت');
++});
++test('a refreshed server version replaces stale guidance while retaining the draft',()=>{
++ const html=renderToStaticMarkup(createElement(OperationForm,{id:'id',kind:'move',version:1,next:'PACKED',label:'Continue'}));expect(html).toContain('Retain this operational reason');expect(html).toContain('وضعیت تازه شد');expect(html).not.toContain('وضعیت تغییر کرده است');
++});
+diff --git a/src/components/commerce/operations-form.tsx b/src/components/commerce/operations-form.tsx
+new file mode 100644
+index 0000000..1deaea1
+--- /dev/null
++++ b/src/components/commerce/operations-form.tsx
+@@ -0,0 +1,12 @@
++'use client';
++import {useActionState,useId,useTransition} from 'react';
++import {movePhysicalOrder,requestPhysicalRefund,reviewPhysicalRefund,executePhysicalRefund} from '../../app/fa/admin/orders/actions';
++import {useRouter} from 'next/navigation';
++import type {OperationFormState} from '../../modules/commerce/application/operations-form-state';
++type Props={id:string;kind:'move'|'request'|'review'|'execute';version?:number;next?:string;label:string};
++export function OperationForm({id,kind,version,next,label}:Props){
++ const action=kind==='move'?movePhysicalOrder.bind(null,id,version??0,next??''):kind==='request'?requestPhysicalRefund.bind(null,id,version??null):kind==='review'?reviewPhysicalRefund.bind(null,id,version??0,next??''):executePhysicalRefund.bind(null,id);
++ const [state,submit,pending]=useActionState<OperationFormState,FormData>(action,{status:'idle'});const prefix=useId();const router=useRouter();const [refreshing,startRefresh]=useTransition();const refreshed=state.code==='CONFLICT'&&state.submittedVersion!==undefined&&state.submittedVersion!==(version??null);
++ const fields=kind==='execute'?[]:[{name:'reason',label:'دلیل عملیات',required:true},...(kind==='move'&&next==='SHIPPED'?[{name:'carrier',label:'شرکت یا روش ارسال',required:true},{name:'tracking',label:'شماره پیگیری ارسال',required:true}]:[]),...(kind==='move'&&next==='DELIVERED'?[{name:'evidence',label:'مدرک یا توضیح تأیید تحویل',required:true}]:[])];
++ return <form action={submit} className="mt-5 grid gap-4 rounded-xl border border-line p-5">{fields.map(field=><div key={field.name} className="grid gap-2"><label htmlFor={`${prefix}-${field.name}`}>{field.label}</label><input id={`${prefix}-${field.name}`} name={field.name} required={field.required} minLength={field.name==='carrier'?2:field.name==='tracking'?3:5} maxLength={['carrier','tracking'].includes(field.name)?120:500} defaultValue={state.values?.[field.name]??''} className="min-w-0 rounded-xl border border-line bg-white px-4 py-3"/></div>)}{state.status==='success'&&<p role="status">عملیات ثبت شد؛ وضعیت تازه را بررسی کنید.</p>}{state.status==='error'&&!refreshed&&<p role="alert" className="rounded-xl bg-accent/20 p-4 leading-8">{state.code==='CONFLICT'?'وضعیت تغییر کرده است. صفحه را تازه و دوباره بررسی کنید.':state.code==='VALIDATION'?'فیلدهای لازم و دلیل عملیات را بررسی کنید.':state.code==='FORBIDDEN'?'برای این عملیات دسترسی ندارید.':state.code==='UNAVAILABLE'?'این عملیات در وضعیت یا محیط فعلی مجاز نیست.':'عملیات ثبت نشد؛ کمی بعد دوباره تلاش کنید.'}</p>}{state.code==='CONFLICT'&&!refreshed&&<button type="button" disabled={refreshing} onClick={()=>startRefresh(()=>router.refresh())} className="justify-self-start underline">{refreshing?'در حال تازه‌سازی…':'تازه‌سازی وضعیت'}</button>}{refreshed&&<p role="status">وضعیت تازه شد؛ جزئیات را بررسی و دوباره تأیید کنید.</p>}<button disabled={pending||refreshing} className="button-primary justify-self-start">{pending?'در حال ثبت…':label}</button></form>;
++}
+diff --git a/src/components/commerce/order-progress.tsx b/src/components/commerce/order-progress.tsx
+new file mode 100644
+index 0000000..1f7ff4a
+--- /dev/null
++++ b/src/components/commerce/order-progress.tsx
+@@ -0,0 +1,10 @@
++import {OperationForm} from './operations-form';
++import {operationLabel} from '../../modules/commerce/application/operations-copy';
++import {refundEligibility} from '../../modules/commerce/domain/operations';
++import type {PhysicalOperationsRepository} from '../../modules/commerce/infrastructure/operations';
++type State=Awaited<ReturnType<PhysicalOperationsRepository['read']>>;
++export function OrderProgress({id,state,status,paymentStatus}:{id:string;state:State|null;status:string;paymentStatus:string}){
++ if(!state)return <section className="surface-card mt-6 p-6"><h2 className="text-xl font-bold">پیگیری سفارش</h2><p className="mt-4">پیگیری موقتاً در دسترس نیست؛ رسید مالی شما محفوظ است.</p></section>;
++ let canRequest=false;try{refundEligibility(status,paymentStatus,state.fulfillment);canRequest=!state.refund||state.refund.status==='REJECTED';}catch{}
++ return <section className="surface-card mt-6 p-6 sm:p-8"><h2 className="text-2xl font-bold">پیگیری سفارش</h2><p data-fulfillment={state.fulfillment} className="mt-5 font-bold">{state.refund?.status==='SUCCEEDED'?'بازپرداخت تأیید شده؛ ارسال متوقف است.':operationLabel(state.fulfillment)}</p>{state.carrier&&<p className="mt-4 break-words">روش ارسال: {state.carrier}</p>}{state.tracking&&<p className="mt-3 break-all">شماره پیگیری: <bdi>{state.tracking}</bdi></p>}{state.refund&&<p data-refund-status={state.refund.status} className="mt-5 rounded-xl bg-accent/20 p-4 leading-8">{operationLabel(state.refund.status)}</p>}<ol className="mt-5 grid gap-3">{state.events.map(event=><li key={event.id} className="border-b border-line pb-3 leading-8">{operationLabel(event.after)} · <time dateTime={event.createdAt}>{new Intl.DateTimeFormat('fa-IR',{dateStyle:'short',timeZone:'Asia/Tehran'}).format(new Date(event.createdAt))}</time></li>)}</ol>{canRequest&&<div className="mt-6"><h3 className="text-xl font-bold">درخواست بازپرداخت کامل</h3><p className="mt-4 leading-8 text-muted">در این محیط آزمایشی، درخواست کامل فقط پیش از ارسال بررسی می‌شود. ثبت درخواست یا تأیید مدیر به‌تنهایی به معنی بازگشت وجه نیست. مرجوعی پس از ارسال و بازپرداخت جزئی هنوز فعال نیست.</p><OperationForm id={id} kind="request" version={state.refund?.version} label="ثبت درخواست بازپرداخت"/></div>}</section>;
++}
+diff --git a/src/modules/commerce/application/checkout-ui.test.ts b/src/modules/commerce/application/checkout-ui.test.ts
+index 314b913..5eb2248 100644
+--- a/src/modules/commerce/application/checkout-ui.test.ts
++++ b/src/modules/commerce/application/checkout-ui.test.ts
+@@ -1,16 +1,17 @@
+ import {afterEach,beforeEach,expect,test,vi} from 'vitest';
+ import {renderToStaticMarkup} from 'react-dom/server';
+ const mocks=vi.hoisted(()=>({user:vi.fn(),confirm:vi.fn(),read:vi.fn(),cancel:vi.fn(),settle:vi.fn(),review:vi.fn(),runtime:vi.fn(),redirect:vi.fn(),refresh:vi.fn(),simulate:vi.fn()}));
+ vi.mock('../../../lib/auth/guards',()=>({requireUser:mocks.user}));
+ vi.mock('../infrastructure/checkout-runtime',()=>({physicalCheckout:mocks.runtime,physicalOrderReader:mocks.runtime,physicalLocalProvider:()=>({simulate:mocks.simulate})}));
+-vi.mock('next/navigation',()=>({redirect:mocks.redirect,notFound:()=>{throw new Error('NOT_FOUND');}}));vi.mock('next/cache',()=>({revalidatePath:mocks.refresh}));
++vi.mock('../infrastructure/operations-runtime',()=>({orderOperations:{read:vi.fn(async()=>({fulfillment:'PAID',version:0,carrier:null,tracking:null,refund:null,events:[]}))}}));
++vi.mock('next/navigation',()=>({useRouter:()=>({refresh:mocks.refresh}),redirect:mocks.redirect,notFound:()=>{throw new Error('NOT_FOUND');}}));vi.mock('next/cache',()=>({revalidatePath:mocks.refresh}));
+ import {confirmPhysicalOrder,cancelPhysicalOrder,simulatePhysicalPayment} from '../../../app/fa/checkout/actions';
+ import Checkout,{metadata} from '../../../app/fa/checkout/page';
+ import OrderPage from '../../../app/fa/account/orders/[id]/page';
+ import {routePolicy} from '../../seo/route-policy';
+ beforeEach(()=>{vi.resetAllMocks();mocks.user.mockResolvedValue({id:'owner'});mocks.runtime.mockReturnValue(mocks);mocks.redirect.mockImplementation((url:string)=>{throw new Error(url);});});
+ afterEach(()=>vi.unstubAllEnvs());
+ const shipping=()=>{const data=new FormData();for(const [key,value] of Object.entries({recipient:'خریدار آزمون',phone:'09123456789',city:'تهران',address:'خیابان آزمون پلاک یک',postalCode:'1234567890'}))data.set(key,value);return data;};
+ test('all checkout actions independently guard guests before accessing financial services',async()=>{
+  mocks.user.mockRejectedValue(new Error('AUTH_REQUIRED'));
+  for(const action of [()=>confirmPhysicalOrder(1,'a'.repeat(64),'request-123456789',{status:'idle'},shipping()),()=>cancelPhysicalOrder('id',{status:'idle'},new FormData()),()=>simulatePhysicalPayment('id','success',{status:'idle'},new FormData())])await expect(action()).rejects.toThrow('/fa/login');
+diff --git a/src/modules/commerce/application/operations-copy.ts b/src/modules/commerce/application/operations-copy.ts
+new file mode 100644
+index 0000000..02be9b8
+--- /dev/null
++++ b/src/modules/commerce/application/operations-copy.ts
+@@ -0,0 +1,3 @@
++const labels:Record<string,string>={AWAITING_PAYMENT:'در انتظار پرداخت',PAID:'پرداخت تأیید شده؛ در انتظار آماده‌سازی',PROCESSING:'در حال آماده‌سازی',PACKED:'بسته‌بندی شده',SHIPPED:'ارسال شده',DELIVERED:'تحویل ثبت شده',COMPLETED:'تکمیل شده',REQUESTED:'درخواست بازپرداخت؛ در انتظار بررسی',APPROVED:'بازپرداخت تأیید شده؛ هنوز انجام نشده',REJECTED:'درخواست بازپرداخت رد شده',SUCCEEDED:'بازپرداخت آزمایشی تأیید شد'};
++export const operationLabel=(status:string)=>labels[status]??'در حال بررسی';
++export const nextFulfillment:Record<string,string>={PAID:'PROCESSING',PROCESSING:'PACKED',PACKED:'SHIPPED',SHIPPED:'DELIVERED',DELIVERED:'COMPLETED'};
+diff --git a/src/modules/commerce/application/operations-form-state.ts b/src/modules/commerce/application/operations-form-state.ts
+new file mode 100644
+index 0000000..16456d1
+--- /dev/null
++++ b/src/modules/commerce/application/operations-form-state.ts
+@@ -0,0 +1,14 @@
++import {ZodError} from 'zod';
++import {correlationId,logEvent} from '../../../lib/observability/logging';
++export type OperationFormState={status:'idle'|'success'|'error';submittedVersion?:number|null;code?:'VALIDATION'|'CONFLICT'|'FORBIDDEN'|'UNAVAILABLE'|'UNKNOWN';values?:Record<string,string>};
++export function operationFields(data:FormData,keys:readonly string[]){
++ const values:Record<string,string>=Object.create(null);
++ for(const [key,value] of data){if(key.startsWith('$ACTION_'))continue;if(!keys.includes(key)||Object.hasOwn(values,key)||typeof value!=='string'||value.length>500)throw new Error('VALIDATION');if(value.trim())values[key]=value;}
++ return values;
++}
++export function operationFailure(error:unknown,data:FormData):OperationFormState{
++ const message=error instanceof Error?error.message:'';
++ const code=error instanceof ZodError||message==='VALIDATION'?'VALIDATION':message==='CONFLICT'?'CONFLICT':message==='FORBIDDEN'?'FORBIDDEN':['NOT_FOUND','REFUND_INELIGIBLE','REFUND_BLOCKS_FULFILLMENT','INVALID_TRANSITION','LOCAL_REFUND_DISABLED'].includes(message)?'UNAVAILABLE':'UNKNOWN';
++ if(code==='UNKNOWN')logEvent('error','physical_operations.action_failed',{requestId:correlationId(null)});
++ return {status:'error',code,values:Object.fromEntries(['reason','carrier','tracking','evidence'].map(key=>[key,typeof data.get(key)==='string'?(data.get(key) as string).slice(0,500):'']))};
++}
+diff --git a/src/modules/commerce/application/operations-ui.test.ts b/src/modules/commerce/application/operations-ui.test.ts
+new file mode 100644
+index 0000000..ee42f39
+--- /dev/null
++++ b/src/modules/commerce/application/operations-ui.test.ts
+@@ -0,0 +1,34 @@
++import {beforeEach,expect,test,vi} from 'vitest';
++import {renderToStaticMarkup} from 'react-dom/server';
++import {createElement} from 'react';
++const mocks=vi.hoisted(()=>({user:vi.fn(),role:vi.fn(),move:vi.fn(),requestRefund:vi.fn(),reviewRefund:vi.fn(),executeRefund:vi.fn(),adminList:vi.fn(),read:vi.fn(),redirect:vi.fn(),refresh:vi.fn(),provider:vi.fn()}));
++vi.mock('../../../lib/auth/guards',()=>({requireUser:mocks.user,requireRole:mocks.role}));
++vi.mock('../infrastructure/operations-runtime',()=>({orderOperations:mocks,localRefundProvider:mocks.provider}));
++vi.mock('next/navigation',()=>({redirect:mocks.redirect}));vi.mock('next/cache',()=>({revalidatePath:mocks.refresh}));
++import {movePhysicalOrder,requestPhysicalRefund,reviewPhysicalRefund,executePhysicalRefund} from '../../../app/fa/admin/orders/actions';
++import AdminOrders from '../../../app/fa/admin/orders/page';
++import AdminOrder from '../../../app/fa/admin/orders/[id]/page';
++import {OrderProgress} from '../../../components/commerce/order-progress';
++beforeEach(()=>{vi.resetAllMocks();mocks.user.mockResolvedValue({id:'owner'});mocks.role.mockResolvedValue({id:'admin'});mocks.redirect.mockImplementation((url:string)=>{throw new Error(url);});});
++const form=(extra={})=>{const data=new FormData();for(const [key,value] of Object.entries({reason:'Please review the order',...extra}))data.set(key,String(value));return data;};
++test('each operational action independently guards guests before touching repositories',async()=>{
++ mocks.user.mockRejectedValue(new Error('AUTH_REQUIRED'));mocks.role.mockRejectedValue(new Error('AUTH_REQUIRED'));
++ for(const run of [()=>movePhysicalOrder('id',0,'PROCESSING',{status:'idle'},form()),()=>requestPhysicalRefund('id',null,{status:'idle'},form()),()=>reviewPhysicalRefund('id',0,'APPROVED',{status:'idle'},form()),()=>executePhysicalRefund('id',{status:'idle'},new FormData())])await expect(run()).rejects.toThrow('/fa/login');
++ for(const mock of [mocks.move,mocks.requestRefund,mocks.reviewRefund,mocks.executeRefund])expect(mock).not.toHaveBeenCalled();
++});
++test('forged financial fields reject; version conflict retains operational input without retry',async()=>{
++ expect(await movePhysicalOrder('id',2,'SHIPPED',{status:'idle'},form({amountMinor:'1'}))).toMatchObject({status:'error',code:'VALIDATION'});expect(mocks.move).not.toHaveBeenCalled();
++ mocks.move.mockRejectedValue(new Error('CONFLICT'));expect(await movePhysicalOrder('id',2,'SHIPPED',{status:'idle'},form({carrier:'Test carrier',tracking:'TRACK-123'}))).toMatchObject({status:'error',code:'CONFLICT',values:{reason:'Please review the order',tracking:'TRACK-123'}});expect(mocks.move).toHaveBeenCalledTimes(1);expect(mocks.refresh).not.toHaveBeenCalled();
++});
++test('owner identity and refund version are server bound; members cannot read admin order lists',async()=>{
++ mocks.requestRefund.mockResolvedValue({});expect(await requestPhysicalRefund('id',1,{status:'idle'},form())).toMatchObject({status:'success'});expect(mocks.requestRefund).toHaveBeenCalledWith('owner','id',{reason:'Please review the order',expectedVersion:1});
++ mocks.role.mockRejectedValue(new Error('FORBIDDEN'));const html=renderToStaticMarkup(await AdminOrders({searchParams:Promise.resolve({})}));expect(html).toContain('دسترسی');expect(mocks.adminList).not.toHaveBeenCalled();
++});
++test('verified refund stops preparation guidance while preserving the original payment receipt',()=>{
++ const html=renderToStaticMarkup(createElement(OrderProgress,{id:'id',status:'PAID',paymentStatus:'PAID',state:{orderId:'id',number:'TRV-ID',admin:null,fulfillment:'PAID',version:0,carrier:null,tracking:null,events:[],refund:{id:'refund',status:'SUCCEEDED',amountMinor:'120',currency:'IRR',version:2}}}));
++ expect(html).toContain('ارسال متوقف');expect(html).not.toContain('در انتظار آماده‌سازی');
++});
++test('role removal between page guard and transactional read produces a controlled denial',async()=>{
++ mocks.read.mockRejectedValue(new Error('FORBIDDEN'));
++ expect(renderToStaticMarkup(await AdminOrder({params:Promise.resolve({id:'id'})}))).toContain('دسترسی');
++});
+diff --git a/src/modules/commerce/domain/operations.test.ts b/src/modules/commerce/domain/operations.test.ts
+new file mode 100644
+index 0000000..fff7444
+--- /dev/null
++++ b/src/modules/commerce/domain/operations.test.ts
+@@ -0,0 +1,16 @@
++import {expect,test} from 'vitest';
++import {operationCommand,refundRequest,refundReview,refundEligibility} from './operations';
++test('operational commands require bounded reasons and shipment or delivery evidence',()=>{
++ const base={next:'PROCESSING',expectedVersion:0,reason:'Prepare order'};
++ expect(operationCommand.parse(base)).toEqual(base);
++ for(const bad of [{...base,amountMinor:'1'},{...base,expectedVersion:-1},{...base,reason:'x'},{...base,next:'PAID'},{...base,next:'SHIPPED'},{...base,next:'DELIVERED'}])expect(operationCommand.safeParse(bad).success).toBe(false);
++ expect(operationCommand.parse({...base,next:'SHIPPED',carrier:'Local carrier',tracking:'TRACK-123'}).tracking).toBe('TRACK-123');
++ expect(operationCommand.parse({...base,next:'DELIVERED',evidence:'Recipient delivery acknowledgement'}).evidence).toContain('acknowledgement');
++});
++test('refund commands cannot supply financial authority or bypass development eligibility',()=>{
++ expect(refundRequest.safeParse({reason:'Please cancel',amountMinor:'1'}).success).toBe(false);
++ expect(refundReview.parse({decision:'APPROVED',expectedVersion:0,reason:'Before dispatch'}).decision).toBe('APPROVED');
++ expect(()=>refundEligibility('PAID','PAID','PACKED')).not.toThrow();
++ expect(()=>refundEligibility('EXPIRED','REFUND_REQUIRED','PAID')).not.toThrow();
++ for(const args of [['PENDING','PENDING','PAID'],['PAID','PAID','SHIPPED'],['PAID','PAID','DELIVERED']] as const)expect(()=>refundEligibility(args[0],args[1],args[2])).toThrow('REFUND_INELIGIBLE');
++});
+diff --git a/src/modules/commerce/domain/operations.ts b/src/modules/commerce/domain/operations.ts
+new file mode 100644
+index 0000000..f1b197a
+--- /dev/null
++++ b/src/modules/commerce/domain/operations.ts
+@@ -0,0 +1,16 @@
++import {z} from 'zod';
++export const operationVersion=z.number().int().min(0).max(2147483646);
++const reason=z.string().trim().min(5).max(500);
++export const operationCommand=z.object({expectedVersion:operationVersion,next:z.enum(['PROCESSING','PACKED','SHIPPED','DELIVERED','COMPLETED']),reason,carrier:z.string().trim().min(2).max(120).optional(),tracking:z.string().trim().min(3).max(120).optional(),evidence:z.string().trim().min(5).max(500).optional()}).strict().superRefine((value,ctx)=>{
++ if(value.next==='SHIPPED'&&(!value.carrier||!value.tracking))ctx.addIssue({code:'custom',path:['tracking'],message:'Carrier and tracking are required'});
++ if(value.next==='DELIVERED'&&!value.evidence)ctx.addIssue({code:'custom',path:['evidence'],message:'Delivery evidence is required'});
++});
++export const refundRequest=z.object({reason,expectedVersion:operationVersion.optional()}).strict();
++export const refundReview=z.object({expectedVersion:operationVersion,decision:z.enum(['APPROVED','REJECTED']),reason}).strict();
++/** Replaceable development policy, not an approved commercial return policy. */
++export function refundEligibility(status:string,paymentStatus:string,fulfillment:string){
++ if(!((status==='PAID'&&paymentStatus==='PAID')||paymentStatus==='REFUND_REQUIRED')||!['PAID','PROCESSING','PACKED'].includes(fulfillment))throw new Error('REFUND_INELIGIBLE');
++}
++export type RefundInstruction={refundId:string;orderId:string;amountMinor:string;currency:string;providerReference:string};
++export type RefundResult=RefundInstruction&{eventId:string;outcome:'succeeded'};
++export interface RefundProvider{readonly name:string;execute(input:RefundInstruction):Promise<{body:string;signature:string}>;verify(body:string,signature:string):RefundResult;}
+diff --git a/src/modules/commerce/infrastructure/local-refund.test.ts b/src/modules/commerce/infrastructure/local-refund.test.ts
+new file mode 100644
+index 0000000..bf5a9f9
+--- /dev/null
++++ b/src/modules/commerce/infrastructure/local-refund.test.ts
+@@ -0,0 +1,18 @@
++import {afterEach,expect,test,vi} from 'vitest';
++import {LocalRefundProvider} from './local-refund';
++const instruction={refundId:'refund-1',orderId:'order-1',amountMinor:'120',currency:'IRR',providerReference:'local:order-1'};
++afterEach(()=>vi.unstubAllEnvs());
++test('local refund result is deterministic, signed, exact and rejects altered results',async()=>{
++ vi.stubEnv('NODE_ENV','test');vi.stubEnv('PAYMENT_PROVIDER','local');
++ const provider=new LocalRefundProvider('refund-test-secret-with-at-least-32-characters');
++ const first=await provider.execute(instruction);expect(await provider.execute(instruction)).toEqual(first);
++ expect(provider.verify(first.body,first.signature)).toMatchObject({...instruction,eventId:'local-refund:refund-1',outcome:'succeeded'});
++ expect(()=>provider.verify(first.body.replace('120','121'),first.signature)).toThrow('FORBIDDEN');
++ expect(()=>provider.verify(first.body,'bad')).toThrow('FORBIDDEN');
++ await expect(provider.execute({...instruction,amountMinor:'-1'})).rejects.toThrow();
++});
++test('local refund execution is disabled in production and with external payment configuration',async()=>{
++ const provider=new LocalRefundProvider('refund-test-secret-with-at-least-32-characters');
++ vi.stubEnv('NODE_ENV','production');await expect(provider.execute(instruction)).rejects.toThrow('LOCAL_REFUND_DISABLED');
++ vi.stubEnv('NODE_ENV','test');vi.stubEnv('PAYMENT_PROVIDER','external');await expect(provider.execute(instruction)).rejects.toThrow('LOCAL_REFUND_DISABLED');
++});
+diff --git a/src/modules/commerce/infrastructure/local-refund.ts b/src/modules/commerce/infrastructure/local-refund.ts
+new file mode 100644
+index 0000000..ad2193e
+--- /dev/null
++++ b/src/modules/commerce/infrastructure/local-refund.ts
+@@ -0,0 +1,21 @@
++import {createHmac,timingSafeEqual} from 'node:crypto';
++import {z} from 'zod';
++import {money} from '../../payments/money';
++import type {RefundInstruction,RefundProvider} from '../domain/operations';
++const instruction=z.object({refundId:z.string().min(1).max(120),orderId:z.string().min(1).max(120),amountMinor:z.string().regex(/^[1-9]\d*$/).max(19),currency:z.string().regex(/^[A-Z]{3}$/),providerReference:z.string().min(1).max(200)}).strict();
++const result=instruction.extend({eventId:z.string().min(1).max(200),outcome:z.literal('succeeded')});
++export class LocalRefundProvider implements RefundProvider{
++ readonly name='local';
++ constructor(private secret:string){if(secret.length<32)throw new Error('INVALID_LOCAL_REFUND_SECRET');}
++ private sign(body:string){return createHmac('sha256',this.secret).update(body).digest('hex');}
++ async execute(input:RefundInstruction){
++  if(process.env.NODE_ENV==='production'||process.env.PAYMENT_PROVIDER!=='local')throw new Error('LOCAL_REFUND_DISABLED');
++  const parsed=instruction.parse(input);money(parsed.amountMinor,parsed.currency,parsed.currency);
++  const body=JSON.stringify({...parsed,eventId:`local-refund:${parsed.refundId}`,outcome:'succeeded'});return {body,signature:this.sign(body)};
++ }
++ verify(body:string,signature:string){
++  if(body.length>4096||!/^([a-f0-9]{64})$/.test(signature))throw new Error('FORBIDDEN');
++  if(!timingSafeEqual(Buffer.from(this.sign(body),'hex'),Buffer.from(signature,'hex')))throw new Error('FORBIDDEN');
++  const parsed=result.parse(JSON.parse(body));money(parsed.amountMinor,parsed.currency,parsed.currency);return parsed;
++ }
++}
+diff --git a/src/modules/commerce/infrastructure/operations-runtime.ts b/src/modules/commerce/infrastructure/operations-runtime.ts
+new file mode 100644
+index 0000000..797e502
+--- /dev/null
++++ b/src/modules/commerce/infrastructure/operations-runtime.ts
+@@ -0,0 +1,8 @@
++import {db} from '../../../lib/db';
++import {PhysicalOperationsRepository} from './operations';
++import {LocalRefundProvider} from './local-refund';
++export const orderOperations=new PhysicalOperationsRepository(db);
++export function localRefundProvider(){
++ if(process.env.NODE_ENV==='production'||process.env.PAYMENT_PROVIDER!=='local')throw new Error('LOCAL_REFUND_DISABLED');
++ return new LocalRefundProvider(process.env.AUTH_SECRET??'');
++}
+diff --git a/src/modules/commerce/infrastructure/operations.ts b/src/modules/commerce/infrastructure/operations.ts
+new file mode 100644
+index 0000000..e702509
+--- /dev/null
++++ b/src/modules/commerce/infrastructure/operations.ts
+@@ -0,0 +1,107 @@
++import {createHash,randomUUID} from 'node:crypto';
++import {Prisma,type PrismaClient} from '@prisma/client';
++import {operationCommand,refundRequest,refundReview,refundEligibility,type RefundProvider} from '../domain/operations';
++import {shippingAddress,type CheckoutQuote} from '../domain/checkout';
++import {fulfillmentTransition} from '../domain/fulfillment';
++type Tx=Prisma.TransactionClient;
++const include={operation:true,refund:true,items:true,operationEvents:{orderBy:[{createdAt:'asc' as const},{id:'asc' as const}]}};
++type Order=Prisma.PhysicalOrderGetPayload<{include:typeof include}>;
++function admin(roles:{role:string}[]){return roles.some(row=>['Admin','Super Admin'].includes(row.role));}
++async function actor(tx:Tx,id:string,adminOnly=false){const user=await tx.user.findUnique({where:{id},include:{roles:true}});if(!user||user.deletedAt)throw new Error('AUTH_REQUIRED');if(adminOnly&&!admin(user.roles))throw new Error('FORBIDDEN');return user;}
++async function locked(tx:Tx,actorId:string,orderId:string,mode:'admin'|'owner'|'either'){
++ // Identity is immutable. All actor/owner locks share one deterministic order.
++ const identity=await tx.physicalOrder.findUnique({where:{id:orderId},select:{userId:true}});if(!identity)throw new Error('NOT_FOUND');
++ const ids=[...new Set([actorId,identity.userId])].sort();
++ await tx.$queryRaw(Prisma.sql`SELECT id FROM users WHERE id IN (${Prisma.join(ids)}) ORDER BY id FOR NO KEY UPDATE`);
++ const user=await actor(tx,actorId,mode==='admin');
++ if(mode==='owner'&&identity.userId!==actorId||mode==='either'&&identity.userId!==actorId&&!admin(user.roles))throw new Error('NOT_FOUND');
++ return tx.physicalOrder.findUniqueOrThrow({where:{id:orderId},include});
++}
++function projection(order:Order,privateAdmin=false){
++ const operation=order.operation;
++ return {orderId:order.id,number:order.number,admin:privateAdmin?{status:order.status,paymentStatus:order.paymentStatus,amountMinor:order.amountMinor.toString(),currency:order.currency,shipping:shippingAddress.parse(order.shipping),lines:(order.snapshot as unknown as CheckoutQuote).lines}:null,fulfillment:operation?.fulfillment??(order.status==='PAID'||order.paymentStatus==='REFUND_REQUIRED'?'PAID':'AWAITING_PAYMENT'),version:operation?.version??0,carrier:operation?.carrier??null,tracking:operation?.tracking??null,
++  refund:order.refund?{id:order.refund.id,status:order.refund.status,version:order.refund.version,amountMinor:order.refund.amountMinor.toString(),currency:order.refund.currency}:null,
++  events:order.operationEvents.map(event=>({id:event.id,kind:event.kind,after:event.after,createdAt:event.createdAt.toISOString(),...(privateAdmin?{reason:event.reason,requestId:event.requestId}:{})}))};
++}
++async function history(tx:Tx,orderId:string,actorId:string,kind:string,before:string,after:string,reason:string){
++ const requestId=randomUUID();const event=await tx.physicalOperationEvent.create({data:{orderId,actorId,kind,before,after,reason,requestId}});
++ await tx.auditEvent.create({data:{actorId,action:`physical_operation.${kind}`,resourceId:orderId,metadata:{before,after,eventId:event.id,requestId}}});
++}
++async function saved(tx:Tx,id:string){return projection(await tx.physicalOrder.findUniqueOrThrow({where:{id},include}));}
++export class PhysicalOperationsRepository{
++ constructor(private client:PrismaClient){}
++ async adminList(actorId:string,query=''){
++  if(query.length>120)throw new Error('VALIDATION');
++  return this.client.$transaction(async tx=>{await actor(tx,actorId,true);const rows=await tx.physicalOrder.findMany({where:query?{number:query.trim()}:undefined,select:{id:true,number:true,status:true,paymentStatus:true,amountMinor:true,currency:true,createdAt:true,operation:{select:{fulfillment:true}},refund:{select:{status:true}}},orderBy:[{createdAt:'desc'},{id:'desc'}],take:100});return rows.map(row=>({...row,amountMinor:row.amountMinor.toString(),createdAt:row.createdAt.toISOString()}));});
++ }
++ async read(actorId:string,id:string,asAdmin=false){return this.client.$transaction(async tx=>projection(await locked(tx,actorId,id,asAdmin?'admin':'owner'),asAdmin));}
++ async move(actorId:string,id:string,input:unknown){
++  const command=operationCommand.parse(input);
++  return this.client.$transaction(async tx=>{
++   const order=await locked(tx,actorId,id,'admin');if(order.status!=='PAID'||order.paymentStatus!=='PAID')throw new Error('INVALID_TRANSITION');
++   if(order.refund&&order.refund.status!=='REJECTED')throw new Error('REFUND_BLOCKS_FULFILLMENT');
++   const current=order.operation?.fulfillment??'PAID';if((order.operation?.version??0)!==command.expectedVersion)throw new Error('CONFLICT');
++   fulfillmentTransition(current,command.next);
++   const data={fulfillment:command.next,version:command.expectedVersion+1,...(command.next==='SHIPPED'?{carrier:command.carrier!,tracking:command.tracking!}:{}),...(command.next==='DELIVERED'?{deliveryEvidence:command.evidence!}:{})};
++   if(command.next==='SHIPPED'){
++    const ids=order.items.map(item=>item.productId).sort();
++    await tx.$queryRaw(Prisma.sql`SELECT id FROM "Product" WHERE id IN (${Prisma.join(ids)}) ORDER BY id FOR UPDATE`);
++    await tx.$queryRaw(Prisma.sql`SELECT "productId" FROM "Stock" WHERE "productId" IN (${Prisma.join(ids)}) ORDER BY "productId" FOR UPDATE`);
++    for(const item of order.items){if(item.state!=='COMMITTED')throw new Error('INVALID_RESERVATION');await tx.stock.update({where:{productId:item.productId},data:{onHand:{decrement:item.quantity},committed:{decrement:item.quantity},version:{increment:1}}});}
++    await tx.physicalOrderItem.updateMany({where:{orderId:id,state:'COMMITTED'},data:{state:'FULFILLED'}});
++   }
++   if(order.operation)await tx.physicalOrderOperation.update({where:{orderId:id},data});else await tx.physicalOrderOperation.create({data:{orderId:id,...data}});
++   await history(tx,id,actorId,'fulfillment',current,command.next,command.reason);return saved(tx,id);
++  });
++ }
++ async requestRefund(actorId:string,id:string,input:unknown){
++  const command=refundRequest.parse(input);
++  return this.client.$transaction(async tx=>{
++   const order=await locked(tx,actorId,id,'either');refundEligibility(order.status,order.paymentStatus,order.operation?.fulfillment??'PAID');
++   if(order.refund&&order.refund.status!=='REJECTED')return projection(order);
++   if(order.refund&&command.expectedVersion!==order.refund.version)throw new Error('CONFLICT');
++   if(order.refund)await tx.physicalRefund.update({where:{orderId:id},data:{status:'REQUESTED',version:{increment:1}}});
++   else await tx.physicalRefund.create({data:{orderId:id,amountMinor:order.amountMinor,currency:order.currency,policyVersion:'development-full-before-shipment-v1',provider:order.provider,providerReference:order.providerReference}});
++   await history(tx,id,actorId,'refund_request',order.refund?.status??'NONE','REQUESTED',command.reason);return saved(tx,id);
++  });
++ }
++ async reviewRefund(actorId:string,id:string,input:unknown){
++  const command=refundReview.parse(input);
++  return this.client.$transaction(async tx=>{
++   const order=await locked(tx,actorId,id,'admin');const refund=order.refund;if(!refund||refund.version!==command.expectedVersion)throw new Error('CONFLICT');if(refund.status!=='REQUESTED')throw new Error('INVALID_TRANSITION');
++   refundEligibility(order.status,order.paymentStatus,order.operation?.fulfillment??'PAID');
++   await tx.physicalRefund.update({where:{orderId:id},data:{status:command.decision,version:{increment:1}}});
++   await history(tx,id,actorId,'refund_review',refund.status,command.decision,command.reason);return saved(tx,id);
++  });
++ }
++ async executeRefund(actorId:string,id:string,provider:RefundProvider){
++  const instruction=await this.client.$transaction(async tx=>{
++   const order=await locked(tx,actorId,id,'admin');const refund=order.refund;if(!refund||!['APPROVED','SUCCEEDED'].includes(refund.status))throw new Error('INVALID_TRANSITION');
++   if(refund.provider!==provider.name)throw new Error('FORBIDDEN');
++   return {alreadyDone:refund.status==='SUCCEEDED',refundId:refund.id,orderId:id,amountMinor:refund.amountMinor.toString(),currency:refund.currency,providerReference:refund.providerReference};
++  });
++  if(instruction.alreadyDone)return this.read(actorId,id,true);
++  const {alreadyDone:_,...command}=instruction;void _;
++  // External calls never run while database locks are held. The persisted ID is the provider retry key.
++  const result=await provider.execute(command);await this.applyRefund(provider,result.body,result.signature);return this.read(actorId,id,true);
++ }
++ async applyRefund(provider:RefundProvider,body:string,signature:string){
++  const event=provider.verify(body,signature);const payloadHash=createHash('sha256').update(body).digest('hex');
++  const identity=await this.client.physicalOrder.findUnique({where:{id:event.orderId},select:{userId:true}});if(!identity)throw new Error('NOT_FOUND');
++  return this.client.$transaction(async tx=>{
++   // Financial evidence can settle after deletion; access is never restored.
++   await tx.$queryRaw`SELECT id FROM users WHERE id=${identity.userId} FOR NO KEY UPDATE`;
++   const order=await tx.physicalOrder.findUniqueOrThrow({where:{id:event.orderId},include});const refund=order.refund;
++   if(!refund||refund.id!==event.refundId||refund.provider!==provider.name||refund.providerReference!==event.providerReference||refund.currency!==event.currency||refund.amountMinor.toString()!==event.amountMinor)throw new Error('FORBIDDEN');
++   if(refund.status==='SUCCEEDED'){if(refund.payloadHash!==payloadHash||refund.providerEventId!==event.eventId)throw new Error('CONFLICT');return;}
++   if(refund.status!=='APPROVED')throw new Error('INVALID_TRANSITION');
++   refundEligibility(order.status,order.paymentStatus,order.operation?.fulfillment??'PAID');
++   const productIds=[...new Set(order.items.map(item=>item.productId))].sort();
++   if(productIds.length){await tx.$queryRaw(Prisma.sql`SELECT id FROM "Product" WHERE id IN (${Prisma.join(productIds)}) ORDER BY id FOR UPDATE`);await tx.$queryRaw(Prisma.sql`SELECT "productId" FROM "Stock" WHERE "productId" IN (${Prisma.join(productIds)}) ORDER BY "productId" FOR UPDATE`);}
++   for(const item of order.items)if(item.state==='COMMITTED')await tx.stock.update({where:{productId:item.productId},data:{committed:{decrement:item.quantity},version:{increment:1}}});else if(item.state!=='RELEASED')throw new Error('INVALID_RESERVATION');
++   await tx.physicalOrderItem.updateMany({where:{orderId:order.id,state:'COMMITTED'},data:{state:'RELEASED'}});
++   await tx.physicalRefund.update({where:{orderId:order.id},data:{status:'SUCCEEDED',version:{increment:1},payloadHash,providerEventId:event.eventId}});
++   await history(tx,order.id,identity.userId,'refund_verified','APPROVED','SUCCEEDED','Verified provider full refund');
++  });
++ }
++}
+diff --git a/src/modules/privacy/service.ts b/src/modules/privacy/service.ts
+index b791c8a..1affd49 100644
+--- a/src/modules/privacy/service.ts
++++ b/src/modules/privacy/service.ts
+@@ -57,23 +57,23 @@ export async function processDataRequest(id: string) {
+       await tx.subscription.updateMany({ where: { userId: user.id }, data: { status: 'CANCELED', graceUntil: null } });
+       await tx.dataRequest.updateMany({ where: { userId: user.id, kind: 'EXPORT' }, data: { result: Prisma.DbNull, status: 'EXPIRED' } });
+       await tx.user.update({ where: { id: user.id }, data: { name: 'Deleted account', email: `${user.id}@deleted.invalid`, image: null, emailVerified: false, deletedAt: now } });
+       await tx.auditEvent.create({ data: { actorId: user.id, action: 'privacy.account.pseudonymized', resourceId: id } });
+       await tx.dataRequest.update({ where: { id }, data: { status: 'COMPLETED', completedAt: now } });
+     } else if (request.kind === 'EXPORT') {
+       const consents = await tx.consentRecord.findMany({ where: { userId: user.id } });
+       const subscriptions = await tx.subscription.findMany({ where: { userId: user.id }, select: { id: true, planVersionId: true, status: true, expiresAt: true } });
+       const orders = await tx.order.findMany({ where: { userId: user.id }, select: { id: true, amountMinor: true, currency: true, status: true, createdAt: true } });
+       const cart=await tx.cart.findUnique({where:{userId:user.id},select:{version:true,items:{select:{productId:true,quantity:true},orderBy:{productId:'asc'}}}});
+-      const physicalOrders=await tx.physicalOrder.findMany({where:{userId:user.id},select:{id:true,number:true,snapshot:true,shipping:true,amountMinor:true,currency:true,status:true,paymentStatus:true,createdAt:true}});
++      const physicalOrders=await tx.physicalOrder.findMany({where:{userId:user.id},select:{id:true,number:true,snapshot:true,shipping:true,amountMinor:true,currency:true,status:true,paymentStatus:true,createdAt:true,operation:true,refund:{select:{id:true,status:true,amountMinor:true,currency:true,policyVersion:true,createdAt:true}},operationEvents:{select:{kind:true,after:true,createdAt:true}}}});
+       const auditEvents = await tx.auditEvent.findMany({ where: { actorId: user.id }, select: { action: true, resourceId: true, createdAt: true } });
+-      const result = JSON.parse(JSON.stringify({ user: { id: user.id, name: user.name, email: user.email, createdAt: user.createdAt }, consents, subscriptions, orders: orders.map(order => ({ ...order, amountMinor: order.amountMinor.toString() })), physicalOrders:physicalOrders.map(order=>({...order,amountMinor:order.amountMinor.toString()})), cart, auditEvents })) as Prisma.InputJsonObject;
++      const result = JSON.parse(JSON.stringify({ user: { id: user.id, name: user.name, email: user.email, createdAt: user.createdAt }, consents, subscriptions, orders: orders.map(order => ({ ...order, amountMinor: order.amountMinor.toString() })), physicalOrders:physicalOrders.map(order=>({...order,amountMinor:order.amountMinor.toString(),refund:order.refund?{...order.refund,amountMinor:order.refund.amountMinor.toString()}:null})), cart, auditEvents })) as Prisma.InputJsonObject;
+       const retention = await tx.retentionPolicy.findUnique({ where: { scope: 'export' } });
+       const days = retention?.enabled ? retention.days : 7;
+       if (days < 1 || days > 30) throw new Error('INVALID_RETENTION_POLICY');
+       await tx.dataRequest.update({ where: { id }, data: { status: 'COMPLETED', result, completedAt: now, expiresAt: new Date(now.getTime() + days * 86400000) } });
+       await tx.auditEvent.create({ data: { actorId: user.id, action: 'privacy.export.completed', resourceId: id } });
+     } else throw new Error('INVALID_TRANSITION');
+   });
+ }
+ export async function downloadExport(id: string, userId: string) {
+   const request = await db.dataRequest.findUniqueOrThrow({ where: { id } });
+diff --git a/tests/e2e/order-operations.spec.ts b/tests/e2e/order-operations.spec.ts
+new file mode 100644
+index 0000000..f128ff3
+--- /dev/null
++++ b/tests/e2e/order-operations.spec.ts
+@@ -0,0 +1,33 @@
++import {expect,test,type Page} from '@playwright/test';
++import {PrismaClient} from '@prisma/client';
++import {mkdirSync} from 'node:fs';
++import {ProductManagementService} from '../../src/modules/products/application/service';
++import {PrismaProductRepository} from '../../src/modules/products/infrastructure/repository';
++import {PrismaNarrativeRepository} from '../../src/modules/narrative/infrastructure/repository';
++import {PrismaCommerceRepository} from '../../src/modules/commerce/infrastructure/repository';
++import {appOrigin} from './origin';
++const db=new PrismaClient();const password='Physical-order-password-123';const slug=`operations-browser-${Date.now()}`;let productId='';
++async function register(page:Page,email:string){await page.goto('/fa/register');await page.getByLabel('نام',{exact:true}).fill('خریدار سفارش');await page.getByLabel('ایمیل',{exact:true}).fill(email);await page.getByLabel('رمز عبور',{exact:true}).fill(password);await page.getByRole('button',{name:'ثبت‌نام',exact:true}).click();await expect(page).toHaveURL(`${appOrigin}/fa`);}
++async function shipping(page:Page){await page.getByLabel('نام گیرنده',{exact:true}).fill('گیرنده آزمون');await page.getByLabel('شماره تماس',{exact:true}).fill('09123456789');await page.getByLabel('شهر',{exact:true}).fill('تهران');await page.getByLabel('کد پستی ۱۰ رقمی',{exact:true}).fill('1234567890');await page.getByLabel('نشانی کامل',{exact:true}).fill('خیابان آزمون سفارش، پلاک یک');}
++async function add(page:Page){await page.goto(`/fa/jeweli/${slug}`);await page.getByRole('button',{name:'افزودن به سبد',exact:true}).click();await expect(page.locator('form[data-cart-add-version]')).toHaveAttribute('data-cart-add-version',/\d+/);await page.goto('/fa/cart');await page.getByRole('link',{name:'ادامه و مرور سفارش',exact:true}).click();await expect(page.getByRole('heading',{name:'مشخصات ارسال',exact:true})).toBeVisible();}
++test.describe.serial('physical order operations acceptance',()=>{
++ test.beforeAll(async()=>{
++  const admin=await db.user.findUniqueOrThrow({where:{email:'admin@example.test'},include:{roles:true}});const actor={id:admin.id,roles:admin.roles.map(r=>r.role)};const service=new ProductManagementService(new PrismaProductRepository(db),'IRR');let product=await service.create(actor,{storefront:'JEWELI',categoryId:'jeweli-rings',sku:slug,slug,title:'کالای آزمون ثبت سفارش',body:'محصول آزمایشی فقط در دیتابیس موقت پذیرش.',currency:'IRR',priceMinor:'1000000',specifications:[]});for(const next of ['Internal Review','Approved','Published'] as const)product=await service.move(actor,product.id,product.version,next);productId=product.id;
++  const narratives=new PrismaNarrativeRepository(db);let parent=await narratives.create(admin.id,{kind:'JOURNEY',locale:'fa',slug,title:'روایت سفارش مرورگر',body:'PUBLIC_BROWSER_PARENT',journeyIds:[],links:[]});for(const next of ['Internal Review','Media Review','SEO Review','Published'] as const)parent=await narratives.mutate(admin.id,parent.id,parent.version,{kind:'move',next});let child=await narratives.create(admin.id,{kind:'EXPERIENCE',locale:'fa',slug,title:'تجربه سفارش مرورگر',body:'PUBLIC_BROWSER_CHILD',journeyIds:[parent.id],links:[{kind:'product',id:productId}]});for(const next of ['Internal Review','Media Review','SEO Review','Published'] as const)child=await narratives.mutate(admin.id,child.id,child.version,{kind:'move',next});await new PrismaCommerceRepository(db).adjustStock(admin.id,productId,0,2,'آزمون موقت مرورگر');
++ });
++
++ test.afterAll(()=>db.$disconnect());
++ async function buy(page:Page,email:string){await register(page,email);await add(page);await shipping(page);await page.getByRole('button',{name:'تأیید و ثبت سفارش آزمایشی',exact:true}).click();await expect(page).toHaveURL(/\/fa\/account\/orders\/[^/?]+$/);await page.getByRole('button',{name:'شبیه‌سازی پرداخت موفق',exact:true}).click();await expect(page.locator('[data-order-status]')).toHaveAttribute('data-order-status','PAID');return page.url().split('/').at(-1)!;}
++ async function loginAdmin(page:Page){await page.goto('/fa/login');await page.getByLabel('ایمیل',{exact:true}).fill('admin@example.test');await page.getByLabel('رمز عبور',{exact:true}).fill('Local-test-admin-password-123');await page.getByRole('button',{name:'ورود',exact:true}).click();await expect(page).toHaveURL(`${appOrigin}/fa`);}
++ const nextForm=(page:Page)=>page.locator('form').filter({has:page.getByRole('button',{name:'ثبت مرحلهٔ بعد',exact:true})});
++ async function advance(page:Page,extra:Record<string,string>={}){const form=nextForm(page);await form.getByLabel('دلیل عملیات',{exact:true}).fill('دلیل واقعی عملیات در آزمون');for(const [label,value] of Object.entries(extra))await form.getByLabel(label,{exact:true}).fill(value);await form.getByRole('button',{name:'ثبت مرحلهٔ بعد',exact:true}).click();}
++ test('admin shipment preserves conflict input and the owner sees a completed delivery',async({page,browser})=>{
++  test.setTimeout(180000);await page.goto('/fa/admin/orders');await expect(page).toHaveURL(`${appOrigin}/fa/login`);const id=await buy(page,`${slug}-delivery@example.test`);await page.goto('/fa/admin/orders');await expect(page.locator('main')).toContainText('دسترسی');
++  const context=await browser.newContext();const manager=await context.newPage();await loginAdmin(manager);await manager.goto(`/fa/admin/orders/${id}`);const stale=await context.newPage();await stale.goto(`/fa/admin/orders/${id}`);await nextForm(manager).getByLabel('دلیل عملیات',{exact:true}).fill('دلیل حفظ‌شده پس از تعارض');await advance(stale);await expect(stale.locator('[data-fulfillment]')).toHaveAttribute('data-fulfillment','PROCESSING');await nextForm(manager).getByRole('button',{name:'ثبت مرحلهٔ بعد',exact:true}).click();await expect(nextForm(manager).getByRole('alert')).toContainText('وضعیت تغییر کرده');await expect(nextForm(manager).getByLabel('دلیل عملیات',{exact:true})).toHaveValue('دلیل حفظ‌شده پس از تعارض');await nextForm(manager).getByRole('button',{name:'تازه‌سازی وضعیت',exact:true}).click();await expect(manager.locator('[data-fulfillment]')).toHaveAttribute('data-fulfillment','PROCESSING');await expect(nextForm(manager).getByLabel('دلیل عملیات',{exact:true})).toHaveValue('دلیل حفظ‌شده پس از تعارض');await expect(nextForm(manager).getByRole('status')).toContainText('وضعیت تازه شد');await nextForm(manager).getByRole('button',{name:'ثبت مرحلهٔ بعد',exact:true}).click();await expect(manager.locator('[data-fulfillment]')).toHaveAttribute('data-fulfillment','PACKED');
++  await advance(manager,{'شرکت یا روش ارسال':'حامل آزمون','شماره پیگیری ارسال':'TRACK-ACCEPTANCE-123'});await expect(manager.locator('[data-fulfillment]')).toHaveAttribute('data-fulfillment','SHIPPED');await manager.setViewportSize({width:390,height:844});expect(await manager.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);mkdirSync('.local/acceptance',{recursive:true});await manager.screenshot({path:'.local/acceptance/order-operations-admin-mobile.png',fullPage:true});await advance(manager,{'مدرک یا توضیح تأیید تحویل':'رسید تأیید دریافت گیرنده در آزمون'});await expect(manager.locator('[data-fulfillment]')).toHaveAttribute('data-fulfillment','DELIVERED');await advance(manager);await expect(manager.locator('[data-fulfillment]')).toHaveAttribute('data-fulfillment','COMPLETED');await page.goto(`/fa/account/orders/${id}`);await expect(page.locator('[data-fulfillment]')).toHaveAttribute('data-fulfillment','COMPLETED');await expect(page.locator('main')).toContainText('TRACK-ACCEPTANCE-123');expect(await db.stock.findUnique({where:{productId}})).toMatchObject({onHand:1,reserved:0,committed:0});await context.close();
++ });
++ test('refund approval is distinct from verified local refund and owned stock releases once',async({page,browser})=>{
++  test.setTimeout(180000);const id=await buy(page,`${slug}-refund@example.test`);const request=page.locator('form').filter({has:page.getByRole('button',{name:'ثبت درخواست بازپرداخت',exact:true})});await request.getByLabel('دلیل عملیات',{exact:true}).fill('انصراف پیش از ارسال در آزمون');await request.getByRole('button',{name:'ثبت درخواست بازپرداخت',exact:true}).click();await expect(page.locator('[data-refund-status]')).toHaveAttribute('data-refund-status','REQUESTED');
++  const context=await browser.newContext();const manager=await context.newPage();await loginAdmin(manager);await manager.goto(`/fa/admin/orders/${id}`);const review=manager.locator('form').filter({has:manager.getByRole('button',{name:'تأیید بازپرداخت کامل',exact:true})});await review.getByLabel('دلیل عملیات',{exact:true}).fill('تأیید پیش از ارسال در آزمون');await review.getByRole('button',{name:'تأیید بازپرداخت کامل',exact:true}).click();await expect(manager.locator('[data-refund-status]')).toHaveAttribute('data-refund-status','APPROVED');await page.reload();await expect(page.locator('[data-refund-status]')).toHaveAttribute('data-refund-status','APPROVED');await expect(page.locator('main')).toContainText('هنوز انجام نشده');await manager.getByRole('button',{name:'اجرای بازپرداخت آزمایشی',exact:true}).click();await expect(manager.locator('[data-refund-status]')).toHaveAttribute('data-refund-status','SUCCEEDED');await page.reload();await expect(page.locator('[data-refund-status]')).toHaveAttribute('data-refund-status','SUCCEEDED');await expect(page.locator('[data-order-status]')).toHaveAttribute('data-order-status','PAID');await page.setViewportSize({width:390,height:844});await page.screenshot({path:'.local/acceptance/order-refund-mobile.png',fullPage:true});await page.reload();expect(await db.stock.findUnique({where:{productId}})).toMatchObject({onHand:1,reserved:0,committed:0});await context.close();
++ });
++});
+diff --git a/tests/integration/order-operations.test.ts b/tests/integration/order-operations.test.ts
+new file mode 100644
+index 0000000..15615db
+--- /dev/null
++++ b/tests/integration/order-operations.test.ts
+@@ -0,0 +1,75 @@
++import {afterAll,beforeAll,expect,test,vi} from 'vitest';
++import {db} from '../../src/lib/db';
++import {PhysicalCheckoutRepository} from '../../src/modules/commerce/infrastructure/checkout';
++import {PrismaCommerceRepository} from '../../src/modules/commerce/infrastructure/repository';
++import {ProductManagementService} from '../../src/modules/products/application/service';
++import {PrismaProductRepository} from '../../src/modules/products/infrastructure/repository';
++import {PrismaNarrativeRepository} from '../../src/modules/narrative/infrastructure/repository';
++import {localCommercePolicy} from '../../src/modules/commerce/domain/checkout';
++import {LocalPaymentProvider} from '../../src/modules/payments/local';
++import {requestData,processDataRequest,downloadExport} from '../../src/modules/privacy/service';
++const address={recipient:'خریدار آزمون',phone:'09123456789',city:'تهران',address:'خیابان آزمایش پلاک یک',postalCode:'1234567890'};
++const provider=new LocalPaymentProvider('physical-local-test-secret-with-32-characters');
++let sequence=0;const cart=new PrismaCommerceRepository(db);afterAll(()=>db.$disconnect());
++async function fixture(){
++ const prefix=`operations-${++sequence}`;const admin=await db.user.findUniqueOrThrow({where:{email:'admin@example.test'},include:{roles:true}});const actor={id:admin.id,roles:admin.roles.map(r=>r.role)};const products=new ProductManagementService(new PrismaProductRepository(db),'IRR');
++ let product=await products.create(actor,{storefront:'JEWELI',categoryId:'jeweli-rings',sku:prefix,slug:prefix,title:'کالای سفارش آزمایشی',body:'PUBLIC_ORDER',currency:'IRR',priceMinor:'100',specifications:[]});for(const next of ['Internal Review','Approved','Published'] as const)product=await products.move(actor,product.id,product.version,next);
++ const narratives=new PrismaNarrativeRepository(db);let parent=await narratives.create(admin.id,{kind:'JOURNEY',locale:'fa',slug:prefix,title:'روایت سفارش',body:'PUBLIC_PARENT',journeyIds:[],links:[]});for(const next of ['Internal Review','Media Review','SEO Review','Published'] as const)parent=await narratives.mutate(admin.id,parent.id,parent.version,{kind:'move',next});let child=await narratives.create(admin.id,{kind:'EXPERIENCE',locale:'fa',slug:prefix,title:'تجربه سفارش',body:'PUBLIC_CHILD',journeyIds:[parent.id],links:[{kind:'product',id:product.id}]});for(const next of ['Internal Review','Media Review','SEO Review','Published'] as const)child=await narratives.mutate(admin.id,child.id,child.version,{kind:'move',next});
++ const user=await db.user.create({data:{id:`${prefix}-buyer`,name:'خریدار',email:`${prefix}@example.test`}});const other=await db.user.create({data:{id:`${prefix}-other`,name:'دیگر',email:`${prefix}-other@example.test`}});await cart.adjustStock(admin.id,product.id,0,1,'موجودی آزمون سفارش');await cart.add(user.id,product.id,1);await cart.add(other.id,product.id,1);
++ let now=new Date('2026-10-14T10:00:00Z');const repo=new PhysicalCheckoutRepository(db,localCommercePolicy({taxBasisPoints:'1000',shippingMinor:'10'}),()=>now);const review=await repo.review(user.id);const command={shipping:address,cartVersion:review.cartVersion,quoteDigest:review.digest,idempotencyKey:`${prefix}-request-key`};return {user,other,admin,actor,product,products,narratives,parent,child,repo,review,command,setNow:(time:Date)=>{now=time;}};
++}
++async function event(order:{id:string;amountMinor:string;currency:string},outcome:'success'|'failed'='success'){return provider.simulate({orderId:order.id,amountMinor:order.amountMinor,currency:order.currency,outcome});}
++
++import {PhysicalOperationsRepository} from '../../src/modules/commerce/infrastructure/operations';
++import {LocalRefundProvider} from '../../src/modules/commerce/infrastructure/local-refund';
++beforeAll(()=>vi.stubEnv('PAYMENT_PROVIDER','local'));afterAll(()=>vi.unstubAllEnvs());
++const operations=new PhysicalOperationsRepository(db);
++const refundProvider=new LocalRefundProvider('physical-refund-test-secret-with-32-characters');
++async function paid(){const f=await fixture();const order=await f.repo.confirm(f.user.id,f.command);const payment=await event(order);await f.repo.settle(provider,payment.body,payment.signature);return {...f,order};}
++const move=(next:string,expectedVersion:number,extra={})=>({next,expectedVersion,reason:'Operational acceptance test',...extra});
++test('fresh roles and owner checks protect shipment; version and evidence guards preserve financial state',async()=>{
++ const f=await paid();await expect(operations.adminList(f.user.id)).rejects.toThrow('FORBIDDEN');await expect(operations.read(f.other.id,f.order.id)).rejects.toThrow('NOT_FOUND');
++ await expect(operations.move(f.user.id,f.order.id,move('PROCESSING',0))).rejects.toThrow('FORBIDDEN');
++ await expect(operations.move(f.admin.id,f.order.id,move('SHIPPED',0))).rejects.toThrow();
++ expect((await operations.move(f.admin.id,f.order.id,move('PROCESSING',0))).fulfillment).toBe('PROCESSING');
++ await expect(operations.move(f.admin.id,f.order.id,move('PACKED',0))).rejects.toThrow('CONFLICT');
++ await operations.move(f.admin.id,f.order.id,move('PACKED',1));
++ await operations.move(f.admin.id,f.order.id,move('SHIPPED',2,{carrier:'Test carrier',tracking:'TRACK-123'}));
++ await operations.move(f.admin.id,f.order.id,move('DELIVERED',3,{evidence:'Signed recipient acknowledgement'}));
++ const done=await operations.move(f.admin.id,f.order.id,move('COMPLETED',4));expect(done).toMatchObject({fulfillment:'COMPLETED',version:5,carrier:'Test carrier',tracking:'TRACK-123'});expect(await db.stock.findUnique({where:{productId:f.product.id}})).toMatchObject({onHand:0,reserved:0,committed:0});expect(await db.physicalOrderItem.findMany({where:{orderId:f.order.id}})).toEqual([expect.objectContaining({state:'FULFILLED'})]);
++ expect(await f.repo.read(f.user.id,f.order.id)).toMatchObject({status:'PAID',paymentStatus:'PAID',amountMinor:'120'});
++ await expect(db.physicalOperationEvent.updateMany({where:{orderId:f.order.id},data:{reason:'changed'}})).rejects.toThrow();
++});
++test('full refund is reviewed, verified and releases committed stock exactly once without erasing payment',async()=>{
++ const f=await paid();await expect(operations.requestRefund(f.other.id,f.order.id,{reason:'Refund requested'})).rejects.toThrow('NOT_FOUND');
++ await operations.requestRefund(f.user.id,f.order.id,{reason:'Please cancel before shipment'});
++ await expect(operations.move(f.admin.id,f.order.id,move('PROCESSING',0))).rejects.toThrow('REFUND_BLOCKS_FULFILLMENT');
++ await expect(operations.executeRefund(f.admin.id,f.order.id,refundProvider)).rejects.toThrow('INVALID_TRANSITION');
++ await operations.reviewRefund(f.admin.id,f.order.id,{decision:'APPROVED',expectedVersion:0,reason:'Eligible before dispatch'});
++ const saved=await operations.read(f.user.id,f.order.id);expect(saved.refund).toMatchObject({status:'APPROVED',amountMinor:'120'});
++ const instruction={refundId:saved.refund!.id,orderId:f.order.id,amountMinor:'120',currency:'IRR',providerReference:`local:${f.order.id}`};
++ const forged=await refundProvider.execute({...instruction,amountMinor:'119'});await expect(operations.applyRefund(refundProvider,forged.body,forged.signature)).rejects.toThrow('FORBIDDEN');
++ const result=await operations.executeRefund(f.admin.id,f.order.id,refundProvider);expect(result.refund?.status).toBe('SUCCEEDED');
++ const proof=await refundProvider.execute(instruction);await operations.applyRefund(refundProvider,proof.body,proof.signature);await operations.executeRefund(f.admin.id,f.order.id,refundProvider);
++ expect(await db.stock.findUnique({where:{productId:f.product.id}})).toMatchObject({reserved:0,committed:0});expect(await f.repo.read(f.user.id,f.order.id)).toMatchObject({status:'PAID',paymentStatus:'PAID'});
++ await expect(db.physicalRefund.update({where:{orderId:f.order.id},data:{amountMinor:1n}})).rejects.toThrow();
++});
++test('refund versus dispatch serializes to one outcome; rejection restores operational eligibility',async()=>{
++ const f=await paid();await operations.move(f.admin.id,f.order.id,move('PROCESSING',0));await operations.move(f.admin.id,f.order.id,move('PACKED',1));
++ const results=await Promise.allSettled([operations.move(f.admin.id,f.order.id,move('SHIPPED',2,{carrier:'Test carrier',tracking:'TRACK-456'})),operations.requestRefund(f.user.id,f.order.id,{reason:'Please stop dispatch'})]);expect(results.filter(r=>r.status==='fulfilled')).toHaveLength(1);
++ const view=await operations.read(f.user.id,f.order.id);if(view.refund){await operations.reviewRefund(f.admin.id,f.order.id,{decision:'REJECTED',expectedVersion:0,reason:'Owner withdrew the request'});await operations.move(f.admin.id,f.order.id,move('SHIPPED',2,{carrier:'Test carrier',tracking:'TRACK-456'}));}
++ expect((await operations.read(f.user.id,f.order.id)).fulfillment).toBe('SHIPPED');await expect(operations.requestRefund(f.user.id,f.order.id,{reason:'After shipping request'})).rejects.toThrow('REFUND_INELIGIBLE');
++});
++test('provider outage leaves approved refund retryable; deleted-owner late payment can be compensated',async()=>{
++ const f=await paid();await operations.requestRefund(f.user.id,f.order.id,{reason:'Cancel before shipment'});await operations.reviewRefund(f.admin.id,f.order.id,{decision:'APPROVED',expectedVersion:0,reason:'Approved full local refund'});
++ await expect(operations.executeRefund(f.admin.id,f.order.id,{...refundProvider,name:'local',verify:refundProvider.verify.bind(refundProvider),execute:async()=>{throw new Error('PROVIDER_UNAVAILABLE');}})).rejects.toThrow('PROVIDER_UNAVAILABLE');expect((await operations.read(f.user.id,f.order.id)).refund?.status).toBe('APPROVED');
++ const g=await fixture();const pending=await g.repo.confirm(g.user.id,g.command);const deletion=await requestData(g.user.id,'DELETE');await processDataRequest(deletion.id);const late=await event(pending);await g.repo.settle(provider,late.body,late.signature);await operations.requestRefund(g.admin.id,pending.id,{reason:'Compensate late verified payment'});await operations.reviewRefund(g.admin.id,pending.id,{decision:'APPROVED',expectedVersion:0,reason:'Verified late payment compensation'});expect((await operations.executeRefund(g.admin.id,pending.id,refundProvider)).refund?.status).toBe('SUCCEEDED');expect(await db.stock.findUnique({where:{productId:g.product.id}})).toMatchObject({reserved:0,committed:0});
++ const exported=await requestData(f.user.id,'EXPORT');await processDataRequest(exported.id);expect(JSON.stringify(await downloadExport(exported.id,f.user.id))).toContain('APPROVED');expect((await operations.executeRefund(f.admin.id,f.order.id,refundProvider)).refund?.status).toBe('SUCCEEDED');
++});
++
++test('re-request after rejection requires the current refund version and revoked admins cannot mutate',async()=>{
++ const f=await paid();await operations.requestRefund(f.user.id,f.order.id,{reason:'Please cancel order'});await operations.reviewRefund(f.admin.id,f.order.id,{decision:'REJECTED',expectedVersion:0,reason:'Request rejected for review'});
++ await expect(operations.requestRefund(f.user.id,f.order.id,{reason:'Please reconsider request'})).rejects.toThrow('CONFLICT');
++ await operations.requestRefund(f.user.id,f.order.id,{reason:'Please reconsider request',expectedVersion:1});expect((await operations.read(f.user.id,f.order.id)).refund).toMatchObject({status:'REQUESTED',version:2});
++ const temporary=await db.user.create({data:{id:'operations-revoked-admin',name:'Operator',email:'operations-revoked-admin@example.test',roles:{create:{role:'Admin'}}}});await db.roleAssignment.deleteMany({where:{userId:temporary.id}});await expect(operations.reviewRefund(temporary.id,f.order.id,{decision:'APPROVED',expectedVersion:2,reason:'Stale role cannot approve'})).rejects.toThrow('FORBIDDEN');
++});
+diff --git a/tests/operations/restore.test.ts b/tests/operations/restore.test.ts
+index 643a405..47f6c81 100644
+--- a/tests/operations/restore.test.ts
++++ b/tests/operations/restore.test.ts
+@@ -1,11 +1,11 @@
+-import { test, expect } from 'vitest';
++import { test, expect, vi } from 'vitest';
+ import { PrismaClient } from '@prisma/client';
+ import { cpSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+ import { resolve } from 'node:path';
+ import { arch, platform } from 'node:os';
+ import { execFileSync } from 'node:child_process';
+ import { createHash } from 'node:crypto';
+ import { startTestDatabase } from '../integration/setup';
+ 
+ // Catch missing rows/tables after restore, including immutable evidence and migrations.
+ async function fingerprint(database: PrismaClient) {
+@@ -81,26 +81,33 @@ test('cold physical backup restores paid access, Persian snapshots and immutable
+     await commerce.adjustStock(administrator.id,products[0].id,0,5,'آزمون بازیابی موجودی');
+     await commerce.add(user.id,products[0].id,2);
+     const {PhysicalCheckoutRepository}=await import('../../src/modules/commerce/infrastructure/checkout');
+     const {localCommercePolicy}=await import('../../src/modules/commerce/domain/checkout');
+     const physicalCheckout=new PhysicalCheckoutRepository(db,localCommercePolicy());
+     const review=await physicalCheckout.review(user.id);
+     const physicalOrder=await physicalCheckout.confirm(user.id,{cartVersion:review.cartVersion,quoteDigest:review.digest,idempotencyKey:'restore-physical-order-key',shipping:{recipient:'مسافر بازیابی',phone:'09123456789',city:'تهران',address:'خیابان آزمون بازیابی پلاک یک',postalCode:'1234567890'}});
+     const physicalEvent=provider.simulate({orderId:physicalOrder.id,amountMinor:physicalOrder.amountMinor,currency:physicalOrder.currency,outcome:'success'});
+     await physicalCheckout.settle(provider,physicalEvent.body,physicalEvent.signature);
+     const paidPhysical=await physicalCheckout.read(user.id,physicalOrder.id);
++    const {PhysicalOperationsRepository}=await import('../../src/modules/commerce/infrastructure/operations');
++    const operations=new PhysicalOperationsRepository(db);
++    await operations.move(administrator.id,physicalOrder.id,{next:'PROCESSING',expectedVersion:0,reason:'Prepare restored order'});
++    await operations.requestRefund(user.id,physicalOrder.id,{reason:'Restore full refund request'});
++    const operationalSnapshot=await operations.reviewRefund(administrator.id,physicalOrder.id,{decision:'APPROVED',expectedVersion:0,reason:'Restore approved local refund'});
++
+     await commerce.add(user.id,products[0].id,1);
+     const cartSnapshot=await commerce.read(user.id);
+     const stockSnapshot=await db.stock.findMany({orderBy:{productId:'asc'}});
+     expect(cartSnapshot.items).toHaveLength(1);expect(cartSnapshot.subtotalMinor).not.toBeNull();
+     const before = await fingerprint(db);
+-    expect(before._prisma_migrations.rows).toBe(10);
++    expect(before._prisma_migrations.rows).toBe(11);
++    expect(before.PhysicalOrderOperation.rows).toBe(1);expect(before.PhysicalRefund.rows).toBe(1);expect(before.PhysicalOperationEvent.rows).toBe(3);
+     expect(before.PhysicalOrder.rows).toBe(1);expect(before.PhysicalOrderItem.rows).toBe(1);expect(before.PhysicalPaymentEvent.rows).toBe(1);
+     expect(before.Stock.rows).toBe(1);
+     expect(before.Cart.rows).toBe(1);
+     expect(before.CartItem.rows).toBe(1);
+     expect(before.Narrative.rows).toBe(2);
+     expect(before.Order.rows).toBe(1);
+     expect(before.ProviderEvent.rows).toBe(1);
+     expect(before.ProductRevision.rows).toBeGreaterThan(0);
+     expect(before.ProductCategory.rows).toBe(4);
+     await db.$disconnect();
+@@ -119,20 +126,21 @@ test('cold physical backup restores paid access, Persian snapshots and immutable
+     const restoreMs = performance.now() - restoreStarted;
+     expect((await db.$queryRaw<{ data_directory: string }[]>`SHOW data_directory`)[0].data_directory.replaceAll('\\', '/')).toBe(restoredDirectory.replaceAll('\\', '/'));
+     expect(await fingerprint(db)).toEqual(before);
+     expect(await hasEntitlement(user.id, 'gallery.vip')).toBe(true);
+     expect(await hasEntitlement(null, 'gallery.vip')).toBe(false);
+     expect(await db.content.findMany({ where: { publishedAt: { not: null } } })).toEqual(published);
+     expect([...await publishedProducts('JEWELI'), ...await publishedProducts('TRAVEL_SHOP')]).toEqual(products);
+     expect(await db.productRevision.findMany({ orderBy: { id: 'asc' } })).toEqual(productRevisions);
+     expect(await readPublishedNarratives()).toEqual(narrativeSnapshots);
+     expect(await db.narrativeRevision.findMany({orderBy:{id:'asc'}})).toEqual(narrativeRevisions);
++    expect(await operations.read(user.id,physicalOrder.id)).toEqual(operationalSnapshot);
+     expect(await commerce.read(user.id)).toEqual(cartSnapshot);
+     expect(await physicalCheckout.read(user.id,physicalOrder.id)).toEqual(paidPhysical);
+     expect(await db.stock.findMany({orderBy:{productId:'asc'}})).toEqual(stockSnapshot);
+     for (const asset of productMedia) {
+       expect(await publishedProductMediaKey(asset.id)).toBe(asset.key);
+       expect(await providerMedia.read(asset.key!)).toEqual(asset.media);
+     }
+     expect(await db.order.findUniqueOrThrow({ where: { id: order.id } })).toMatchObject({ status: 'PAID', amountMinor: 2000000n, currency: 'IRR' });
+     expect(await db.subscription.count({ where: { orderId: order.id, status: 'ACTIVE' } })).toBe(1);
+     expect(await db.userEntitlement.count({ where: { subscription: { orderId: order.id } } })).toBe(3);
+@@ -141,23 +149,31 @@ test('cold physical backup restores paid access, Persian snapshots and immutable
+     await expect(db.productRevision.updateMany({ data: { state: 'Archived' } })).rejects.toThrow('append-only');
+     await expect(db.order.update({ where: { id: order.id }, data: { userId: 'missing-user' } })).rejects.toThrow('Foreign key constraint');
+     await expect(db.narrativeRevision.updateMany({data:{state:'Archived'}})).rejects.toThrow('append-only');
+     await expect(db.narrative.update({where:{id:journey.id},data:{kind:'EXPERIENCE'}})).rejects.toThrow('immutable');
+     await expect(db.stock.update({where:{productId:products[0].id},data:{onHand:-1}})).rejects.toThrow();
+     await expect(db.physicalOrder.update({where:{id:physicalOrder.id},data:{amountMinor:1n}})).rejects.toThrow('immutable');
+     await expect(db.physicalPaymentEvent.deleteMany({where:{orderId:physicalOrder.id}})).rejects.toThrow('immutable');
+     await expect(db.cartItem.updateMany({where:{productId:products[0].id},data:{quantity:100}})).rejects.toThrow();
+     // Also prove rejected writes left every table unchanged.
+     expect(await fingerprint(db)).toEqual(before);
++    await expect(db.physicalOperationEvent.deleteMany({where:{orderId:physicalOrder.id}})).rejects.toThrow('append-only');
++    await expect(db.physicalRefund.update({where:{orderId:physicalOrder.id},data:{amountMinor:1n}})).rejects.toThrow('immutable');
++    const {LocalRefundProvider}=await import('../../src/modules/commerce/infrastructure/local-refund');
++    vi.stubEnv('PAYMENT_PROVIDER','local');
++    try{expect((await operations.executeRefund(administrator.id,physicalOrder.id,new LocalRefundProvider('restore-refund-secret-with-at-least-32-characters'))).refund?.status).toBe('SUCCEEDED');}
++    finally{vi.unstubAllEnvs();}
++    expect(await db.stock.findUnique({where:{productId:products[0].id}})).toMatchObject({reserved:0,committed:0});
++
+     const evidence = { passed: true, method: 'offline-physical-cluster-copy', recoverableAt, backupMs, restoreMs,
+       postgresVersion: await db.$queryRaw`SELECT version()`, tables: before,
+-      checks: ['all-table fingerprints', 'ten migrations', 'paid physical order/items/verified event and committed stock', 'immutable physical financial snapshots/events', 'Stock/Cart/CartItem rows and approved cart subtotal', 'stock and cart quantity SQL bounds', 'paid subscription order and financial amount', 'VIP authorized/guest denied', 'Persian content and product snapshots', 'catalog media', 'Journey/Experience publication snapshots and parent references', 'narrative identity/revisions immutable', 'audit, consent and product revisions append-only', 'financial foreign key'],
++      checks: ['all-table fingerprints', 'eleven migrations', 'operation/refund/event fingerprints and immutability', 'approved refund resumes after restore and releases committed stock once', 'paid physical order/items/verified event and committed stock', 'immutable physical financial snapshots/events', 'Stock/Cart/CartItem rows and approved cart subtotal', 'stock and cart quantity SQL bounds', 'paid subscription order and financial amount', 'VIP authorized/guest denied', 'Persian content and product snapshots', 'catalog media', 'Journey/Experience publication snapshots and parent references', 'narrative identity/revisions immutable', 'audit, consent and product revisions append-only', 'financial foreign key'],
+       limits: ['disposable local fixtures only', 'not pg_dump/pg_restore', 'not managed encrypted backups or WAL/PITR', 'not production RPO/RTO or deployment smoke'],
+     };
+     writeFileSync(resolve(runDirectory, 'result.json'), `${JSON.stringify(evidence, null, 2)}\n`);
+     console.log(`Restore drill evidence: ${resolve(runDirectory, 'result.json')}`);
+   } finally {
+     await db.$disconnect();
+     if (restoredRunning) execFileSync(pg_ctl, ['-D', restoredDirectory, '-m', 'fast', '-w', 'stop'], { windowsHide: true, stdio: 'ignore', timeout: 30000 });
+     if (sourceRunning) await cluster.stop();
+   }
+ });

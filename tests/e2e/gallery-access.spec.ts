@@ -1,0 +1,22 @@
+import { appOrigin } from './origin';
+import { test, expect } from '@playwright/test';
+test('registration assigns Public and forged VIP claims cannot expose protected data or media', async ({ page, request }) => {
+  await page.goto('/fa/register');
+  await page.getByLabel('نام', { exact: true }).fill('مسافر نخست');
+  await page.getByLabel('ایمیل', { exact: true }).fill(`first-${Date.now()}@example.test`);
+  await page.getByLabel('رمز عبور', { exact: true }).fill('Local-user-password-123');
+  await page.getByRole('button', { name: 'ثبت‌نام' }).click();
+  await expect(page).toHaveURL(`${appOrigin}/fa`);
+  const account = await page.request.get('/api/account/me');
+  expect(account.status()).toBe(200);
+  expect((await account.json()).plans).toContain('Public');
+  const items = await (await page.request.get('/api/gallery?tier=VIP')).json();
+  const vip = items.find((item: { id: string }) => item.id === 'vip-sample');
+  expect(vip.locked).toBe(true);
+  expect(vip).not.toHaveProperty('body'); expect(vip).not.toHaveProperty('mediaUrl');
+  expect(JSON.stringify(items)).not.toContain('protected/vip');
+  expect((await page.request.get('/api/gallery/vip-sample/media?tier=VIP')).status()).toBe(403);
+  expect((await request.get('/api/gallery/exclusive-sample/media')).status()).toBe(403);
+  await page.goto('/fa/gallery');
+  await expect(page.getByText('قفل شده', { exact: true })).toHaveCount(2);
+});

@@ -1,0 +1,108 @@
+
+> traveli-web@0.1.0 test:e2e
+> tsx scripts/run-e2e.ts tests/e2e/physical-checkout.spec.ts
+
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "traveli_test", schema "public" at "127.0.0.1:63368"
+
+10 migrations found in prisma/migrations
+
+Applying migration `202610050001_identity`
+Applying migration `202610050002_audit_append_only`
+Applying migration `202610050003_content`
+Applying migration `202610050004_membership`
+Applying migration `202610050005_payments`
+Applying migration `202610050006_privacy`
+Applying migration `202610120001_product_catalog`
+Applying migration `202610130001_narrative`
+Applying migration `202610140001_inventory_cart`
+Applying migration `202610140002_physical_checkout`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 202610050001_identity/
+    └─ migration.sql
+  └─ 202610050002_audit_append_only/
+    └─ migration.sql
+  └─ 202610050003_content/
+    └─ migration.sql
+  └─ 202610050004_membership/
+    └─ migration.sql
+  └─ 202610050005_payments/
+    └─ migration.sql
+  └─ 202610050006_privacy/
+    └─ migration.sql
+  └─ 202610120001_product_catalog/
+    └─ migration.sql
+  └─ 202610130001_narrative/
+    └─ migration.sql
+  └─ 202610140001_inventory_cart/
+    └─ migration.sql
+  └─ 202610140002_physical_checkout/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+[WebServer] (node:12872) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:6500) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:8456) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+Development route readiness: /fa status 200 in 11615ms
+[WebServer] (node:16228) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+Development route readiness: /api/auth/get-session status 200 in 6972ms
+Development route readiness: /fa/admin/products status 200 in 9301ms
+
+Running 2 tests using 1 worker
+
+(node:8180) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:2308) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] ⚠ Fast Refresh had to perform a full reload. Read more: https://nextjs.org/docs/messages/fast-refresh-reload
+[WebServer] (node:4492) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:15928) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:7204) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:14628) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 tests\e2e\physical-checkout.spec.ts:19:2 › physical checkout acceptance › guarded mobile checkout retains invalid input and creates an owned receipt with verified payment (44.7s)
+  -  2 tests\e2e\physical-checkout.spec.ts:26:2 › physical checkout acceptance › another owner cannot read a receipt; stale price confirmation preserves address and cancel releases stock
+
+
+  1) tests\e2e\physical-checkout.spec.ts:19:2 › physical checkout acceptance › guarded mobile checkout retains invalid input and creates an owned receipt with verified payment 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  locator('meta[name="robots"]')
+    Expected: 1
+    Received: 2
+    Timeout:  15000ms
+
+    Call log:
+      - Expect "toHaveCount" locator('meta[name="robots"]') with timeout 15000ms
+      - waiting for locator('meta[name="robots"]')
+        33 × locator resolved to 2 elements
+           - unexpected value "2"
+
+
+      18 |  test.afterAll(()=>db.$disconnect());
+      19 |  test('guarded mobile checkout retains invalid input and creates an owned receipt with verified payment',async({page})=>{
+    > 20 |   test.setTimeout(120000);await page.goto('/fa/checkout');await expect(page).toHaveURL(`${appOrigin}/fa/login`);await register(page,`${slug}-buyer@example.test`);await page.setViewportSize({width:390,height:844});await add(page);await expect(page.locator('meta[name="robots"]')).toHaveCount(1);await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content',/noindex/);await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href',`${appOrigin}/fa/checkout`);await shipping(page);mkdirSync('.local/acceptance',{recursive:true});await page.screenshot({path:'.local/acceptance/checkout-mobile-clean.png',fullPage:true});
+         |                                                                                                                                                                                                                                                                                        ^
+      21 |   await page.locator('form').filter({has:page.getByRole('button',{name:'تأیید و ثبت سفارش آزمایشی',exact:true})}).evaluate(form=>{const input=document.createElement('input');input.type='hidden';input.name='amountMinor';input.value='1';form.append(input);});await page.getByRole('button',{name:'تأیید و ثبت سفارش آزمایشی',exact:true}).click();await expect(page.locator('main').getByRole('alert')).toContainText('نام، شماره تماس');await expect(page.getByLabel('نام گیرنده',{exact:true})).toHaveValue('گیرنده آزمون');await page.locator('input[name="amountMinor"]').evaluate(input=>input.remove());
+      22 |   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);mkdirSync('.local/acceptance',{recursive:true});await page.screenshot({path:'.local/acceptance/checkout-mobile.png',fullPage:true});
+      23 |   await page.getByRole('button',{name:'تأیید و ثبت سفارش آزمایشی',exact:true}).click();await expect(page).toHaveURL(/\/fa\/account\/orders\/[^/?]+$/);firstOrderUrl=page.url();await expect(page.locator('[data-order-status]')).toHaveAttribute('data-order-status','PENDING');await page.reload();await expect(page.getByRole('heading',{name:'رسید سفارش',exact:true})).toBeVisible();await page.screenshot({path:'.local/acceptance/order-mobile.png',fullPage:true});
+        at C:\Users\weedo\AppData\Local\Temp\traveli-narrative-9nQI7w\tests\e2e\physical-checkout.spec.ts:20:280
+
+    Error Context: test-results\physical-checkout-physical-e1eaa-ceipt-with-verified-payment\error-context.md
+
+    Error Context: test-results\physical-checkout-physical-e1eaa-ceipt-with-verified-payment\error-context.md
+
+  1 failed
+    tests\e2e\physical-checkout.spec.ts:19:2 › physical checkout acceptance › guarded mobile checkout retains invalid input and creates an owned receipt with verified payment 
+  1 did not run

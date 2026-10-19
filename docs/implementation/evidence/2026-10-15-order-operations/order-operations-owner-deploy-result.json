@@ -1,0 +1,36 @@
+{
+  "source": "C:\\sepehr\\traveli\\traveli-web\\.local\\test-db\\run-R1TdaW",
+  "backup": "C:\\sepehr\\traveli\\traveli-web\\.local\\backups\\order-operations-before-1792034341297",
+  "steps": [
+    {
+      "name": "resume-existing-database",
+      "exitCode": 0
+    },
+    {
+      "name": "verify-and-fingerprint-before",
+      "exitCode": 0
+    },
+    {
+      "name": "stop-exact-database",
+      "exitCode": 0
+    },
+    {
+      "name": "resume-exact-database",
+      "exitCode": 0
+    },
+    {
+      "name": "additive-migrate",
+      "exitCode": 0
+    },
+    {
+      "name": "generate-client",
+      "exitCode": 0
+    },
+    {
+      "name": "fingerprint-after",
+      "exitCode": 0
+    }
+  ],
+  "passed": true,
+  "preserved": true
+}

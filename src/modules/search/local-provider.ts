@@ -1,0 +1,28 @@
+import { db } from '../../lib/db';
+import { readPublishedNarratives } from '../narrative/infrastructure/published';
+import { narrativePath } from '../narrative/domain/types';
+import { PrismaContentRepository } from '../content/infrastructure/repository';
+import { publishedProducts } from '../products/infrastructure/published';
+import { storefrontPaths } from '../products/domain/types';
+import type { PublicSearchProvider, SearchDocument } from './search';
+import { contentPublicPath } from '../content/domain/pages';
+
+export class LocalPublicSearchProvider implements PublicSearchProvider {
+  async documents(): Promise<SearchDocument[]> {
+    const [content, jeweli, travel, gallery, narratives, souvenirs] = await Promise.all([
+      new PrismaContentRepository(db).published('fa'), publishedProducts('JEWELI'), publishedProducts('TRAVEL_SHOP'),
+      // This is the same anonymous-access entitlement as membership.hasEntitlement.
+      db.galleryItem.findMany({ where: { gallery: { locale: 'fa', entitlementCode: 'gallery.public' } }, select: { id: true, title: true, publicPreview: true } }), readPublishedNarratives(), publishedProducts('SOUVENIR_SHOP'),
+    ]);
+    return [
+      ...narratives.map(item => ({ id: item.id, kind: item.kind === 'JOURNEY' ? 'journeys' as const : 'experiences' as const, title: item.title, text: item.body, href: narrativePath(item.kind,item.slug)!, publishedAt: item.publishedAt })),
+      ...content.flatMap(item => {
+        const href = contentPublicPath(item.kind, item.slug);
+        return href ? [{ id: item.id, kind: item.kind === 'page' ? 'pages' as const : item.kind, title: item.title, text: item.body, href, publishedAt: item.publishedAt }] : [];
+      }),
+      ...[...jeweli, ...travel, ...souvenirs].map(item => ({ id: item.id, kind: item.storefront === 'SOUVENIR_SHOP' ? 'souvenirs' as const : item.storefront === 'JEWELI' ? 'jeweli' as const : 'travel-shop' as const, title: item.title, text: [item.body, item.categoryName, item.brand, item.souvenir?.destinationName, item.souvenir?.maker, item.souvenir?.originStory, ...item.specifications.map(field => `${field.key} ${field.value}`)].filter(Boolean).join(' '), href: `${storefrontPaths[item.storefront]}/${encodeURIComponent(item.slug)}`, publishedAt: item.publishedAt })),
+      ...gallery.map(item => ({ id: item.id, kind: 'gallery' as const, title: item.title, text: item.publicPreview, href: `/fa/gallery#gallery-${encodeURIComponent(item.id)}` })),
+    ];
+  }
+}
+export const publicSearchProvider = new LocalPublicSearchProvider();

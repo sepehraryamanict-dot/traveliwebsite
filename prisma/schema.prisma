@@ -1,0 +1,651 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+}
+model User {
+  id String @id
+  name String
+  email String @unique
+  emailVerified Boolean @default(false)
+  image String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  deletedAt DateTime?
+  sessions Session[]
+  accounts Account[]
+  roles RoleAssignment[]
+  auditEvents AuditEvent[]
+  contents Content[]
+  revisions ContentRevision[]
+  subscriptions Subscription[]
+  entitlements UserEntitlement[]
+  orders Order[]
+  consents ConsentRecord[]
+  dataRequests DataRequest[]
+  products Product[] @relation("ProductAuthor")
+  productRevisions ProductRevision[] @relation("ProductRevisionAuthor")
+  narratives Narrative[] @relation("NarrativeAuthor")
+  narrativeRevisions NarrativeRevision[] @relation("NarrativeRevisionAuthor")
+  cart Cart?
+  physicalOrders PhysicalOrder[]
+  physicalOperationEvents PhysicalOperationEvent[]
+  photoOffers PhotoOffer[] @relation("PhotoOfferAuthor")
+  photoOfferRevisions PhotoOfferRevision[] @relation("PhotoOfferRevisionAuthor")
+  photoOrders PhotoOrder[]
+  @@map("users")
+}
+model Session {
+  id String @id
+  token String @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId])
+  @@map("sessions")
+}
+model Account {
+  id String @id
+  accountId String
+  providerId String
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken String?
+  refreshToken String?
+  idToken String?
+  accessTokenExpiresAt DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope String?
+  password String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@unique([providerId, accountId])
+  @@index([userId])
+  @@map("accounts")
+}
+model Verification {
+  id String @id
+  identifier String
+  value String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([identifier])
+  @@map("verifications")
+}
+model RoleAssignment {
+  id String @id @default(cuid())
+  userId String
+  role String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  @@unique([userId, role])
+}
+model AuditEvent {
+  id String @id @default(cuid())
+  actorId String?
+  actor User? @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  action String
+  resourceId String?
+  metadata Json @default("{}")
+  createdAt DateTime @default(now())
+  @@index([actorId, createdAt])
+}
+model Content {
+  id String @id @default(cuid())
+  locale String @default("fa")
+  kind String
+  slug String
+  title String
+  body String
+  state String @default("Draft")
+  version Int @default(1)
+  createdById String
+  createdBy User @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  revisions ContentRevision[]
+  publishedTitle String?
+  publishedBody String?
+  publishedAt DateTime?
+  publishedRevision Int?
+  mediaId String?
+  media MediaAsset? @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+  previewTokens PreviewToken[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@unique([locale, kind, slug])
+}
+model ContentRevision {
+  id String @id @default(cuid())
+  contentId String
+  content Content @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  version Int
+  title String
+  body String
+  state String
+  authorId String
+  author User @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  createdAt DateTime @default(now())
+  @@unique([contentId, version])
+}
+model MediaAsset {
+  id String @id @default(cuid())
+  storageKey String @unique
+  mimeType String
+  alt String
+  visibility String @default("private")
+  contents Content[]
+  galleryItems GalleryItem[]
+  products Product[]
+  photoRevisions PhotoOfferRevision[]
+  photoOrders PhotoOrder[]
+  createdAt DateTime @default(now())
+}
+model Plan {
+  id String @id
+  name String @unique
+  versions PlanVersion[]
+}
+model PlanVersion {
+  id String @id
+  planId String
+  plan Plan @relation(fields: [planId], references: [id], onDelete: Restrict)
+  version Int
+  currency String @db.Char(3)
+  amountMinor BigInt
+  durationDays Int?
+  seedOnly Boolean @default(true)
+  benefits PlanVersionEntitlement[]
+  subscriptions Subscription[]
+  orders Order[]
+  @@unique([planId, version])
+}
+model Entitlement {
+  code String @id
+  plans PlanVersionEntitlement[]
+  grants UserEntitlement[]
+  galleries Gallery[]
+}
+model PlanVersionEntitlement {
+  planVersionId String
+  planVersion PlanVersion @relation(fields: [planVersionId], references: [id], onDelete: Restrict)
+  entitlementCode String
+  entitlement Entitlement @relation(fields: [entitlementCode], references: [code], onDelete: Restrict)
+  @@id([planVersionId, entitlementCode])
+}
+model Subscription {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  planVersionId String
+  planVersion PlanVersion @relation(fields: [planVersionId], references: [id], onDelete: Restrict)
+  status String @default("PENDING")
+  expiresAt DateTime?
+  graceUntil DateTime?
+  grants UserEntitlement[]
+  createdAt DateTime @default(now())
+  orderId String? @unique
+  order Order? @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  @@index([userId, status])
+}
+model Order {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  planVersionId String
+  planVersion PlanVersion @relation(fields: [planVersionId], references: [id], onDelete: Restrict)
+  idempotencyKey String
+  subtotalMinor BigInt
+  taxMinor BigInt
+  amountMinor BigInt
+  currency String @db.Char(3)
+  policyVersion String
+  status String @default("PENDING")
+  attempts PaymentAttempt[]
+  events ProviderEvent[]
+  subscription Subscription?
+  createdAt DateTime @default(now())
+  @@unique([userId, idempotencyKey])
+}
+model PaymentAttempt {
+  id String @id @default(cuid())
+  orderId String
+  order Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  provider String
+  providerReference String @unique
+  status String @default("PENDING")
+  createdAt DateTime @default(now())
+}
+model ProviderEvent {
+  id String @id @default(cuid())
+  provider String
+  eventId String
+  payloadHash String
+  orderId String
+  order Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  createdAt DateTime @default(now())
+  @@unique([provider, eventId])
+}
+model UserEntitlement {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  subscriptionId String
+  subscription Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Restrict)
+  entitlementCode String
+  entitlement Entitlement @relation(fields: [entitlementCode], references: [code], onDelete: Restrict)
+  @@unique([subscriptionId, entitlementCode])
+  @@index([userId, entitlementCode])
+}
+model Gallery {
+  id String @id
+  title String
+  locale String @default("fa")
+  entitlementCode String
+  entitlement Entitlement @relation(fields: [entitlementCode], references: [code], onDelete: Restrict)
+  items GalleryItem[]
+}
+model GalleryItem {
+  id String @id
+  galleryId String
+  gallery Gallery @relation(fields: [galleryId], references: [id], onDelete: Restrict)
+  title String
+  publicPreview String
+  protectedBody String
+  mediaId String
+  media MediaAsset @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+  offer PhotoOffer?
+}
+model PreviewToken {
+  id String @id @default(cuid())
+  tokenHash String @unique
+  contentId String
+  content Content @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  revokedAt DateTime?
+}
+model ConsentRecord {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  purpose String
+  version String
+  granted Boolean
+  createdAt DateTime @default(now())
+  @@index([userId, purpose, createdAt])
+}
+model DataRequest {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  kind String
+  status String @default("PENDING")
+  result Json?
+  createdAt DateTime @default(now())
+  completedAt DateTime?
+  expiresAt DateTime?
+  @@index([userId, createdAt])
+}
+model RetentionPolicy {
+  scope String @id
+  version String
+  days Int
+  enabled Boolean @default(true)
+}
+enum ProductStorefront {
+  JEWELI
+  TRAVEL_SHOP
+  SOUVENIR_SHOP
+}
+model ProductCategory {
+  id String @id
+  storefront ProductStorefront
+  slug String
+  name String
+  products Product[]
+  @@unique([storefront, slug])
+  @@unique([id, storefront])
+}
+model Product {
+  id String @id @default(cuid())
+  sku String @unique
+  storefront ProductStorefront
+  categoryId String
+  category ProductCategory @relation(fields: [categoryId, storefront], references: [id, storefront], onDelete: Restrict)
+  slug String
+  title String
+  body String
+  specifications Json @default("[]")
+  brand String?
+  warranty String?
+  priceMinor BigInt?
+  currency String @db.Char(3) @default("IRR")
+  mediaId String?
+  media MediaAsset? @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+  seedOnly Boolean @default(false)
+  state String @default("Draft")
+  version Int @default(1)
+  createdById String
+  createdBy User @relation("ProductAuthor", fields: [createdById], references: [id], onDelete: Restrict)
+  revisions ProductRevision[] @relation("ProductRevisions")
+  souvenirProfile SouvenirProfile?
+  stock Stock?
+  cartItems CartItem[]
+  publishedRevisionId String?
+  publishedRevision ProductRevision? @relation("ProductPublishedRevision", fields: [id, publishedRevisionId], references: [productId, id], onDelete: Restrict, onUpdate: NoAction)
+  publishedSlug String?
+  publishedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@unique([storefront, slug])
+  @@unique([storefront, publishedSlug])
+}
+
+model SouvenirProfile {
+  productId String @id
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+  destinationSlug String
+  destinationName String
+  maker String
+  originStory String
+  productionMethod String
+  kind String
+  authenticityStatus String @default("UNVERIFIED")
+  authenticityEvidence String?
+  food Json?
+  @@index([destinationSlug])
+}
+
+model Stock {
+  productId String @id
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+  onHand Int @default(0)
+  reserved Int @default(0)
+  committed Int @default(0)
+  version Int @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  orderItems PhysicalOrderItem[]
+}
+model PhysicalOrder {
+  id String @id
+  number String @unique
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  idempotencyKey String
+  requestHash String
+  snapshot Json
+  shipping Json
+  subtotalMinor BigInt
+  taxMinor BigInt
+  shippingMinor BigInt
+  amountMinor BigInt
+  currency String @db.Char(3)
+  policyVersion String
+  status String @default("PENDING")
+  paymentStatus String @default("PENDING")
+  provider String
+  providerReference String @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  items PhysicalOrderItem[]
+  events PhysicalPaymentEvent[]
+  operation PhysicalOrderOperation?
+  refund PhysicalRefund?
+  operationEvents PhysicalOperationEvent[]
+  @@unique([userId, idempotencyKey])
+  @@index([userId, createdAt])
+  @@index([status, expiresAt])
+}
+model PhysicalOrderItem {
+  orderId String
+  order PhysicalOrder @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  productId String
+  stock Stock @relation(fields: [productId], references: [productId], onDelete: Restrict)
+  quantity Int
+  snapshot Json
+  state String @default("RESERVED")
+  @@id([orderId, productId])
+  @@index([productId])
+}
+model PhysicalPaymentEvent {
+  id String @id @default(cuid())
+  provider String
+  eventId String
+  payloadHash String
+  orderId String
+  order PhysicalOrder @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  outcome String
+  createdAt DateTime @default(now())
+  @@unique([provider, eventId])
+  @@index([orderId])
+}
+model Cart {
+  id String @id @default(cuid())
+  userId String @unique
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  version Int @default(1)
+  items CartItem[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+model CartItem {
+  cartId String
+  cart Cart @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  productId String
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+  quantity Int
+  @@id([cartId, productId])
+  @@index([productId])
+}
+model ProductRevision {
+  id String @id @default(cuid())
+  productId String
+  product Product @relation("ProductRevisions", fields: [productId], references: [id], onDelete: Restrict)
+  version Int
+  state String
+  definition Json
+  authorId String
+  author User @relation("ProductRevisionAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+  createdAt DateTime @default(now())
+  publicationProducts Product[] @relation("ProductPublishedRevision")
+  @@unique([productId, version])
+  @@unique([productId, id])
+}
+
+enum NarrativeKind {
+  JOURNEY
+  EXPERIENCE
+}
+model Narrative {
+  id String @id @default(cuid())
+  kind NarrativeKind
+  locale String @default("fa")
+  slug String
+  definition Json
+  state String @default("Draft")
+  version Int @default(1)
+  createdById String
+  createdBy User @relation("NarrativeAuthor", fields: [createdById], references: [id], onDelete: Restrict)
+  revisions NarrativeRevision[] @relation("NarrativeRevisions")
+  publishedRevisionId String?
+  publishedRevision NarrativeRevision? @relation("NarrativePublication", fields: [id, publishedRevisionId], references: [narrativeId, id], onDelete: Restrict, onUpdate: NoAction)
+  publishedSlug String?
+  publishedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@unique([kind, slug])
+  @@unique([kind, publishedSlug])
+}
+model NarrativeRevision {
+  id String @id @default(cuid())
+  narrativeId String
+  narrative Narrative @relation("NarrativeRevisions", fields: [narrativeId], references: [id], onDelete: Restrict)
+  version Int
+  state String
+  definition Json
+  authorId String
+  author User @relation("NarrativeRevisionAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+  createdAt DateTime @default(now())
+  publications Narrative[] @relation("NarrativePublication")
+  @@unique([narrativeId, version])
+  @@unique([narrativeId, id])
+}
+
+model PhysicalOrderOperation {
+  orderId String @id
+  order PhysicalOrder @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  fulfillment String @default("PAID")
+  version Int @default(0)
+  carrier String?
+  tracking String?
+  deliveryEvidence String?
+  updatedAt DateTime @updatedAt
+}
+model PhysicalRefund {
+  id String @id @default(cuid())
+  orderId String @unique
+  order PhysicalOrder @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  status String @default("REQUESTED")
+  version Int @default(0)
+  amountMinor BigInt
+  currency String @db.Char(3)
+  policyVersion String
+  provider String
+  providerReference String
+  providerEventId String?
+  payloadHash String?
+  createdAt DateTime @default(now())
+  @@unique([provider, providerEventId])
+  @@index([status, createdAt])
+}
+model PhysicalOperationEvent {
+  id String @id @default(cuid())
+  orderId String
+  order PhysicalOrder @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  actorId String
+  actor User @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  kind String
+  before String
+  after String
+  reason String
+  requestId String
+  createdAt DateTime @default(now())
+  @@index([orderId, createdAt])
+}
+
+model PhotoOffer {
+  id String @id @default(cuid())
+  galleryItemId String @unique
+  galleryItem GalleryItem @relation(fields: [galleryItemId], references: [id], onDelete: Restrict)
+  definition Json
+  state String @default("Draft")
+  version Int @default(1)
+  createdById String
+  createdBy User @relation("PhotoOfferAuthor", fields: [createdById], references: [id], onDelete: Restrict)
+  revisions PhotoOfferRevision[] @relation("PhotoOfferRevisions")
+  publishedRevisionId String?
+  publishedRevision PhotoOfferRevision? @relation("PhotoOfferPublication", fields: [id, publishedRevisionId], references: [offerId, id], onDelete: Restrict, onUpdate: NoAction)
+  publishedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  orders PhotoOrder[]
+  @@index([updatedAt, id])
+}
+model PhotoOfferRevision {
+  id String @id @default(cuid())
+  offerId String
+  offer PhotoOffer @relation("PhotoOfferRevisions", fields: [offerId], references: [id], onDelete: Restrict)
+  version Int
+  state String
+  definition Json
+  originalMediaId String
+  originalMedia MediaAsset @relation(fields: [originalMediaId], references: [id], onDelete: Restrict)
+  authorId String
+  author User @relation("PhotoOfferRevisionAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+  createdAt DateTime @default(now())
+  publications PhotoOffer[] @relation("PhotoOfferPublication")
+  orders PhotoOrder[] @relation("PhotoOrderRevision")
+  @@unique([offerId, version])
+  @@unique([offerId, id])
+}
+model PhotoOrder {
+  id String @id
+  number String @unique
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  offerId String
+  offer PhotoOffer @relation(fields: [offerId], references: [id], onDelete: Restrict)
+  revisionId String
+  revision PhotoOfferRevision @relation("PhotoOrderRevision", fields: [offerId, revisionId], references: [offerId, id], onDelete: Restrict, onUpdate: NoAction)
+  originalMediaId String
+  originalMedia MediaAsset @relation(fields: [originalMediaId], references: [id], onDelete: Restrict)
+  idempotencyKey String
+  requestHash String
+  snapshot Json
+  subtotalMinor BigInt
+  taxMinor BigInt
+  amountMinor BigInt
+  currency String @db.Char(3)
+  policyVersion String
+  status String @default("PENDING")
+  paymentStatus String @default("PENDING")
+  provider String
+  providerReference String @unique
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+  events PhotoPaymentEvent[]
+  license PhotoLicense?
+  refund PhotoRefund?
+  @@unique([userId, idempotencyKey])
+  @@unique([id, userId, offerId])
+  @@index([userId, createdAt, id])
+  @@index([status, expiresAt])
+}
+model PhotoPaymentEvent {
+  id String @id @default(cuid())
+  orderId String
+  order PhotoOrder @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  provider String
+  eventId String
+  payloadHash String
+  outcome String
+  createdAt DateTime @default(now())
+  @@unique([provider, eventId])
+  @@index([orderId])
+}
+model PhotoLicense {
+  id String @id @default(cuid())
+  orderId String @unique
+  userId String
+  offerId String
+  order PhotoOrder @relation(fields: [orderId, userId, offerId], references: [id, userId, offerId], onDelete: Restrict, onUpdate: NoAction)
+  status String @default("ACTIVE")
+  acquiredAt DateTime @default(now())
+  firstDownloadedAt DateTime?
+  revokedAt DateTime?
+  @@unique([orderId, userId, offerId])
+  @@index([userId, acquiredAt, id])
+}
+model PhotoRefund {
+  id String @id @default(cuid())
+  orderId String @unique
+  order PhotoOrder @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  status String @default("REQUESTED")
+  version Int @default(0)
+  amountMinor BigInt
+  currency String @db.Char(3)
+  policyVersion String
+  provider String
+  providerReference String
+  providerEventId String?
+  payloadHash String?
+  createdAt DateTime @default(now())
+  @@unique([provider, providerEventId])
+  @@index([status, createdAt])
+}

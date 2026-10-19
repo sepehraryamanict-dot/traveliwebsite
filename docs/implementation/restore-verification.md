@@ -1,0 +1,15 @@
+# Local restore verification — 2026-10-12
+
+Scope: continue Release 1 operational readiness after the owner accepted the UX. No product routes, payment policy, privacy behavior or live demo data changed.
+
+The installed Native PostgreSQL package includes server/control binaries but no pg_dump/pg_restore. The completed drill therefore uses a **cold physical cluster backup**, not a logical backup. It does not install system services or require vendor credentials.
+
+The test provisions a new loopback-only cluster, applies six migrations and seeds, registers a member, pays a 2,000,000 IRR VIP order through the local provider and records consent through the actual application services. After disconnecting clients and stopping that cluster, it copies the complete cluster to a backup and restores that backup into a different directory. `SHOW data_directory` proves the running database is the restored copy rather than the source.
+
+Recorded first successful drill: PostgreSQL 18.4 / Windows x64, recoverable timestamp `2026-10-12T11:04:09.210Z`, backup copy 2.232 seconds, restore copy plus server startup 3.839 seconds. Every public table (25, including migration history) has identical row count and row-content SHA-256 before and after restoration. The paid order amount/status, one paid subscription with three grants, VIP access, guest denial and Persian published snapshots pass. Audit updates and consent deletion are rejected as append-only; an invalid order user reference is rejected by the foreign key. A second fingerprint comparison proves rejected writes did not change the restored records.
+
+Run `npm run test:restore` to repeat. The test stops its own source/restored cluster on completion and retains fixture-only backups plus JSON evidence under ignored `.local/restore-drills`. Raw evidence committed here contains hashes/counts and timings, not database backups, credentials or user exports. The command is also included in future clean verification and CI; remote Linux CI has not been executed here.
+
+Final checks for this test/operations change: complete lint and Next type generation/typecheck exited 0; all 40 unit tests, all 11 integration tests and the repeat restore test passed. Restore raw output and both successful JSON results are in `evidence/2026-10-12-restore/`; the repeat run took 33.92 seconds including cluster provisioning/migration/seed/verification/cleanup. The live demo health endpoint returned 200 afterward. The earlier clean UX browser/build evidence remains in `evidence/2026-10-12-ux/`; browser tests and production build were not repeated for this change, which adds no application behavior.
+
+Limits: a small fixture and a fully stopped source cannot establish online backup correctness, continuous WAL/PITR, encrypted off-host storage, recovery of newer transactions, production RPO/RTO, large-database performance, or HTTP smoke checks on a restored deployment. Those remain external launch requirements alongside approved commercial/legal configuration, real provider adapters, hosting/TLS and dependency remediation documented in the earlier verification report.

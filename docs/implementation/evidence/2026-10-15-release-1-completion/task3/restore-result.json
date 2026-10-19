@@ -1,0 +1,219 @@
+{
+  "passed": true,
+  "method": "offline-physical-cluster-copy",
+  "recoverableAt": "2026-10-15T14:49:24.585Z",
+  "backupMs": 1286.1358,
+  "restoreMs": 2370.637200000001,
+  "postgresVersion": [
+    {
+      "version": "PostgreSQL 18.4 on x86_64-windows, compiled by msvc-19.44.35226, 64-bit"
+    }
+  ],
+  "tables": {
+    "AuditEvent": {
+      "rows": 63,
+      "sha256": "36d4585e6d5b633e37cc269a41d502a6bc2a15a7a3f7691b454ce9acced17f8e"
+    },
+    "Cart": {
+      "rows": 1,
+      "sha256": "45384196359f87064117711b7222033560823f9dcdc8178e06c3e9596ff18022"
+    },
+    "CartItem": {
+      "rows": 1,
+      "sha256": "c1db2f34ac8ca826d522f432c3bdc03bf996f298ff3395880d4ff7b69ba36925"
+    },
+    "ConsentRecord": {
+      "rows": 1,
+      "sha256": "3ebf00305bb0f91eda6f89a75136676547af3c10b3baf9cfbaf55fe8a87f617c"
+    },
+    "Content": {
+      "rows": 2,
+      "sha256": "036597587990cf0b1a8f9467f1105e4d09c449602057f86ec0266f426a9e9bec"
+    },
+    "ContentRevision": {
+      "rows": 8,
+      "sha256": "d681b694167faea1e0b45c99d8dcf501ab975ac1d6bda2bbd2dba78a7aecbe79"
+    },
+    "DataRequest": {
+      "rows": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "Entitlement": {
+      "rows": 3,
+      "sha256": "187c31879d3030bd3e7764996806de6a8b665f6122b4ca235074302955f49229"
+    },
+    "Gallery": {
+      "rows": 3,
+      "sha256": "c03622d58554c8586faf4dc4da1a71d5277388c7f6eb50ccf7aaab0655a22f71"
+    },
+    "GalleryItem": {
+      "rows": 3,
+      "sha256": "aa5f6c7517260e08ae2b04fa80fa627112b36f3ca271a8b5048cf29b9df1e1f8"
+    },
+    "MediaAsset": {
+      "rows": 7,
+      "sha256": "fb2fc510904147e2429b5cfdd884c76d49743b76306beb7ef9c60fff1878d1ea"
+    },
+    "Narrative": {
+      "rows": 2,
+      "sha256": "7fa3b3b7935118c091dbcc836cfa8ee4760e936f5808e32e0cae9ae74c565835"
+    },
+    "NarrativeRevision": {
+      "rows": 11,
+      "sha256": "cdb99e148e659105574fccf16f86be8bc8867babd3aedfd298a95a4f76e36250"
+    },
+    "Order": {
+      "rows": 1,
+      "sha256": "4d422985cd5d22ea80253e11c00ef58ec66ebfcb66026695e26129cc1e445fef"
+    },
+    "PaymentAttempt": {
+      "rows": 1,
+      "sha256": "b9be2daf178873b4ac1a7b575a25c5b349ae3bf6da7891925527d574db5c99ac"
+    },
+    "PhotoLicense": {
+      "rows": 1,
+      "sha256": "54e7324f425aa5b4096138907800b9c6a69dcedb0077debdc97396102b55eb4b"
+    },
+    "PhotoOffer": {
+      "rows": 1,
+      "sha256": "af6ef8f3dc174a0713dad889f5ef0e0fe637c398742f61a8c585c4639315508d"
+    },
+    "PhotoOfferRevision": {
+      "rows": 4,
+      "sha256": "6a1a7b1afad3833bb74ba914e499a59461e78a891b594e55245ab613abeb0763"
+    },
+    "PhotoOrder": {
+      "rows": 1,
+      "sha256": "2e9c9f455b7e87491bd6d4d79bdcc0f8d87c08dee8a7a9b697e4d2d91daf2298"
+    },
+    "PhotoPaymentEvent": {
+      "rows": 1,
+      "sha256": "22f58cf7f25168bf0d814b8befac90feaf1bb9f827647b8fe1e218ae50745bea"
+    },
+    "PhotoRefund": {
+      "rows": 1,
+      "sha256": "ebc743909f78d0bdf08d7c948ab3439f57ebeea91259628519033fba046ad9b9"
+    },
+    "PhysicalOperationEvent": {
+      "rows": 3,
+      "sha256": "0c8e47956dbc58b3dd3f690a2189f1f2f044b16efa73293b06f65d2f13dff674"
+    },
+    "PhysicalOrder": {
+      "rows": 1,
+      "sha256": "4b38fdb582f50db4a2196197c8c2e61145484755a52f2998fe31a26d2f72b165"
+    },
+    "PhysicalOrderItem": {
+      "rows": 1,
+      "sha256": "e274c1e771118053c199ec3a4e905ecba779d64a02c51adea8b28c7fe89a9dc2"
+    },
+    "PhysicalOrderOperation": {
+      "rows": 1,
+      "sha256": "d2bf8f5064f3c35d60ebf4b3348dc74d482d7ca827fac1a2cb5c1aeaf0b8627a"
+    },
+    "PhysicalPaymentEvent": {
+      "rows": 1,
+      "sha256": "56be8ea9e4ed2c31e95bf14095702e981109a24b1f3f130896358d8e0b1e86a9"
+    },
+    "PhysicalRefund": {
+      "rows": 1,
+      "sha256": "63f891d8cd4ea4b1fcd5efc75bf8afb9f8863cfdcdc0a6282382f1514df1cd9b"
+    },
+    "Plan": {
+      "rows": 3,
+      "sha256": "1bbc2dfd4944e4d3d9e0e1be362869d713753b5a59b5d91be6346e382d29b261"
+    },
+    "PlanVersion": {
+      "rows": 3,
+      "sha256": "035a988cc001dba375a696062565d2abedeb90995608159b2f738a2be53084ab"
+    },
+    "PlanVersionEntitlement": {
+      "rows": 6,
+      "sha256": "09e31e2ee723d7b4b74ecba883f5bd19c2baaf1f91427409d52d79f19bbf2c14"
+    },
+    "PreviewToken": {
+      "rows": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "Product": {
+      "rows": 3,
+      "sha256": "cfec4756026c27db2a81375ff40d47d7b550d1d4c3ab461aa1401d9a1add26ad"
+    },
+    "ProductCategory": {
+      "rows": 4,
+      "sha256": "ed3a172154c8ff646c0868b56ddef169ac6d75c1016e4352733a884846bd9721"
+    },
+    "ProductRevision": {
+      "rows": 9,
+      "sha256": "6b4e66b227dadd1f046c24d0c3a649349e1a469cda4e2806f1848d876fe5f614"
+    },
+    "ProviderEvent": {
+      "rows": 1,
+      "sha256": "2b7b0992d6b01b2fc302a227d64b5a183d53e14a43bab90b5c969de44976acb3"
+    },
+    "RetentionPolicy": {
+      "rows": 1,
+      "sha256": "48138ff95fc96c1cb9c3b2904f7fb57a74aa4dfe567e627fc682fa0dd2ca44b8"
+    },
+    "RoleAssignment": {
+      "rows": 3,
+      "sha256": "6d61bd3302c9eb5a3dccba339ffb3faedeabeace4c044ffe7f4019dfd6492780"
+    },
+    "Stock": {
+      "rows": 1,
+      "sha256": "dee0b76e600933586e1ece3a2f9545adf3c982284e3b997cb9636fc20e0ec1d4"
+    },
+    "Subscription": {
+      "rows": 3,
+      "sha256": "64b17425f87687b511cdc6eda82814de2285842a3bf9fc778f33ae5943278789"
+    },
+    "UserEntitlement": {
+      "rows": 5,
+      "sha256": "d6217b90de942c7c9dc1f765a5a617d4f64019217abf642441159bbd8cb21b10"
+    },
+    "_prisma_migrations": {
+      "rows": 12,
+      "sha256": "847e0afde28d879389fcf52883b7640e2c0bb949f1957f05a9e0c30e380930e3"
+    },
+    "accounts": {
+      "rows": 2,
+      "sha256": "a69f98a2668479dfae8e6d0b4e33c6419411575156d32ec2ec2e718f6c78c336"
+    },
+    "sessions": {
+      "rows": 2,
+      "sha256": "7c31fb4d92e3df28aac88016fcf9b2be89607422f4a31d00db1dd502ac00f77c"
+    },
+    "users": {
+      "rows": 2,
+      "sha256": "e10d180bb04a39510fdd92652e902299c5b79b863b994bd20c55adfb2cce049a"
+    },
+    "verifications": {
+      "rows": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  },
+  "checks": [
+    "all-table fingerprints",
+    "twelve migrations",
+    "published photo snapshot/private original references and append-only photo revisions",
+    "operation/refund/event fingerprints and immutability",
+    "approved refund resumes after restore and releases committed stock once",
+    "paid physical order/items/verified event and committed stock",
+    "immutable physical financial snapshots/events",
+    "Stock/Cart/CartItem rows and approved cart subtotal",
+    "stock and cart quantity SQL bounds",
+    "paid subscription order and financial amount",
+    "VIP authorized/guest denied",
+    "Persian content and product snapshots",
+    "catalog media",
+    "Journey/Experience publication snapshots and parent references",
+    "narrative identity/revisions immutable",
+    "audit, consent and product revisions append-only",
+    "financial foreign key"
+  ],
+  "limits": [
+    "disposable local fixtures only",
+    "not pg_dump/pg_restore",
+    "not managed encrypted backups or WAL/PITR",
+    "not production RPO/RTO or deployment smoke"
+  ]
+}

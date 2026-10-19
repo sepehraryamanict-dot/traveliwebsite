@@ -1,0 +1,31 @@
+{
+  "snapshot": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-narrative-9nQI7w",
+  "steps": [
+    {
+      "name": "run db:generate",
+      "exitCode": 0,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-narrative-9nQI7w\\inventory-task4-run-db-generate.log"
+    },
+    {
+      "name": "run typecheck",
+      "exitCode": 0,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-narrative-9nQI7w\\inventory-task4-run-typecheck.log"
+    },
+    {
+      "name": "test",
+      "exitCode": 0,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-narrative-9nQI7w\\inventory-task4-test.log"
+    },
+    {
+      "name": "run test:integration -- tests/integration/inventory-cart.test.ts tests/integration/privacy.test.ts",
+      "exitCode": 0,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-narrative-9nQI7w\\inventory-task4-run-test-integration----tests-integration-inventory-cart.test.ts-tests-integration-privacy.test.ts.log"
+    },
+    {
+      "name": "run lint",
+      "exitCode": 0,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-narrative-9nQI7w\\inventory-task4-run-lint.log"
+    }
+  ],
+  "passed": true
+}

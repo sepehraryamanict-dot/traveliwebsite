@@ -1,0 +1,6 @@
+Resumed clean verification: run test:e2e batch2
+run test:e2e batch2: exit 0
+Resumed clean verification: run test:e2e batch3
+run test:e2e batch3: exit 0
+Resumed clean verification: run test:e2e batch4
+run test:e2e batch4: exit 1

@@ -1,0 +1,61 @@
+{
+  "snapshot": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-narrative-9nQI7w",
+  "startedAt": "2026-10-15T14:47:33.650Z",
+  "steps": [
+    {
+      "name": "run db:generate",
+      "args": [
+        "run",
+        "db:generate"
+      ],
+      "exitCode": 0,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-narrative-9nQI7w\\release-completion-purchase-run-db-generate.log"
+    },
+    {
+      "name": "run typecheck",
+      "args": [
+        "run",
+        "typecheck"
+      ],
+      "exitCode": 0,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-narrative-9nQI7w\\release-completion-purchase-run-typecheck.log"
+    },
+    {
+      "name": "run test:integration",
+      "args": [
+        "run",
+        "test:integration"
+      ],
+      "exitCode": 0,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-narrative-9nQI7w\\release-completion-purchase-run-test-integration.log"
+    },
+    {
+      "name": "test",
+      "args": [
+        "test"
+      ],
+      "exitCode": 0,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-narrative-9nQI7w\\release-completion-purchase-test.log"
+    },
+    {
+      "name": "run lint",
+      "args": [
+        "run",
+        "lint"
+      ],
+      "exitCode": 0,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-narrative-9nQI7w\\release-completion-purchase-run-lint.log"
+    },
+    {
+      "name": "run test:restore",
+      "args": [
+        "run",
+        "test:restore"
+      ],
+      "exitCode": 0,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-narrative-9nQI7w\\release-completion-purchase-run-test-restore.log"
+    }
+  ],
+  "passed": true,
+  "completedAt": "2026-10-15T14:49:29.758Z"
+}

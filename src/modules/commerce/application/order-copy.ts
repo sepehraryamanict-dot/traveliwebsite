@@ -1,0 +1,1 @@
+export function physicalOrderStatus(status:string){const names:Record<string,string>={PENDING:'در انتظار پرداخت',PAID:'پرداخت تأیید شده',CANCELED:'لغو شده',EXPIRED:'مهلت رزرو پایان یافته',FAILED:'پرداخت ناموفق'};return names[status]??'در حال بررسی';}

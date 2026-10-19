@@ -1,0 +1,10 @@
+import {readFileSync} from 'node:fs';import {execFileSync} from 'node:child_process';import {resolve} from 'node:path';import {discoverBrowserSpecs} from '../scripts/browser-batches.mjs';
+const read=p=>JSON.parse(readFileSync(p,'utf8')),r=read('.local/verification-result.json'),start=read('.local/release-completion-clean-start.json'),account=read('.local/account-owner-smoke.json'),photo=read('.local/photo-ui-owner-smoke.json');
+if(!r.passed||r.startedAt<start.startedAt||r.steps.length!==13||r.steps.some(s=>s.exitCode!==0))throw new Error('Fresh whole acceptance incomplete');
+if(!account.passed||account.checks.length!==13||!photo.passed||photo.checks.length!==10||account.checkedAt<r.startedAt||photo.checkedAt<r.startedAt)throw new Error('Fresh owner smoke incomplete');
+const actual=r.steps.filter(s=>s.name.startsWith('run test:e2e')).flatMap(s=>s.args.slice(3)).sort(),expected=discoverBrowserSpecs(resolve('tests/e2e')).map(p=>`tests/e2e/${p}`).sort();
+if(JSON.stringify(actual)!==JSON.stringify(expected))throw new Error('Browser discovery coverage mismatch');
+const paths=execFileSync('git',['-c','safe.directory=C:/sepehr/traveli/traveli-web','ls-files','-z','--cached','--others','--exclude-standard'],{encoding:'utf8'}).split('\0').filter(p=>p&&p!=='next-env.d.ts'&&!p.startsWith('docs/'));
+for(const path of paths)if(!readFileSync(path).equals(readFileSync(resolve(r.snapshot,path))))throw new Error(`Untested input: ${path}`);
+const visual=read('.local/release-completion-visual.json');if(visual.snapshot!==r.snapshot||!visual.inspected)throw new Error('Fresh visual inspection missing');
+console.log(`PASS Task6 all13 fresh gates,${expected.length} browser specs exactly once,owner smoke13+10,fresh visual and ${paths.length} exact nondocument inputs`);

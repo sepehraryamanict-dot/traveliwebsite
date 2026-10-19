@@ -1,0 +1,28 @@
+
+> traveli-web@0.1.0 test
+> vitest run src/modules/products/domain/validation.test.ts
+
+
+ RUN  v5.0.3 C:/sepehr/traveli/traveli-web
+
+ ❯ src/modules/products/domain/validation.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/modules/products/domain/validation.test.ts [ src/modules/products/domain/validation.test.ts ]
+Error: Cannot find module './validation' imported from C:/sepehr/traveli/traveli-web/src/modules/products/domain/validation.test.ts
+ ❯ src/modules/products/domain/validation.test.ts:2:1
+      1| import { describe, expect, it } from 'vitest';
+      2| import { parseProductInput, parseProductEditInput } from './validation…
+       | ^
+      3| const sample = { storefront: 'JEWELI', sku: 'J-SAMPLE', categoryId: 'j…
+      4| describe('product definition validation', () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  15:09:43
+   Duration  456ms (worker 95%, environment 5%)
+

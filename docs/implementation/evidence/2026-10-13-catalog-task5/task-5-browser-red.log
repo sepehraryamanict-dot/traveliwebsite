@@ -1,0 +1,113 @@
+
+> traveli-web@0.1.0 test:e2e
+> tsx scripts/run-e2e.ts tests/e2e/catalog.spec.ts --grep published details|detail markup
+
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "traveli_test", schema "public" at "127.0.0.1:49672"
+
+7 migrations found in prisma/migrations
+
+Applying migration `202610050001_identity`
+Applying migration `202610050002_audit_append_only`
+Applying migration `202610050003_content`
+Applying migration `202610050004_membership`
+Applying migration `202610050005_payments`
+Applying migration `202610050006_privacy`
+Applying migration `202610120001_product_catalog`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 202610050001_identity/
+    └─ migration.sql
+  └─ 202610050002_audit_append_only/
+    └─ migration.sql
+  └─ 202610050003_content/
+    └─ migration.sql
+  └─ 202610050004_membership/
+    └─ migration.sql
+  └─ 202610050005_payments/
+    └─ migration.sql
+  └─ 202610050006_privacy/
+    └─ migration.sql
+  └─ 202610120001_product_catalog/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+[WebServer] 
+[WebServer] > traveli-web@0.1.0 dev
+[WebServer] > next dev --webpack --hostname 127.0.0.1 --port 3001
+[WebServer] 
+[WebServer] (node:13272) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:10776) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] ▲ Next.js 16.3.8 (webpack)
+[WebServer] - Local:         http://127.0.0.1:3001
+[WebServer] - Network:       http://127.0.0.1:3001
+[WebServer] ✓ Ready in 1315ms
+[WebServer] ✓ Running next.config.ts took 97ms
+[WebServer] 
+
+Running 2 tests using 1 worker
+
+[WebServer]  GET /api/health 200 in 1614ms (next.js: 1567ms, application-code: 46ms)
+(node:17568) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] ○ Compiling /_not-found ...
+[WebServer]  GET /fa/jeweli/sample-ring 404 in 9.1s (next.js: 8.8s, application-code: 323ms)
+  x  1 tests\e2e\catalog.spec.ts:39:1 › published details have canonical schema, media and back links; guessed drafts are 404 (11.9s)
+(node:552) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:20992) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer]  GET /fa/jeweli/detail-1791862764244 404 in 372ms (next.js: 23ms, application-code: 349ms)
+[WebServer]  GET /favicon.ico 404 in 339ms (next.js: 28ms, application-code: 311ms)
+[WebServer] (node:21684) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  x  2 tests\e2e\catalog.spec.ts:54:1 › detail markup stays text and draft changes never replace published metadata or media (4.0s)
+
+
+  1) tests\e2e\catalog.spec.ts:39:1 › published details have canonical schema, media and back links; guessed drafts are 404 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 404
+
+      39 | test('published details have canonical schema, media and back links; guessed drafts are 404', async ({ page, request }) => {
+      40 |   const response = await page.goto('/fa/jeweli/sample-ring');
+    > 41 |   expect(response?.status()).toBe(200);
+         |                              ^
+      42 |   await expect(page.getByRole('heading', { level: 1, name: 'نمونه حلقه سفر' })).toBeVisible();
+      43 |   await expect(page.getByRole('img')).toBeVisible();
+      44 |   await expect(page.getByRole('link', { name: 'بازگشت به جوولی' })).toBeVisible();
+        at C:\Users\weedo\AppData\Local\Temp\traveli-catalog-focus-8VjQtG\tests\e2e\catalog.spec.ts:41:30
+
+    Error Context: test-results\catalog-published-details--a4eba-inks-guessed-drafts-are-404\error-context.md
+
+    Error Context: test-results\catalog-published-details--a4eba-inks-guessed-drafts-are-404\error-context.md
+
+  2) tests\e2e\catalog.spec.ts:54:1 › detail markup stays text and draft changes never replace published metadata or media 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 404
+
+      61 |   let product = await service.create(actor, { storefront: 'JEWELI', sku: slug, categoryId: 'jeweli-rings', slug, title, body, specifications: specs, currency: 'IRR', mediaId: 'catalog-jeweli-sample' });
+      62 |   for (const next of ['Internal Review', 'Approved', 'Published'] as const) product = await service.move(actor, product.id, product.version, next);
+    > 63 |   expect((await page.goto(`/fa/jeweli/${slug}`))?.status()).toBe(200);
+         |                                                             ^
+      64 |   await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
+      65 |   await expect(page.getByText(body, { exact: true })).toBeVisible();
+      66 |   await expect(page.getByText(specs[0].value, { exact: true })).toBeVisible();
+        at C:\Users\weedo\AppData\Local\Temp\traveli-catalog-focus-8VjQtG\tests\e2e\catalog.spec.ts:63:61
+
+    Error Context: test-results\catalog-detail-markup-stay-b0048-published-metadata-or-media\error-context.md
+
+    Error Context: test-results\catalog-detail-markup-stay-b0048-published-metadata-or-media\error-context.md
+
+  2 failed
+    tests\e2e\catalog.spec.ts:39:1 › published details have canonical schema, media and back links; guessed drafts are 404 
+    tests\e2e\catalog.spec.ts:54:1 › detail markup stays text and draft changes never replace published metadata or media 

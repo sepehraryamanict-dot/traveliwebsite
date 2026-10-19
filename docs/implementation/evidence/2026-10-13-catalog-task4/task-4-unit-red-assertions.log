@@ -1,0 +1,81 @@
+
+> traveli-web@0.1.0 test
+> vitest run src/modules/seo/product-data.test.ts
+
+
+ RUN  v5.0.3 C:/sepehr/traveli/traveli-web
+
+ ❯ src/modules/seo/product-data.test.ts (3 tests | 3 failed) 794ms
+   × catalog schema escapes markup and links only the supplied public projections 31ms
+   × price formatting keeps integer precision and does not invent absent prices 712ms
+   × facets use the base canonical and noindex while existing defaults remain indexable 47ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/modules/seo/product-data.test.ts > catalog schema escapes markup and links only the supplied public projections
+AssertionError: expected undefined to be 'ItemList' // Object.is equality
+
+- Expected:
+"ItemList"
+
++ Received:
+undefined
+
+ ❯ src/modules/seo/product-data.test.ts:10:27
+      8|   expect(text).not.toContain('</script>');
+      9|   const schema = JSON.parse(text);
+     10|   expect(schema['@type']).toBe('ItemList');
+       |                           ^
+     11|   expect(schema.itemListElement[0].url).toBe('https://example.test/fa/…
+     12| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/modules/seo/product-data.test.ts > price formatting keeps integer precision and does not invent absent prices
+AssertionError: expected null to be '۹٬۲۲۳٬۳۷۲٬۰۳۶٬۸۵۴٬۷۷۵٬۸۰۷ ریال' // Object.is equality
+
+- Expected:
+"۹٬۲۲۳٬۳۷۲٬۰۳۶٬۸۵۴٬۷۷۵٬۸۰۷ ریال"
+
++ Received:
+null
+
+ ❯ src/modules/seo/product-data.test.ts:15:60
+     13| test('price formatting keeps integer precision and does not invent abs…
+     14|   expect(formatProductPrice(undefined, 'IRR')).toBeNull();
+     15|   expect(formatProductPrice('9223372036854775807', 'IRR')).toBe(`${new…
+       |                                                            ^
+     16| });
+     17| test('facets use the base canonical and noindex while existing default…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/modules/seo/product-data.test.ts > facets use the base canonical and noindex while existing defaults remain indexable
+AssertionError: expected { index: true, follow: true } to deeply equal { index: false, follow: false }
+
+- Expected
++ Received
+
+  {
+-   "follow": false,
+-   "index": false,
++   "follow": true,
++   "index": true,
+  }
+
+ ❯ src/modules/seo/product-data.test.ts:18:74
+     16| });
+     17| test('facets use the base canonical and noindex while existing default…
+     18|   expect(pageMetadata('/fa/jeweli', 'جوولی', { filtered: true }).robot…
+       |                                                                          ^
+     19|   expect(pageMetadata('/fa/jeweli', 'جوولی').robots).toEqual({ index: …
+     20| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed (3)
+   Start at  06:42:08
+   Duration  5.05s (tests 48%, transform 40%, environment 5%, import 5%, worker 1%)
+

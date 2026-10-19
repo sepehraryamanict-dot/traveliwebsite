@@ -1,0 +1,32 @@
+{
+  "passed": true,
+  "unitRunStartedAt": "2026-10-14T19:14:06.722Z",
+  "browserRunStartedAt": "2026-10-14T19:18:18.316Z",
+  "steps": [
+    {
+      "name": "run typecheck",
+      "exitCode": 0,
+      "signal": null,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-narrative-9nQI7w\\physical-ui-run-typecheck.log"
+    },
+    {
+      "name": "run lint",
+      "exitCode": 0,
+      "signal": null,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-narrative-9nQI7w\\physical-ui-run-lint.log"
+    },
+    {
+      "name": "test",
+      "exitCode": 0,
+      "signal": null,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-narrative-9nQI7w\\physical-ui-test.log"
+    },
+    {
+      "name": "run test:e2e -- tests/e2e/physical-checkout.spec.ts",
+      "exitCode": 0,
+      "signal": null,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-narrative-9nQI7w\\physical-browser-run-test-e2e----tests-e2e-physical-checkout.spec.ts.log"
+    }
+  ],
+  "note": "UI run passed typecheck/lint/183 units, failed duplicate metadata assertion; unchanged application source browser diagnostic run passed both tests with five retained shipping fields. Earlier failure retained separately."
+}

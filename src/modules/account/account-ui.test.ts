@@ -1,0 +1,16 @@
+import {beforeEach,expect,test,vi} from 'vitest';import {renderToStaticMarkup} from 'react-dom/server';import {createElement} from 'react';
+const m=vi.hoisted(()=>({user:vi.fn(),read:vi.fn(),update:vi.fn(),page:vi.fn(),redirect:vi.fn(),refresh:vi.fn()}));
+vi.mock('../../lib/auth/guards',()=>({requireUser:m.user}));vi.mock('./runtime',()=>({accountRepository:m}));vi.mock('../commerce/infrastructure/checkout-runtime',()=>({physicalOrderReader:()=>m}));vi.mock('next/navigation',()=>({redirect:m.redirect,usePathname:()=>'/fa/account'}));vi.mock('next/cache',()=>({revalidatePath:m.refresh}));
+import Dashboard,{metadata} from '../../app/fa/account/page';import Orders from '../../app/fa/account/orders/page';import {updateProfile} from '../../app/fa/account/profile/actions';import {ProfileForm} from '../../components/account/profile-form';
+const form=(extra:Record<string,string>={})=>{const data=new FormData();for(const [k,v] of Object.entries({name:'نام جدید',...extra}))data.set(k,v);return data;};
+beforeEach(()=>{vi.resetAllMocks();m.user.mockResolvedValue({id:'owner'});m.redirect.mockImplementation((path:string)=>{throw new Error(path);});});
+test('dashboard and profile action independently redirect guests before repository access',async()=>{m.user.mockRejectedValue(new Error('AUTH_REQUIRED'));await expect(Dashboard()).rejects.toThrow('/fa/login');await expect(updateProfile({status:'idle'},form())).rejects.toThrow('/fa/login');expect(m.read).not.toHaveBeenCalled();expect(m.update).not.toHaveBeenCalled();});
+test('profile rejects forged identity and email; only fresh owner and retained bounded name reach update',async()=>{
+ expect(await updateProfile({status:'idle'},form({email:'forged@example.test'}))).toMatchObject({status:'error',code:'VALIDATION'});expect(m.update).not.toHaveBeenCalled();m.update.mockResolvedValue({name:'نام جدید'});expect(await updateProfile({status:'idle'},form())).toMatchObject({status:'success'});expect(m.update).toHaveBeenCalledWith('owner',{name:'نام جدید'});
+});
+test('private dashboard connects owned order counts and membership without exposing other fields',async()=>{
+ m.read.mockResolvedValue({profile:{id:'owner',name:'مسافر',email:'owner@example.test'},isAdmin:false,counts:{physicalOrders:4,photoOrders:2,activeLicenses:1},memberships:[],entitlements:[]});const html=renderToStaticMarkup(await Dashboard());expect(metadata.robots).toMatchObject({index:false});for(const path of ['/fa/account/profile','/fa/account/membership','/fa/account/orders','/fa/account/photos','/fa/account/licenses','/fa/account/privacy'])expect(html).toContain(path);expect(html).toContain('مسافر');expect(m.read).toHaveBeenCalledWith('owner');
+});
+test('bad history cursor has a controlled recovery path and profile is disabled before hydration',async()=>{
+ m.page.mockRejectedValue(new Error('INVALID_CURSOR'));expect(renderToStaticMarkup(await Orders({searchParams:Promise.resolve({cursor:'bad'})}))).toContain('نشانی صفحه معتبر نیست');expect(m.page).toHaveBeenCalledWith('owner','bad');const html=renderToStaticMarkup(createElement(ProfileForm,{name:'نام فعلی'}));expect(html).toContain('<fieldset disabled=""');expect(html).not.toContain('name="email"');
+});

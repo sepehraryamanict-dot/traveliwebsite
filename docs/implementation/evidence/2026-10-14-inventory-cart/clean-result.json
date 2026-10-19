@@ -1,0 +1,148 @@
+{
+  "snapshot": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-Q7C44f",
+  "sourceHash": "d73434592d607153a9482423c469f25409e677c11ad552e348bd3c3e047bcca4",
+  "node": "v24.19.0",
+  "startedAt": "2026-10-14T08:12:59.767Z",
+  "steps": [
+    {
+      "name": "ci",
+      "args": [
+        "ci"
+      ],
+      "exitCode": 0,
+      "seconds": 124,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-Q7C44f\\evidence-ci.log"
+    },
+    {
+      "name": "run db:generate",
+      "args": [
+        "run",
+        "db:generate"
+      ],
+      "exitCode": 0,
+      "seconds": 454,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-Q7C44f\\evidence-run-db-generate.log"
+    },
+    {
+      "name": "run lint",
+      "args": [
+        "run",
+        "lint"
+      ],
+      "exitCode": 0,
+      "seconds": 60,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-Q7C44f\\evidence-run-lint.log"
+    },
+    {
+      "name": "run typecheck",
+      "args": [
+        "run",
+        "typecheck"
+      ],
+      "exitCode": 0,
+      "seconds": 26,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-Q7C44f\\evidence-run-typecheck.log"
+    },
+    {
+      "name": "test",
+      "args": [
+        "test"
+      ],
+      "exitCode": 0,
+      "seconds": 33,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-Q7C44f\\evidence-test.log"
+    },
+    {
+      "name": "run test:integration",
+      "args": [
+        "run",
+        "test:integration"
+      ],
+      "exitCode": 0,
+      "seconds": 62,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-Q7C44f\\evidence-run-test-integration.log"
+    },
+    {
+      "name": "run test:restore",
+      "args": [
+        "run",
+        "test:restore"
+      ],
+      "exitCode": 0,
+      "seconds": 32,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-Q7C44f\\evidence-run-test-restore.log"
+    },
+    {
+      "name": "run test:e2e batch1",
+      "args": [
+        "run",
+        "test:e2e",
+        "--",
+        "tests/e2e/admin-content.spec.ts",
+        "tests/e2e/admin-dashboard.spec.ts",
+        "tests/e2e/admin-products.spec.ts",
+        "tests/e2e/catalog.spec.ts"
+      ],
+      "exitCode": 0,
+      "seconds": 274,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-Q7C44f\\evidence-run-test-e2e-batch1.log"
+    },
+    {
+      "name": "run test:e2e batch2",
+      "args": [
+        "run",
+        "test:e2e",
+        "--",
+        "tests/e2e/first-user.spec.ts",
+        "tests/e2e/gallery-access.spec.ts",
+        "tests/e2e/guest-upgrade.spec.ts",
+        "tests/e2e/inventory-cart.spec.ts"
+      ],
+      "exitCode": 0,
+      "seconds": 257,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-Q7C44f\\evidence-run-test-e2e-batch2.log"
+    },
+    {
+      "name": "run test:e2e batch3",
+      "args": [
+        "run",
+        "test:e2e",
+        "--",
+        "tests/e2e/locales.spec.ts",
+        "tests/e2e/managed-pages.spec.ts",
+        "tests/e2e/narrative.spec.ts",
+        "tests/e2e/privacy.spec.ts"
+      ],
+      "exitCode": 0,
+      "seconds": 305,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-Q7C44f\\evidence-run-test-e2e-batch3.log"
+    },
+    {
+      "name": "run test:e2e batch4",
+      "args": [
+        "run",
+        "test:e2e",
+        "--",
+        "tests/e2e/public-content.spec.ts",
+        "tests/e2e/public-search.spec.ts",
+        "tests/e2e/upgrade.spec.ts",
+        "tests/e2e/ux.spec.ts"
+      ],
+      "exitCode": 0,
+      "seconds": 126,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-Q7C44f\\evidence-run-test-e2e-batch4.log"
+    },
+    {
+      "name": "run build",
+      "args": [
+        "run",
+        "build"
+      ],
+      "exitCode": 0,
+      "seconds": 66,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-Q7C44f\\evidence-run-build.log"
+    }
+  ],
+  "completedAt": "2026-10-14T08:43:18.613Z",
+  "passed": true
+}

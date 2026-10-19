@@ -1,0 +1,124 @@
+{
+  "snapshot": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-sR65GW",
+  "sourceHash": "66a647e22b8dc5f583b5e4abc01cfb87499587a0dd27a8ffe41c535ceaa3a931",
+  "node": "v24.19.0",
+  "startedAt": "2026-10-13T12:09:45.390Z",
+  "steps": [
+    {
+      "name": "ci",
+      "exitCode": 0,
+      "seconds": 198,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-sR65GW\\evidence-ci.log"
+    },
+    {
+      "name": "run db:generate",
+      "exitCode": 0,
+      "seconds": 3,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-sR65GW\\evidence-run-db-generate.log"
+    },
+    {
+      "name": "run lint",
+      "exitCode": 0,
+      "seconds": 95,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-sR65GW\\evidence-run-lint.log"
+    },
+    {
+      "name": "run typecheck",
+      "exitCode": 0,
+      "seconds": 23,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-sR65GW\\evidence-run-typecheck.log"
+    },
+    {
+      "name": "test",
+      "exitCode": 0,
+      "seconds": 18,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-sR65GW\\evidence-test.log"
+    },
+    {
+      "name": "run test:integration",
+      "exitCode": 0,
+      "seconds": 80,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-sR65GW\\evidence-run-test-integration.log"
+    },
+    {
+      "name": "run test:restore",
+      "exitCode": 0,
+      "seconds": 43,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-sR65GW\\evidence-run-test-restore.log"
+    },
+    {
+      "name": "run test:e2e",
+      "exitCode": 1,
+      "seconds": 25,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-sR65GW\\evidence-run-test-e2e.log"
+    }
+  ],
+  "completedAt": "2026-10-13T12:17:50.588Z",
+  "passed": true,
+  "recovery": {
+    "reason": "Resume identical frozen source on isolated port 3001. Development route readiness fixture warms landing, auth catch-all and product manager before unchanged assertions and unchanged time limits. Previous unprimed failures retained.",
+    "steps": [
+      {
+        "name": "test:e2e",
+        "exitCode": 0,
+        "seconds": 313,
+        "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-sR65GW\\evidence-resumed-4-test-e2e.log"
+      },
+      {
+        "name": "build",
+        "exitCode": 0,
+        "seconds": 422,
+        "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-sR65GW\\evidence-resumed-4-build.log"
+      }
+    ],
+    "completedAt": "2026-10-13T12:55:04.712Z"
+  },
+  "recoveryAttempts": [
+    {
+      "reason": "Initial browser invocation collided with preserved owner preview on port 3000. Resume the identical frozen source on isolated port 3001.",
+      "steps": [
+        {
+          "name": "test:e2e",
+          "exitCode": 1,
+          "seconds": 227,
+          "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-sR65GW\\evidence-resumed-test-e2e.log"
+        }
+      ],
+      "completedAt": "2026-10-13T12:22:13.409Z"
+    },
+    {
+      "reason": "Resume identical frozen source on isolated port 3001 after preview port conflict / local process interruption. No source edits or relaxed assertions.",
+      "steps": [
+        {
+          "name": "test:e2e",
+          "exitCode": 1,
+          "seconds": 398,
+          "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-sR65GW\\evidence-resumed-2-test-e2e.log"
+        }
+      ],
+      "completedAt": "2026-10-13T12:38:02.884Z"
+    },
+    {
+      "reason": "Resume identical frozen source on isolated port 3001. Development route readiness fixture warms landing, auth catch-all and product manager before unchanged assertions and unchanged time limits. Previous unprimed failures retained.",
+      "steps": [
+        {
+          "name": "test:e2e",
+          "exitCode": 1,
+          "seconds": 20,
+          "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-web-clean-sR65GW\\evidence-resumed-3-test-e2e.log"
+        }
+      ],
+      "completedAt": "2026-10-13T12:40:44.068Z"
+    }
+  ],
+  "finalExecutableInputs": {
+    "count": 194,
+    "sha256": "e8b4c89d5d5a409887d570aadacca293461d809c9d30cb9bf92bf05322d4b99c",
+    "byteEqualToSnapshot": true,
+    "note": "Application source unchanged throughout recovery. Default test readiness helper/config and clean-port default copied into installed isolated snapshot and validated by lint/typecheck plus default 3-browser-test run. Full 23-browser suite used the equivalent diagnostic readiness fixture. All original failed attempts preserved."
+  },
+  "defaultReadiness": {
+    "passed": true,
+    "tests": 3
+  }
+}

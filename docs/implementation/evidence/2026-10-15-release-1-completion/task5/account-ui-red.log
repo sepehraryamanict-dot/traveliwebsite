@@ -1,0 +1,20 @@
+
+ RUN  v5.0.3 C:/sepehr/traveli/traveli-web
+
+ ❯ src/modules/account/account-ui.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/modules/account/account-ui.test.ts [ src/modules/account/account-ui.test.ts ]
+Error: Cannot find module '/src/app/fa/account/page' imported from C:/sepehr/traveli/traveli-web/src/modules/account/account-ui.test.ts
+ ❯ src/modules/account/account-ui.test.ts:4:1
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  18:54:32
+   Duration  586ms (worker 96%, environment 4%)
+

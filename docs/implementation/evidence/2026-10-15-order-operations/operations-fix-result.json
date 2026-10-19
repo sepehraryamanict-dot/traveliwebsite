@@ -1,0 +1,37 @@
+{
+  "snapshot": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-narrative-9nQI7w",
+  "startedAt": "2026-10-15T03:29:50.501Z",
+  "steps": [
+    {
+      "name": "run db:generate",
+      "exitCode": 0,
+      "signal": null,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-narrative-9nQI7w\\operations-fix-run-db-generate.log"
+    },
+    {
+      "name": "run typecheck",
+      "exitCode": 0,
+      "signal": null,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-narrative-9nQI7w\\operations-fix-run-typecheck.log"
+    },
+    {
+      "name": "run test:integration -- tests/integration/order-operations.test.ts tests/integration/physical-checkout.test.ts",
+      "exitCode": 0,
+      "signal": null,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-narrative-9nQI7w\\operations-fix-run-test-integration----tests-integration-order-operations.test.ts-tests-integration-physical-checkout.test.ts.log"
+    },
+    {
+      "name": "test",
+      "exitCode": 0,
+      "signal": null,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-narrative-9nQI7w\\operations-fix-test.log"
+    },
+    {
+      "name": "run lint",
+      "exitCode": 0,
+      "signal": null,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-narrative-9nQI7w\\operations-fix-run-lint.log"
+    }
+  ],
+  "passed": true
+}

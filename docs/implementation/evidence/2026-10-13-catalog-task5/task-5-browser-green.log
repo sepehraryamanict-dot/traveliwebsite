@@ -1,0 +1,114 @@
+
+> traveli-web@0.1.0 test:e2e
+> tsx scripts/run-e2e.ts tests/e2e/catalog.spec.ts
+
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "traveli_test", schema "public" at "127.0.0.1:60179"
+
+7 migrations found in prisma/migrations
+
+Applying migration `202610050001_identity`
+Applying migration `202610050002_audit_append_only`
+Applying migration `202610050003_content`
+Applying migration `202610050004_membership`
+Applying migration `202610050005_payments`
+Applying migration `202610050006_privacy`
+Applying migration `202610120001_product_catalog`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 202610050001_identity/
+    └─ migration.sql
+  └─ 202610050002_audit_append_only/
+    └─ migration.sql
+  └─ 202610050003_content/
+    └─ migration.sql
+  └─ 202610050004_membership/
+    └─ migration.sql
+  └─ 202610050005_payments/
+    └─ migration.sql
+  └─ 202610050006_privacy/
+    └─ migration.sql
+  └─ 202610120001_product_catalog/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+[WebServer] (node:25532) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:19664) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 4 tests using 1 worker
+
+(node:15260) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:20004) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:16532) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:26156) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:12092) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [browser] Image with src "/api/catalog/cmv64weiz001xlwycl9enl011/media" was detected as the Largest Contentful Paint (LCP). Please add the `loading="eager"` property if this image is above the fold.
+[WebServer] Read more: https://nextjs.org/docs/app/api-reference/components/image#loading
+  ok 1 tests\e2e\catalog.spec.ts:7:1 › guests browse separate catalogs and share categories without exposing drafts (36.5s)
+[WebServer] (node:23176) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ok 2 tests\e2e\catalog.spec.ts:31:1 › mobile navigation exposes both catalogs without horizontal overflow (4.6s)
+[WebServer] (node:8788) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:23584) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:20336) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  x  3 tests\e2e\catalog.spec.ts:39:1 › published details have canonical schema, media and back links; guessed drafts are 404 (8.2s)
+(node:7372) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:12888) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:17244) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:29548) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:13272) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:25780) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ok 4 tests\e2e\catalog.spec.ts:54:1 › detail markup stays text and draft changes never replace published metadata or media (15.0s)
+[WebServer] (node:15412) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+
+  1) tests\e2e\catalog.spec.ts:39:1 › published details have canonical schema, media and back links; guessed drafts are 404 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('img')
+    Expected: visible
+    Error: strict mode violation: getByRole('img') resolved to 2 elements:
+        1) <img width="720" height="480" data-nimg="1" loading="lazy" decoding="async" class="h-full w-full object-contain" alt="طرح نمونه آزمایشی؛ تصویر محصول واقعی نیست" src="/api/catalog/cmv64wefe001elwyci2ghv8xt/media"/> aka getByRole('img', { name: 'طرح نمونه آزمایشی؛ تصویر محصول واقعی نیست' })
+        2) <svg width="40" height="40" fill="none" viewBox="0 0 40 40">…</svg> aka getByRole('button', { name: 'Open Next.js Dev Tools' })
+
+    Call log:
+      - Expect "toBeVisible" getByRole('img') with timeout 15000ms
+      - waiting for getByRole('img')
+
+
+      41 |   expect(response?.status()).toBe(200);
+      42 |   await expect(page.getByRole('heading', { level: 1, name: 'نمونه حلقه سفر' })).toBeVisible();
+    > 43 |   await expect(page.getByRole('img')).toBeVisible();
+         |                                       ^
+      44 |   await expect(page.getByRole('link', { name: 'بازگشت به جوولی' })).toBeVisible();
+      45 |   await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
+      46 |   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `${appOrigin}/fa/jeweli/sample-ring`);
+        at C:\Users\weedo\AppData\Local\Temp\traveli-catalog-focus-8VjQtG\tests\e2e\catalog.spec.ts:43:39
+
+    Error Context: test-results\catalog-published-details--a4eba-inks-guessed-drafts-are-404\error-context.md
+
+    Error Context: test-results\catalog-published-details--a4eba-inks-guessed-drafts-are-404\error-context.md
+
+  1 failed
+    tests\e2e\catalog.spec.ts:39:1 › published details have canonical schema, media and back links; guessed drafts are 404 
+  3 passed (1.6m)

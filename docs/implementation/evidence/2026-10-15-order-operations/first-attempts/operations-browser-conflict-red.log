@@ -1,0 +1,117 @@
+
+> traveli-web@0.1.0 test:e2e
+> tsx scripts/run-e2e.ts tests/e2e/order-operations.spec.ts
+
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "traveli_test", schema "public" at "127.0.0.1:52745"
+
+11 migrations found in prisma/migrations
+
+Applying migration `202610050001_identity`
+Applying migration `202610050002_audit_append_only`
+Applying migration `202610050003_content`
+Applying migration `202610050004_membership`
+Applying migration `202610050005_payments`
+Applying migration `202610050006_privacy`
+Applying migration `202610120001_product_catalog`
+Applying migration `202610130001_narrative`
+Applying migration `202610140001_inventory_cart`
+Applying migration `202610140002_physical_checkout`
+Applying migration `202610150001_order_operations`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 202610050001_identity/
+    └─ migration.sql
+  └─ 202610050002_audit_append_only/
+    └─ migration.sql
+  └─ 202610050003_content/
+    └─ migration.sql
+  └─ 202610050004_membership/
+    └─ migration.sql
+  └─ 202610050005_payments/
+    └─ migration.sql
+  └─ 202610050006_privacy/
+    └─ migration.sql
+  └─ 202610120001_product_catalog/
+    └─ migration.sql
+  └─ 202610130001_narrative/
+    └─ migration.sql
+  └─ 202610140001_inventory_cart/
+    └─ migration.sql
+  └─ 202610140002_physical_checkout/
+    └─ migration.sql
+  └─ 202610150001_order_operations/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+[WebServer] (node:8424) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:9832) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:13064) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+Development route readiness: /fa status 200 in 14288ms
+[WebServer] (node:15640) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+Development route readiness: /api/auth/get-session status 200 in 4757ms
+Development route readiness: /fa/admin/products status 200 in 6864ms
+
+Running 2 tests using 1 worker
+
+(node:13456) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:1812) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:8036) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:9908) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:1424) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:11412) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:10268) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:13124) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:16320) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:7132) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:324) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:3252) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:12560) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 tests\e2e\order-operations.spec.ts:24:2 › physical order operations acceptance › admin shipment preserves conflict input and the owner sees a completed delivery (3.0m)
+  -  2 tests\e2e\order-operations.spec.ts:29:2 › physical order operations acceptance › refund approval is distinct from verified local refund and owned stock releases once
+
+
+  1) tests\e2e\order-operations.spec.ts:24:2 › physical order operations acceptance › admin shipment preserves conflict input and the owner sees a completed delivery 
+
+    Test timeout of 180000ms exceeded.
+
+    Error: locator.click: Test ended.
+    Call log:
+      - waiting for locator('form').filter({ has: getByRole('button', { name: 'ثبت مرحلهٔ بعد', exact: true }) }).getByRole('button', { name: 'تازه‌سازی وضعیت', exact: true })
+
+
+      24 |  test('admin shipment preserves conflict input and the owner sees a completed delivery',async({page,browser})=>{
+      25 |   test.setTimeout(180000);await page.goto('/fa/admin/orders');await expect(page).toHaveURL(`${appOrigin}/fa/login`);const id=await buy(page,`${slug}-delivery@example.test`);await page.goto('/fa/admin/orders');await expect(page.locator('main')).toContainText('دسترسی');
+    > 26 |   const context=await browser.newContext();const manager=await context.newPage();await loginAdmin(manager);await manager.goto(`/fa/admin/orders/${id}`);const stale=await context.newPage();await stale.goto(`/fa/admin/orders/${id}`);await nextForm(manager).getByLabel('دلیل عملیات',{exact:true}).fill('دلیل حفظ‌شده پس از تعارض');await advance(stale);await expect(stale.locator('[data-fulfillment]')).toHaveAttribute('data-fulfillment','PROCESSING');await nextForm(manager).getByRole('button',{name:'ثبت مرحلهٔ بعد',exact:true}).click();await expect(nextForm(manager).getByRole('alert')).toContainText('وضعیت تغییر کرده');await expect(nextForm(manager).getByLabel('دلیل عملیات',{exact:true})).toHaveValue('دلیل حفظ‌شده پس از تعارض');await nextForm(manager).getByRole('button',{name:'تازه‌سازی وضعیت',exact:true}).click();await expect(manager.locator('[data-fulfillment]')).toHaveAttribute('data-fulfillment','PROCESSING');await expect(nextForm(manager).getByLabel('دلیل عملیات',{exact:true})).toHaveValue('دلیل حفظ‌شده پس از تعارض');await expect(nextForm(manager).getByRole('status')).toContainText('وضعیت تازه شد');await nextForm(manager).getByRole('button',{name:'ثبت مرحلهٔ بعد',exact:true}).click();await expect(manager.locator('[data-fulfillment]')).toHaveAttribute('data-fulfillment','PACKED');
+         |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           ^
+      27 |   await advance(manager,{'شرکت یا روش ارسال':'حامل آزمون','شماره پیگیری ارسال':'TRACK-ACCEPTANCE-123'});await expect(manager.locator('[data-fulfillment]')).toHaveAttribute('data-fulfillment','SHIPPED');await manager.setViewportSize({width:390,height:844});expect(await manager.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);mkdirSync('.local/acceptance',{recursive:true});await manager.screenshot({path:'.local/acceptance/order-operations-admin-mobile.png',fullPage:true});await advance(manager,{'مدرک یا توضیح تأیید تحویل':'رسید تأیید دریافت گیرنده در آزمون'});await expect(manager.locator('[data-fulfillment]')).toHaveAttribute('data-fulfillment','DELIVERED');await advance(manager);await expect(manager.locator('[data-fulfillment]')).toHaveAttribute('data-fulfillment','COMPLETED');await page.goto(`/fa/account/orders/${id}`);await expect(page.locator('[data-fulfillment]')).toHaveAttribute('data-fulfillment','COMPLETED');await expect(page.locator('main')).toContainText('TRACK-ACCEPTANCE-123');expect(await db.stock.findUnique({where:{productId}})).toMatchObject({onHand:1,reserved:0,committed:0});await context.close();
+      28 |  });
+      29 |  test('refund approval is distinct from verified local refund and owned stock releases once',async({page,browser})=>{
+        at C:\Users\weedo\AppData\Local\Temp\traveli-narrative-9nQI7w\tests\e2e\order-operations.spec.ts:26:811
+
+    Error Context: test-results\order-operations-physical--ec3db-r-sees-a-completed-delivery\error-context.md
+
+    Error Context: test-results\order-operations-physical--ec3db-r-sees-a-completed-delivery\error-context.md
+
+  1 failed
+    tests\e2e\order-operations.spec.ts:24:2 › physical order operations acceptance › admin shipment preserves conflict input and the owner sees a completed delivery 
+  1 did not run

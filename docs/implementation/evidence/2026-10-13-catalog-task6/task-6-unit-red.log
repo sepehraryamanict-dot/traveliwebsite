@@ -1,0 +1,109 @@
+
+> traveli-web@0.1.0 test
+> vitest run src/modules/products/application/form-state.test.ts
+
+
+ RUN  v5.0.3 C:/sepehr/traveli/traveli-web
+
+ ❯ src/modules/products/application/form-state.test.ts (5 tests | 5 failed) 64ms
+   × form currency is server controlled and optional empty fields do not invent values 57ms
+   × invalid decimal money becomes a field error and retains typed input 1ms
+   × malformed specifications become a controlled field error 1ms
+   × conflict retains known form fields without trusting roles or immutable edit identifiers 1ms
+   × forbidden and unexpected failures never expose internal exception messages 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/modules/products/application/form-state.test.ts > form currency is server controlled and optional empty fields do not invent values
+AssertionError: expected {} to match object { currency: 'IRR', …(2) }
+
+- Expected
++ Received
+
+- {
+-   "currency": "IRR",
+-   "sku": "TEST-RING",
+-   "specifications": [
+-     {
+-       "key": "جنس",
+-       "value": "نمونه",
+-     },
+-   ],
+- }
++ {}
+
+ ❯ src/modules/products/application/form-state.test.ts:5:52
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  src/modules/products/application/form-state.test.ts > invalid decimal money becomes a field error and retains typed input
+AssertionError: expected undefined to be 'VALIDATION' // Object.is equality
+
+- Expected:
+"VALIDATION"
+
++ Received:
+undefined
+
+ ❯ src/modules/products/application/form-state.test.ts:11:83
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  src/modules/products/application/form-state.test.ts > malformed specifications become a controlled field error
+AssertionError: expected undefined to be defined
+ ❯ src/modules/products/application/form-state.test.ts:16:106
+     14|   const form = data(); form.set('specifications', '{broken');
+     15|   try { readProductForm(form, 'IRR', 'create'); throw new Error('expec…
+     16|   catch (error) { const state = productFormError(error, form); expect(…
+       |                                                                                                          ^
+     17| });
+     18| test('conflict retains known form fields without trusting roles or imm…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  src/modules/products/application/form-state.test.ts > conflict retains known form fields without trusting roles or immutable edit identifiers
+AssertionError: expected undefined to be 'CONFLICT' // Object.is equality
+
+- Expected:
+"CONFLICT"
+
++ Received:
+undefined
+
+ ❯ src/modules/products/application/form-state.test.ts:21:22
+     19|   const form = data(); form.set('role', 'Admin');
+     20|   const state = productFormError(new Error('CONFLICT'), form);
+     21|   expect(state.code).toBe('CONFLICT'); expect(state.values?.title).toB…
+       |                      ^
+     22|   expect(readProductForm(form, 'IRR', 'edit')).not.toHaveProperty('sku…
+     23|   expect(readProductForm(form, 'IRR', 'edit')).not.toHaveProperty('sto…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  src/modules/products/application/form-state.test.ts > forbidden and unexpected failures never expose internal exception messages
+AssertionError: expected undefined to be 'FORBIDDEN' // Object.is equality
+
+- Expected:
+"FORBIDDEN"
+
++ Received:
+undefined
+
+ ❯ src/modules/products/application/form-state.test.ts:26:65
+     24| });
+     25| test('forbidden and unexpected failures never expose internal exceptio…
+     26|   expect(productFormError(new Error('FORBIDDEN'), data()).code).toBe('…
+       |                                                                 ^
+     27|   expect(JSON.stringify(productFormError(new Error('database-secret'),…
+     28| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed (5)
+   Start at  07:21:32
+   Duration  455ms (tests 45%, transform 32%, import 17%, worker 6%)
+

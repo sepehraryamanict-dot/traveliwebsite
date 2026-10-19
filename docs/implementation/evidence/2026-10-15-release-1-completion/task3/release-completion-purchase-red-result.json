@@ -1,0 +1,19 @@
+{
+  "snapshot": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-narrative-9nQI7w",
+  "startedAt": "2026-10-15T08:34:35.277Z",
+  "steps": [
+    {
+      "name": "run test:integration -- tests/integration/photo-commerce.test.ts",
+      "args": [
+        "run",
+        "test:integration",
+        "--",
+        "tests/integration/photo-commerce.test.ts"
+      ],
+      "exitCode": 1,
+      "log": "C:\\Users\\weedo\\AppData\\Local\\Temp\\traveli-narrative-9nQI7w\\release-completion-purchase-red-run-test-integration----tests-integration-photo-commerce.test.ts.log"
+    }
+  ],
+  "passed": false,
+  "completedAt": "2026-10-15T08:35:01.129Z"
+}

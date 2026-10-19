@@ -1,0 +1,104 @@
+import { test, expect } from '@playwright/test';
+import { appOrigin } from './origin';
+import { db } from '../../src/lib/db';
+import { ProductManagementService } from '../../src/modules/products/application/service';
+import { PrismaProductRepository } from '../../src/modules/products/infrastructure/repository';
+import { mkdirSync } from 'node:fs';
+mkdirSync('.local/catalog-screenshots', { recursive: true });
+test.afterAll(() => db.$disconnect());
+test('guests browse separate catalogs and share categories without exposing drafts', async ({ page }) => {
+  await page.goto('/fa');
+  await page.getByRole('link', { name: 'جوولی', exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'جوولی' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'نمونه حلقه سفر', exact: true })).toBeVisible();
+  await expect(page.getByText('نمونه آزمایشی', { exact: true })).toBeVisible();
+  await expect(page.locator('[data-storefront="JEWELI"]')).toBeVisible();
+  await expect(page.getByText('نمونه گردنبند پیش‌نویس')).toHaveCount(0);
+  await page.locator('main img').evaluate(node => (node as HTMLImageElement).decode());
+  await page.screenshot({ path: '.local/catalog-screenshots/jeweli-desktop.png', fullPage: true });
+  await page.getByLabel('دسته‌بندی محصولات').selectOption('necklaces');
+  await page.getByRole('button', { name: 'اعمال دسته‌بندی' }).click();
+  await expect(page).toHaveURL(/category=necklaces/);
+  await expect(page.getByText('محصولی برای این دسته‌بندی منتشر نشده است.')).toBeVisible();
+  for (const query of ['camping', 'unknown', 'rings&category=necklaces']) {
+    await page.goto(`/fa/jeweli?category=${query}`);
+    await expect(page.getByRole('link', { name: 'نمونه چادر سفر', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'نمونه حلقه سفر', exact: true })).toHaveCount(0);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `${appOrigin}/fa/jeweli`);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+  }
+  await page.goto('/fa/travel-shop');
+  await expect(page.getByRole('link', { name: 'نمونه چادر سفر', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'نمونه حلقه سفر', exact: true })).toHaveCount(0);
+  expect(JSON.parse(await page.locator('script[type="application/ld+json"]').textContent() ?? '{}')['@type']).toBe('ItemList');
+  await page.locator('main img').evaluate(node => (node as HTMLImageElement).decode());
+  await page.screenshot({ path: '.local/catalog-screenshots/travel-shop-desktop.png', fullPage: true });
+});
+test('mobile navigation exposes both catalogs without horizontal overflow', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/fa');
+  await page.getByRole('button', { name: 'باز کردن منو' }).click();
+  await page.getByRole('link', { name: 'تجهیزات سفر', exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'تجهیزات سفر' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.locator('main img').evaluate(node => (node as HTMLImageElement).decode());
+  await page.screenshot({ path: '.local/catalog-screenshots/travel-shop-mobile.png', fullPage: true });
+});
+test('all-categories selection clears the facet and restores the published collection', async ({ page }) => {
+  for (const [base, category, title] of [['/fa/jeweli', 'rings', 'نمونه حلقه سفر'], ['/fa/travel-shop', 'camping', 'نمونه چادر سفر']]) {
+    await page.goto(`${base}?category=${category}`);
+    await page.getByLabel('دسته‌بندی محصولات').selectOption('');
+    await page.getByRole('button', { name: 'اعمال دسته‌بندی' }).click();
+    await expect(page.getByRole('link', { name: title, exact: true })).toBeVisible();
+    await expect.poll(() => new URL(page.url()).search).toBe('');
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /index, follow/);
+  }
+});
+test('published details have canonical schema, media and back links; guessed drafts are 404', async ({ page, request }) => {
+  const response = await page.goto('/fa/jeweli/sample-ring');
+  expect(response?.status()).toBe(200);
+  await expect(page.getByRole('heading', { level: 1, name: 'نمونه حلقه سفر' })).toBeVisible();
+  const image = page.getByRole('img', { name: 'طرح نمونه آزمایشی؛ تصویر محصول واقعی نیست' });
+  await expect(image).toBeVisible();
+  await expect.poll(() => image.evaluate(node => (node as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  await expect(page.getByRole('link', { name: 'بازگشت به جوولی' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'مشاهده محصولات این دسته' })).toHaveAttribute('href', '/fa/jeweli?category=rings');
+  await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `${appOrigin}/fa/jeweli/sample-ring`);
+  expect(JSON.parse(await page.locator('script[type="application/ld+json"]').textContent() ?? '{}')['@type']).toBe('Product');
+  for (const path of ['/fa/jeweli/draft-pendant', '/fa/jeweli/sample-tent', '/fa/travel-shop/sample-ring', '/fa/jeweli/nonexistent-product']) expect((await request.get(path)).status()).toBe(404);
+  const sitemap = await (await request.get('/sitemap.xml')).text();
+  expect(sitemap).toContain(`${appOrigin}/fa/jeweli/sample-ring`);
+  expect(sitemap).toContain(`${appOrigin}/fa/travel-shop/sample-tent`);
+  expect(sitemap).not.toContain('draft-pendant');
+});
+test('detail markup stays text and draft changes never replace published metadata or media', async ({ page, request }) => {
+  const actor = { id: (await db.user.findUniqueOrThrow({ where: { email: 'admin@example.test' } })).id, roles: ['Admin'] };
+  const service = new ProductManagementService(new PrismaProductRepository(db), 'IRR');
+  const slug = `detail-${Date.now()}`;
+  const title = 'عنوان <script>window.TRAVELI_XSS=1</script>';
+  const body = 'متن <img src=x onerror="window.TRAVELI_XSS=1">';
+  const specs = [{ key: 'جنس', value: '<script>نمونه</script>' }];
+  let product = await service.create(actor, { storefront: 'JEWELI', sku: slug, categoryId: 'jeweli-rings', slug, title, body, specifications: specs, currency: 'IRR', mediaId: 'catalog-jeweli-sample' });
+  for (const next of ['Internal Review', 'Approved', 'Published'] as const) product = await service.move(actor, product.id, product.version, next);
+  expect((await page.goto(`/fa/jeweli/${slug}`))?.status()).toBe(200);
+  await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
+  await expect(page.getByText(body, { exact: true })).toBeVisible();
+  await expect(page.getByText(specs[0].value, { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => Reflect.get(window, 'TRAVELI_XSS'))).toBeUndefined();
+  const schema = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent() ?? '{}');
+  expect(schema.offers).toBeUndefined(); expect(schema.aggregateRating).toBeUndefined();
+  const originalMedia = await (await request.get(`/api/catalog/${product.id}/media`)).text();
+  product = await service.edit(actor, product.id, product.version, { categoryId: 'jeweli-necklaces', slug: `${slug}-edited`, title: 'عنوان پیش‌نویس محرمانه', body: 'بدنه جدید', specifications: [], currency: 'IRR', priceMinor: '1234', mediaId: 'catalog-jeweli-alt-sample' });
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
+  await expect(page).toHaveTitle(`${title} | TRAVELI`);
+  expect(await (await request.get(`/api/catalog/${product.id}/media`)).text()).toBe(originalMedia);
+  expect((await request.get(`/fa/jeweli/${slug}-edited`)).status()).toBe(404);
+  const sitemap = await (await request.get('/sitemap.xml')).text();
+  expect(sitemap).toContain(`${appOrigin}/fa/jeweli/${slug}`); expect(sitemap).not.toContain(`${slug}-edited`);
+  await service.move(actor, product.id, product.version, 'Archived');
+  expect((await request.get(`/fa/jeweli/${slug}`)).status()).toBe(404);
+  expect((await request.get(`/api/catalog/${product.id}/media`)).status()).toBe(404);
+  expect(await (await request.get('/sitemap.xml')).text()).not.toContain(`${appOrigin}/fa/jeweli/${slug}`);
+});

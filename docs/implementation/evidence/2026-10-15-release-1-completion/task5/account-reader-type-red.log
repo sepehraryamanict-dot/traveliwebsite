@@ -1,0 +1,9 @@
+
+> traveli-web@0.1.0 typecheck
+> next typegen && tsc --noEmit
+
+Generating route types...
+✓ Types generated successfully
+src/app/fa/account/orders/page.tsx(10,43): error TS2339: Property 'page' does not exist on type 'Pick<PhysicalCheckoutRepository, "list" | "read" | "cancel">'.
+src/app/fa/account/orders/page.tsx(10,91): error TS7006: Parameter 'error' implicitly has an 'any' type.
+src/app/fa/account/orders/page.tsx(13,455): error TS7006: Parameter 'order' implicitly has an 'any' type.

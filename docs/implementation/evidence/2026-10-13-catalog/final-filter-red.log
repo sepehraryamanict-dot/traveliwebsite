@@ -1,0 +1,83 @@
+
+> traveli-web@0.1.0 test:e2e
+> tsx scripts/run-e2e.ts tests/e2e/catalog.spec.ts --grep all-categories
+
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "traveli_test", schema "public" at "127.0.0.1:57368"
+
+7 migrations found in prisma/migrations
+
+Applying migration `202610050001_identity`
+Applying migration `202610050002_audit_append_only`
+Applying migration `202610050003_content`
+Applying migration `202610050004_membership`
+Applying migration `202610050005_payments`
+Applying migration `202610050006_privacy`
+Applying migration `202610120001_product_catalog`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 202610050001_identity/
+    └─ migration.sql
+  └─ 202610050002_audit_append_only/
+    └─ migration.sql
+  └─ 202610050003_content/
+    └─ migration.sql
+  └─ 202610050004_membership/
+    └─ migration.sql
+  └─ 202610050005_payments/
+    └─ migration.sql
+  └─ 202610050006_privacy/
+    └─ migration.sql
+  └─ 202610120001_product_catalog/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+[WebServer] (node:28408) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:24036) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:8512) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:19644) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:9616) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:23672) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 tests\e2e\catalog.spec.ts:47:1 › all-categories selection clears the facet and restores the published collection (28.2s)
+
+
+  1) tests\e2e\catalog.spec.ts:47:1 › all-categories selection clears the facet and restores the published collection 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('link', { name: 'نمونه حلقه سفر', exact: true })
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('link', { name: 'نمونه حلقه سفر', exact: true }) with timeout 15000ms
+      - waiting for getByRole('link', { name: 'نمونه حلقه سفر', exact: true })
+
+
+      50 |     await page.getByLabel('دسته‌بندی محصولات').selectOption('');
+      51 |     await page.getByRole('button', { name: 'اعمال دسته‌بندی' }).click();
+    > 52 |     await expect(page.getByRole('link', { name: title, exact: true })).toBeVisible();
+         |                                                                        ^
+      53 |     await expect.poll(() => new URL(page.url()).search).toBe('');
+      54 |     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /index, follow/);
+      55 |   }
+        at C:\Users\weedo\AppData\Local\Temp\traveli-catalog-focus-8VjQtG\tests\e2e\catalog.spec.ts:52:72
+
+    Error Context: test-results\catalog-all-categories-sel-8c537-es-the-published-collection\error-context.md
+
+    Error Context: test-results\catalog-all-categories-sel-8c537-es-the-published-collection\error-context.md
+
+  1 failed
+    tests\e2e\catalog.spec.ts:47:1 › all-categories selection clears the facet and restores the published collection 

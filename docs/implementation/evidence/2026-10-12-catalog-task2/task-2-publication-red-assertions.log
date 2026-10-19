@@ -1,0 +1,180 @@
+
+> traveli-web@0.1.0 test:integration
+> vitest run --config vitest.integration.config.ts tests/integration/product-publication.test.ts
+
+
+ RUN  v5.0.3 C:/sepehr/traveli/traveli-web
+
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "traveli_test", schema "public" at "127.0.0.1:64234"
+
+7 migrations found in prisma/migrations
+
+Applying migration `202610050001_identity`
+Applying migration `202610050002_audit_append_only`
+Applying migration `202610050003_content`
+Applying migration `202610050004_membership`
+Applying migration `202610050005_payments`
+Applying migration `202610050006_privacy`
+Applying migration `202610120001_product_catalog`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 202610050001_identity/
+    └─ migration.sql
+  └─ 202610050002_audit_append_only/
+    └─ migration.sql
+  └─ 202610050003_content/
+    └─ migration.sql
+  └─ 202610050004_membership/
+    └─ migration.sql
+  └─ 202610050005_payments/
+    └─ migration.sql
+  └─ 202610050006_privacy/
+    └─ migration.sql
+  └─ 202610120001_product_catalog/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+ ❯ tests/integration/product-publication.test.ts (5 tests | 5 failed) 172ms
+   × draft title, slug, category, price and media edits cannot change the approved public snapshot 17ms
+   × one concurrent edit wins and a stale write leaves no revision or audit behind 6ms
+   × a member cannot read or mutate drafts and invalid state transitions are rejected 2ms
+   × cross-store categories and private gallery media fail without creating records 8ms
+   × archive from an edited draft withdraws the live snapshot and media immediately 9ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/integration/product-publication.test.ts > draft title, slug, category, price and media edits cannot change the approved public snapshot
+AssertionError: expected null to match object { title: 'عنوان منتشرشده', …(3) }
+
+- Expected:
+{
+  "categoryId": "publication-rings-d8571817-f06e-4502-96b0-9a9abe49f880",
+  "mediaId": "public-media-5f6e4cf9-ebfd-4882-9400-3ce98e02f7e1",
+  "priceMinor": "2000000",
+  "title": "عنوان منتشرشده",
+}
+
++ Received:
+null
+
+ ❯ tests/integration/product-publication.test.ts:35:57
+     33|   const draftSlug = crypto.randomUUID();
+     34|   await service.edit(actor, item.id, item.version, { ...editable(value…
+     35|   expect(await publishedProduct('JEWELI', values.slug)).toMatchObject(…
+       |                                                         ^
+     36|   expect(await publishedProduct('JEWELI', draftSlug)).toBeNull();
+     37|   expect(await publishedProduct('TRAVEL_SHOP', values.slug)).toBeNull(…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  tests/integration/product-publication.test.ts > one concurrent edit wins and a stale write leaves no revision or audit behind
+AssertionError: expected [ { status: 'fulfilled', …(1) }, …(1) ] to have a length of 1 but got 2
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ tests/integration/product-publication.test.ts:46:67
+     44|   const values = input(); const item = await service.create(actor, val…
+     45|   const results = await Promise.allSettled(['اول', 'دوم'].map(title =>…
+     46|   expect(results.filter(result => result.status === 'fulfilled')).toHa…
+       |                                                                   ^
+     47|   expect(results.find(result => result.status === 'rejected')).toMatch…
+     48|   expect(await db.productRevision.count({ where: { productId: item.id …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  tests/integration/product-publication.test.ts > a member cannot read or mutate drafts and invalid state transitions are rejected
+AssertionError: promise resolved "null" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+null
+
+ ❯ tests/integration/product-publication.test.ts:53:45
+     51| test('a member cannot read or mutate drafts and invalid state transiti…
+     52|   const values = input(); const item = await service.create(actor, val…
+     53|   await expect(service.get(member, item.id)).rejects.toThrow('FORBIDDE…
+       |                                             ^
+     54|   await expect(service.list(member)).rejects.toThrow('FORBIDDEN');
+     55|   await expect(service.edit(member, item.id, item.version, editable(va…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  tests/integration/product-publication.test.ts > cross-store categories and private gallery media fail without creating records
+AssertionError: promise resolved "{ …(17) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "body": "متن",
++   "categoryId": "publication-camping-78bdcadf-1087-43fd-9266-3b2febfd7500",
++   "categoryName": "",
++   "categorySlug": "",
++   "currency": "IRR",
++   "id": "not-persisted",
++   "mediaId": "public-media-5f6e4cf9-ebfd-4882-9400-3ce98e02f7e1",
++   "priceMinor": "2000000",
++   "publishedAt": null,
++   "seedOnly": false,
++   "sku": "8ad7776d-ec34-4d85-8d6d-2542b1694fa5",
++   "slug": "8ad7776d-ec34-4d85-8d6d-2542b1694fa5",
++   "specifications": [
++     {
++       "key": "جنس",
++       "value": "نمونه",
++     },
++   ],
++   "state": "Draft",
++   "storefront": "JEWELI",
++   "title": "عنوان منتشرشده",
++   "version": 1,
+  }
+
+ ❯ tests/integration/product-publication.test.ts:62:83
+     60|   const privateMedia = await db.mediaAsset.findFirstOrThrow({ where: {…
+     61|   const values = input();
+     62|   await expect(service.create(actor, { ...values, categoryId: travelCa…
+       |                                                                                   ^
+     63|   await expect(service.create(actor, { ...values, mediaId: privateMedi…
+     64|   expect(await db.product.count({ where: { sku: values.sku } })).toBe(…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  tests/integration/product-publication.test.ts > archive from an edited draft withdraws the live snapshot and media immediately
+AssertionError: expected +0 to be 6 // Object.is equality
+
+- Expected
++ Received
+
+- 6
++ 0
+
+ ❯ tests/integration/product-publication.test.ts:72:77
+     70|   expect(await publishedProduct('JEWELI', values.slug)).toBeNull();
+     71|   expect(await publishedProductMediaKey(item.id)).toBeNull();
+     72|   expect(await db.productRevision.count({ where: { productId: item.id …
+       |                                                                             ^
+     73| });
+     74|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed (5)
+   Start at  16:57:28
+   Duration  21.61s (tests 38%, transform 31%, import 25%, setup 4%, worker 2%)
+
