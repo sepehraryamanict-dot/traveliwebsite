@@ -126,6 +126,31 @@ model PublishedTourPlace {
 generator client {
   provider = "prisma-client-js"
 }
+
+// Derived public-only read model. Source publication records remain authoritative.
+model PublicSearchDocument {
+  sourceType String
+  sourceId String
+  sourceVersion String
+  kind String
+  title String
+  text String
+  href String
+  publishedAt DateTime?
+  normalizedTitle String
+  normalizedText String
+  guard Json
+  parentIds String[] @default([])
+  updatedAt DateTime @default(dbgenerated("(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')"))
+  @@id([sourceType,sourceId])
+  @@index([kind,publishedAt(sort:Desc),sourceId])
+  @@index([normalizedTitle(ops: raw("gin_trgm_ops"))],type:Gin,map:"PublicSearchDocument_title_trgm_idx")
+  @@index([normalizedText(ops: raw("gin_trgm_ops"))],type:Gin,map:"PublicSearchDocument_text_trgm_idx")
+}
+model PublicSearchState {
+  id String @id
+  initializedAt DateTime
+}
 datasource db {
   provider = "postgresql"
   url = env("DATABASE_URL")

@@ -1,4 +1,5 @@
 import {Prisma,type PrismaClient} from '@prisma/client';
+import {syncPublicSearchSource} from '../../search/infrastructure/search-projection';
 import {parseTourDraft,parseTourPublication,tourPublicationSchema} from '../../tours/domain/validation';
 import type {TourDefinition} from '../../tours/domain/types';
 import {validateTourExperiences} from '../../tours/infrastructure/references';
@@ -41,6 +42,7 @@ export class PrismaContentRepository implements ContentRepository {
       if(values.state==='Published'&&content.kind==='tours')await syncPublishedPlaceLinks(tx,{kind:'tour',id,revisionVersion:content.version},content.tourDraft?parseTourDraft(content.tourDraft).destinationPlaceIds??[]:[]);
       if(values.state==='Archived'&&content.kind==='tours')await clearPublishedPlaceLinks(tx,'tour',id);
       await tx.auditEvent.create({ data: { actorId, action: `content.${values.title ? 'revised' : values.state}`, resourceId: id, metadata: { version: content.version } } });
+      await syncPublicSearchSource(tx,'content',id);
       return document(await tx.content.findUniqueOrThrow({where:{id}}));
     });
   }

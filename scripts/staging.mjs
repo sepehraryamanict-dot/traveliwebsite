@@ -154,6 +154,8 @@ try{
  const command=process.argv[2];
  if(command==='init')await initialize(process.argv.includes('--seed-synthetic'));
  else if(command==='build'){owned();ensureDatabase();run(process.execPath,[join(root,'node_modules/next/dist/bin/next'),'build']);}
+ else if(command==='migrate'){owned();ensureDatabase();run(process.execPath,[join(root,'node_modules/prisma/build/index.js'),'migrate','deploy']);}
+ else if(command==='reindex'){owned();ensureDatabase();run(process.execPath,[join(root,'node_modules/tsx/dist/cli.mjs'),'scripts/rebuild-public-search.ts','--apply']);}
  else if(command==='start')await start();
  else if(command==='stop')await stop();
  else if(command==='restart'){await stop();await start();}
@@ -161,5 +163,5 @@ try{
  else if(command==='status'){const state=owned();const result=publicStagingStatus(config,state);result.appRunning=!!(state.app&&getProcess(state.app.pid));result.proxyRunning=!!(state.proxy&&getProcess(state.proxy.pid));try{pgStatus();result.databaseRunning=true;}catch{result.databaseRunning=false;}console.info(JSON.stringify(result,null,2));}
  else if(command==='backup')console.info(JSON.stringify(await backup(),null,2));
  else if(command==='restore-check')await restoreCheck();
- else throw new Error('Usage: node scripts/staging.mjs init [--seed-synthetic] | build | start | status | stop | restart | backup | restore-check');
+ else throw new Error('Usage: node scripts/staging.mjs init [--seed-synthetic] | migrate | reindex | build | start | status | stop | restart | backup | restore-check');
 }catch(error){let message=error instanceof Error?error.message:String(error);if(existsSync(secretFile)){try{const secrets=readJson(secretFile);for(const secret of Object.values(secrets))message=message.replaceAll(String(secret),'[REDACTED]');}catch{}}console.error(message);process.exitCode=1;}

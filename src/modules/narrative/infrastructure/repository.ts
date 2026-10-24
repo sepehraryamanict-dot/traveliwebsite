@@ -1,4 +1,5 @@
 import {Prisma,type PrismaClient,type Narrative as Row} from '@prisma/client';
+import {syncPublicSearchSource} from '../../search/infrastructure/search-projection';
 import type {NarrativeRepository,NarrativeChange,NarrativeCoverRegistry} from '../application/repository';
 import type {NarrativeInput,NarrativeDocument,NarrativeKind} from '../domain/types';
 import {narrativeInput} from '../domain/validation';
@@ -52,6 +53,7 @@ export class PrismaNarrativeRepository implements NarrativeRepository {
   if(next==='Published')await syncPublishedPlaceLinks(tx,{kind:'narrative',id,revisionId:revision.id},input.destinationPlaceIds??[]);
   if(next==='Archived')await clearPublishedPlaceLinks(tx,'narrative',id);
   await tx.auditEvent.create({data:{actorId,action:`narrative.${change.kind==='edit'?'revised':next}`,resourceId:id,metadata:{version:row.version}}});
+  await syncPublicSearchSource(tx,'narrative',id);
   return document(await tx.narrative.findUniqueOrThrow({where:{id}}));
  });}catch(error){return mapped(error);}}
 }

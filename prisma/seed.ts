@@ -1,4 +1,5 @@
 import { db } from '../src/lib/db';
+import {rebuildPublicSearch,searchSchemaAvailable} from '../src/modules/search/infrastructure/search-projection';
 import { createAuth } from '../src/lib/auth/config';
 import { seedMembership } from '../src/modules/membership/seed';
 import { seedContent } from '../src/modules/content/infrastructure/seed';
@@ -21,5 +22,6 @@ async function seed() {
   await seedContent(db, user.id);
   await seedProducts(db, user.id);
   if(process.env.TRAVELI_DESTINATION_PREVIEW==='1')await seedDestinationPreview(db);
+  if(await searchSchemaAvailable(db))await rebuildPublicSearch(db);
 }
 seed().finally(() => db.$disconnect());

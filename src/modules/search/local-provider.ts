@@ -8,6 +8,7 @@ import type { PublicSearchProvider, SearchDocument } from './search';
 import { contentPublicPath } from '../content/domain/pages';
 import {parseContactPage} from '../content/domain/contact-links';
 import {readDestinationIndex} from '../destinations/infrastructure/published';
+import {PostgresPublicSearchProvider} from './infrastructure/postgres-search';
 
 export class LocalPublicSearchProvider implements PublicSearchProvider {
   async documents(): Promise<SearchDocument[]> {
@@ -29,4 +30,5 @@ export class LocalPublicSearchProvider implements PublicSearchProvider {
     ];
   }
 }
-export const publicSearchProvider = new LocalPublicSearchProvider();
+// Legacy corpus provider is retained only for migration parity/reference tests.
+export const publicSearchProvider = new PostgresPublicSearchProvider();

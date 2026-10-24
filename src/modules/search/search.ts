@@ -4,6 +4,7 @@ export type SearchDocument = { id: string; kind: SearchKind; title: string; text
 export interface PublicSearchProvider { documents(): Promise<SearchDocument[]> }
 export type SearchQuery = { q: string; type: typeof searchKinds[number]; sort: 'relevance' | 'newest'; page: number; status: 'empty' | 'valid' | 'invalid' };
 export type SearchResult = { items: (SearchDocument & { excerpt: string })[]; total: number; pageCount: number };
+export interface BoundedPublicSearchProvider {search(query:SearchQuery):Promise<SearchResult>}
 export const searchRawQueryLimit = 400;
 export function normalizeSearch(value: string): string {
   return value.normalize('NFKC').replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/[\u064b-\u065f\u0670\u0640]/g, '').replace(/[\u200c-\u200f\u202a-\u202e]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
@@ -21,8 +22,9 @@ export function parseSearchQuery(params: Record<string, string | string[] | unde
   query.status = length >= 2 && length <= 100 ? 'valid' : 'invalid';
   return query;
 }
-export async function searchPublic(provider: PublicSearchProvider, query: SearchQuery): Promise<SearchResult> {
+export async function searchPublic(provider: PublicSearchProvider|BoundedPublicSearchProvider, query: SearchQuery): Promise<SearchResult> {
   if (query.status !== 'valid') return { items: [], total: 0, pageCount: 0 };
+  if('search' in provider)return provider.search(query);
   const terms = normalizeSearch(query.q).split(' ');
   const ranked = (await provider.documents()).filter(doc => query.type === 'all' || doc.kind === query.type).map(doc => {
     const title = normalizeSearch(doc.title), text = normalizeSearch(doc.text);

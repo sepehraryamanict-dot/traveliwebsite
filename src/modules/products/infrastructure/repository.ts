@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client';
+import {syncPublicSearchSource} from '../../search/infrastructure/search-projection';
 import type { ProductRepository, ProductChange } from '../application/repository';
 import type { ProductInput, ProductEditInput, ProductDocument, ProductDefinition, SouvenirProvenance, Storefront } from '../domain/types';
 import type { ContentState } from '../../content/domain/workflow';
@@ -86,6 +87,7 @@ export class PrismaProductRepository implements ProductRepository {
       if(change.kind==='move'&&change.next==='Published'&&row.storefront==='SOUVENIR_SHOP')await syncPublishedPlaceLinks(tx,{kind:'souvenir',id,revisionId:revision.id},row.souvenirProfile?.destinationPlaceIds??[]);
       if(change.kind==='move'&&change.next==='Archived')await clearPublishedPlaceLinks(tx,'souvenir',id);
       await tx.auditEvent.create({ data: { actorId, action: `product.${change.kind === 'edit' ? 'revised' : change.next}`, resourceId: id, metadata: { version: row.version } } });
+      await syncPublicSearchSource(tx,'product',id);
       return document(await tx.product.findUniqueOrThrow({ where: { id }, include }));
     }); } catch (error) { return mapped(error); }
   }
