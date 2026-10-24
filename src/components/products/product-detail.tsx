@@ -6,7 +6,7 @@ import { publishedProduct } from '../../modules/products/infrastructure/publishe
 import { storefrontPaths, type PublicProduct } from '../../modules/products/domain/types';
 import { formatProductPrice, productStructuredData } from '../../modules/seo/product-data';
 export const detailProduct = cache(publishedProduct);
-export function ProductDetail({ product,purchase,children }: { product: PublicProduct;purchase?:ReactNode;children?:ReactNode }) {
+export function ProductDetail({ product,purchase,reviews,children }: { product: PublicProduct;purchase?:ReactNode;reviews?:ReactNode;children?:ReactNode }) {
   const base = storefrontPaths[product.storefront];
   const store = product.storefront === 'SOUVENIR_SHOP' ? 'سوغات' : product.storefront === 'JEWELI' ? 'جوولی' : 'تجهیزات سفر';
   const price = formatProductPrice(product.priceMinor, product.currency);
@@ -18,6 +18,7 @@ export function ProductDetail({ product,purchase,children }: { product: PublicPr
     {product.specifications.length > 0 && <section className="surface-card mt-10 p-7"><h2 className="text-2xl font-bold">مشخصات محصول</h2><dl className="mt-5 divide-y divide-line">{product.specifications.map(spec => <div key={spec.key} className="grid gap-2 py-4 sm:grid-cols-[1fr_2fr]"><dt className="break-words font-bold">{spec.key}</dt><dd className="break-words leading-7 text-muted">{spec.value}</dd></div>)}</dl></section>}
     {product.warranty && <section className="surface-card mt-6 p-7"><h2 className="text-xl font-bold">اطلاعات ضمانت</h2><p className="mt-4 whitespace-pre-wrap break-words leading-8 text-muted">{product.warranty}</p></section>}
     {children}
+    {reviews}
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: productStructuredData(product, process.env.APP_URL ?? 'http://localhost:3000') }} />
   </main>;
 }

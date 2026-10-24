@@ -1,0 +1,11 @@
+CREATE TABLE "OriginProvince" ("id" TEXT PRIMARY KEY,"name" TEXT NOT NULL,"sourceReference" TEXT NOT NULL,"version" INTEGER NOT NULL DEFAULT 1,"updatedAt" TIMESTAMP(3) NOT NULL);
+CREATE TABLE "OriginCity" ("id" TEXT PRIMARY KEY,"provinceId" TEXT NOT NULL,"name" TEXT NOT NULL,"sourceReference" TEXT NOT NULL,"version" INTEGER NOT NULL DEFAULT 1,"updatedAt" TIMESTAMP(3) NOT NULL);
+CREATE UNIQUE INDEX "OriginCity_id_provinceId_key" ON "OriginCity"("id","provinceId");
+CREATE INDEX "OriginCity_provinceId_idx" ON "OriginCity"("provinceId");
+ALTER TABLE "OriginCity" ADD CONSTRAINT "OriginCity_provinceId_fkey" FOREIGN KEY ("provinceId") REFERENCES "OriginProvince"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "SouvenirProfile" ADD COLUMN "provinceId" TEXT, ADD COLUMN "cityId" TEXT, ADD COLUMN "discoveryEnabled" BOOLEAN NOT NULL DEFAULT false, ADD COLUMN "local" BOOLEAN NOT NULL DEFAULT false, ADD COLUMN "craft" BOOLEAN NOT NULL DEFAULT false, ADD COLUMN "homemade" BOOLEAN NOT NULL DEFAULT false, ADD COLUMN "organicStatus" TEXT NOT NULL DEFAULT 'NOT_CLAIMED', ADD COLUMN "organicEvidence" TEXT;
+ALTER TABLE "SouvenirProfile" ADD CONSTRAINT "SouvenirProfile_provinceId_fkey" FOREIGN KEY ("provinceId") REFERENCES "OriginProvince"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "SouvenirProfile" ADD CONSTRAINT "SouvenirProfile_cityId_provinceId_fkey" FOREIGN KEY ("cityId","provinceId") REFERENCES "OriginCity"("id","provinceId") ON DELETE RESTRICT ON UPDATE NO ACTION;
+ALTER TABLE "SouvenirProfile" ADD CONSTRAINT "SouvenirProfile_city_requires_province" CHECK ("cityId" IS NULL OR "provinceId" IS NOT NULL);
+ALTER TABLE "SouvenirProfile" ADD CONSTRAINT "SouvenirProfile_organic_status" CHECK ("organicStatus" IN ('NOT_CLAIMED','CLAIMED','VERIFIED'));
+ALTER TABLE "SouvenirProfile" ADD CONSTRAINT "SouvenirProfile_organic_evidence" CHECK ("organicStatus" <> 'VERIFIED' OR length(trim("organicEvidence")) > 0 AND "organicEvidence" IS NOT NULL);

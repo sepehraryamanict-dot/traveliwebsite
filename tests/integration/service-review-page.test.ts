@@ -1,0 +1,38 @@
+import {afterAll,expect,test,vi} from 'vitest';
+import {createElement} from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {db} from '../../src/lib/db';
+import {servicePublicFixture} from './service-public-fixture';
+import {ServiceReviewRepository} from '../../src/modules/ratings/infrastructure/service-repository';
+const guard=vi.hoisted(()=>({id:''}));
+vi.mock('../../src/lib/auth/guards',()=>({requireUser:async()=>{if(!guard.id)throw new Error('AUTH_REQUIRED');return {id:guard.id};},requireRole:async()=>{throw new Error('FORBIDDEN');}}));
+vi.mock('next/cache',()=>({revalidatePath:()=>{}}));
+vi.mock('next/navigation',()=>({useRouter:()=>({refresh:()=>{}}),redirect:(path:string)=>{throw new Error('REDIRECT:'+path);}}));
+import {ServiceReviews} from '../../src/components/ratings/service-reviews';
+import {StayDetail} from '../../src/components/accommodations/stay-detail';
+import {TourDetailView} from '../../src/components/tours/tour-detail';
+import {readPublishedStay} from '../../src/modules/accommodations/infrastructure/published';
+import {getPublishedTour} from '../../src/modules/tours/infrastructure/published';
+afterAll(()=>db.$disconnect());
+test('public service review section offers login, owner editing and hidden state without purchase claims',async()=>{
+ const f=await servicePublicFixture(db),target=f.targets[0];
+ guard.id='';
+ const stay=await readPublishedStay(f.stay.slug),tour=await getPublishedTour(f.tour.slug);
+ expect(stay).not.toBeNull();expect(tour).not.toBeNull();
+ // A missing slot would silently omit the live reviews from the existing main.
+ expect(renderToStaticMarkup(createElement(StayDetail,{item:stay!,reviews:createElement('p',null,'live stay review slot')}))).toMatch(/live stay review slot[\s\S]*<\/main>/);
+ expect(renderToStaticMarkup(createElement(TourDetailView,{item:tour!,now:new Date(),reviews:createElement('p',null,'live tour review slot')}))).toMatch(/live tour review slot[\s\S]*<\/main>/);
+ let html=renderToStaticMarkup(await ServiceReviews({target}));
+ expect(html).toContain('/fa/login');expect(html).not.toContain('<textarea');expect(html).toContain('هنوز ارزیابی نشده');
+ guard.id=f.user.id;html=renderToStaticMarkup(await ServiceReviews({target}));
+ expect(html).toContain('<textarea');expect(html).toContain('امتیاز تجربهٔ این خدمت');expect(html).not.toContain('این خرید');
+ const repo=new ServiceReviewRepository(db),row=await repo.create(f.user.id,target,{score:4,body:'owner service review',expectedVersion:0});
+ html=renderToStaticMarkup(await ServiceReviews({target}));
+ expect(html).toContain('ویرایش نظر');expect(html).toContain('/fa/account/service-reviews/'+row.id);
+ await repo.hide(f.admin.id,row.id,{expectedVersion:1,reason:'private moderation'});
+ html=renderToStaticMarkup(await ServiceReviews({target}));
+ expect(html).toContain('پنهان شده');expect(html).not.toContain('private moderation');expect(html).toContain('هنوز ارزیابی نشده');
+ await db.accommodation.update({where:{id:target.id},data:{publishedAt:null,publishedSlug:null,publishedRevisionId:null}});
+ html=renderToStaticMarkup(await ServiceReviews({target}));
+ expect(html).not.toContain('<textarea');expect(html).not.toContain('owner service review');expect(html).toContain('دریافت نظرها');
+});

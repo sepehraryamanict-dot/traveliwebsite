@@ -1,0 +1,21 @@
+import {afterAll,expect,test} from 'vitest';
+import {db} from '../../src/lib/db';
+import {GeographyService} from '../../src/modules/destinations/infrastructure/geography';
+import {DestinationService} from '../../src/modules/destinations/application/service';
+afterAll(()=>db.$disconnect());
+test('destination publication owns its revision, preserves drafts and canonical city uniqueness',async()=>{
+ const admin=await db.user.findUniqueOrThrow({where:{email:'admin@example.test'}}),actor={id:admin.id};const p='dest-'+crypto.randomUUID();const geo=new GeographyService(db),service=new DestinationService(db);
+ await geo.save(actor,{id:p,slug:p,kind:'COUNTRY',countryId:p,name:'QA country',sourceReference:'QA',expectedVersion:0});
+ await geo.save(actor,{id:p+'-city',slug:p+'-city',kind:'CITY',countryId:p,parentId:p,name:'QA city',sourceReference:'QA',expectedVersion:0});
+ const input={title:'Destination fixture',slug:p,kind:'CITY',primaryPlaceId:p+'-city',introduction:'QA introduction',body:'QA body',sourceDescription:'QA source',checkedDate:'2026-10-19',locationMode:'HIDDEN',exactPoint:{latitude:12.34567,longitude:76.54321}};
+ const a=await service.create(actor,input);await service.move(actor,a.id,1,'Internal Review');await service.move(actor,a.id,2,'Approved');await service.move(actor,a.id,3,'Published');
+ const published=await db.destination.findUniqueOrThrow({where:{id:a.id}});expect(published.publishedRevisionId).not.toBeNull();
+ await service.edit(actor,a.id,4,{...input,title:'Private new title'});expect((await db.destination.findUniqueOrThrow({where:{id:a.id}})).publishedRevisionId).toBe(published.publishedRevisionId);
+ await expect(service.edit(actor,a.id,4,input)).rejects.toThrow('CONFLICT');
+ const b=await service.create(actor,{...input,slug:p+'-other'});await service.move(actor,b.id,1,'Internal Review');await service.move(actor,b.id,2,'Approved');await expect(service.move(actor,b.id,3,'Published')).rejects.toThrow('DUPLICATE_DESTINATION');
+ const otherRevision=await db.destinationRevision.findFirstOrThrow({where:{destinationId:b.id}});await expect(db.destination.update({where:{id:a.id},data:{publishedRevisionId:otherRevision.id}})).rejects.toMatchObject({code:'P2003'});
+ await expect(db.destinationRevision.update({where:{id:published.publishedRevisionId!},data:{state:'Draft'}})).rejects.toThrow();
+ await service.move(actor,a.id,5,'Archived');expect(await db.publishedDestinationPlace.count({where:{destinationId:a.id}})).toBe(0);
+ expect((await db.destination.findUniqueOrThrow({where:{id:a.id}})).publishedRevisionId).toBeNull();
+ await expect(service.list({id:'missing'})).rejects.toThrow('AUTH_REQUIRED');
+});

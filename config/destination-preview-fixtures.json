@@ -1,0 +1,199 @@
+{
+  "version": "2026-10-20-v2",
+  "notice": "Local-only fixtures; not owner-published content, popularity rankings or travel advice. Original short editorial summaries; no UNESCO images copied.",
+  "places": [
+    {
+      "id": "ir",
+      "slug": "iran",
+      "kind": "COUNTRY",
+      "countryId": "ir",
+      "name": "ایران",
+      "aliases": [
+        "Iran"
+      ],
+      "sourceReference": "https://whc.unesco.org/en/list/1422/"
+    },
+    {
+      "id": "tr",
+      "slug": "turkiye",
+      "kind": "COUNTRY",
+      "countryId": "tr",
+      "name": "ترکیه",
+      "aliases": [
+        "Türkiye",
+        "Turkey"
+      ],
+      "sourceReference": "https://whc.unesco.org/en/tentativelists/6044/"
+    },
+    {
+      "id": "tr-istanbul-region",
+      "slug": "istanbul-region",
+      "kind": "REGION",
+      "countryId": "tr",
+      "parentId": "tr",
+      "name": "استان استانبول",
+      "sourceReference": "https://whc.unesco.org/en/tentativelists/6044/"
+    },
+    {
+      "id": "ir-tehran",
+      "slug": "tehran-city",
+      "kind": "CITY",
+      "countryId": "ir",
+      "parentId": "ir",
+      "name": "تهران",
+      "aliases": [
+        "Tehran",
+        "Teheran"
+      ],
+      "sourceReference": "https://whc.unesco.org/en/list/1422/"
+    },
+    {
+      "id": "tr-istanbul",
+      "slug": "istanbul-city",
+      "kind": "CITY",
+      "countryId": "tr",
+      "parentId": "tr-istanbul-region",
+      "name": "استانبول",
+      "aliases": [
+        "Istanbul",
+        "İstanbul"
+      ],
+      "sourceReference": "https://whc.unesco.org/en/list/356/"
+    },
+    {
+      "id": "ir-lut-region",
+      "slug": "lut-region",
+      "kind": "REGION",
+      "countryId": "ir",
+      "parentId": "ir",
+      "name": "پهنه لوت",
+      "sourceReference": "https://whc.unesco.org/en/list/1505/"
+    },
+    {
+      "id": "tr-cappadocia",
+      "slug": "cappadocia-region",
+      "kind": "REGION",
+      "countryId": "tr",
+      "parentId": "tr",
+      "name": "کاپادوکیه",
+      "sourceReference": "https://whc.unesco.org/en/list/357/"
+    }
+  ],
+  "destinations": [
+    {
+      "slug": "preview-tehran",
+      "title": "تهران ـ نمونه محلی",
+      "kind": "CITY",
+      "primaryPlaceId": "ir-tehran",
+      "introduction": "نمونه محلی برای کشف تهران و اتصال محتوای مرتبط شهر.",
+      "body": "تهران در این نمونه با مجموعه تاریخی کاخ گلستان معرفی می‌شود. این صفحه برای بررسی مسیر کاربری است و پیشنهاد تجاری یا راهنمای کامل سفر نیست.",
+      "sourceDescription": "UNESCO / Golestan Palace — https://whc.unesco.org/en/list/1422/",
+      "checkedDate": "2026-10-20",
+      "locationMode": "HIDDEN",
+      "categories": [],
+      "featuredOrder": 100
+    },
+    {
+      "slug": "preview-istanbul",
+      "title": "استانبول ـ نمونه محلی",
+      "kind": "CITY",
+      "primaryPlaceId": "tr-istanbul",
+      "introduction": "نمونه محلی یک مقصد خارجی و مسیر دسترسی به محتوای مرتبط.",
+      "body": "بخش‌های تاریخی استانبول در فهرست میراث جهانی یونسکو معرفی شده‌اند. این متن کوتاه، تألیف مستقل برای پیش‌نمایش است؛ وضعیت دسترسی، هزینه و ساعات بازدید در این نسخه تأیید نشده‌اند.",
+      "sourceDescription": "UNESCO / Historic Areas of Istanbul — https://whc.unesco.org/en/list/356/",
+      "checkedDate": "2026-10-20",
+      "locationMode": "HIDDEN",
+      "categories": [],
+      "featuredOrder": 101
+    },
+    {
+      "slug": "preview-golestan",
+      "title": "کاخ گلستان ـ نمونه محلی",
+      "kind": "ATTRACTION",
+      "primaryPlaceId": "ir-tehran",
+      "introduction": "مجموعه تاریخی در تهران؛ نمونه نمایش یک جاذبه روی نقشه.",
+      "body": "این مجموعه در مرجع یونسکو به‌عنوان نمونه‌ای از معماری و هنر دوره قاجار معرفی شده است. نقطه نقشه از مختصات همان مرجع تبدیل شده؛ دسترسی فعلی، ساعات بازدید و امکان عکاسی نیازمند بررسی جداگانه‌اند.",
+      "sourceDescription": "UNESCO / Golestan Palace — https://whc.unesco.org/en/list/1422/",
+      "sourceEvidence": "Official page coordinates N35 40 49.32 E51 25 13.84; converted from DMS, not a surveyed visitor entrance.",
+      "checkedDate": "2026-10-20",
+      "locationMode": "EXACT",
+      "exactPoint": {
+        "latitude": 35.680367,
+        "longitude": 51.420511
+      },
+      "categories": [
+        "HISTORICAL",
+        "PHOTOGRAPHY"
+      ],
+      "featuredOrder": 102,
+      "shortTrip": true,
+      "editorPick": true,
+      "accessNotes": "ایده نمونه برای گشت کوتاه داخل تهران؛ کوتاه‌بودن بازدید، ساعات فعالیت، قیمت و بازبودن مجموعه تضمین نشده و باید پیش از حرکت بررسی شود.",
+      "photographyNotes": "انتخاب تحریریه برای نمایش مسیر کشف عکاسی؛ مجوز عکاسی، سه‌پایه و تجهیزات باید جداگانه بررسی شود."
+    },
+    {
+      "slug": "preview-yildiz",
+      "title": "مجموعه کاخ ییلدیز ـ نمونه محلی",
+      "kind": "ATTRACTION",
+      "primaryPlaceId": "tr-istanbul",
+      "introduction": "نمونه جاذبه تاریخی خارجی برای بررسی نقشه تعاملی.",
+      "body": "کاخ ییلدیز در استان استانبول و منطقه بشیکتاش قرار دارد و در منبع بررسی‌شده در فهرست موقت یونسکو معرفی شده است؛ این عبارت به معنی ثبت قطعی میراث جهانی نیست. نقطه مرجع، ورودی تأییدشده بازدیدکننده نیست.",
+      "sourceDescription": "UNESCO Tentative List / Yıldız Palace Complex — https://whc.unesco.org/en/tentativelists/6044/",
+      "sourceEvidence": "Official tentative-list coordinates N 41 02 58 E 29 00 40; converted from DMS.",
+      "checkedDate": "2026-10-20",
+      "locationMode": "EXACT",
+      "exactPoint": {
+        "latitude": 41.049444,
+        "longitude": 29.011111
+      },
+      "categories": [
+        "HISTORICAL"
+      ],
+      "featuredOrder": 103
+    },
+    {
+      "slug": "preview-lut",
+      "title": "دشت لوت ـ نمونه محلی",
+      "kind": "ATTRACTION",
+      "primaryPlaceId": "ir-lut-region",
+      "introduction": "چشم‌انداز کلوت‌ها و تپه‌های ماسه‌ای؛ نمونه بخش طبیعت بکر و کشف عکاسی.",
+      "body": "لوت در جنوب‌شرق ایران، در منبع یونسکو با چشم‌اندازهای فرسایش بادی و تنوع عوارض بیابانی معرفی شده است. پهنه لوت را عمداً به تهران یا یک شهر نامرتبط وصل نکرده‌ایم. قرارگرفتن این نمونه در دسته طبیعت بکر به معنی مجوز ورود آزاد، دسترسی ایمن یا مناسب‌بودن همه محدوده برای بازدید نیست.",
+      "sourceDescription": "UNESCO / Lut Desert — https://whc.unesco.org/en/list/1505/",
+      "checkedDate": "2026-10-20",
+      "locationMode": "HIDDEN",
+      "categories": [
+        "PRISTINE",
+        "NATURAL",
+        "PHOTOGRAPHY"
+      ],
+      "editorPick": true,
+      "safetyNotes": "این نمونه، مسیر ناوبری یا توصیه ایمنی سفر نیست. گرما، کمبود آب، دسترسی و مجوزهای مناطق حفاظت‌شده باید پیش از برنامه‌ریزی با راهنمای معتبر و مراجع محلی بررسی شوند.",
+      "photographyNotes": "انتخاب موضوع عکاسی بر اساس تنوع چشم‌اندازهای معرفی‌شده؛ نقطه امن عکاسی یا مجوز پرواز/عکاسی تعیین نشده است.",
+      "featuredOrder": 104
+    },
+    {
+      "slug": "preview-cappadocia",
+      "title": "کاپادوکیه ـ نمونه محلی",
+      "kind": "ATTRACTION",
+      "primaryPlaceId": "tr-cappadocia",
+      "introduction": "صخره‌های فرسایشی و میراث تاریخی گورمه؛ نمونه مقصد خارجی، طبیعت و عکاسی پاییزی.",
+      "body": "چشم‌انداز گورمه و محوطه‌های صخره‌ای کاپادوکیه در مرجع یونسکو با عوارض فرسایشی و آثار تاریخی سنگ‌تراشیده معرفی شده‌اند. منبع رسمی گردشگری ترکیه، سپتامبر و اکتبر را برای بازدید از چشم‌انداز منطقه پیشنهاد می‌کند؛ این پیشنهاد کلی تضمین وضعیت آب‌وهوا، پرواز بالن یا دسترسی روز سفر نیست. این نمونه به استانبول متصل نشده و محتوای شهری نامرتبط پیشنهاد نمی‌دهد.",
+      "sourceDescription": "UNESCO / Göreme — https://whc.unesco.org/en/list/357/ ؛ GoTürkiye / Autumn brings out the best of Cappadocia — https://goturkiye.com/branding/press-releases/autumn-brings-out-the-best-of-cappadocia",
+      "sourceEvidence": "September and October are explicitly suggested in the official GoTürkiye article; not an operational weather or flight guarantee.",
+      "checkedDate": "2026-10-20",
+      "locationMode": "HIDDEN",
+      "categories": [
+        "NATURAL",
+        "HISTORICAL",
+        "PHOTOGRAPHY"
+      ],
+      "bestMonths": [
+        9,
+        10
+      ],
+      "editorPick": true,
+      "photographyNotes": "نمونه انتخاب موضوع چشم‌انداز؛ عکاسی از آثار، تجهیزات و پرواز باید مطابق مقررات جاری محل بررسی شوند.",
+      "featuredOrder": 105
+    }
+  ]
+}

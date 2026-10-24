@@ -1,9 +1,74 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { expect, it, vi } from 'vitest';
+import { beforeEach, expect, it, vi } from 'vitest';
 const route = vi.hoisted(() => ({ pathname: '/fa' }));
 vi.mock('next/navigation', () => ({ usePathname: () => route.pathname }));
 import { PublicNavigation } from './public-navigation';
+beforeEach(()=>{route.pathname='/fa';});
+it('renders one fixed-aspect decorative crest with an independently overlaid brand and tagline only on home',()=>{
+ const html=renderToStaticMarkup(createElement(PublicNavigation));
+ const brand=html.slice(html.indexOf('class="public-wordmark"'),html.indexOf('</a>'));
+ expect((brand.match(/class="home-brand-crest"/g)??[])).toHaveLength(1);
+ expect(brand).toContain('viewBox="0 0 280 76"');
+ expect(brand).toContain('preserveAspectRatio="xMidYMin meet"');
+ expect(brand).toMatch(/<svg[^>]*aria-hidden="true"/);
+ expect(brand).toContain('traveli-brand-logo');expect(brand).toContain('home-brand-tagline');
+ route.pathname='/fa/tours';expect(renderToStaticMarkup(createElement(PublicNavigation))).not.toContain('home-brand-crest');
+});
+it('keeps all left-wing controls together without duplicating services and exposes a mobile destination shortcut',()=>{
+ const html=renderToStaticMarkup(createElement(PublicNavigation));
+ expect(html).toContain('aria-label="خدمات کاربری"');
+ const leftStart=html.indexOf('class="public-home-left"');
+ const leftEnd=html.indexOf('</nav></div>',leftStart);
+ expect(leftEnd).toBeGreaterThan(leftStart);
+ const left=html.slice(leftStart,leftEnd);
+ expect(left).toContain('aria-controls="nav-destinations-desktop"');
+ expect(left).toContain('href="/fa/plans"');
+ expect(left).toContain('aria-label="خدمات کاربری"');
+ expect((html.match(/aria-label="خدمات کاربری"/g)??[])).toHaveLength(1);
+ expect(html).toMatch(/class="public-destination-shortcut"[^>]*href="\/fa\/destinations"/);
+ const utilities=html.slice(html.indexOf('aria-label="خدمات کاربری"'),html.indexOf('</nav>',html.indexOf('aria-label="خدمات کاربری"')));
+ for(const href of ['/fa/search','/fa/account','/fa/cart','/en/coming-soon'])expect(utilities).toContain('href="'+href+'"');
+});
+it('places the published destination disclosure immediately before gallery on home left',()=>{
+ const html=renderToStaticMarkup(createElement(PublicNavigation,{destinationMenu:[{id:'shiraz',title:'شیراز',href:'/fa/destinations/shiraz'}]}));
+ const left=html.slice(html.indexOf('class="public-home-left"'));
+ expect(left.indexOf('aria-controls="nav-destinations-desktop"')).toBeGreaterThan(-1);
+ expect(left.indexOf('aria-controls="nav-destinations-desktop"')).toBeLessThan(left.indexOf('aria-controls="nav-gallery-desktop"'));
+ expect(left).toContain('href="/fa/destinations/shiraz"');
+ expect((html.match(/id="nav-destinations-desktop"/g)??[])).toHaveLength(1);
+ expect(html).toContain('aria-controls="nav-destinations-mobile"');
+});
+it('places contact before membership on the home left with a distinct mobile disclosure and no fake links',()=>{
+ route.pathname='/fa';
+ const html=renderToStaticMarkup(createElement(PublicNavigation));
+ const left=html.slice(html.indexOf('class="public-home-left"'));
+ expect(left.indexOf('aria-controls="nav-contact-desktop"')).toBeLessThan(left.indexOf('href="/fa/plans"'));
+ expect(left).toContain('href="https://t.me/eli_traveli"');
+ expect(left).toContain('href="https://www.instagram.com/eli.traveli"');
+ expect(left).toContain('href="tel:+989360021011"');
+ expect(left).toMatch(/aria-disabled="true"[^>]*>یوتیوب/);
+ expect(left).not.toContain('href="#"');
+ expect(html).toContain('aria-controls="nav-contact-mobile"');
+ expect((html.match(/id="nav-contact-desktop"/g)??[])).toHaveLength(1);
+});
+it('provides gallery access filters in distinct desktop and mobile disclosures',()=>{
+ route.pathname='/fa';const html=renderToStaticMarkup(createElement(PublicNavigation));
+ expect(html).toContain('aria-controls="nav-gallery-desktop"');expect(html).toContain('aria-controls="nav-gallery-mobile"');
+ for(const access of ['public','vip','exclusive'])expect(html).toContain('href="/fa/gallery?access='+access+'#gallery-catalog"');
+ expect((html.match(/id="nav-gallery-desktop"/g)??[])).toHaveLength(1);
+});
+it('leaves selected gallery filter announcements to the page instead of guessing from pathname alone',()=>{
+ route.pathname='/fa/gallery';const html=renderToStaticMarkup(createElement(PublicNavigation));
+ const panel=html.slice(html.indexOf('id="nav-gallery-internal"'),html.indexOf('</ul>',html.indexOf('id="nav-gallery-internal"')));
+ expect(panel).toContain('href="/fa/gallery"');expect(panel).not.toContain('aria-current=');
+ route.pathname='/fa';
+});
+it('uses published configured destinations supplied by the server rather than hardcoded navigation values',()=>{
+ const html=renderToStaticMarkup(createElement(PublicNavigation,{contactLinks:{instagram:null,telegram:'https://t.me/updated',youtube:'https://www.youtube.com/@traveli',email:'mailto:hello@example.test',phone:null,support:'/fa/contact#purchase-support'}}));
+ expect(html).toContain('href="https://t.me/updated"');expect(html).toContain('href="mailto:hello@example.test"');
+ expect(html).not.toContain('href="https://t.me/eli_traveli"');
+});
 it('places home secondary links before utilities in the left group but keeps internal primary links', () => {
  route.pathname='/fa';
  const html=renderToStaticMarkup(createElement(PublicNavigation));

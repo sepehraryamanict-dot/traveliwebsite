@@ -5,6 +5,7 @@ import { PrismaContentRepository } from '../../src/modules/content/infrastructur
 import { readSitePage } from '../../src/modules/content/infrastructure/site-pages';
 import { LocalPublicSearchProvider } from '../../src/modules/search/local-provider';
 import { contentPublicPath } from '../../src/modules/content/domain/pages';
+import {parseContactPage} from '../../src/modules/content/domain/contact-links';
 afterAll(() => db.$disconnect());
 test('managed page public reader and search retain published copy through drafts and withdraw on archive', async () => {
   const actor = { id: (await db.user.findUniqueOrThrow({ where: { email: 'admin@example.test' } })).id, roles: ['Admin'] };
@@ -23,4 +24,19 @@ test('managed page public reader and search retain published copy through drafts
   await service.move(actor, item.id, item.version, 'Archived');
   expect((await readSitePage('about-eli')).page).toBeNull();
   expect((await provider.documents()).some(doc => doc.id === item.id)).toBe(false);
+});
+test('managed contact addresses persist through the audited CMS but draft settings never reach public consumers',async()=>{
+ const actor={id:(await db.user.findUniqueOrThrow({where:{email:'admin@example.test'}})).id,roles:['Admin']};
+ const service=new ContentManagementService(new PrismaContentRepository(db));const provider=new LocalPublicSearchProvider();
+ let item=await service.create(actor,{locale:'fa',kind:'page',slug:'contact',title:'راه‌های ارتباط',body:'پاسخگوی شما هستیم\nTelegram: https://t.me/published_channel\nEmail:'});
+ expect((await readSitePage('contact')).page).toBeNull();
+ for(const state of ['Internal Review','Approved','Published'] as const)item=await service.move(actor,item.id,item.version,state);
+ expect(parseContactPage((await readSitePage('contact')).page!.body).links.telegram).toBe('https://t.me/published_channel');
+ expect((await provider.documents()).find(doc=>doc.id===item.id)?.text).toBe('پاسخگوی شما هستیم');
+ item=await service.edit(actor,item.id,item.version,{title:'PRIVATE_CONTACT_DRAFT',body:'Telegram: https://t.me/private_draft'});
+ expect(parseContactPage((await readSitePage('contact')).page!.body).links.telegram).toBe('https://t.me/published_channel');
+ expect(JSON.stringify(await provider.documents())).not.toContain('private_draft');
+ expect(await db.auditEvent.count({where:{resourceId:item.id}})).toBe(5);
+ await expect(service.edit(actor,item.id,item.version-1,{title:'Stale',body:'Telegram:'})).rejects.toThrow('CONFLICT');
+ await service.move(actor,item.id,item.version,'Archived');expect((await readSitePage('contact')).page).toBeNull();
 });

@@ -1,13 +1,14 @@
 import {z} from 'zod';
+import {readCityForm} from '../../destinations/application/city-form';
 import {parseTourDraft} from '../domain/validation';
-const keys=['title','body','slug','category','destination','organizer','contact','conditions','itinerary','experienceIds','schedules'] as const;
+const keys=['title','body','slug','category','destination','organizer','contact','conditions','itinerary','experienceIds','schedules','destinationPlaceIds'] as const;
 export type TourFormState={status:'idle'|'saved'|'error';message?:string;values?:Record<string,string>};
 export function parseTourForm(data:FormData){
  for(const k of keys)if(data.getAll(k).length>1)throw new Error('INVALID_FORM');
  const get=(k:string)=>{const v=data.get(k);if(v!==null&&typeof v!=='string')throw new Error('INVALID_FORM');return v||undefined;};
  const parse=(k:string)=>{const v=get(k)??'[]';if(v.length>60000)throw new Error('INVALID_FORM');return JSON.parse(v);};
  const optional=Object.fromEntries(['category','destination','organizer','contact','conditions','itinerary'].flatMap(k=>get(k)?.trim()?[[k,get(k)!.trim()]]:[]));
- return {title:z.string().trim().min(1).max(180).refine(v=>!v.includes('\u0000')).parse(get('title')),body:z.string().trim().min(1).max(50000).refine(v=>!v.includes('\u0000')).parse(get('body')),tourDraft:parseTourDraft({schemaVersion:1,...optional,experienceIds:parse('experienceIds'),schedules:parse('schedules')})};
+ return {title:z.string().trim().min(1).max(180).refine(v=>!v.includes('\u0000')).parse(get('title')),body:z.string().trim().min(1).max(50000).refine(v=>!v.includes('\u0000')).parse(get('body')),tourDraft:parseTourDraft({destinationPlaceIds:readCityForm(data),schemaVersion:1,...optional,experienceIds:parse('experienceIds'),schedules:parse('schedules')})};
 }
 export function tourFormError(error:unknown,data:FormData):TourFormState{
  const values=Object.fromEntries(keys.map(k=>[k,typeof data.get(k)==='string'?String(data.get(k)).slice(0,60000):'']));

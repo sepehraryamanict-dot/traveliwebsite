@@ -1,0 +1,9 @@
+import Link from 'next/link';
+import type {ServicePublicView} from '../../modules/ratings/domain/service-types';
+export function ServiceReviewList({data}:{data:ServicePublicView}){
+ const number=new Intl.NumberFormat('fa-IR');
+ return <section aria-labelledby="service-reviews-title" className="surface-card mt-10 p-6 sm:p-8"><h2 id="service-reviews-title" className="text-2xl font-bold">نظر و امتیاز تجربه‌های کاربران</h2>
+ <p className="mt-4 leading-8">نظرها با برچسب «تجربهٔ تأییدنشده» نمایش داده می‌شوند؛ تراولی رزرو یا حضور نویسنده را تأیید نکرده است.</p>
+ {data.status==='unavailable'?<p role="status" className="mt-4">دریافت نظرها موقتاً ممکن نیست؛ امتیازی نمایش داده نمی‌شود.</p>:<><p className="mt-4 font-bold">{data.summary.average===null?'هنوز ارزیابی نشده':`${number.format(Number(data.summary.average.toFixed(1)))} از ۵ · ${number.format(data.summary.count)} ارزیابی`}</p><ul className="mt-5 grid gap-5">{data.reviews.map(review=><li key={review.id} className="rounded-xl border border-line p-5"><p className="font-bold">امتیاز {number.format(review.score)} از ۵</p><span className="mt-3 inline-block rounded-full border border-line px-3 py-1 text-sm">{review.trustLabel}</span>{review.body&&<p className="mt-3 whitespace-pre-wrap break-words leading-8">{review.body}</p>}<time className="mt-3 block text-sm text-muted" dateTime={review.createdAt}>{new Intl.DateTimeFormat('fa-IR',{dateStyle:'medium',timeZone:'Asia/Tehran'}).format(new Date(review.createdAt))}</time></li>)}</ul>{data.summary.count>data.reviews.length&&<p className="mt-4 text-sm text-muted">{number.format(data.reviews.length)} نظر اخیر از {number.format(data.summary.count)} ارزیابی نمایش داده شده است.</p>}</>}
+ <Link href="/fa/account/service-reviews" className="mt-5 inline-block underline">نظرهای خدمات من</Link></section>;
+}

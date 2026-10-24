@@ -6,6 +6,7 @@ import { AdminAccessDenied } from '../../../../../components/content/admin-acces
 import { contentPublicPath } from '../../../../../modules/content/domain/pages';
 import Link from 'next/link';
 import { pageMetadata } from '../../../../../modules/seo/metadata';
+import {ContactSettingsHelp} from '../../../../../components/content/contact-settings-help';
 export const metadata = pageMetadata('/fa/admin/content', 'ویرایش محتوا');
 export default async function Editor({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ preview?: string }> }) {
   try { await requireRole('Admin'); }
@@ -20,6 +21,7 @@ export default async function Editor({ params, searchParams }: { params: Promise
     <Link href={item.kind==='page'?'/fa/admin/pages':'/fa/admin/content'} className="font-bold underline">بازگشت به فهرست</Link>
     {item.publishedAt && publicPath && <Link href={publicPath} className="ms-5 font-bold underline">مشاهده نسخه منتشرشده</Link>}
     <p className="mt-5 text-sm leading-7 text-muted">پیش از بررسی، انتشار یا پیش‌نمایش، ویرایش را ذخیره کنید. این عملیات روی متن ذخیره‌شده انجام می‌شود.</p>
+    {item.kind==='page'&&item.slug==='contact'&&<ContactSettingsHelp body={item.body}/>}
     <EditorialForm id={id} version={item.version} title={item.title} body={item.body}/>
     <EditorialWorkflow id={id} version={item.version} state={item.state} publishedAt={item.publishedAt}/>
     {typeof preview==='string' && preview && <a className="mt-5 inline-block underline" href={`/fa/preview/${id}?${new URLSearchParams({token:preview})}`}>مشاهده پیش‌نمایش</a>}

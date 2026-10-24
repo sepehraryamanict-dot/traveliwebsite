@@ -20,10 +20,13 @@ const shops = [
 
 export function TraveliHome({ content }: { content: ContentDocument[] }) {
   const published = [...content.filter(item => item.kind === 'news'), ...content.filter(item => item.kind === 'tours')].slice(0, 2);
-  const stories = published.length ? published.map(item => ({ title: item.title, body: item.body, href: contentPublicPath(item.kind, item.slug)!, label: item.kind === 'news' ? 'خبر سفر' : 'پیشنهاد سفر', image: item.kind === 'tours' ? 'editorial-desert' : 'editorial-lake', action: item.kind === 'news' ? 'خواندن خبر' : 'مشاهده پیشنهاد' })) : [
+  const existing = published.map(item => ({ title: item.title, body: item.body, href: contentPublicPath(item.kind, item.slug)!, label: item.kind === 'news' ? 'خبر سفر' : 'پیشنهاد سفر', image: item.kind === 'tours' ? 'editorial-desert' : 'editorial-lake', action: item.kind === 'news' ? 'خواندن خبر' : 'مشاهده پیشنهاد' }));
+  const fallbacks = [
     { title: 'جهان را از دریچهٔ روایت‌ها ببینید', body: 'داستان‌ها و نگاه‌های متفاوت، نقطهٔ شروعی برای کشف مسیر بعدی‌اند.', href: '/fa/journeys', label: 'روایت سفر', image: 'editorial-lake', action: 'کشف روایت‌ها' },
     { title: 'برای مسیر بعدی الهام بگیرید', body: 'پیشنهادهای منتشرشدهٔ سفر را ببینید و با فرصت‌های تازه آشنا شوید.', href: '/fa/tours', label: 'پیشنهاد سفر', image: 'editorial-desert', action: 'مشاهده پیشنهادها' },
   ];
+  const stories=[...existing,...fallbacks.filter(f=>!existing.some(s=>s.href===f.href))].slice(0,2);
+  stories.push({title:'مقاصد سفر و نقشه',body:'ایران و جهان را کشف کنید؛ از جاذبه‌های تاریخی و طبیعت تا اقامتگاه، سوغات و روایت‌های هر شهر.',href:'/fa/destinations',label:'کشف مقصد',image:'editorial-lake',action:'انتخاب مقصد و نقشه'});
   return <main id="main" className="traveli-home">
     <section className="home-hero" aria-labelledby="home-title">
       <Image className="home-hero-photo" src="/images/home/hero.webp" alt="چشم‌انداز مفهومی کوهستان و دریاچه در غروب؛ مسافری بر صخره" fill sizes="100vw" preload />

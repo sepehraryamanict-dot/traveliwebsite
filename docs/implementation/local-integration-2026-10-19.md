@@ -13,6 +13,14 @@ Integration method: local fast-forward only, fail rather than overwrite if targe
 
 Post-merge verification is recorded below once run. No production database migration/reset is authorized or performed by this integration. Prisma client generation only affects generated local code.
 
+## Integration result
+
+- Approved UI/assets snapshot: `e5f0e26` (39 files). Source worktree became clean; no existing changes discarded.
+- Target fast-forward: `6e69a34 → e5f0e26`, no conflicts.
+- Initial target unit run: 333 tests passed; five suites could not import the absent `@phosphor-icons/react` package (accommodation directory, home, public navigation, site frame, stays page). Target also lacked Vazirmatn. This was stale installation state, not a code conflict.
+- Corrective environment step: `npm ci --prefer-offline` against committed lockfile, then Prisma client generation and fresh target tests. No package manifest edits or forced dependency upgrades.
+- Final target verification results follow after commands complete.
+
 ## Change log
 
 - v0.1.0: local merge authorized, clean target/ancestry confirmed, pending approved UI snapshot and safe verification plan recorded.

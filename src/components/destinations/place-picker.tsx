@@ -1,0 +1,9 @@
+'use client';
+import {useEffect,useState} from 'react';
+import type {PlaceOption} from '../../modules/destinations/domain/types';
+export function PlacePicker({initialIds=[],preserved,name='destinationPlaceIds'}:{initialIds?:string[];preserved?:string;name?:string}){
+ const [selected,setSelected]=useState<string[]>(()=>{try{return preserved?JSON.parse(preserved):initialIds;}catch{return initialIds;}});
+ const [q,setQ]=useState(''),[options,setOptions]=useState<PlaceOption[]>([]),[failed,setFailed]=useState(false);
+ useEffect(()=>{const controller=new AbortController();const timer=setTimeout(()=>{fetch('/api/admin/destinations/places?q='+encodeURIComponent(q),{signal:controller.signal,cache:'no-store'}).then(r=>{if(!r.ok)throw new Error();return r.json();}).then(rows=>{setOptions(rows);setFailed(false);}).catch(()=>{if(!controller.signal.aborted)setFailed(true);});},250);return()=>{clearTimeout(timer);controller.abort();};},[q]);
+ return <fieldset className="grid gap-3 rounded-xl border border-line p-5"><legend>شهرهای مرتبط ـ ایران و جهان</legend><label>جست‌وجوی شهر<input className="field-input" value={q} maxLength={200} onChange={e=>setQ(e.target.value)} /></label><p className="text-sm">حداکثر ۲۰ شهر؛ فقط پس از انتشار، ارتباط عمومی تغییر می‌کند.</p>{failed&&<p role="alert">دریافت شهرها انجام نشد؛ انتخاب‌های قبلی حفظ شده‌اند.</p>}<ul>{selected.map(id=><li key={id}>{options.find(o=>o.id===id)?.label??id} <button type="button" className="underline" onClick={()=>setSelected(s=>s.filter(x=>x!==id))}>حذف</button></li>)}</ul><label>افزودن شهر<select className="field-input" value="" onChange={e=>{if(e.target.value)setSelected(s=>s.includes(e.target.value)||s.length>=20?s:[...s,e.target.value]);}}><option value="">انتخاب کنید</option>{options.filter(o=>!selected.includes(o.id)).map(o=><option key={o.id} value={o.id}>{o.label}</option>)}</select></label><input type="hidden" name={name} value={JSON.stringify(selected)}/></fieldset>;
+}

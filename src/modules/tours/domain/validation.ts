@@ -1,9 +1,10 @@
 import {z} from 'zod';
+import {cityPlaceIds} from '../../destinations/domain/validation';
 import {categorySlugs,tourSections,type TourDefinition,type TourQuery,type TourCategory} from './types';
 const text=(max:number)=>z.string().trim().min(1).max(max).refine(x=>!x.includes('\u0000'),'متن نامعتبر');
 const instant=z.iso.datetime({offset:true}).refine(x=>Number.isFinite(Date.parse(x)));
 const schedule=z.object({id:text(120),startsAt:instant,endsAt:instant,timeZone:text(100).refine(x=>{try{new Intl.DateTimeFormat('en',{timeZone:x});return true;}catch{return false;}},'منطقه زمانی نامعتبر'),status:z.enum(['SCHEDULED','CANCELLED'])}).strict().refine(x=>Date.parse(x.endsAt)>Date.parse(x.startsAt),'پایان باید پس از شروع باشد');
-export const tourDraftSchema=z.object({schemaVersion:z.literal(1),category:z.enum(['NATURE','DOMESTIC','INTERNATIONAL','FESTIVAL_EVENT']).optional(),destination:text(180).optional(),organizer:text(180).optional(),contact:text(1000).optional(),conditions:text(5000).optional(),itinerary:text(20000).optional(),experienceIds:z.array(text(120)).max(40).refine(x=>new Set(x).size===x.length),schedules:z.array(schedule).max(52)}).strict().superRefine((x,c)=>{
+export const tourDraftSchema=z.object({destinationPlaceIds:cityPlaceIds,schemaVersion:z.literal(1),category:z.enum(['NATURE','DOMESTIC','INTERNATIONAL','FESTIVAL_EVENT']).optional(),destination:text(180).optional(),organizer:text(180).optional(),contact:text(1000).optional(),conditions:text(5000).optional(),itinerary:text(20000).optional(),experienceIds:z.array(text(120)).max(40).refine(x=>new Set(x).size===x.length),schedules:z.array(schedule).max(52)}).strict().superRefine((x,c)=>{
  if(new Set(x.schedules.map(s=>s.id)).size!==x.schedules.length||new Set(x.schedules.map(s=>Date.parse(s.startsAt)+':'+Date.parse(s.endsAt))).size!==x.schedules.length)c.addIssue({code:'custom',path:['schedules'],message:'شناسه و بازه برنامه‌ها نباید تکراری باشند'});
 });
 export function parseTourDraft(input:unknown):TourDefinition{return tourDraftSchema.parse(input);}

@@ -1,0 +1,7 @@
+import Link from 'next/link';
+import {requireDestinationAdmin} from '../../../../../modules/destinations/infrastructure/admin-guard';
+import {db} from '../../../../../lib/db';
+import {GeographyForm,OriginBindingForm} from '../../../../../components/destinations/geography-form';
+export const dynamic='force-dynamic';
+export const metadata={title:'رجیستری جغرافیا',robots:{index:false,follow:false}};
+export default async function GeographyAdmin(){await requireDestinationAdmin();const [places,provinces,cities]=await Promise.all([db.travelPlace.findMany({orderBy:[{kind:'asc'},{name:'asc'}],take:1000}),db.originProvince.findMany({include:{placeBinding:true},take:500}),db.originCity.findMany({include:{placeBinding:true},take:500})]);return <main className="mx-auto max-w-5xl p-6"><Link href="/fa/admin/destinations">مدیریت مقاصد</Link><h1 className="my-6 text-3xl font-bold">هویت جغرافیایی ایران و جهان</h1><GeographyForm/><OriginBindingForm places={places} origins={[...provinces.map(p=>({id:p.id,name:p.name,kind:'province',version:p.placeBinding?.version??0})),...cities.map(p=>({id:p.id,name:p.name,kind:'city',version:p.placeBinding?.version??0}))]}/>{places.map(p=><details key={p.id}><summary className="my-3 cursor-pointer">{p.kind} · {p.name} · {p.id} · {p.countryId}</summary><GeographyForm place={p}/></details>)}{places.length>=1000&&<p>نمایش به هزار رکورد محدود است؛ برای رجیستری بزرگ‌تر صفحه‌بندی پیش از بهره‌برداری لازم است.</p>}</main>;}

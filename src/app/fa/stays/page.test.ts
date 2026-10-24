@@ -1,4 +1,5 @@
 import { expect, it, vi } from 'vitest';
+vi.mock('../../../components/ratings/service-reviews',()=>({ServiceReviews:async()=>null}));
 vi.mock('../../../modules/accommodations/infrastructure/published', () => ({ readPublishedStays: async () => ({ items: [], total: 0, page: 1, pageSize: 12 }), readPublishedStay: async () => null }));
 vi.mock('next/navigation', () => ({ notFound: () => { throw new Error('NOT_FOUND'); } }));
 import { generateMetadata } from './page';

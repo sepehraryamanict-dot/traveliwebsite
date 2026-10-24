@@ -1,7 +1,9 @@
 import { db } from '../../lib/db';
 import { hasEntitlement } from '../membership/infrastructure';
-export async function galleryItems(userId: string | null) {
-  const items = await db.galleryItem.findMany({ include: { gallery: true } });
+import {galleryAccessCodes,type GalleryAccess} from './discovery';
+export async function galleryItems(userId: string | null,access?:GalleryAccess) {
+  if(access!==undefined&&!Object.hasOwn(galleryAccessCodes,access))throw new Error('INVALID_GALLERY_ACCESS');
+  const items = await db.galleryItem.findMany({...(access?{where:{gallery:{entitlementCode:galleryAccessCodes[access]}}}:{}), include: { gallery: true } });
   return Promise.all(items.map(async item => {
     const base = { id: item.id, title: item.title, publicPreview: item.publicPreview };
     if (!await hasEntitlement(userId, item.gallery.entitlementCode)) return { ...base, locked: true as const };

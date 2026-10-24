@@ -3,6 +3,8 @@ import {parseTourDraft,parseTourPublication,tourPublicationSchema} from '../../t
 import type {TourDefinition} from '../../tours/domain/types';
 import {validateTourExperiences} from '../../tours/infrastructure/references';
 import type { ContentRepository, ContentInput, ContentDocument } from '../application/service';
+import {validateCityPlaceIds} from '../../destinations/infrastructure/geography';
+import {syncPublishedPlaceLinks,clearPublishedPlaceLinks} from '../../destinations/infrastructure/publication-links';
 function document(row:import('@prisma/client').Content):ContentDocument{
  return {id:row.id,kind:row.kind as ContentInput['kind'],slug:row.slug,locale:'fa',title:row.title,body:row.body,state:row.state,version:row.version,publishedAt:row.publishedAt??undefined,...(row.mediaId?{mediaId:row.mediaId}:{}),...(row.tourDraft?{tourDraft:parseTourDraft(row.tourDraft)}:{})};
 }
@@ -11,6 +13,7 @@ export class PrismaContentRepository implements ContentRepository {
   async create(actorId: string, input: ContentInput): Promise<ContentDocument> {
     return this.database.$transaction(async tx => {
       const tourDraft=input.kind==='tours'?parseTourDraft(input.tourDraft):undefined;
+      if(tourDraft)await validateCityPlaceIds(tx,tourDraft.destinationPlaceIds??[]);
       const content = await tx.content.create({ data: { ...input, ...(tourDraft?{tourDraft:tourDraft as unknown as Prisma.InputJsonValue}:{}), createdById: actorId } });
       await tx.contentRevision.create({ data: { contentId: content.id, version: 1, title: input.title, body: input.body, state: 'Draft', authorId: actorId,tourDefinition:content.tourDraft??Prisma.DbNull } });
       await tx.auditEvent.create({ data: { actorId, action: 'content.created', resourceId: content.id } });
@@ -24,6 +27,7 @@ export class PrismaContentRepository implements ContentRepository {
       if(current.version!==expectedVersion)throw new Error('CONFLICT');
       if(values.tourDraft&&current.kind!=='tours')throw new Error('INVALID_TOUR');
       const definition=values.tourDraft?parseTourDraft(values.tourDraft):current.tourDraft;
+      if(current.kind==='tours'&&definition&&(values.tourDraft||values.state==='Published'))await validateCityPlaceIds(tx,parseTourDraft(definition).destinationPlaceIds??[]);
       if(values.state==='Published'&&current.kind==='tours'&&definition!==null){
         const tour=parseTourPublication(definition);await validateTourExperiences(tx,tour.experienceIds);
       }
@@ -34,6 +38,8 @@ export class PrismaContentRepository implements ContentRepository {
       await tx.contentRevision.create({ data: { contentId: id, version: content.version, title: content.title, body: content.body, state: content.state, authorId: actorId,tourDefinition:content.tourDraft??Prisma.DbNull } });
       if (values.state === 'Published') await tx.content.update({ where: { id }, data: { publishedTitle: content.title, publishedBody: content.body, publishedAt: new Date(), publishedRevision: content.version,publishedTour:content.tourDraft??Prisma.DbNull } });
       if (values.state === 'Archived') await tx.content.update({ where: { id }, data: { publishedTitle: null, publishedBody: null, publishedAt: null, publishedRevision: null,publishedTour:Prisma.DbNull } });
+      if(values.state==='Published'&&content.kind==='tours')await syncPublishedPlaceLinks(tx,{kind:'tour',id,revisionVersion:content.version},content.tourDraft?parseTourDraft(content.tourDraft).destinationPlaceIds??[]:[]);
+      if(values.state==='Archived'&&content.kind==='tours')await clearPublishedPlaceLinks(tx,'tour',id);
       await tx.auditEvent.create({ data: { actorId, action: `content.${values.title ? 'revised' : values.state}`, resourceId: id, metadata: { version: content.version } } });
       return document(await tx.content.findUniqueOrThrow({where:{id}}));
     });

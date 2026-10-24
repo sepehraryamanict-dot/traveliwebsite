@@ -3,6 +3,7 @@ import { createAuth } from '../src/lib/auth/config';
 import { seedMembership } from '../src/modules/membership/seed';
 import { seedContent } from '../src/modules/content/infrastructure/seed';
 import { seedProducts } from '../src/modules/products/infrastructure/seed';
+import {seedDestinationPreview} from '../src/modules/destinations/infrastructure/seed';
 async function seed() {
   if (process.env.NODE_ENV === 'production') throw new Error('Seed is disabled in production');
   const email = process.env.SEED_ADMIN_EMAIL;
@@ -19,5 +20,6 @@ async function seed() {
   await db.auditEvent.create({ data: { actorId: user.id, action: 'identity.admin.seeded', resourceId: user.id } });
   await seedContent(db, user.id);
   await seedProducts(db, user.id);
+  if(process.env.TRAVELI_DESTINATION_PREVIEW==='1')await seedDestinationPreview(db);
 }
 seed().finally(() => db.$disconnect());

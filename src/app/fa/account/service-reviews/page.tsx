@@ -1,0 +1,11 @@
+import Link from 'next/link';
+import {notFound} from 'next/navigation';
+import {accountOwner,accountReadError} from '../../../../modules/account/owner';
+import {serviceReviews} from '../../../../modules/ratings/runtime';
+import {pageMetadata} from '../../../../modules/seo/metadata';
+export const dynamic='force-dynamic';export const metadata=pageMetadata('/fa/account/service-reviews','نظرهای خدمات من');
+export default async function MyServiceReviews({searchParams}:{searchParams:Promise<{after?:string|string[]}>}){
+ const actor=await accountOwner(),{after}=await searchParams;if(after!==undefined&&(typeof after!=='string'||!after||after.length>120))notFound();
+ const page=await serviceReviews.listOwn(actor.id,after?{afterId:after}:{}).catch(accountReadError);
+ return <main className="mx-auto max-w-4xl px-6 py-12"><h1 className="text-3xl font-bold">نظرهای خدمات من</h1><p className="mt-5 leading-8">برای هر اقامتگاه، تور یا تجربه یک نظر قابل‌ویرایش دارید. همهٔ این نظرها «تجربهٔ تأییدنشده» هستند؛ رزرو یا حضور نویسنده تأیید نشده است.</p><div className="mt-5 flex flex-wrap gap-5"><Link href="/fa/stays" className="underline">اقامتگاه‌ها</Link><Link href="/fa/tours" className="underline">تور و رویداد</Link><Link href="/fa/experiences" className="underline">تجربه‌ها</Link></div>{page.items.length===0&&<p role="status" className="mt-8">در این صفحه نظری ثبت نشده است.</p>}<ul className="mt-7 grid gap-4">{page.items.map(review=><li key={review.id} className="surface-card p-6"><h2 className="text-xl font-bold">{review.publication?.title??'خدمت خارج از انتشار'}</h2><p className="mt-3">امتیاز {new Intl.NumberFormat('fa-IR').format(review.score)} از ۵ · {review.visibility==='HIDDEN'?'پنهان‌شده':'منتشرشده'} · تجربهٔ تأییدنشده</p><Link href={`/fa/account/service-reviews/${encodeURIComponent(review.id)}`} className="mt-4 inline-block underline">ویرایش نظر و تاریخچه</Link>{review.publication&&<Link href={review.publication.href} className="ms-5 underline">مشاهدهٔ خدمت</Link>}</li>)}</ul>{page.nextAfterId&&<Link href={`?after=${encodeURIComponent(page.nextAfterId)}`} className="mt-7 inline-block underline">صفحهٔ بعد</Link>}<Link href="/fa/account" className="ms-5 mt-7 inline-block underline">حساب من</Link></main>;
+}

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import {cityPlaceIds} from '../../destinations/domain/validation';
 export const stayTypes = ['HOTEL', 'BOUTIQUE_HOTEL', 'ECO_LODGE', 'VILLA', 'CAMP'] as const;
 export const amenityCodes = ['WIFI', 'PARKING', 'BREAKFAST', 'POOL', 'RESTAURANT', 'AIR_CONDITIONING', 'KITCHEN', 'ACCESSIBLE'] as const;
 const text = (max: number) => z.string().trim().min(1).max(max).refine(value => !value.includes('\u0000'), 'نویسهٔ نامعتبر در متن');
@@ -8,6 +9,7 @@ const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(value => {
   return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value && value <= new Date().toISOString().slice(0, 10);
 }, 'تاریخ معتبر و غیرآینده وارد کنید');
 export const accommodationSchema = z.object({
+  destinationPlaceIds:cityPlaceIds,
   title: text(180), slug: staySlug, type: z.enum(stayTypes), introduction: text(20000).optional(),
   destinationName: text(180).optional(), destinationSlug: staySlug.optional(),
   sourceDescription: text(1000).optional(), checkedDate: date.optional(), sourceEvidence: text(4000).optional(),

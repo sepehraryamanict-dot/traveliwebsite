@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 
 const mocks = vi.hoisted(() => ({ role: vi.fn(), content: vi.fn(), product: vi.fn(), accommodation: vi.fn(), redirect: vi.fn() }));
 vi.mock('../../../lib/auth/guards', () => ({ requireRole: mocks.role }));
-vi.mock('../../../lib/db', () => ({ db: { content: { count: mocks.content }, product: { count: mocks.product }, accommodation: { count: mocks.accommodation } } }));
+vi.mock('../../../lib/db', () => ({ db: { destination:{count:async()=>0},content: { count: mocks.content }, product: { count: mocks.product }, accommodation: { count: mocks.accommodation } } }));
 vi.mock('next/navigation', () => ({ redirect: mocks.redirect }));
 import Dashboard, { metadata } from './page';
 

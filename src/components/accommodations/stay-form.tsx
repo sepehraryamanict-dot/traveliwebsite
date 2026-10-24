@@ -1,4 +1,5 @@
 'use client';
+import {PlacePicker} from '../destinations/place-picker';
 import Link from 'next/link';
 import { useActionState } from 'react';
 import { createStay, editStay, moveStay } from '../../app/fa/admin/stays/actions';
@@ -21,6 +22,7 @@ export function StayForm({ item, media }: { item?: AccommodationDocument; media:
   return <form action={action} onReset={event => event.preventDefault()} className="surface-card mt-7 p-6 sm:p-8"><Feedback state={state} /><fieldset disabled={pending} className="grid min-w-0 gap-7">
     <p className="leading-8 text-muted">نام، شناسه و نوع برای پیش‌نویس لازم است. پیش از انتشار، معرفی، مقصد، منبع و تاریخ بررسی را تکمیل کنید. این بخش رزرو یا موجودی نمی‌فروشد.</p>
     <label className="grid gap-2 font-bold">نوع اقامتگاه<select name="type" className="field-input" defaultValue={value('type', item?.type ?? 'HOTEL')}>{Object.entries(stayTypeLabels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
+    <PlacePicker initialIds={item?.destinationPlaceIds} preserved={state.values?.destinationPlaceIds}/>
     {groups.map(group => <section key={group.title} className="grid gap-5 rounded-xl border border-line p-5"><h2 className="text-xl font-bold">{group.title}</h2>{group.fields.map(name => {
       const key = name as keyof typeof stayTextFields; const numeric = ['latitude', 'longitude', 'capacity'].includes(name); const multiline = /introduction|Evidence|Description|address|rooms|Policy|Contact/.test(name);
       const fallback = item?.[key]; const props = { name, id: `stay-${name}`, className: 'field-input', required: ['title', 'slug'].includes(name), defaultValue: value(name, fallback === undefined ? '' : String(fallback)), 'aria-invalid': !!state.fieldErrors?.[name], 'aria-describedby': state.fieldErrors?.[name] ? `stay-error-${name}` : undefined };

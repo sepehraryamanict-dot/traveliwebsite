@@ -1,4 +1,5 @@
 import {expect,test,vi} from 'vitest';
+vi.mock('../../destinations/infrastructure/published',()=>({readDestinationIndex:async()=>[]}));
 vi.mock('../../collections/infrastructure/published',()=>({publishedCollections:async()=>[]}));
 vi.mock('../../accommodations/infrastructure/published',()=>({publishedStaySitemapEntries:async()=>[]}));
 vi.mock('../../content/infrastructure/published',()=>({publishedContent:async()=>[]}));vi.mock('../../products/infrastructure/published',()=>({publishedProducts:async()=>[]}));

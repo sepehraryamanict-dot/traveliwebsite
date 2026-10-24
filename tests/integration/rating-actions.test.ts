@@ -1,0 +1,28 @@
+import {afterAll,expect,test,vi} from 'vitest';
+import {db} from '../../src/lib/db';
+import {ratingSchemaFixture} from './rating-schema-fixture';
+import {ProductManagementService} from '../../src/modules/products/application/service';
+import {PrismaProductRepository} from '../../src/modules/products/infrastructure/repository';
+const guard=vi.hoisted(()=>({id:''}));
+vi.mock('../../src/lib/auth/guards',()=>({requireUser:async()=>{if(!guard.id)throw new Error('AUTH_REQUIRED');return {id:guard.id};},requireRole:async()=>{if(!guard.id)throw new Error('AUTH_REQUIRED');return {id:guard.id};}}));
+vi.mock('next/cache',()=>({revalidatePath:()=>{}}));
+vi.mock('next/navigation',()=>({redirect:(path:string)=>{throw new Error('REDIRECT:'+path);}}));
+import {createPurchaseReview,editPurchaseReview,hidePurchaseReview} from '../../src/app/fa/account/reviews/actions';
+afterAll(()=>db.$disconnect());
+test('server actions use current session ownership, reject spoofed fields and persist owner edits plus admin hiding',async()=>{
+ const f=await ratingSchemaFixture(db),order=await f.order();
+ await db.physicalOrderItem.update({where:{orderId_productId:{orderId:order.id,productId:f.product.id}},data:{state:'FULFILLED'}});
+ const admin=await db.user.findUniqueOrThrow({where:{email:'admin@example.test'}}),products=new ProductManagementService(new PrismaProductRepository(db),'IRR'),actor={id:admin.id,roles:['Admin']};
+ let product=await products.get(actor,f.product.id);for(const next of ['Internal Review','Approved','Published'] as const)product=await products.move(actor,product.id,product.version,next);
+ const form=new FormData();form.set('score','4');form.set('body','نظر از فرم واقعی');
+ guard.id='';await expect(createPurchaseReview(order.id,product.id,{status:'idle'},form)).rejects.toThrow('REDIRECT:/fa/login');
+ guard.id=f.user.id;form.set('userId',admin.id);expect(await createPurchaseReview(order.id,product.id,{status:'idle'},form)).toMatchObject({status:'error',code:'VALIDATION'});form.delete('userId');
+ const result=await createPurchaseReview(order.id,product.id,{status:'idle'},form);expect(result.status).toBe('success');expect(result.ratingId).toBeTypeOf('string');
+ guard.id=admin.id;expect(await editPurchaseReview(result.ratingId!,1,{status:'idle'},form)).toMatchObject({status:'error',code:'UNAVAILABLE'});
+ guard.id=f.user.id;form.set('body','');expect(await editPurchaseReview(result.ratingId!,1,{status:'idle'},form)).toMatchObject({status:'success'});
+ expect(await db.productRating.findUniqueOrThrow({where:{id:result.ratingId!}})).toMatchObject({userId:f.user.id,body:null,score:4,version:2});
+ const reason=new FormData();reason.set('reason','بررسی مدیریتی نظر');
+ expect(await hidePurchaseReview(result.ratingId!,2,{status:'idle'},reason)).toMatchObject({status:'error',code:'FORBIDDEN'});
+ guard.id=admin.id;expect(await hidePurchaseReview(result.ratingId!,2,{status:'idle'},reason)).toMatchObject({status:'success'});
+ expect(await db.productRating.findUniqueOrThrow({where:{id:result.ratingId!}})).toMatchObject({visibility:'HIDDEN',version:3});
+});

@@ -8,6 +8,9 @@ import '@fontsource/vazirmatn/800.css';
 import './home.css';
 import './stays.css';
 import './tours.css';
+import './navigation-layout.css';
+import './destinations.css';
+import 'leaflet/dist/leaflet.css';
 export const metadata: Metadata = { title: 'TRAVELI', description: 'سفر، تجربه و روایت' };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return <html lang="fa" dir="rtl"><body>{children}</body></html>;

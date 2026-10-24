@@ -5,6 +5,12 @@ vi.mock('../../lib/db', () => ({ db: { content: { findUnique: mocks.find } } }))
 vi.mock('../../lib/observability/logging', () => ({ logEvent: mocks.log, correlationId: () => 'page-test' }));
 import { SitePage, sitePageMetadata } from './site-page';
 beforeEach(() => { vi.clearAllMocks(); mocks.find.mockResolvedValue(null); });
+test('contact settings become actionable links, not visible configuration text, with a purchase support anchor',async()=>{
+ mocks.find.mockResolvedValue({id:'contact',publishedTitle:'ارتباط',publishedBody:'متن ارتباط\nTelegram: https://t.me/updated\nYouTube:\nEmail: help@example.test',publishedAt:new Date(),publishedRevision:2});
+ const html=renderToStaticMarkup(await SitePage({slug:'contact'}));
+ expect(html).toContain('href="https://t.me/updated"');expect(html).toContain('href="mailto:help@example.test"');
+ expect(html).toContain('id="purchase-support"');expect(html).not.toContain('Telegram:');expect(html).not.toContain('YouTube:');
+});
 test('unpublished page is controlled, noindex, and does not invent contact information', async () => {
   const html = renderToStaticMarkup(await SitePage({ slug: 'contact' }));
   expect(html).toContain('به‌زودی منتشر می‌شود'); expect(html).not.toContain('mailto:');

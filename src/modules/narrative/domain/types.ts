@@ -1,7 +1,7 @@
 export const narrativeKinds=['JOURNEY','EXPERIENCE'] as const;
 export type NarrativeKind=typeof narrativeKinds[number];
 export type NarrativeLink={kind:'product'|'gallery'|'news'|'tours';id:string};
-export type NarrativeEditInput={locale:'fa';slug:string;title:string;body:string;journeyIds:string[];links:NarrativeLink[];coverMediaId?:string};
+export type NarrativeEditInput={destinationPlaceIds?:string[];locale:'fa';slug:string;title:string;body:string;journeyIds:string[];links:NarrativeLink[];coverMediaId?:string};
 export type NarrativeInput=NarrativeEditInput&{kind:NarrativeKind};
 export type NarrativeDocument=NarrativeInput&{id:string;state:import('./workflow').NarrativeState;version:number;publishedAt:Date|null;publishedSlug:string|null};
 export type PublishedNarrative=NarrativeInput&{id:string;publishedAt:Date};

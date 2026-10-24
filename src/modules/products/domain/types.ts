@@ -2,7 +2,7 @@ import type { ContentState } from '../../content/domain/workflow';
 export type Storefront = 'JEWELI' | 'TRAVEL_SHOP' | 'SOUVENIR_SHOP';
 export type Specification = { key: string; value: string };
 export type SouvenirFood = { ingredients?: string; allergens?: string; netWeight?: string; bestBeforeOrShelfLife?: string };
-export type SouvenirProvenance = { destinationSlug: string; destinationName: string; maker: string; originStory: string; productionMethod: string; kind: 'HANDCRAFT' | 'REGIONAL_GIFT' | 'FOOD' | 'LOCAL_ART' | 'CULTURAL' | 'LIMITED_COLLECTION' | 'MEMORABILIA'; authenticityStatus: 'UNVERIFIED' | 'VERIFIED'; authenticityEvidence?: string; food?: SouvenirFood };
+export type SouvenirProvenance = { destinationPlaceIds?:string[]; destinationSlug: string; destinationName: string; maker: string; originStory: string; productionMethod: string; kind: 'HANDCRAFT' | 'REGIONAL_GIFT' | 'FOOD' | 'LOCAL_ART' | 'CULTURAL' | 'LIMITED_COLLECTION' | 'MEMORABILIA'; authenticityStatus: 'UNVERIFIED' | 'VERIFIED'; authenticityEvidence?: string; food?: SouvenirFood };
 export type ProductEditInput = { categoryId: string; slug: string; title: string; body: string; specifications: Specification[]; currency: string; priceMinor?: string; mediaId?: string; brand?: string; warranty?: string; souvenir?: SouvenirProvenance };
 export type ProductInput = ProductEditInput & { storefront: Storefront; sku: string };
 export type ProductDefinition = ProductInput & { categorySlug: string; categoryName: string; seedOnly: boolean };

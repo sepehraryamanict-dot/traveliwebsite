@@ -1,9 +1,10 @@
 import { z } from 'zod';
+import {readCityForm} from '../../destinations/application/city-form';
 import { parseAccommodation } from '../domain/validation';
 export type StayFormState = { status: 'idle' | 'error' | 'saved'; code?: string; message?: string; values?: Record<string, string>; fieldErrors?: Record<string, string[]> };
 export const stayTextFields = { title: 'نام اقامتگاه', slug: 'شناسه نشانی (لاتین)', introduction: 'معرفی اقامتگاه', destinationName: 'نام مقصد', destinationSlug: 'شناسه مقصد (لاتین)', sourceDescription: 'منبع اطلاعات', checkedDate: 'تاریخ بررسی اطلاعات (میلادی)', sourceEvidence: 'شواهد منبع ـ فقط مدیریت', country: 'کشور', province: 'استان', city: 'شهر', address: 'نشانی', latitude: 'عرض جغرافیایی', longitude: 'طول جغرافیایی', capacity: 'ظرفیت نفرات', rooms: 'اتاق‌ها و واحدها', checkIn: 'زمان ورود', checkOut: 'زمان خروج', cancellationPolicy: 'سیاست لغو', paymentPolicy: 'شرایط پرداخت', childPolicy: 'شرایط کودکان', petPolicy: 'شرایط حیوانات خانگی', accessibilityPolicy: 'توضیحات دسترس‌پذیری', publicContact: 'اطلاعات تماس مجاز برای انتشار' } as const;
 export function readStayForm(data: FormData) {
-  const input: Record<string, unknown> = {};
+  const input: Record<string, unknown> = {destinationPlaceIds:readCityForm(data)};
   const scalar = (key: string) => {
     const values = data.getAll(key);
     if (values.length > 1 || values.some(value => typeof value !== 'string')) throw new Error('INVALID_INPUT');
@@ -31,7 +32,7 @@ const messages: Record<string, string> = {
 export function stayFormError(error: unknown, data: FormData): StayFormState {
   const code = error instanceof z.ZodError ? 'INVALID_INPUT' : error instanceof Error && messages[error.message] ? error.message : 'UNKNOWN';
   const values: Record<string, string> = {};
-  const allowed = new Set([...Object.keys(stayTextFields), 'type', 'media', 'related', 'gradeStars', 'gradeSource', 'gradeDate', 'gradeEvidence']);
+  const allowed = new Set([...Object.keys(stayTextFields), 'destinationPlaceIds','type', 'media', 'related', 'gradeStars', 'gradeSource', 'gradeDate', 'gradeEvidence']);
   for (const [key, value] of data) if (allowed.has(key) && typeof value === 'string') values[key] = value.slice(0, 60000);
   const fieldErrors: Record<string, string[]> = {};
   if (error instanceof z.ZodError) for (const issue of error.issues) { const key = String(issue.path[0] ?? 'form'); (fieldErrors[key] ??= []).push('مقدار واردشده معتبر نیست.'); }

@@ -1,11 +1,38 @@
 import { test, expect } from '@playwright/test';
+
+test('home tour category controls fit inside the taller photo at mobile and desktop widths',async({page})=>{
+ for(const width of [390,1440]){
+  await page.setViewportSize({width,height:900});await page.goto('/fa');
+  const banner=page.locator('.home-tours-banner');await banner.scrollIntoViewIfNeeded();
+  const controls=banner.getByRole('navigation',{name:'کشف دسته‌های تور'}).getByRole('link');await expect(controls).toHaveCount(4);
+  const box=(await banner.boundingBox())!;
+  for(const control of await controls.all()){
+   const rect=(await control.boundingBox())!;expect(rect.x).toBeGreaterThanOrEqual(box.x);expect(rect.y).toBeGreaterThanOrEqual(box.y);expect(rect.x+rect.width).toBeLessThanOrEqual(box.x+box.width+1);expect(rect.y+rect.height).toBeLessThanOrEqual(box.y+box.height+1);
+  }
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ }
+});
 test('home secondary links are unique and accessible at the header breakpoints', async ({page})=>{
  for(const width of [390,1320,1321,1440]) {
   await page.setViewportSize({width,height:900}); await page.goto('/fa');
   const header=page.getByRole('navigation',{name:'ناوبری اصلی'});
   if(width<=1320) await header.getByRole('button',{name:'باز کردن منو',exact:true}).click();
-  await expect(header.getByRole('link',{name:'گالری',exact:true})).toHaveCount(1);
+  const gallery=header.getByRole('button',{name:'گالری',exact:true});
+  await expect(gallery).toHaveCount(1);await gallery.click();
+  await expect(header.getByRole('link',{name:'عکس‌های VIP',exact:false})).toHaveAttribute('href','/fa/gallery?access=vip#gallery-catalog');
+  await page.keyboard.press('Escape');await expect(gallery).toBeFocused();
   await expect(header.getByRole('link',{name:'عضویت',exact:true})).toHaveCount(1);
+  const contact=header.getByRole('button',{name:'ارتباط',exact:true});
+  await expect(contact).toHaveCount(1);await contact.click();
+  await expect(header.getByRole('link',{name:'کانال تلگرام',exact:true})).toHaveAttribute('href','https://t.me/eli_traveli');
+  await expect(header.getByRole('button',{name:'یوتیوب به‌زودی'})).toBeDisabled();
+  await page.keyboard.press('Escape');await expect(contact).toBeFocused();
+  if(width>1320){
+   const controls=header.locator('.public-primary-nav .public-nav-group > button, .public-home-secondary > a, .public-home-secondary .public-nav-group > button');
+   const metrics=await controls.evaluateAll(nodes=>nodes.filter(node=>node.getClientRects().length>0).map(node=>{const css=getComputedStyle(node);return [css.fontFamily,css.fontSize,css.fontWeight,css.minHeight,css.padding,css.lineHeight].join('|');}));
+   expect(new Set(metrics).size).toBe(1);
+   const gaps=await header.locator('.public-primary-nav, .public-home-secondary').evaluateAll(nodes=>nodes.map(node=>getComputedStyle(node).gap));expect(new Set(gaps).size).toBe(1);
+  }
   const trigger=header.getByRole('button',{name:'کشف تراولی'}); await trigger.click();
   await page.keyboard.press('Escape'); await expect(trigger).toBeFocused();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
@@ -22,7 +49,8 @@ test('mobile menu supports keyboard, active links and route dismissal without ov
   await page.keyboard.press('Escape');
   await expect(toggle).toBeFocused();
   await toggle.click();
-  await page.getByRole('link', { name: 'گالری', exact: true }).click();
+  await page.getByRole('button', { name: 'گالری', exact: true }).click();
+  await page.getByRole('link', { name: 'همه تصاویر', exact: false }).first().click();
   await expect(page).toHaveURL(/\/fa\/gallery$/);
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

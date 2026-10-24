@@ -1,7 +1,9 @@
-# TRAVELI — مقاصد سفر و نقشه / Design v0.1.0
+# TRAVELI — مقاصد سفر و نقشه / Design v0.1.1
 
 Date: 2026-10-20 (Asia/Tehran).
-Status: **Written design awaiting owner review; NOT implementation approval, NOT Frozen.**
+Status: **Owner approved design and subsequent implementation on 2026-10-20. Implementation available in the isolated local worktree; final independent review incomplete, browser verification unperformed; NOT Frozen.**
+
+Change Log v0.1.1 — 2026-10-20: corrected historical approval/execution status only; no new product or architecture decision is represented as owner-approved. Implementation evidence and remaining gates are recorded in `docs/implementation/2026-10-20-destinations-map-v0.1.0.md`.
 
 ## 1. Intent and decisions actually received
 
@@ -156,6 +158,7 @@ The references inform a proposed design; no browser rendering, package compatibi
 
 ## 11. Next approval and change log
 
-Owner review of this written specification is the next gate. Approval permits preparing the implementation plan, **not** treating an unwritten plan as already approved. No application code, database schema or dependencies change in this design-writing step.
+Owner approved this written specification in the following conversation turn («تید است»). That approval permits preparing the implementation plan, **not** treating an unwritten plan as already approved. No application code, database schema or dependencies change in this design/planning step.
 
 - v0.1.0 / 2026-10-20: recorded confirmed Iran/world scope, interactive-map method, header placement and three-card Home rule; documented proposed canonical geography, governed connections, public/admin journeys, provider constraints and evidence-based acceptance gates.
+- Approval note / 2026-10-20: owner approved the written specification; next deliverable is its implementation plan.

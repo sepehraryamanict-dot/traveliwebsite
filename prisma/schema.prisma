@@ -1,3 +1,128 @@
+model TravelPlace {
+ id String @id
+ slug String @unique
+ kind String
+ parentId String?
+ parent TravelPlace? @relation("PlaceParent",fields:[parentId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ children TravelPlace[] @relation("PlaceParent")
+ countryId String
+ country TravelPlace @relation("PlaceCountry",fields:[countryId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ countryPlaces TravelPlace[] @relation("PlaceCountry")
+ name String
+ aliases String[] @default([])
+ sourceReference String
+ status String @default("ACTIVE")
+ version Int @default(1)
+ updatedAt DateTime @updatedAt
+ binding OriginPlaceBinding?
+ destinations PublishedDestinationPlace[]
+ stays PublishedStayPlace[]
+ souvenirs PublishedSouvenirPlace[]
+ narratives PublishedNarrativePlace[]
+ tours PublishedTourPlace[]
+ @@index([kind,countryId,status])
+ @@index([parentId])
+}
+model OriginPlaceBinding {
+ id String @id @default(cuid())
+ originProvinceId String? @unique
+ originProvince OriginProvince? @relation(fields:[originProvinceId],references:[id],onDelete:Restrict)
+ originCityId String? @unique
+ originCity OriginCity? @relation(fields:[originCityId],references:[id],onDelete:Restrict)
+ placeId String @unique
+ place TravelPlace @relation(fields:[placeId],references:[id],onDelete:Restrict)
+ version Int @default(1)
+ updatedAt DateTime @updatedAt
+}
+model Destination {
+ id String @id @default(cuid())
+ slug String @unique
+ kind String
+ definition Json
+ state String @default("Draft")
+ version Int @default(1)
+ createdById String
+ createdBy User @relation("DestinationAuthor",fields:[createdById],references:[id],onDelete:Restrict)
+ revisions DestinationRevision[] @relation("DestinationRevisions")
+ publishedRevisionId String?
+ publishedRevision DestinationRevision? @relation("DestinationPublication",fields:[id,publishedRevisionId],references:[destinationId,id],onDelete:Restrict,onUpdate:NoAction)
+ publishedSlug String? @unique
+ publishedCityId String?
+ publishedSearchText String?
+ publishedFeaturedOrder Int?
+ publishedAt DateTime?
+ seedOnly Boolean @default(false)
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ @@index([publishedAt,id])
+}
+model DestinationRevision {
+ id String @id @default(cuid())
+ destinationId String
+ destination Destination @relation("DestinationRevisions",fields:[destinationId],references:[id],onDelete:Restrict)
+ version Int
+ state String
+ definition Json
+ authorId String
+ author User @relation("DestinationRevisionAuthor",fields:[authorId],references:[id],onDelete:Restrict)
+ createdAt DateTime @default(now())
+ publications Destination[] @relation("DestinationPublication")
+ places PublishedDestinationPlace[]
+ @@unique([destinationId,id])
+ @@unique([destinationId,version])
+}
+model PublishedDestinationPlace {
+ destinationId String
+ revisionId String
+ revision DestinationRevision @relation(fields:[destinationId,revisionId],references:[destinationId,id],onDelete:Restrict)
+ placeId String
+ place TravelPlace @relation(fields:[placeId],references:[id],onDelete:Restrict)
+ role String
+ @@id([destinationId,placeId,role])
+ @@index([placeId,role])
+ @@index([destinationId,revisionId])
+}
+model PublishedStayPlace {
+ sourceId String
+ revisionId String
+ revision AccommodationRevision @relation(fields:[sourceId,revisionId],references:[accommodationId,id],onDelete:Restrict)
+ placeId String
+ place TravelPlace @relation(fields:[placeId],references:[id],onDelete:Restrict)
+ @@id([sourceId,placeId])
+ @@index([placeId])
+ @@index([sourceId,revisionId])
+}
+model PublishedSouvenirPlace {
+ sourceId String
+ revisionId String
+ revision ProductRevision @relation(fields:[sourceId,revisionId],references:[productId,id],onDelete:Restrict)
+ placeId String
+ place TravelPlace @relation(fields:[placeId],references:[id],onDelete:Restrict)
+ @@id([sourceId,placeId])
+ @@index([placeId])
+ @@index([sourceId,revisionId])
+}
+model PublishedNarrativePlace {
+ sourceId String
+ revisionId String
+ revision NarrativeRevision @relation(fields:[sourceId,revisionId],references:[narrativeId,id],onDelete:Restrict)
+ placeId String
+ place TravelPlace @relation(fields:[placeId],references:[id],onDelete:Restrict)
+ @@id([sourceId,placeId])
+ @@index([placeId])
+ @@index([sourceId,revisionId])
+}
+model PublishedTourPlace {
+ sourceId String
+ revisionVersion Int
+ revision ContentRevision @relation(fields:[sourceId,revisionVersion],references:[contentId,version],onDelete:Restrict)
+ placeId String
+ place TravelPlace @relation(fields:[placeId],references:[id],onDelete:Restrict)
+ @@id([sourceId,placeId])
+ @@index([placeId])
+ @@index([sourceId,revisionVersion])
+}
+
 generator client {
   provider = "prisma-client-js"
 }
@@ -26,6 +151,13 @@ model User {
   consents ConsentRecord[]
   dataRequests DataRequest[]
   products Product[] @relation("ProductAuthor")
+  productRatings ProductRating[]
+  recordedRatingRevisions ProductRatingRevision[] @relation("RatingRevisionRecorder")
+  serviceReviews ServiceReview[]
+  recordedServiceReviewRevisions ServiceReviewRevision[] @relation("ServiceReviewRecorder")
+  destinations Destination[] @relation("DestinationAuthor")
+  destinationRevisions DestinationRevision[] @relation("DestinationRevisionAuthor")
+  ratingThrottle ProductRatingThrottle?
   collections ProductCollection[] @relation("CollectionAuthor")
   collectionRevisions ProductCollectionRevision[] @relation("CollectionRevisionAuthor")
   productRevisions ProductRevision[] @relation("ProductRevisionAuthor")
@@ -102,6 +234,7 @@ model AuditEvent {
   @@index([actorId, createdAt])
 }
 model Content {
+  serviceReviews ServiceReview[]
   id String @id @default(cuid())
   locale String @default("fa")
   kind String
@@ -127,6 +260,7 @@ model Content {
   @@unique([locale, kind, slug])
 }
 model ContentRevision {
+  destinationPlaces PublishedTourPlace[]
   id String @id @default(cuid())
   contentId String
   content Content @relation(fields: [contentId], references: [id], onDelete: Cascade)
@@ -327,6 +461,7 @@ model ProductCategory {
 model Product {
   id String @id @default(cuid())
   sku String @unique
+  ratings ProductRating[]
   collectionMembers ProductCollectionMember[]
   storefront ProductStorefront
   categoryId String
@@ -406,6 +541,7 @@ model ProductCollectionRevision {
 }
 
 model SouvenirProfile {
+  destinationPlaceIds String[] @default([])
   productId String @id
   product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
   destinationSlug String
@@ -417,7 +553,125 @@ model SouvenirProfile {
   authenticityStatus String @default("UNVERIFIED")
   authenticityEvidence String?
   food Json?
+  provinceId String?
+  cityId String?
+  province OriginProvince? @relation(fields:[provinceId],references:[id],onDelete:Restrict)
+  city OriginCity? @relation(fields:[cityId,provinceId],references:[id,provinceId],onDelete:Restrict,onUpdate:NoAction)
+  discoveryEnabled Boolean @default(false)
+  local Boolean @default(false)
+  craft Boolean @default(false)
+  homemade Boolean @default(false)
+  organicStatus String @default("NOT_CLAIMED")
+  organicEvidence String?
   @@index([destinationSlug])
+}
+
+model OriginProvince {
+  placeBinding OriginPlaceBinding?
+  id String @id
+  name String
+  sourceReference String
+  version Int @default(1)
+  updatedAt DateTime @updatedAt
+  cities OriginCity[]
+  profiles SouvenirProfile[]
+}
+model OriginCity {
+  placeBinding OriginPlaceBinding?
+  id String @id
+  provinceId String
+  province OriginProvince @relation(fields:[provinceId],references:[id],onDelete:Restrict)
+  name String
+  sourceReference String
+  version Int @default(1)
+  updatedAt DateTime @updatedAt
+  profiles SouvenirProfile[]
+  @@unique([id,provinceId])
+  @@index([provinceId])
+}
+model ProductRating {
+  id String @id @default(cuid())
+  productId String
+  product Product @relation(fields:[productId],references:[id],onDelete:Restrict)
+  userId String
+  user User @relation(fields:[userId],references:[id],onDelete:Restrict)
+  qualifyingOrderId String
+  order PhysicalOrder @relation("RatingOrder",fields:[qualifyingOrderId,userId],references:[id,userId],onDelete:Restrict,onUpdate:NoAction)
+  line PhysicalOrderItem @relation("RatingLine",fields:[qualifyingOrderId,productId],references:[orderId,productId],onDelete:Restrict,onUpdate:NoAction)
+  score Int
+  body String?
+  // NULL is a legacy record without recorded publication history.
+  visibility String? @default("PUBLISHED")
+  revisions ProductRatingRevision[]
+  version Int @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@unique([qualifyingOrderId,productId])
+  @@index([userId])
+  @@index([productId])
+}
+model ProductRatingRevision {
+  id String @id @default(cuid())
+  ratingId String
+  rating ProductRating @relation(fields:[ratingId],references:[id],onDelete:Restrict)
+  version Int
+  score Int
+  body String?
+  visibility String?
+  kind String
+  sourceUpdatedAt DateTime
+  recordedById String
+  recordedBy User @relation("RatingRevisionRecorder",fields:[recordedById],references:[id],onDelete:Restrict)
+  recordedAt DateTime @default(dbgenerated("(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')"))
+  @@unique([ratingId,version])
+  @@index([recordedById])
+}
+model ProductRatingThrottle {
+  userId String @id
+  user User @relation(fields:[userId],references:[id],onDelete:Restrict)
+  windowStartedAt DateTime
+  attempts Int
+}
+
+model ServiceReview {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields:[userId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+  accommodationId String?
+  accommodation Accommodation? @relation(fields:[accommodationId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+  contentId String?
+  content Content? @relation(fields:[contentId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+  narrativeId String?
+  narrative Narrative? @relation(fields:[narrativeId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+  score Int
+  body String?
+  visibility String @default("PUBLISHED")
+  version Int @default(1)
+  createdAt DateTime @default(dbgenerated("(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')"))
+  updatedAt DateTime @updatedAt
+  revisions ServiceReviewRevision[]
+  @@unique([userId,accommodationId])
+  @@unique([userId,contentId])
+  @@unique([userId,narrativeId])
+  @@index([accommodationId,visibility,createdAt,id])
+  @@index([contentId,visibility,createdAt,id])
+  @@index([narrativeId,visibility,createdAt,id])
+}
+model ServiceReviewRevision {
+  id String @id @default(cuid())
+  reviewId String
+  review ServiceReview @relation(fields:[reviewId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+  version Int
+  score Int
+  body String?
+  visibility String
+  kind String
+  sourceUpdatedAt DateTime
+  recordedById String
+  recordedBy User @relation("ServiceReviewRecorder",fields:[recordedById],references:[id],onDelete:Restrict,onUpdate:NoAction)
+  recordedAt DateTime @default(dbgenerated("(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')"))
+  @@unique([reviewId,version])
+  @@index([recordedById])
 }
 
 model Stock {
@@ -453,11 +707,13 @@ model PhysicalOrder {
   expiresAt DateTime
   createdAt DateTime @default(now())
   items PhysicalOrderItem[]
+  ratings ProductRating[] @relation("RatingOrder")
   events PhysicalPaymentEvent[]
   operation PhysicalOrderOperation?
   refund PhysicalRefund?
   operationEvents PhysicalOperationEvent[]
   @@unique([userId, idempotencyKey])
+  @@unique([id,userId])
   @@index([userId, createdAt])
   @@index([status, expiresAt])
 }
@@ -469,6 +725,7 @@ model PhysicalOrderItem {
   quantity Int
   snapshot Json
   state String @default("RESERVED")
+  ratings ProductRating[] @relation("RatingLine")
   @@id([orderId, productId])
   @@index([productId])
 }
@@ -503,6 +760,7 @@ model CartItem {
   @@index([productId])
 }
 model ProductRevision {
+  destinationPlaces PublishedSouvenirPlace[]
   id String @id @default(cuid())
   productId String
   product Product @relation("ProductRevisions", fields: [productId], references: [id], onDelete: Restrict)
@@ -522,6 +780,7 @@ enum NarrativeKind {
   EXPERIENCE
 }
 model Narrative {
+  serviceReviews ServiceReview[]
   id String @id @default(cuid())
   kind NarrativeKind
   locale String @default("fa")
@@ -542,6 +801,7 @@ model Narrative {
   @@unique([kind, publishedSlug])
 }
 model NarrativeRevision {
+  destinationPlaces PublishedNarrativePlace[]
   id String @id @default(cuid())
   narrativeId String
   narrative Narrative @relation("NarrativeRevisions", fields: [narrativeId], references: [id], onDelete: Restrict)
@@ -557,6 +817,7 @@ model NarrativeRevision {
 }
 
 model Accommodation {
+  serviceReviews ServiceReview[]
   id String @id @default(cuid())
   slug String @unique
   definition Json
@@ -582,6 +843,7 @@ model Accommodation {
   @@index([publishedType, publishedDestinationSlug])
 }
 model AccommodationRevision {
+  destinationPlaces PublishedStayPlace[]
   id String @id @default(cuid())
   accommodationId String
   accommodation Accommodation @relation("AccommodationRevisions", fields: [accommodationId], references: [id], onDelete: Restrict)

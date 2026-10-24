@@ -23,7 +23,17 @@ test('collection schema has independent revision and ordered member persistence'
  expect(rows.map(row=>row.name).sort()).toEqual(['ProductCollection','ProductCollectionMember','ProductCollectionRevision']);
 });
 test('provisions hierarchy idempotently without touching products or legacy categories',async()=>{
- const products=await db.product.findMany({select:{id:true,publishedRevisionId:true,categoryId:true},orderBy:{id:'asc'}});
+ const actor={id:(await db.user.findUniqueOrThrow({where:{email:'admin@example.test'}})).id,roles:['Admin']};
+ const service=new ProductManagementService(new PrismaProductRepository(db),'IRR');const ownedIds:string[]=[];
+ for(const [storefront,categoryId] of [['TRAVEL_SHOP','travel-backpacking'],['JEWELI','jeweli-rings']] as const){
+  const slug='provision-'+crypto.randomUUID();
+  let product=await service.create(actor,{sku:slug,storefront,categoryId,slug,title:'QA provisioning preservation',body:'test',specifications:[],currency:'IRR'});
+  for(const state of ['Internal Review','Approved','Published'] as const)product=await service.move(actor,product.id,product.version,state);
+  ownedIds.push(product.id);
+ }
+ // Only this test owns these products. Parallel publication tests may archive
+ // their own products while category provisioning runs on the shared database.
+ const products=await db.product.findMany({where:{id:{in:ownedIds}},select:{id:true,publishedRevisionId:true,categoryId:true},orderBy:{id:'asc'}});
  await provisionCatalogCategories(db,catalogTaxonomy);
  expect(await provisionCatalogCategories(db,catalogTaxonomy)).toEqual({configured:31,changed:0});
  expect(await db.product.findMany({where:{id:{in:products.map(row=>row.id)}},select:{id:true,publishedRevisionId:true,categoryId:true},orderBy:{id:'asc'}})).toEqual(products);

@@ -1,0 +1,21 @@
+import {afterAll,expect,test,vi} from 'vitest';
+import {db} from '../../src/lib/db';
+import {servicePublicFixture} from './service-public-fixture';
+const guard=vi.hoisted(()=>({id:''}));
+vi.mock('../../src/lib/auth/guards',()=>({requireUser:async()=>{if(!guard.id)throw new Error('AUTH_REQUIRED');return {id:guard.id};},requireRole:async()=>{if(!guard.id)throw new Error('AUTH_REQUIRED');return {id:guard.id};}}));
+vi.mock('next/cache',()=>({revalidatePath:()=>{}}));
+vi.mock('next/navigation',()=>({redirect:(path:string)=>{throw new Error('REDIRECT:'+path);}}));
+import {createServiceReview,editServiceReview,hideServiceReview} from '../../src/app/fa/account/service-reviews/actions';
+afterAll(()=>db.$disconnect());
+test('service actions enforce session ownership, reject forged form fields, and persist edits and authorized hiding',async()=>{
+ const f=await servicePublicFixture(db),data=new FormData();data.set('score','4');data.set('body','نظر خدمات از فرم');
+ guard.id='';await expect(createServiceReview(f.targets[0],{status:'idle'},data)).rejects.toThrow('REDIRECT:/fa/login');
+ guard.id=f.user.id;data.set('visibility','PUBLISHED');expect(await createServiceReview(f.targets[0],{status:'idle'},data)).toMatchObject({status:'error',code:'VALIDATION'});data.delete('visibility');
+ const result=await createServiceReview(f.targets[0],{status:'idle'},data);expect(result.status).toBe('success');
+ guard.id=f.admin.id;expect(await editServiceReview(result.ratingId!,1,{status:'idle'},data)).toMatchObject({status:'error',code:'UNAVAILABLE'});
+ guard.id=f.user.id;data.set('body','');expect(await editServiceReview(result.ratingId!,1,{status:'idle'},data)).toMatchObject({status:'success'});
+ const reason=new FormData();reason.set('reason','Test moderation reason');
+ expect(await hideServiceReview(result.ratingId!,2,{status:'idle'},reason)).toMatchObject({status:'error',code:'FORBIDDEN'});
+ guard.id=f.admin.id;expect(await hideServiceReview(result.ratingId!,2,{status:'idle'},reason)).toMatchObject({status:'success'});
+ expect(await db.serviceReview.findUniqueOrThrow({where:{id:result.ratingId!}})).toMatchObject({userId:f.user.id,body:null,score:4,visibility:'HIDDEN',version:3});
+});

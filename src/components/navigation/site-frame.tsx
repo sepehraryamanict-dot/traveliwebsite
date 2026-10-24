@@ -9,6 +9,8 @@ import { storefrontAt, storefrontBrands } from './storefront-brand';
 import { storefrontPaths, type Storefront } from '../../modules/products/domain/types';
 import {StoreCategoryMenu} from './store-category-menu';
 import type {CategoryNode} from '../../modules/products/domain/taxonomy';
+import type {ContactLinks} from '../../modules/content/domain/contact-links';
+import type {DestinationMenuItem} from '../../modules/destinations/infrastructure/published';
 
 export function StorefrontHeader({ storefront,categories }: { storefront: Storefront;categories:readonly CategoryNode[] }) {
   const pathname=usePathname();
@@ -30,10 +32,10 @@ function StorefrontFooter({ storefront }: { storefront: Storefront }) {
   return <footer className="store-footer"><div className="store-container store-footer-grid"><div><Link href={storefrontPaths[storefront]} className="store-footer-name">{brand.name}</Link><p className="mt-4 text-sm leading-8">{brand.subtitle}</p><p className="mt-2 text-sm leading-8">هویت مستقل؛ حساب و سبد خرید مشترک با تراولی.</p></div><nav aria-label={`پیوندهای ${brand.name}`} className="grid content-start gap-1"><Link href="/fa/account/orders">سفارش‌های من</Link><Link href="/fa/contact">ارتباط و پرسش‌ها</Link><Link href="/fa/account/privacy">حریم خصوصی حساب</Link></nav><nav aria-label="کشف فروشگاه‌های تراولی" className="grid content-start gap-1"><p className="mb-3 text-sm font-bold">جهان‌های دیگر تراولی</p>{(Object.keys(storefrontBrands) as Storefront[]).filter(key => key !== storefront).map(key => <Link key={key} href={storefrontPaths[key]}>{storefrontBrands[key].name}</Link>)}<Link href="/fa">بازگشت به تراولی</Link></nav></div><div className="store-container store-footer-note">اطلاعات و شرایط هر محصول را پیش از انتخاب بررسی کنید. نمایش محصول به‌تنهایی به معنی امکان خرید نیست.</div></footer>;
 }
 
-export function SiteFrame({ children }: { children: ReactNode }) {
+export function SiteFrame({ children,contactLinks,destinationMenu }: { children: ReactNode;contactLinks?:Readonly<ContactLinks>;destinationMenu?:DestinationMenuItem[] }) {
   const pathname = usePathname();
   const storefront = storefrontAt(pathname);
-  if (!storefront) return <><PublicNavigation />{children}<PublicFooter /></>;
+  if (!storefront) return <><PublicNavigation contactLinks={contactLinks} destinationMenu={destinationMenu}/>{children}<PublicFooter /></>;
   const souvenirCategories=storefrontBrands.SOUVENIR_SHOP.categories.map(([name,slug],sortOrder)=>({id:`souvenir-${slug}`,storefront:'SOUVENIR_SHOP' as const,name,slug,parentId:null,sortOrder}));
   return <div data-storefront={storefront} className={`storefront storefront--${storefrontBrands[storefront].theme}`}>{storefront==='SOUVENIR_SHOP'&&<StorefrontHeader key={storefront} storefront={storefront} categories={souvenirCategories}/>} {children}<StorefrontFooter storefront={storefront} /></div>;
 }
