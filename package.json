@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "staging": "node scripts/staging.mjs",
     "dev": "next dev",
     "dev:local": "tsx scripts/dev-local.ts",
     "verify:clean": "node scripts/verify-clean.mjs",
