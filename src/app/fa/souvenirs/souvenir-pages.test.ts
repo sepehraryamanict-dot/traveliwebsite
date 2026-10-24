@@ -3,6 +3,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 const mocks = vi.hoisted(() => ({ detail: vi.fn() }));
 vi.mock('../../../components/products/product-detail', () => ({ detailProduct: mocks.detail, ProductDetail: ({ children }: { children: import('react').ReactNode }) => children }));
 vi.mock('../../../components/commerce/purchase-control', () => ({ PurchaseControl: async () => null }));
+vi.mock('../../../components/ratings/product-editorial', () => ({ ProductEditorial: async () => null }));
+vi.mock('../../../components/products/related-retail-products', () => ({ RelatedRetailProducts: async () => null }));
 vi.mock('next/navigation', () => ({ notFound: () => { throw new Error('NOT_FOUND'); } }));
 import Detail from './[slug]/page';
 it('does not expose missing or unpublished detail', async () => {

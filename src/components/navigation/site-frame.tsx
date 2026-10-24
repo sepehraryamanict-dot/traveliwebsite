@@ -11,8 +11,13 @@ import {StoreCategoryMenu} from './store-category-menu';
 import type {CategoryNode} from '../../modules/products/domain/taxonomy';
 import type {ContactLinks} from '../../modules/content/domain/contact-links';
 import type {DestinationMenuItem} from '../../modules/destinations/infrastructure/published';
+import {TravelShopHeader} from './travel-shop-header';
+import {JeweliHeader} from './jeweli-header';
 
 export function StorefrontHeader({ storefront,categories }: { storefront: Storefront;categories:readonly CategoryNode[] }) {
+  return storefront==='TRAVEL_SHOP'?<TravelShopHeader categories={categories}/>:storefront==='JEWELI'?<JeweliHeader categories={categories}/>:<ClassicStorefrontHeader storefront={storefront} categories={categories}/>;
+}
+function ClassicStorefrontHeader({ storefront,categories }: { storefront: Storefront;categories:readonly CategoryNode[] }) {
   const pathname=usePathname();
   const brand = storefrontBrands[storefront];
   const base = storefrontPaths[storefront];

@@ -154,6 +154,10 @@ model User {
   productRatings ProductRating[]
   recordedRatingRevisions ProductRatingRevision[] @relation("RatingRevisionRecorder")
   serviceReviews ServiceReview[]
+  evaluationProfiles EvaluationProfile[] @relation("EvaluationProfileAuthor")
+  evaluationProfileRevisions EvaluationProfileRevision[] @relation("EvaluationProfileRevisionActor")
+  editorialRecords ProductEditorial[] @relation("EditorialAuthor")
+  editorialRevisions ProductEditorialRevision[] @relation("EditorialRevisionActor")
   recordedServiceReviewRevisions ServiceReviewRevision[] @relation("ServiceReviewRecorder")
   destinations Destination[] @relation("DestinationAuthor")
   destinationRevisions DestinationRevision[] @relation("DestinationRevisionAuthor")
@@ -445,6 +449,7 @@ enum ProductStorefront {
   SOUVENIR_SHOP
 }
 model ProductCategory {
+  evaluationProfile EvaluationProfile?
   id String @id
   storefront ProductStorefront
   slug String
@@ -459,6 +464,7 @@ model ProductCategory {
   @@unique([id, storefront])
 }
 model Product {
+  editorialRecords ProductEditorial[]
   id String @id @default(cuid())
   sku String @unique
   ratings ProductRating[]
@@ -631,6 +637,77 @@ model ProductRatingThrottle {
   user User @relation(fields:[userId],references:[id],onDelete:Restrict)
   windowStartedAt DateTime
   attempts Int
+}
+
+model EvaluationProfile {
+ id String @id @default(cuid())
+ categoryId String @unique
+ category ProductCategory @relation(fields:[categoryId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ version Int @default(1)
+ definition Json
+ createdById String
+ createdBy User @relation("EvaluationProfileAuthor",fields:[createdById],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ revisions EvaluationProfileRevision[] @relation("EvaluationProfileHistory")
+ publishedRevisionId String?
+ publishedRevision EvaluationProfileRevision? @relation("EvaluationProfilePublication",fields:[id,publishedRevisionId],references:[profileId,id],onDelete:Restrict,onUpdate:NoAction)
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ @@index([createdById])
+}
+model EvaluationProfileRevision {
+ id String @id @default(cuid())
+ profileId String
+ profile EvaluationProfile @relation("EvaluationProfileHistory",fields:[profileId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ version Int
+ definition Json
+ state String
+ actorId String
+ actor User @relation("EvaluationProfileRevisionActor",fields:[actorId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ publicationProfiles EvaluationProfile[] @relation("EvaluationProfilePublication")
+ editorialRevisions ProductEditorialRevision[]
+ createdAt DateTime @default(now())
+ @@unique([profileId,version])
+ @@unique([profileId,id])
+ @@index([actorId])
+}
+model ProductEditorial {
+ id String @id @default(cuid())
+ productId String
+ product Product @relation(fields:[productId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ kind String
+ version Int @default(1)
+ definition Json
+ createdById String
+ createdBy User @relation("EditorialAuthor",fields:[createdById],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ revisions ProductEditorialRevision[] @relation("EditorialHistory")
+ publishedRevisionId String?
+ publishedRevision ProductEditorialRevision? @relation("EditorialPublication",fields:[id,publishedRevisionId],references:[recordId,id],onDelete:Restrict,onUpdate:NoAction)
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ @@index([productId,kind])
+ @@index([createdById])
+}
+model ProductEditorialRevision {
+ id String @id @default(cuid())
+ recordId String
+ record ProductEditorial @relation("EditorialHistory",fields:[recordId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ version Int
+ definition Json
+ state String
+ actorId String
+ actor User @relation("EditorialRevisionActor",fields:[actorId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ profileRevisionId String?
+ profileRevision EvaluationProfileRevision? @relation(fields:[profileRevisionId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ evaluationRevisionId String?
+ evaluationRevision ProductEditorialRevision? @relation("ClaimEvaluation",fields:[evaluationRevisionId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ dependentClaims ProductEditorialRevision[] @relation("ClaimEvaluation")
+ publicationRecords ProductEditorial[] @relation("EditorialPublication")
+ createdAt DateTime @default(now())
+ @@unique([recordId,version])
+ @@unique([recordId,id])
+ @@index([actorId])
+ @@index([profileRevisionId])
+ @@index([evaluationRevisionId])
 }
 
 model ServiceReview {

@@ -4,7 +4,7 @@ import type { Prisma } from '@prisma/client';
 import { catalogMediaProvider } from '../media';
 import {resolveCatalogCategory} from '../domain/taxonomy';
 type PublishedRow = Prisma.ProductGetPayload<{ include: { publishedRevision: true } }>;
-function project(row: PublishedRow): PublicProduct | null {
+export function projectPublishedProduct(row: PublishedRow): PublicProduct | null {
   if (!row.publishedRevision || !row.publishedAt || !row.publishedSlug) return null;
   const snapshot = row.publishedRevision.definition as unknown as ProductDefinition;
   return { ...snapshot, id: row.id, publishedAt: row.publishedAt, ...(snapshot.mediaId ? { mediaUrl: `/api/catalog/${row.id}/media` } : {}) };
@@ -14,15 +14,15 @@ export async function publishedProducts(storefront: Storefront, query: CatalogQu
   const category=resolveCatalogCategory(await db.productCategory.findMany({where:{storefront}}),storefront,query);
   if(category.invalid)return [];
   const rows = await db.product.findMany({ where: { storefront, publishedRevisionId: { not: null } }, include: { publishedRevision: true }, orderBy: { publishedAt: 'desc' } });
-  return rows.map(project).filter((item): item is PublicProduct => item !== null && (!category.slugs || category.slugs.includes(item.categorySlug)));
+  return rows.map(projectPublishedProduct).filter((item): item is PublicProduct => item !== null && (!category.slugs || category.slugs.includes(item.categorySlug)));
 }
 export async function publishedProduct(storefront: Storefront, slug: string): Promise<PublicProduct | null> {
   const row = await db.product.findUnique({ where: { storefront_publishedSlug: { storefront, publishedSlug: slug } }, include: { publishedRevision: true } });
-  return row ? project(row) : null;
+  return row ? projectPublishedProduct(row) : null;
 }
 export async function publishedProductMediaKey(id: string): Promise<string | null> {
   const row = await db.product.findUnique({ where: { id }, include: { publishedRevision: true } });
-  const snapshot = row ? project(row) : null;
+  const snapshot = row ? projectPublishedProduct(row) : null;
   if (!snapshot?.mediaId) return null;
   const media = await db.mediaAsset.findFirst({ where: { id: snapshot.mediaId, visibility: 'public' } });
   return media && catalogMediaProvider.storefrontFor(media.storageKey) === snapshot.storefront ? media.storageKey : null;

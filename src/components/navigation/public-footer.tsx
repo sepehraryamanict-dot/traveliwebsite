@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { BrandLogo } from './brand-logo';
 const sections = [
   { title: 'کشف تراولی', links: [['روایت‌ها', '/fa/journeys'], ['تجربه‌ها', '/fa/experiences'], ['گالری سفر', '/fa/gallery'], ['اقامتگاه‌ها', '/fa/stays'], ['اخبار سفر', '/fa/news'], ['تور و رویداد', '/fa/tours']] },
-  { title: 'فروشگاه‌ها', links: [['جوولی', '/fa/jeweli'], ['تجهیزات سفر', '/fa/travel-shop'], ['سوغات', '/fa/souvenirs']] },
+  { title: 'فروشگاه‌ها', links: [['جوولی', '/fa/jeweli'], ['تجهیزات سفر', '/fa/travel-shop'], ['سوغات', '/fa/souvenirs'], ['راهنمای انتخاب', '/fa/choosing-guide'], ['مقایسه محصولات', '/fa/compare']] },
   { title: 'درباره و پشتیبانی', links: [['درباره الی', '/fa/about-eli'], ['ارتباط', '/fa/contact'], ['حریم خصوصی حساب', '/fa/account/privacy'], ['ورود', '/fa/login'], ['ساخت حساب', '/fa/register']] },
 ];
 export function PublicFooter() {
