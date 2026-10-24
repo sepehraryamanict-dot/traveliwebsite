@@ -1,5 +1,7 @@
 import type { PrismaClient } from '@prisma/client';
 import { z } from 'zod';
+import {bumpPublicReadVersion} from '../../operations/public-read-version';
+import type {PublicReadSource} from '../../operations/public-read-cache';
 const taxonomy = z.array(z.object({ id: z.string().min(1).max(120).regex(/^[a-zA-Z0-9_-]+$/), storefront: z.enum(['JEWELI', 'TRAVEL_SHOP', 'SOUVENIR_SHOP']), slug: z.string().max(120).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/), name: z.string().trim().min(1).max(180), parentId:z.string().min(1).max(120).nullable().optional(), sortOrder:z.number().int().min(0).max(10000).optional() }).strict()).min(1).max(100).refine(rows => new Set(rows.map(row => row.id)).size === rows.length && new Set(rows.map(row => `${row.storefront}:${row.slug}`)).size === rows.length, 'Duplicate category identity');
 export async function provisionCatalogCategories(database: PrismaClient, input: unknown) {
   const categories = taxonomy.parse(input);
@@ -18,7 +20,7 @@ export async function provisionCatalogCategories(database: PrismaClient, input: 
       const parent=resulting.get(row.parentId);
       if(!parent||parent.id===row.id||parent.storefront!==row.storefront||parent.parentId)throw new Error('INVALID_CATEGORY_GRAPH');
     }
-    let changed = 0;
+    let changed = 0;const changedSources=new Set<PublicReadSource>();
     for (const category of normalized.sort((a,b)=>Number(!!a.parentId)-Number(!!b.parentId))) {
       const current = await tx.productCategory.findUnique({ where: { id: category.id } });
       const slugOwner = await tx.productCategory.findUnique({ where: { storefront_slug: { storefront: category.storefront, slug: category.slug } } });
@@ -26,9 +28,10 @@ export async function provisionCatalogCategories(database: PrismaClient, input: 
       if (!current || current.name !== category.name || current.parentId!==category.parentId || current.sortOrder!==category.sortOrder) {
         await tx.productCategory.upsert({ where: { id: category.id }, create: category, update: { name: category.name,parentId:category.parentId,sortOrder:category.sortOrder } });
         await tx.auditEvent.create({ data: { action: 'catalog.category.provisioned', resourceId: category.id, metadata: { storefront: category.storefront, slug: category.slug, source: 'operator-configuration' } } });
-        changed++;
+        changed++;changedSources.add(`taxonomy:fa:${category.storefront}`);
       }
     }
+    for(const source of changedSources)await bumpPublicReadVersion(tx,source);
     return { configured: categories.length, changed };
   });
 }

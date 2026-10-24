@@ -1,4 +1,5 @@
 import {beforeAll,afterAll,test,expect} from 'vitest';
+import {startTestDatabase} from './setup';
 import {Prisma,PrismaClient} from '@prisma/client';
 import {PostgresPublicSearchProvider,buildPublicSearchStatements} from '../../src/modules/search/infrastructure/postgres-search';
 import {rebuildPublicSearch,syncPublicSearchSource} from '../../src/modules/search/infrastructure/search-projection';
@@ -11,8 +12,9 @@ import {ProductManagementService} from '../../src/modules/products/application/s
 import {PrismaProductRepository} from '../../src/modules/products/infrastructure/repository';
 import {GeographyService} from '../../src/modules/destinations/infrastructure/geography';
 import {DestinationService} from '../../src/modules/destinations/application/service';
-const client=new PrismaClient(),key='lookup-'+crypto.randomUUID(),ids:string[]=[];let adminId:string,galleryId:string,itemId:string,journeyId:string,experienceId:string;
+const key='lookup-'+crypto.randomUUID(),ids:string[]=[];let client:PrismaClient,cluster:Awaited<ReturnType<typeof startTestDatabase>>,indexed:PostgresPublicSearchProvider,legacy:LocalPublicSearchProvider;let adminId:string,galleryId:string,itemId:string,journeyId:string,experienceId:string;
 beforeAll(async()=>{
+ cluster=await startTestDatabase();client=new PrismaClient({datasources:{db:{url:cluster.url}}});indexed=new PostgresPublicSearchProvider(client);legacy=new LocalPublicSearchProvider(client);
  adminId=(await client.user.findUniqueOrThrow({where:{email:'admin@example.test'}})).id;
  for(let i=0;i<16;i++){const id=key+'-'+String(i).padStart(2,'0');ids.push(id);await client.content.create({data:{id,kind:'news',locale:'fa',slug:id,title:'PRIVATE_DRAFT',body:'PRIVATE_DRAFT_BODY',state:'Draft',version:1,createdById:adminId,publishedTitle:key+' سفر '+i,publishedBody:'کیف‌سفر يَزد literal %_ and \\ path',publishedRevision:1,publishedAt:new Date(Date.UTC(2026,0,i+1))}});}
  const media=(await client.galleryItem.findUniqueOrThrow({where:{id:'public-sample'}})).mediaId;galleryId=key+'-gallery';itemId=key+'-Gallery-A';
@@ -37,8 +39,7 @@ beforeAll(async()=>{
  for(const next of ['Internal Review','Approved','Published'] as const)destination=await destinations.move(actor,destination.id,destination.version,next);
  await rebuildPublicSearch(client);
 },60000);
-afterAll(async()=>client.$disconnect());
-const indexed=new PostgresPublicSearchProvider(client),legacy=new LocalPublicSearchProvider();
+afterAll(async()=>{await client?.$disconnect();await cluster?.stop();});
 test('indexed results match current ranking, excerpts, normalization, literal wildcards, counts and pages',async()=>{
  const dates=await client.$queryRaw<{offset:number}[]>`SELECT extract(epoch FROM d."publishedAt"-c."publishedAt")::float8 AS offset FROM "PublicSearchDocument" d JOIN "Content" c ON c.id=d."sourceId" WHERE d."sourceType"='content' AND c.id=${ids[0]}`;
  expect(dates[0].offset).toBe(0);

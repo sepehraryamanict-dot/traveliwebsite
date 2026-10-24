@@ -52,8 +52,11 @@ test('search navigation works on mobile with no overflow and the brand layout re
   await page.goto('/fa');
   await page.getByRole('button', { name: 'باز کردن منو' }).focus();
   await page.keyboard.press('Enter');
-  for (let index = 0; index < 6; index++) await page.keyboard.press('Tab');
-  await expect(page.getByRole('navigation', { name: 'ناوبری اصلی' }).getByRole('link', { name: 'جست‌وجو', exact: true })).toBeFocused();
+  await expect(page.getByRole('button', { name: 'بستن منو' })).toHaveAttribute('aria-expanded','true');
+  const searchLink=page.getByRole('navigation', { name: 'ناوبری اصلی' }).getByRole('link', { name: 'جست‌وجو', exact: true });
+  // Utilities precede the menu toggle in DOM order; reach them by reverse Tab.
+  for(let index=0;index<12&&!await searchLink.evaluate(node=>node===document.activeElement);index++)await page.keyboard.press('Shift+Tab');
+  await expect(searchLink).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(`${appOrigin}/fa/search`);
   await expect(page.getByRole('button', { name: 'باز کردن منو' })).toHaveAttribute('aria-expanded', 'false');

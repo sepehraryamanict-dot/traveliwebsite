@@ -1,7 +1,7 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 const mocks = vi.hoisted(() => ({ find: vi.fn(), log: vi.fn() }));
-vi.mock('../../lib/db', () => ({ db: { content: { findUnique: mocks.find } } }));
+vi.mock('../../lib/db', () => ({ db: { $queryRaw:async()=>[{available:false}],content: { findUnique: mocks.find } } }));
 vi.mock('../../lib/observability/logging', () => ({ logEvent: mocks.log, correlationId: () => 'page-test' }));
 import { SitePage, sitePageMetadata } from './site-page';
 beforeEach(() => { vi.clearAllMocks(); mocks.find.mockResolvedValue(null); });

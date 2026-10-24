@@ -1,5 +1,6 @@
 import {Prisma,type PrismaClient} from '@prisma/client';
 import {syncPublicSearchSource} from '../../search/infrastructure/search-projection';
+import {bumpPublicReadVersion} from '../../operations/public-read-version';
 import {z} from 'zod';
 import {states,transition,type ContentState} from '../../content/domain/workflow';
 import {parseDestination,validateDestinationPublication,type DestinationInput} from '../domain/destination';
@@ -53,6 +54,7 @@ export class DestinationService{
   if(next==='Archived'){await tx.publishedDestinationPlace.deleteMany({where:{destinationId:id}});await tx.destination.update({where:{id},data:{publishedRevisionId:null,publishedSlug:null,publishedAt:null,publishedCityId:null,publishedSearchText:null,publishedFeaturedOrder:null}});}
   await tx.auditEvent.create({data:{actorId:actor.id,resourceId:id,action:`destination.${change.value?'revised':next}`,metadata:{version:version+1}}});
   await syncPublicSearchSource(tx,'destination',id);
+  await bumpPublicReadVersion(tx,'destination-menu:fa');
   return {row:await tx.destination.findUniqueOrThrow({where:{id}}),oldSlug:current.publishedSlug};
  });
  if(change.next==='Published'||change.next==='Archived')await this.observer?.(['/fa/destinations','/fa','/sitemap.xml',...[result.oldSlug,result.row.publishedSlug].flatMap(s=>s?[`/fa/destinations/${s}`]:[])]);

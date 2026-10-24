@@ -6,6 +6,7 @@ import type {CatalogPagination} from '../domain/pagination';
 import type {RatingQuery,RatingSummaries} from '../../ratings/domain/types';
 import {resolveCatalogCategory} from '../domain/taxonomy';
 import {projectPublishedProduct} from './published';
+import {readPublicTaxonomy} from './public-taxonomy';
 
 export type CatalogPageOptions={query:CatalogQuery;pagination:CatalogPagination;ratingQuery?:RatingQuery;destination?:string};
 export type CatalogPage={items:PublicProduct[];total:number;page:number;pageCount:number;invalid:boolean;ratingStatus:'ready'|'unavailable'|'not-applicable';ratings?:RatingSummaries};
@@ -40,7 +41,7 @@ export async function readCatalogPage(storefront:Storefront,options:CatalogPageO
  let slugs:string[]|undefined;
  if(options.query.category){
   if(storefront==='SOUVENIR_SHOP')slugs=[options.query.category];
-  else{const category=resolveCatalogCategory(await client.productCategory.findMany({where:{storefront}}),storefront,options.query);if(category.invalid)return empty;slugs=category.slugs;}
+  else{const category=resolveCatalogCategory(await readPublicTaxonomy(storefront,client),storefront,options.query);if(category.invalid)return empty;slugs=category.slugs;}
  }
  const execute=async(useRatings:boolean,unavailable=false):Promise<CatalogPage>=>{
   const sql=buildCatalogStatements(storefront,slugs,options,useRatings);

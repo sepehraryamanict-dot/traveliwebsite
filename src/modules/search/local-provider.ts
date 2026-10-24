@@ -1,5 +1,6 @@
 import { db } from '../../lib/db';
-import { readPublishedNarratives } from '../narrative/infrastructure/published';
+import type {PrismaClient} from '@prisma/client';
+import { readPublishedNarrativesUncached } from '../narrative/infrastructure/published';
 import { narrativePath } from '../narrative/domain/types';
 import { PrismaContentRepository } from '../content/infrastructure/repository';
 import { publishedProducts } from '../products/infrastructure/published';
@@ -11,13 +12,14 @@ import {readDestinationIndex} from '../destinations/infrastructure/published';
 import {PostgresPublicSearchProvider} from './infrastructure/postgres-search';
 
 export class LocalPublicSearchProvider implements PublicSearchProvider {
+  constructor(private client:PrismaClient=db){}
   async documents(): Promise<SearchDocument[]> {
     const [content, jeweli, travel, gallery, narratives, souvenirs] = await Promise.all([
-      new PrismaContentRepository(db).published('fa'), publishedProducts('JEWELI'), publishedProducts('TRAVEL_SHOP'),
+      new PrismaContentRepository(this.client).published('fa'), publishedProducts('JEWELI',{invalid:false},this.client), publishedProducts('TRAVEL_SHOP',{invalid:false},this.client),
       // This is the same anonymous-access entitlement as membership.hasEntitlement.
-      db.galleryItem.findMany({ where: { gallery: { locale: 'fa', entitlementCode: 'gallery.public' } }, select: { id: true, title: true, publicPreview: true } }), readPublishedNarratives(), publishedProducts('SOUVENIR_SHOP'),
+      this.client.galleryItem.findMany({ where: { gallery: { locale: 'fa', entitlementCode: 'gallery.public' } }, select: { id: true, title: true, publicPreview: true } }), readPublishedNarrativesUncached(undefined,this.client), publishedProducts('SOUVENIR_SHOP',{invalid:false},this.client),
     ]);
-    const destinations=await readDestinationIndex();
+    const destinations=await readDestinationIndex(this.client);
     return [
       ...destinations.map(d=>({id:d.id,kind:'destinations' as const,title:d.title,text:[d.introduction,d.body,d.geography.country.name,d.geography.region?.name].filter(Boolean).join(' '),href:d.href,publishedAt:d.publishedAt})),
       ...narratives.map(item => ({ id: item.id, kind: item.kind === 'JOURNEY' ? 'journeys' as const : 'experiences' as const, title: item.title, text: item.body, href: narrativePath(item.kind,item.slug)!, publishedAt: item.publishedAt })),

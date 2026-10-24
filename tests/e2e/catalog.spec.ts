@@ -14,10 +14,10 @@ test('guests browse separate catalogs and share categories without exposing draf
   await expect(page.getByText('نمونه آزمایشی', { exact: true })).toBeVisible();
   await expect(page.locator('[data-storefront="JEWELI"]')).toBeVisible();
   await expect(page.getByText('نمونه گردنبند پیش‌نویس')).toHaveCount(0);
-  await page.locator('main img').evaluate(node => (node as HTMLImageElement).decode());
+  await page.locator('main img').evaluateAll(async nodes => { await Promise.all(nodes.map(node => { const image=node as HTMLImageElement; image.loading='eager'; return image.decode(); })); });
   await page.screenshot({ path: '.local/catalog-screenshots/jeweli-desktop.png', fullPage: true });
   await page.getByLabel('دسته‌بندی محصولات').selectOption('necklaces');
-  await page.getByRole('button', { name: 'اعمال دسته‌بندی' }).click();
+  await page.getByRole('button', { name: 'اعمال فیلتر' }).click();
   await expect(page).toHaveURL(/category=necklaces/);
   await expect(page.getByText('محصولی برای این دسته‌بندی منتشر نشده است.')).toBeVisible();
   for (const query of ['camping', 'unknown', 'rings&category=necklaces']) {
@@ -31,7 +31,7 @@ test('guests browse separate catalogs and share categories without exposing draf
   await expect(page.getByRole('link', { name: 'نمونه چادر سفر', exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: 'نمونه حلقه سفر', exact: true })).toHaveCount(0);
   expect(JSON.parse(await page.locator('script[type="application/ld+json"]').textContent() ?? '{}')['@type']).toBe('ItemList');
-  await page.locator('main img').evaluate(node => (node as HTMLImageElement).decode());
+  await page.locator('main img').evaluateAll(async nodes => { await Promise.all(nodes.map(node => { const image=node as HTMLImageElement; image.loading='eager'; return image.decode(); })); });
   await page.screenshot({ path: '.local/catalog-screenshots/travel-shop-desktop.png', fullPage: true });
 });
 test('mobile navigation exposes both catalogs without horizontal overflow', async ({ page }) => {
@@ -41,14 +41,14 @@ test('mobile navigation exposes both catalogs without horizontal overflow', asyn
   await page.getByRole('link', { name: 'تجهیزات سفر', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'تجهیزات سفر' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await page.locator('main img').evaluate(node => (node as HTMLImageElement).decode());
+  await page.locator('main img').evaluateAll(async nodes => { await Promise.all(nodes.map(node => { const image=node as HTMLImageElement; image.loading='eager'; return image.decode(); })); });
   await page.screenshot({ path: '.local/catalog-screenshots/travel-shop-mobile.png', fullPage: true });
 });
 test('all-categories selection clears the facet and restores the published collection', async ({ page }) => {
   for (const [base, category, title] of [['/fa/jeweli', 'rings', 'نمونه حلقه سفر'], ['/fa/travel-shop', 'camping', 'نمونه چادر سفر']]) {
     await page.goto(`${base}?category=${category}`);
     await page.getByLabel('دسته‌بندی محصولات').selectOption('');
-    await page.getByRole('button', { name: 'اعمال دسته‌بندی' }).click();
+    await page.getByRole('button', { name: 'اعمال فیلتر' }).click();
     await expect(page.getByRole('link', { name: title, exact: true })).toBeVisible();
     await expect.poll(() => new URL(page.url()).search).toBe('');
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /index, follow/);

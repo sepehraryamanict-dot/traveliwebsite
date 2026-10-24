@@ -151,6 +151,10 @@ model PublicSearchState {
   id String @id
   initializedAt DateTime
 }
+model PublicReadVersion {
+  source String @id
+  version BigInt @default(0)
+}
 datasource db {
   provider = "postgresql"
   url = env("DATABASE_URL")

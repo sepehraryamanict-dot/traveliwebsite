@@ -1,7 +1,7 @@
 import {renderToStaticMarkup} from 'react-dom/server';
 import {expect,test,vi} from 'vitest';
 vi.mock('next/navigation',()=>({usePathname:()=>'/fa/travel-shop'}));
-vi.mock('../../../lib/db',()=>({db:{productCategory:{findMany:async()=>[
+vi.mock('../../../lib/db',()=>({db:{$queryRaw:async()=>[{available:false}],productCategory:{findMany:async()=>[
  {id:'travel-hiking',storefront:'TRAVEL_SHOP',slug:'hiking',name:'Updated Hiking',parentId:null,sortOrder:0},
  {id:'travel-tents',storefront:'TRAVEL_SHOP',slug:'tents',name:'Moved tent',parentId:'travel-hiking',sortOrder:0},
 ]}}}));

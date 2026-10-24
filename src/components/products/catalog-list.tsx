@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { db } from '../../lib/db';
+import {readPublicTaxonomy} from '../../modules/products/infrastructure/public-taxonomy';
 import {readCatalogPage} from '../../modules/products/infrastructure/catalog-page';
 import type {CatalogPagination} from '../../modules/products/domain/pagination';
 import {CatalogPager} from './catalog-pagination';
@@ -13,7 +13,7 @@ import {RatingControls} from '../ratings/rating-controls';
 import {categoryDisplayName} from '../../modules/products/domain/category-labels';
 import {TravelShopHighlights,TravelShopHighlightLinks} from './travel-shop-highlights';
 export async function CatalogList({ storefront, query,ratingQuery={sort:'default',invalid:false},pagination={page:1,size:24,invalid:false},filters={} }: { storefront: Storefront; query: CatalogQuery;ratingQuery?:RatingQuery;pagination?:CatalogPagination;filters?:Record<string,string|string[]|undefined> }) {
-  const [result, storedCategories] = await Promise.all([readCatalogPage(storefront,{query,pagination,ratingQuery}), db.productCategory.findMany({ where: { storefront }, orderBy: [{sortOrder:'asc'},{name:'asc'}] })]);
+  const [result, storedCategories] = await Promise.all([readCatalogPage(storefront,{query,pagination,ratingQuery}), readPublicTaxonomy(storefront)]);
   const categories=storedCategories.map(category=>({...category,name:categoryDisplayName(category,'fa')}));
   const products=result.items,ratings=result.ratings;
   const selection={invalid:result.invalid,unavailable:result.ratingStatus==='unavailable'};

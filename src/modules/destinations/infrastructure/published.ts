@@ -1,6 +1,8 @@
 import {Prisma,type PrismaClient} from '@prisma/client';
 import {z} from 'zod';
 import {db} from '../../../lib/db';
+import {PublicReadCache,publicReadCache} from '../../operations/public-read-cache';
+import {readPublicReadVersion} from '../../operations/public-read-version';
 import {parseDestination,publicDestinationDefinition,type PublicDestinationDefinition} from '../domain/destination';
 import {parseDestinationQuery,type DestinationQuery} from '../domain/discovery';
 import {placeId,boundedText} from '../domain/validation';
@@ -31,7 +33,10 @@ export async function readCityAttractions(cityId:string,client:PrismaClient=db){
 export async function readCityPageLinks(ids:string[],client:PrismaClient=db){if(!ids.length)return [];const rows=await client.$queryRaw<Row[]>(Prisma.sql`SELECT d.id,d."publishedSlug",d."publishedAt",r.definition ${from} WHERE ${base()} AND d."publishedCityId" IN (${Prisma.join(ids.slice(0,20))}) LIMIT 20`);return rows.flatMap(r=>{const d=project(r);return d?[{id:d.primaryPlaceId,title:d.title,href:d.href}]:[];});}
 async function compatible(q:DestinationQuery,client:PrismaClient){for(const [kind,id]of [['COUNTRY',q.country],['REGION',q.region],['CITY',q.city]]as const){if(!id)continue;const p=await client.travelPlace.findUnique({where:{id}});if(!p||p.kind!==kind||p.status!=='ACTIVE'||(q.country&&p.countryId!==q.country)||(kind==='CITY'&&q.region&&p.parentId!==q.region))return false;}return true;}
 export async function readPublishedDestination(slug:string,client:PrismaClient=db){if(!placeId.safeParse(slug).success)return null;const rows=await client.$queryRaw<Row[]>(Prisma.sql`SELECT d.id,d."publishedSlug",d."publishedAt",r.definition ${from} WHERE ${base()} AND d."publishedSlug"=${slug} LIMIT 1`);const d=rows[0]?project(rows[0]):null;return d?(await checkedMedia([d],client))[0]:null;}
-export async function readDestinationMenu(client:PrismaClient=db):Promise<DestinationMenuItem[]>{return (await readRows(client,parseDestinationQuery({},new Date()),5)).flatMap(row=>{const d=project(row);return d?[{id:d.id,title:d.title,href:d.href}]:[];});}
+export async function readDestinationMenu(client:PrismaClient=db,cache:PublicReadCache|null=client===db?publicReadCache:null):Promise<DestinationMenuItem[]>{
+ const load=async()=>(await readRows(client,parseDestinationQuery({},new Date()),5)).flatMap(row=>{const d=project(row);return d?[{id:d.id,title:d.title,href:d.href}]:[];});
+ if(!cache)return load();const version=await readPublicReadVersion(client,'destination-menu:fa');return version===null?load():cache.read('destination-menu:fa',version,load);
+}
 export async function readDestinationIndex(client:PrismaClient=db){
  const items:PublicDestination[]=[];let cursor:string|null=null;
  // Keyset batches, not a silent global cap or an offset over a mutable ranking.

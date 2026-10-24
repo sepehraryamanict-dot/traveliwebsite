@@ -1,7 +1,7 @@
 import {expect,test,vi} from 'vitest';
 import {renderToStaticMarkup} from 'react-dom/server';
 const mocks=vi.hoisted(()=>({find:vi.fn()}));
-vi.mock('../../lib/db',()=>({db:{content:{findUnique:mocks.find}}}));
+vi.mock('../../lib/db',()=>({db:{$queryRaw:async()=>[{available:false}],content:{findUnique:mocks.find}}}));
 vi.mock('next/navigation',()=>({usePathname:()=>'/fa'}));
 import Layout from './layout';
 import LocaleLayout from '../[locale]/layout';

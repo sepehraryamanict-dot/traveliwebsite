@@ -39,7 +39,18 @@ npm run staging -- init --seed-synthetic
 
 init روی محیط initialized، reset یا seed مجدد نمی‌کند. ایمیل fixture `staging-admin@example.test` و گذرواژهٔ تصادفی است؛ این fixture حساب واقعی الی نیست و مجوز نهایی نشان/ارزیابی ندارد. اسرار در خروجی status چاپ نمی‌شوند و نباید به Git اضافه شوند.
 
-پس از تغییر schema، migration جدید باید با env همین staging و فرمان بررسی‌شده اجرا شود؛ از `db:seed` یا URL دیتابیس پیش‌نمایش برای تعمیر staging استفاده نکنید. build تازه را روی staging در حال استفاده جایگزین نکنید؛ ابتدا stop، سپس build و start. build/typegen پیش‌نمایش و staging خروجی مستقل دارند.
+پس از تغییر schema، با حفظ داده‌ها و بدون seed مجدد از ترتیب زیر استفاده کنید. هر مرحله باید موفق شود تا مرحلهٔ بعد اجرا شود. بازسازی جستجو فقط دادهٔ مشتق‌شده را تغییر می‌دهد؛ از URL پیش‌نمایش برای تعمیر staging استفاده نکنید. build/typegen پیش‌نمایش، staging و E2E خروجی مستقل دارند.
+
+```powershell
+npm run staging -- backup
+npm run staging -- stop
+npm run staging -- migrate
+npm run staging -- reindex
+npm run staging -- build
+npm run staging -- start
+```
+
+فرمان‌های lifecycle را هم‌زمان اجرا نکنید؛ این ابزار تک‌اپراتور محلی است و هنوز قفل بین‌فرایندی ندارد. پیش از migration به نسخهٔ قدیمی کد، سازگاری schema را بررسی کنید؛ rollback کد به معنی حذف جدول یا بازیابی خودکار دیتابیس نیست.
 
 ## HTTPS و معنی readiness
 
@@ -77,4 +88,5 @@ npm run staging -- restore-check
 
 ## Change Log
 
+- 1.1.0: اضافه‌شدن migrate/reindex و ترتیب rollout بدون seed؛ ثبت خروجی مستقل E2E و محدودیت هم‌زمانی ابزار.
 - 1.0.0: ثبت محیط مستقل، محدودیت Unicode، runtime دائمی، فرمان‌ها، HTTPS و تمرین بازیابی واقعی؛ بدون تأیید عرضه.
