@@ -1,22 +1,22 @@
 import Link from 'next/link';
 import { db } from '../../lib/db';
-import { publishedProducts } from '../../modules/products/infrastructure/published';
+import {readCatalogPage} from '../../modules/products/infrastructure/catalog-page';
+import type {CatalogPagination} from '../../modules/products/domain/pagination';
+import {CatalogPager} from './catalog-pagination';
 import { storefrontPaths, type Storefront, type CatalogQuery } from '../../modules/products/domain/types';
 import { catalogStructuredData } from '../../modules/seo/product-data';
 import { ProductCard } from './product-card';
 import { CatalogHero, CatalogGuide } from './catalog-hero';
 import {catalogTaxonomy,resolveCatalogCategory} from '../../modules/products/domain/taxonomy';
-import {catalogRatings} from '../../modules/ratings/runtime';
-import {selectRatedProducts} from '../../modules/ratings/domain/catalog';
 import type {RatingQuery} from '../../modules/ratings/domain/types';
 import {RatingControls} from '../ratings/rating-controls';
 import {categoryDisplayName} from '../../modules/products/domain/category-labels';
 import {TravelShopHighlights,TravelShopHighlightLinks} from './travel-shop-highlights';
-export async function CatalogList({ storefront, query,ratingQuery={sort:'default',invalid:false} }: { storefront: Storefront; query: CatalogQuery;ratingQuery?:RatingQuery }) {
-  const [allProducts, storedCategories] = await Promise.all([publishedProducts(storefront, query), db.productCategory.findMany({ where: { storefront }, orderBy: [{sortOrder:'asc'},{name:'asc'}] })]);
+export async function CatalogList({ storefront, query,ratingQuery={sort:'default',invalid:false},pagination={page:1,size:24,invalid:false},filters={} }: { storefront: Storefront; query: CatalogQuery;ratingQuery?:RatingQuery;pagination?:CatalogPagination;filters?:Record<string,string|string[]|undefined> }) {
+  const [result, storedCategories] = await Promise.all([readCatalogPage(storefront,{query,pagination,ratingQuery}), db.productCategory.findMany({ where: { storefront }, orderBy: [{sortOrder:'asc'},{name:'asc'}] })]);
   const categories=storedCategories.map(category=>({...category,name:categoryDisplayName(category,'fa')}));
-  const ratings=storefront==='JEWELI'?undefined:await catalogRatings(allProducts.map(product=>product.id));
-  const selection=ratings?selectRatedProducts(allProducts,ratings,ratingQuery):{products:allProducts,invalid:false,unavailable:false};const products=selection.products;
+  const products=result.items,ratings=result.ratings;
+  const selection={invalid:result.invalid,unavailable:result.ratingStatus==='unavailable'};
   const resolved=resolveCatalogCategory(categories,storefront,query);
   const roots=categories.filter(row=>!row.parentId&&catalogTaxonomy.some(config=>config.id===row.id));
   const legacy=categories.filter(row=>!catalogTaxonomy.some(config=>config.id===row.id));
@@ -25,9 +25,9 @@ export async function CatalogList({ storefront, query,ratingQuery={sort:'default
   return <main id="main" className="store-catalog">
     <CatalogHero jeweli={jeweli} base={base} categories={roots} />
     {storefront==='TRAVEL_SHOP'&&<TravelShopHighlightLinks/>}
-    <section id="store-catalog" className="store-container store-catalog-section" aria-label="کاتالوگ محصولات"><div className="flex flex-wrap items-end justify-between gap-5"><div><h2 className="text-2xl font-bold">کشف مجموعه</h2><p className="mt-2 text-sm text-muted">{new Intl.NumberFormat('fa-IR').format(products.length)} محصول منتشرشده</p></div><form action={base} method="get" className="flex flex-wrap items-end gap-3"><label className="min-w-48 text-sm font-bold">دسته‌بندی محصولات<select name="category" defaultValue={query.category ?? ''} className="field-input mt-2"><option value="">همه دسته‌بندی‌ها</option>{roots.map(root=><optgroup key={root.id} label={root.name}><option value={root.slug}>همهٔ {root.name}</option>{categories.filter(child=>child.parentId===root.id).map(child=><option key={child.id} value={child.slug}>{child.name}</option>)}</optgroup>)}{legacy.length>0&&<optgroup label="سایر دسته‌های ثبت‌شده">{legacy.map(row=><option key={row.id} value={row.slug}>{row.name}</option>)}</optgroup>}</select></label>{!jeweli&&<RatingControls query={ratingQuery}/>}<button className="button-primary">اعمال فیلتر</button>{(query.category || query.invalid || ratingQuery.minRating || ratingQuery.sort!=='default' || ratingQuery.invalid) && <Link className="px-3 py-3 text-sm underline" href={base}>پاک کردن فیلتر</Link>}</form></div>
+    <section id="store-catalog" className="store-container store-catalog-section" aria-label="کاتالوگ محصولات"><div className="flex flex-wrap items-end justify-between gap-5"><div><h2 className="text-2xl font-bold">کشف مجموعه</h2><p className="mt-2 text-sm text-muted">{new Intl.NumberFormat('fa-IR').format(result.total)} محصول منتشرشده</p></div><form action={base} method="get" className="flex flex-wrap items-end gap-3"><label className="min-w-48 text-sm font-bold">دسته‌بندی محصولات<select name="category" defaultValue={query.category ?? ''} className="field-input mt-2"><option value="">همه دسته‌بندی‌ها</option>{roots.map(root=><optgroup key={root.id} label={root.name}><option value={root.slug}>همهٔ {root.name}</option>{categories.filter(child=>child.parentId===root.id).map(child=><option key={child.id} value={child.slug}>{child.name}</option>)}</optgroup>)}{legacy.length>0&&<optgroup label="سایر دسته‌های ثبت‌شده">{legacy.map(row=><option key={row.id} value={row.slug}>{row.name}</option>)}</optgroup>}</select></label>{!jeweli&&<RatingControls query={ratingQuery}/>}<button className="button-primary">اعمال فیلتر</button>{(query.category || query.invalid || ratingQuery.minRating || ratingQuery.sort!=='default' || ratingQuery.invalid) && <Link className="px-3 py-3 text-sm underline" href={base}>پاک کردن فیلتر</Link>}</form></div>
     {selection.unavailable&&<p role="status" className="mt-5">امتیازها موقتاً در دسترس نیستند؛ فیلتر و مرتب‌سازی امتیاز اعمال نشده است.</p>}
-    {resolved.invalid||selection.invalid ? <div role="status" className="surface-card mt-7 p-8"><h3 className="font-bold">دسته‌بندی نامعتبر است.</h3><p className="mt-3 text-muted">یک دسته‌بندی از فهرست انتخاب کنید.</p></div> : products.length ? <div className="store-product-grid">{products.map(product => <ProductCard key={product.id} product={product} rating={ratings?.status==='ready'?ratings.byProductId[product.id]:null}/>)}</div> : <div role="status" className="surface-card mt-7 p-10 text-center"><div aria-hidden="true" className="mx-auto mb-5 h-3 w-16 rounded-full bg-secondary"/><p className="font-bold">محصولی برای این دسته‌بندی منتشر نشده است.</p><p className="mt-3 leading-7 text-muted">می‌توانید مجموعه کامل را ببینید یا دسته‌بندی دیگری انتخاب کنید.</p><Link href={base} className="button-primary mt-6">مشاهده همه محصولات</Link></div>}</section>
+    {resolved.invalid||selection.invalid ? <div role="status" className="surface-card mt-7 p-8"><h3 className="font-bold">دسته‌بندی نامعتبر است.</h3><p className="mt-3 text-muted">یک دسته‌بندی از فهرست انتخاب کنید.</p></div> : products.length ? <div className="store-product-grid">{products.map(product => <ProductCard key={product.id} product={product} rating={ratings?.status==='ready'?ratings.byProductId[product.id]:null}/>)}</div> : <div role="status" className="surface-card mt-7 p-10 text-center"><div aria-hidden="true" className="mx-auto mb-5 h-3 w-16 rounded-full bg-secondary"/><p className="font-bold">محصولی برای این دسته‌بندی منتشر نشده است.</p><p className="mt-3 leading-7 text-muted">می‌توانید مجموعه کامل را ببینید یا دسته‌بندی دیگری انتخاب کنید.</p><Link href={base} className="button-primary mt-6">مشاهده همه محصولات</Link></div>}{!result.invalid&&<CatalogPager base={base} filters={filters} result={result}/>}</section>
     {storefront==='TRAVEL_SHOP'&&<TravelShopHighlights/>}
     <CatalogGuide jeweli={jeweli} />
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: catalogStructuredData(products, process.env.APP_URL ?? 'http://localhost:3000') }} />

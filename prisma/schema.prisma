@@ -499,6 +499,7 @@ model Product {
   updatedAt DateTime @updatedAt
   @@unique([storefront, slug])
   @@unique([storefront, publishedSlug])
+  @@index([storefront,publishedAt(sort:Desc),id],map:"Product_storefront_publishedAt_id_idx")
 }
 
 model ProductCollection {

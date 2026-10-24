@@ -3,7 +3,7 @@ import type { Storefront, CatalogQuery, PublicProduct, ProductDefinition } from 
 import type { Prisma } from '@prisma/client';
 import { catalogMediaProvider } from '../media';
 import {resolveCatalogCategory} from '../domain/taxonomy';
-type PublishedRow = Prisma.ProductGetPayload<{ include: { publishedRevision: true } }>;
+type PublishedRow = {id:string;publishedAt:Date|null;publishedSlug:string|null;publishedRevision:{definition:Prisma.JsonValue}|null};
 export function projectPublishedProduct(row: PublishedRow): PublicProduct | null {
   if (!row.publishedRevision || !row.publishedAt || !row.publishedSlug) return null;
   const snapshot = row.publishedRevision.definition as unknown as ProductDefinition;
