@@ -1,7 +1,7 @@
 import type {Prisma,PrismaClient} from '@prisma/client';
 import type {PrivatePartnerEvidenceStore} from './attachments';
 type Tx=Prisma.TransactionClient;
-async function installed(tx:Tx){const [r]=await tx.$queryRaw<{profiles:boolean;evidence:boolean}[]>`SELECT to_regclass('"PartnerProfile"') IS NOT NULL AS profiles,to_regclass('"PartnerEvidence"') IS NOT NULL AS evidence`;return r;}
+async function installed(tx:Tx){const [r]=await tx.$queryRaw<{profiles:boolean;evidence:boolean;publication:boolean}[]>`SELECT to_regclass('"PartnerProfile"') IS NOT NULL AS profiles,to_regclass('"PartnerEvidence"') IS NOT NULL AS evidence,to_regclass('"PartnerPublicationEvent"') IS NOT NULL AS publication`;return r;}
 /** Called within the existing owner-locked authenticated privacy transaction. */
 export async function exportPartnerData(tx:Tx,userId:string){
  const schema=await installed(tx);if(!schema.profiles)return null;
@@ -9,7 +9,12 @@ export async function exportPartnerData(tx:Tx,userId:string){
  if(!profile)return null;
  const assessments=schema.evidence?await tx.$queryRaw<unknown[]>`SELECT r.id,r.kind,r.state,r.version,r.instructions,r."createdAt" FROM "PartnerAssessmentRequest" r JOIN "PartnerSubmission" s ON s.id=r."submissionId" WHERE s."partnerId"=${profile.id} ORDER BY r."createdAt",r.id`:[];
  const documents=schema.evidence?await tx.$queryRaw<unknown[]>`SELECT e.id,e."submissionId",e.state,e.mime,e.size,e."createdAt" FROM "PartnerEvidence" e JOIN "PartnerSubmission" s ON s.id=e."submissionId" WHERE s."partnerId"=${profile.id} ORDER BY e."createdAt",e.id`:[];
- return {profile,assessments,documents};
+ const publications=schema.publication?{
+  listings:await tx.$queryRaw<unknown[]>`SELECT id,"listingId",version,channel,"publicSnapshot","createdAt" FROM "PartnerListingRevision" WHERE "partnerId"=${profile.id} ORDER BY "createdAt",id`,
+  approvals:await tx.$queryRaw<unknown[]>`SELECT a."revisionId",a.reason,a."expiresAt",a."createdAt" FROM "PartnerListingApproval" a JOIN "PartnerListingRevision" r ON r.id=a."revisionId" WHERE r."partnerId"=${profile.id} ORDER BY a."createdAt",a."revisionId"`,
+  events:await tx.$queryRaw<unknown[]>`SELECT e.action,e.version,e.reason,e."listingId",e."listingRevisionId",e."createdAt" FROM "PartnerPublicationEvent" e LEFT JOIN "PartnerListingRevision" r ON r.id=e."listingRevisionId" WHERE e."partnerId"=${profile.id} OR r."partnerId"=${profile.id} ORDER BY e."createdAt",e.id`,
+ }:null;
+ return {profile,assessments,documents,publications};
 }
 export async function redactPartnerData(tx:Tx,userId:string,requestId:string){
  const schema=await installed(tx);if(!schema.profiles)return;
@@ -27,6 +32,10 @@ export async function redactPartnerData(tx:Tx,userId:string,requestId:string){
   await tx.$executeRaw`UPDATE "PartnerEvidence" SET state='PURGE_PENDING' WHERE state<>'PURGED' AND "submissionId" IN (SELECT id FROM "PartnerSubmission" WHERE "partnerId"=${profile.id})`;
   await tx.$executeRaw`UPDATE "PartnerAssessmentRequest" SET instructions=NULL,"updatedAt"=CURRENT_TIMESTAMP WHERE "submissionId" IN (SELECT id FROM "PartnerSubmission" WHERE "partnerId"=${profile.id})`;
   await tx.$executeRaw`UPDATE "PartnerAssessmentEvent" SET reason=NULL WHERE "requestId" IN (SELECT r.id FROM "PartnerAssessmentRequest" r JOIN "PartnerSubmission" s ON s.id=r."submissionId" WHERE s."partnerId"=${profile.id})`;
+ }
+ if(schema.publication){
+  await tx.$executeRaw`UPDATE "PartnerListingApproval" SET reason='[redacted]' WHERE "revisionId" IN (SELECT id FROM "PartnerListingRevision" WHERE "partnerId"=${profile.id})`;
+  await tx.$executeRaw`UPDATE "PartnerPublicationEvent" SET reason=NULL WHERE "partnerId"=${profile.id} OR "listingRevisionId" IN (SELECT id FROM "PartnerListingRevision" WHERE "partnerId"=${profile.id})`;
  }
  await tx.auditEvent.create({data:{actorId:userId,resourceId:requestId,action:'privacy.partners.redacted',metadata:{profileId:profile.id,documents:'PURGE_PENDING',financialHistory:'UNCHANGED'}}});
 }

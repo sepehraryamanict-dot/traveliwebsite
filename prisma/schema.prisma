@@ -212,6 +212,10 @@ model User {
   partnerEvidence PartnerEvidence[]
   partnerAssessmentRequests PartnerAssessmentRequest[]
   partnerAssessmentEvents PartnerAssessmentEvent[]
+  partnerListingRevisions PartnerListingRevision[]
+  partnerListingApprovals PartnerListingApproval[]
+  partnerPublicationCommands PartnerPublicationCommand[]
+  partnerPublicationEvents PartnerPublicationEvent[]
   @@map("users")
 }
 model Session {
@@ -275,6 +279,7 @@ model AuditEvent {
   @@index([actorId, createdAt])
 }
 model Content {
+  partnerListing PartnerListing?
   serviceReviews ServiceReview[]
   id String @id @default(cuid())
   locale String @default("fa")
@@ -301,6 +306,8 @@ model Content {
   @@unique([locale, kind, slug])
 }
 model ContentRevision {
+  partnerListingCandidates PartnerListingRevision[] @relation("PartnerTourCandidate")
+  partnerListingSources PartnerListingRevision[] @relation("PartnerTourSource")
   destinationPlaces PublishedTourPlace[]
   id String @id @default(cuid())
   contentId String
@@ -314,6 +321,7 @@ model ContentRevision {
   author User @relation(fields: [authorId], references: [id], onDelete: Restrict)
   createdAt DateTime @default(now())
   @@unique([contentId, version])
+  @@unique([contentId,id])
 }
 model MediaAsset {
   id String @id @default(cuid())
@@ -501,6 +509,7 @@ model ProductCategory {
   @@unique([id, storefront])
 }
 model Product {
+  partnerListing PartnerListing?
   editorialRecords ProductEditorial[]
   id String @id @default(cuid())
   sku String @unique
@@ -875,6 +884,8 @@ model CartItem {
   @@index([productId])
 }
 model ProductRevision {
+  partnerListingCandidates PartnerListingRevision[] @relation("PartnerProductCandidate")
+  partnerListingSources PartnerListingRevision[] @relation("PartnerProductSource")
   destinationPlaces PublishedSouvenirPlace[]
   id String @id @default(cuid())
   productId String
@@ -932,6 +943,7 @@ model NarrativeRevision {
 }
 
 model Accommodation {
+  partnerListing PartnerListing?
   serviceReviews ServiceReview[]
   id String @id @default(cuid())
   slug String @unique
@@ -958,6 +970,8 @@ model Accommodation {
   @@index([publishedType, publishedDestinationSlug])
 }
 model AccommodationRevision {
+  partnerListingCandidates PartnerListingRevision[] @relation("PartnerStayCandidate")
+  partnerListingSources PartnerListingRevision[] @relation("PartnerStaySource")
   destinationPlaces PublishedStayPlace[]
   id String @id @default(cuid())
   accommodationId String
@@ -1128,6 +1142,9 @@ model PhotoRefund {
 
 // Curated cooperation. All private application payloads stay outside public projections.
 model PartnerProfile {
+ listingRevisions PartnerListingRevision[]
+ publicationCommands PartnerPublicationCommand[]
+ publicationEvents PartnerPublicationEvent[]
  id String @id @default(cuid())
  ownerId String @unique
  owner User @relation(fields:[ownerId],references:[id],onDelete:Restrict,onUpdate:NoAction)
@@ -1151,6 +1168,8 @@ model PartnerChannel {
  @@index([channel,partnerId])
 }
 model PartnerProfileRevision {
+ listingRevisions PartnerListingRevision[]
+ publicationEvents PartnerPublicationEvent[]
  id String @id @default(cuid())
  partnerId String
  partner PartnerProfile @relation("PartnerProfileHistory",fields:[partnerId],references:[id],onDelete:Restrict,onUpdate:NoAction)
@@ -1298,4 +1317,123 @@ model PartnerAssessmentEvent {
  createdAt DateTime @default(now())
  @@unique([requestId,version])
  @@index([actorId])
+}
+model PartnerListing {
+ id String @id
+ kind String
+ productId String? @unique
+ product Product? @relation(fields:[productId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ contentId String? @unique
+ content Content? @relation(fields:[contentId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ accommodationId String? @unique
+ accommodation Accommodation? @relation(fields:[accommodationId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ version Int
+ state String @default("DRAFT")
+ currentRevisionId String?
+ currentRevision PartnerListingRevision? @relation("PartnerListingCurrent",fields:[id,currentRevisionId],references:[listingId,id],onDelete:Restrict,onUpdate:NoAction)
+ approvedRevisionId String?
+ approvedRevision PartnerListingRevision? @relation("PartnerListingApproved",fields:[id,approvedRevisionId],references:[listingId,id],onDelete:Restrict,onUpdate:NoAction)
+ publishedRevisionId String?
+ publishedRevision PartnerListingRevision? @relation("PartnerListingPublished",fields:[id,publishedRevisionId],references:[listingId,id],onDelete:Restrict,onUpdate:NoAction)
+ revisions PartnerListingRevision[] @relation("PartnerListingHistory")
+ commands PartnerPublicationCommand[]
+ events PartnerPublicationEvent[]
+ publishedAt DateTime?
+ createdAt DateTime @default(now())
+ updatedAt DateTime @default(now()) @updatedAt
+ @@index([state,publishedAt,id])
+}
+model PartnerListingRevision {
+ id String @id
+ listingId String
+ listing PartnerListing @relation("PartnerListingHistory",fields:[listingId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ version Int
+ partnerId String
+ partner PartnerProfile @relation(fields:[partnerId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ profileRevisionId String
+ profileRevision PartnerProfileRevision @relation(fields:[partnerId,profileRevisionId],references:[partnerId,id],onDelete:Restrict,onUpdate:NoAction)
+ channel String
+ sourceProductRevisionId String?
+ sourceProductRevision ProductRevision? @relation("PartnerProductSource",fields:[sourceProductRevisionId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ sourceContentRevisionId String?
+ sourceContentRevision ContentRevision? @relation("PartnerTourSource",fields:[sourceContentRevisionId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ sourceAccommodationRevisionId String?
+ sourceAccommodationRevision AccommodationRevision? @relation("PartnerStaySource",fields:[sourceAccommodationRevisionId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ productRevisionId String?
+ productRevision ProductRevision? @relation("PartnerProductCandidate",fields:[productRevisionId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ contentRevisionId String?
+ contentRevision ContentRevision? @relation("PartnerTourCandidate",fields:[contentRevisionId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ accommodationRevisionId String?
+ accommodationRevision AccommodationRevision? @relation("PartnerStayCandidate",fields:[accommodationRevisionId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ publicSnapshot Json
+ actorId String
+ actor User @relation(fields:[actorId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ currentFor PartnerListing[] @relation("PartnerListingCurrent")
+ approvedFor PartnerListing[] @relation("PartnerListingApproved")
+ publishedFor PartnerListing[] @relation("PartnerListingPublished")
+ approval PartnerListingApproval?
+ events PartnerPublicationEvent[]
+ createdAt DateTime @default(now())
+ @@unique([listingId,id])
+ @@unique([listingId,version])
+ @@index([partnerId,channel,listingId])
+ @@index([profileRevisionId])
+ @@index([actorId])
+ @@index([sourceProductRevisionId])
+ @@index([sourceContentRevisionId])
+ @@index([sourceAccommodationRevisionId])
+ @@index([productRevisionId])
+ @@index([contentRevisionId])
+ @@index([accommodationRevisionId])
+}
+model PartnerListingApproval {
+ revisionId String @id
+ listingId String
+ revision PartnerListingRevision @relation(fields:[listingId,revisionId],references:[listingId,id],onDelete:Restrict,onUpdate:NoAction)
+ actorId String
+ actor User @relation(fields:[actorId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ reason String
+ expiresAt DateTime?
+ createdAt DateTime @default(now())
+ @@unique([listingId,revisionId])
+ @@index([listingId])
+ @@index([actorId])
+}
+model PartnerPublicationCommand {
+ id String @id
+ actorId String
+ actor User @relation(fields:[actorId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ requestKey String
+ payloadHash String
+ partnerId String?
+ partner PartnerProfile? @relation(fields:[partnerId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ listingId String?
+ listing PartnerListing? @relation(fields:[listingId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ result Json
+ createdAt DateTime @default(now())
+ @@unique([actorId,requestKey])
+ @@index([partnerId])
+ @@index([listingId])
+}
+model PartnerPublicationEvent {
+ id String @id
+ actorId String
+ actor User @relation(fields:[actorId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ partnerId String?
+ partner PartnerProfile? @relation(fields:[partnerId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ listingId String?
+ listing PartnerListing? @relation(fields:[listingId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ profileRevisionId String?
+ profileRevision PartnerProfileRevision? @relation(fields:[partnerId,profileRevisionId],references:[partnerId,id],onDelete:Restrict,onUpdate:NoAction)
+ listingRevisionId String?
+ listingRevision PartnerListingRevision? @relation(fields:[listingId,listingRevisionId],references:[listingId,id],onDelete:Restrict,onUpdate:NoAction)
+ action String
+ version Int
+ reason String?
+ createdAt DateTime @default(now())
+ @@unique([partnerId,version])
+ @@unique([listingId,version])
+ @@index([actorId])
+ @@index([profileRevisionId])
+ @@index([listingRevisionId])
 }

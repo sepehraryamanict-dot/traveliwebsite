@@ -29,6 +29,16 @@ function definition(row: Row): ProductDefinition {
     ...(row.brand ? { brand: row.brand } : {}), ...(row.warranty ? { warranty: row.warranty } : {}),
     ...(row.souvenirProfile ? { souvenir: profileDefinition(row) } : {}), seedOnly: row.seedOnly };
 }
+export {definition as productRevisionDefinition};
+/** Shared publication checks for both the legacy publisher and the exact approved partner path. */
+export async function validateProductPublication(tx:Prisma.TransactionClient,row:Row){
+ await validateReferences(tx,row.storefront,{categoryId:row.categoryId,mediaId:row.mediaId??undefined});
+ if(row.storefront==='SOUVENIR_SHOP'){
+  const profile=row.souvenirProfile;if(!profile)throw new Error('MISSING_SOUVENIR_PROVENANCE');
+  await validateCityPlaceIds(tx,profile.destinationPlaceIds);
+  if(profile.kind==='FOOD'){const food=profile.food as SouvenirProvenance['food'];if(!food?.ingredients||!food.allergens||!food.netWeight||!food.bestBeforeOrShelfLife)throw new Error('INCOMPLETE_FOOD_INFORMATION');}
+ }
+}
 function document(row: Row): ProductDocument { return { ...definition(row), id: row.id, state: row.state as ContentState, version: row.version, publishedAt: row.publishedAt, publishedSlug: row.publishedSlug }; }
 function fields(input: ProductEditInput) { return { categoryId: input.categoryId, slug: input.slug, title: input.title, body: input.body, specifications: input.specifications,
   priceMinor: input.priceMinor === undefined ? null : BigInt(input.priceMinor), currency: input.currency, mediaId: input.mediaId ?? null, brand: input.brand ?? null, warranty: input.warranty ?? null }; }
@@ -65,16 +75,7 @@ export class PrismaProductRepository implements ProductRepository {
       if(change.kind==='edit')await validateCityPlaceIds(tx,change.input.souvenir?.destinationPlaceIds??[]);
       if (change.kind === 'edit') await validateReferences(tx, current.storefront, change.input);
       if (change.kind === 'move' && change.next === 'Published') {
-        await validateReferences(tx, current.storefront, { categoryId: current.categoryId, mediaId: current.mediaId ?? undefined });
-        if (current.storefront === 'SOUVENIR_SHOP') {
-          const profile = await tx.souvenirProfile.findUnique({ where: { productId: id } });
-          if (!profile) throw new Error('MISSING_SOUVENIR_PROVENANCE');
-          await validateCityPlaceIds(tx,profile.destinationPlaceIds);
-          if (profile.kind === 'FOOD') {
-            const food = profile.food as SouvenirProvenance['food'];
-            if (!food?.ingredients || !food.allergens || !food.netWeight || !food.bestBeforeOrShelfLife) throw new Error('INCOMPLETE_FOOD_INFORMATION');
-          }
-        }
+        await validateProductPublication(tx,await tx.product.findUniqueOrThrow({where:{id},include}));
       }
       const updated = await tx.product.updateMany({ where: { id, version: expectedVersion }, data: { ...(change.kind === 'edit' ? { ...fields(change.input), state: 'Draft' } : { state: change.next }), version: { increment: 1 } } });
       if (updated.count !== 1) throw new Error('CONFLICT');
