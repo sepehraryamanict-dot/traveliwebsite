@@ -17,6 +17,10 @@ type Command={id:string|null;expectedVersion:number;action:SubmissionAction;inpu
 
 export class PartnerRepository {
  constructor(private client:PrismaClient,private options:{eliUserId?:string}={}){}
+ /** Server-only composition point; callers cannot supply roles or an unlocked actor. */
+ withApplication<T>(actor:PartnerActor,id:string,permission:PartnerPermission,work:(tx:Tx,scope:Awaited<ReturnType<PartnerRepository['scope']>>)=>Promise<T>){
+  return this.client.$transaction(async tx=>work(tx,await this.scope(tx,actor,id,permission)));
+ }
  private async scope(tx:Tx,actor:PartnerActor,id:string|null,permission:PartnerPermission){
   partnerId.parse(actor.userId);if(id)partnerId.parse(id);
   const identity=id?await tx.partnerSubmission.findUnique({where:{id},select:{partnerId:true,partner:{select:{ownerId:true}}}}):null;
