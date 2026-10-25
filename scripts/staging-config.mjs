@@ -1,5 +1,5 @@
-import {resolve,join,relative,isAbsolute} from 'node:path';
-import {existsSync,realpathSync} from 'node:fs';
+import {resolve,join,relative,isAbsolute,dirname} from 'node:path';
+import {existsSync,realpathSync,lstatSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {createHash} from 'node:crypto';
 import {createServer} from 'node:net';
@@ -35,6 +35,31 @@ export function publicStagingStatus(config,state){
 export function assertProcessIdentity(stored,actual){
  if(!stored||!actual||!Number.isSafeInteger(stored.pid)||stored.pid<1||stored.pid!==actual.pid||!stored.created||stored.created!==actual.created||!stored.command||stored.command!==actual.command)throw new Error('STAGING_PROCESS_IDENTITY_MISMATCH');
 }
+export function matchesProcessIdentity(stored,actual){try{assertProcessIdentity(stored,actual);return true;}catch{return false;}}
 export function assertNativeAliasTarget(config,target){if(resolve(target).toLowerCase()!==config.stagingDir.toLowerCase())throw new Error('STAGING_NATIVE_ALIAS_MISMATCH');}
 export function assertNativeStorageMarker(config,marker){if(!marker||marker.owner!==stagingOwner)throw new Error('UNOWNED_NATIVE_STORAGE');assertNativeAliasTarget(config,marker.target);}
+export function assertNativeStoragePaths(config){
+ for(let ancestor=resolve(config.nativeDir);;ancestor=dirname(ancestor)){
+  if(lstatSync(ancestor,{throwIfNoEntry:false})?.isSymbolicLink())throw new Error('STAGING_NATIVE_PATH_ESCAPE');
+  if(dirname(ancestor)===ancestor)break;
+ }
+ for(const part of ['', 'data','backups','restore','tools','tools/postgres','tools/postgres/bin','localhost.key','localhost.crt','workspace-owner.json']){
+  const path=join(config.nativeDir,part);
+  if(lstatSync(path,{throwIfNoEntry:false})?.isSymbolicLink())throw new Error('STAGING_NATIVE_PATH_ESCAPE');
+  if(existsSync(path)&&existsSync(config.nativeDir)){
+   const delta=relative(realpathSync(config.nativeDir),realpathSync(path));
+   if(delta.startsWith('..')||isAbsolute(delta))throw new Error('STAGING_NATIVE_PATH_ESCAPE');
+  }
+ }
+}
+export function assertDatabaseProcessIdentity(config,lines,actual){
+ const fail=()=>{throw new Error('STAGING_DATABASE_IDENTITY_MISMATCH');};
+ const canonical=path=>resolve(path).replaceAll('\\','/').toLowerCase();
+ if(!actual||actual.pid!==Number(lines[0])||!lines[1]||canonical(lines[1])!==canonical(config.dataDir)||Number(lines[3])!==config.dbPort)fail();
+ if(!actual.executable||canonical(actual.executable)!==canonical(join(config.pgBin,process.platform==='win32'?'postgres.exe':'postgres')))fail();
+ const args=(actual.command?.match(/"[^"]*"|\S+/g)??[]).map(arg=>arg.replace(/^"|"$/g,''));
+ const dataIndex=args.indexOf('-D');if(dataIndex<0||!args[dataIndex+1]||canonical(args[dataIndex+1])!==canonical(config.dataDir))fail();
+ const seconds=Date.parse(actual.created)/1000;
+ if(!Number.isFinite(seconds)||!Number.isFinite(Number(lines[2]))||Math.abs(seconds-Number(lines[2]))>3)fail();
+}
 export async function assertStagingPortFree(port){await new Promise((accept,reject)=>{const server=createServer();server.once('error',()=>reject(new Error(`STAGING_PORT_OCCUPIED_${port}`)));server.listen(port,'127.0.0.1',()=>server.close(()=>accept()));});}

@@ -51,7 +51,20 @@ export async function syncPublicSearchSource(tx:Tx,source:SearchSource,id:string
   // Old-schema migration fixtures remain runnable; production never silently skips.
   if(process.env.NODE_ENV==='production')throw new Error('PUBLIC_SEARCH_SCHEMA_NOT_READY');return;
  }
- return writeSourceDocument(tx,source,id);
+ await writeSourceDocument(tx,source,id);
+ // A rebuild while a journey is archived removes its ineligible experiences.
+ // Restore those published children atomically when that journey is republished.
+ if(source==='narrative'){
+  const parent=await tx.narrative.findUnique({where:{id},select:{kind:true,publishedRevisionId:true}});
+  if(parent?.kind==='JOURNEY'&&parent.publishedRevisionId){
+   let after='';for(;;){
+    const children=await tx.$queryRaw<{id:string}[]>(Prisma.sql`SELECT n.id FROM "Narrative" n JOIN "NarrativeRevision" r ON r.id=n."publishedRevisionId" AND r."narrativeId"=n.id WHERE n.kind='EXPERIENCE' AND n.id>${after} AND r.definition->'journeyIds' @> ${JSON.stringify([id])}::jsonb ORDER BY n.id LIMIT 50`);
+    if(!children.length)break;
+    for(const child of children)await writeSourceDocument(tx,'narrative',child.id);
+    after=children[children.length-1].id;
+   }
+  }
+ }
 }
 async function writeSourceDocument(tx:Tx,source:SearchSource,id:string){
  const projected=await sourceDocument(tx,source,id);

@@ -77,3 +77,14 @@ test('projection changes roll back with source writes; reconciliation is idempot
  const repair=await rebuildPublicSearch(client,{scope:{source:'content',ids:[ids[1]]}});expect(repair.visited).toBe(1);
  expect((await searchPublic(indexed,parseSearchQuery({q:repaired}))).items.map(row=>row.id)).toEqual([ids[1]]);
 });
+
+test('republishing a journey restores its published experience after reconciliation during archive',async()=>{
+ const service=new NarrativeService(new PrismaNarrativeRepository(client)),actor={id:adminId,roles:['Admin']};
+ let journey=await client.narrative.findUniqueOrThrow({where:{id:journeyId}});
+ expect(journey.state).toBe('Archived');
+ await rebuildPublicSearch(client);
+ expect((await searchPublic(indexed,parseSearchQuery({q:key,type:'experiences'}))).total).toBe(0);
+ for(const next of ['Draft','Internal Review','Media Review','SEO Review','Published'] as const){await service.move(actor,journeyId,journey.version,next);journey=await client.narrative.findUniqueOrThrow({where:{id:journeyId}});}
+ expect((await searchPublic(indexed,parseSearchQuery({q:key,type:'experiences'}))).items.map(row=>row.id)).toContain(experienceId);
+ expect(await searchPublic(indexed,parseSearchQuery({q:key,type:'experiences'}))).toEqual(await searchPublic(legacy,parseSearchQuery({q:key,type:'experiences'})));
+});

@@ -8,7 +8,7 @@ import {createServer as netServer} from 'node:net';
 import http from 'node:http';
 import https from 'node:https';
 import {PrismaClient} from '@prisma/client';
-import {resolveStagingConfig,assertOwnedStagingState,stagingEnvironment,publicStagingStatus,assertProcessIdentity,stagingOwner,assertNativeStorageMarker,stagingAdminUrl,assertStagingPortFree} from './staging-config.mjs';
+import {resolveStagingConfig,assertOwnedStagingState,stagingEnvironment,publicStagingStatus,assertProcessIdentity,matchesProcessIdentity,stagingOwner,assertNativeStorageMarker,assertNativeStoragePaths,assertDatabaseProcessIdentity,stagingAdminUrl,assertStagingPortFree} from './staging-config.mjs';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const config=resolveStagingConfig(root,process.env);
@@ -17,6 +17,7 @@ const keyFile=join(config.nativeDir,'localhost.key'),certFile=join(config.native
 const bin=name=>join(config.pgBin,name+(process.platform==='win32'?'.exe':''));
 function nativePath(path){if(!relative(config.nativeDir,path).startsWith('..'))return path;const suffix=relative(config.stagingDir,path);if(suffix.startsWith('..'))throw new Error('INVALID_NATIVE_PATH');return join(config.nativeDir,suffix);}
 function ensureNativeStorage(){
+ assertNativeStoragePaths(config);
  if(process.platform==='win32'&&!/^[\x20-\x7e]+$/.test(config.nativeDir))throw new Error('NATIVE_PG_REQUIRES_ASCII_DIRECTORY');
  const marker=join(config.nativeDir,'workspace-owner.json');
  if(existsSync(config.nativeDir)){if(lstatSync(config.nativeDir).isSymbolicLink()||!existsSync(marker))throw new Error('UNOWNED_NATIVE_STORAGE');assertNativeStorageMarker(config,readJson(marker));return;}
@@ -39,16 +40,23 @@ const saveState=state=>writeFileSync(stateFile,JSON.stringify(state,null,2),{mod
 function owned(){const state=readJson(stateFile);assertOwnedStagingState(config,state);if(existsSync(config.nativeDir))ensureNativeStorage();return state;}
 function environment(){return {...process.env,...stagingEnvironment(config,readJson(secretFile)),ELI_APPROVER_USER_ID:''};}
 function run(file,args,env=environment(),stdio='inherit'){return execFileSync(file,args,{cwd:root,env,stdio,windowsHide:true,timeout:600000});}
-function pgStatus(){return execFileSync(bin('pg_ctl'),['-D',nativePath(config.dataDir),'status'],{stdio:'pipe',windowsHide:true,encoding:'utf8'});}
+function databaseRunning(dataDir=config.dataDir,port=config.dbPort){
+ const pidFile=join(dataDir,'postmaster.pid');if(!existsSync(pidFile))return false;
+ const lines=readFileSync(pidFile,'utf8').split(/\r?\n/),pid=Number(lines[0]);
+ if(!Number.isSafeInteger(pid)||pid<1)throw new Error('STAGING_DATABASE_IDENTITY_MISMATCH');
+ const actual=getProcess(pid);if(!actual)return false;
+ assertDatabaseProcessIdentity({...config,dataDir,dbPort:port},lines,actual);return true;
+}
 function ensureDatabase(){
  owned();if(!existsSync(join(config.dataDir,'PG_VERSION')))throw new Error('STAGING_NOT_INITIALIZED');
- try{pgStatus();return;}catch{}
+ if(databaseRunning())return;
  run(bin('pg_ctl'),['-D',nativePath(config.dataDir),'-l',nativePath(join(config.stagingDir,'postgres.log')),'-o',`-p ${config.dbPort} -h 127.0.0.1`,'-w','start']);
+ if(!databaseRunning())throw new Error('STAGING_DATABASE_START_FAILED');
 }
 function getProcess(pid){
  if(!Number.isSafeInteger(pid)||pid<1)throw new Error('INVALID_PID');
  if(process.platform!=='win32')throw new Error('Local staging process control currently supports this Windows host only');
- const script=`[Console]::OutputEncoding=[System.Text.Encoding]::UTF8; $p=Get-CimInstance Win32_Process -Filter 'ProcessId = ${pid}'; if($p){@{pid=[int]$p.ProcessId;created=$p.CreationDate.ToUniversalTime().ToString('o');command=$p.CommandLine}|ConvertTo-Json -Compress}`;
+ const script=`[Console]::OutputEncoding=[System.Text.Encoding]::UTF8; $p=Get-CimInstance Win32_Process -Filter 'ProcessId = ${pid}'; if($p){@{pid=[int]$p.ProcessId;created=$p.CreationDate.ToUniversalTime().ToString('o');command=$p.CommandLine;executable=$p.ExecutablePath}|ConvertTo-Json -Compress}`;
  const text=execFileSync('powershell.exe',['-NoProfile','-NonInteractive','-Command',script],{windowsHide:true,encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();return text?JSON.parse(text):null;
 }
 function stopProcess(record){if(!record)return;const current=getProcess(record.pid);if(!current)return;assertProcessIdentity(record,current);process.kill(record.pid);}
@@ -79,7 +87,7 @@ async function initialize(seed){
  }
  if(existing?.initialized){ensureNativeStorage();ensureTools();console.info('Existing owned staging; init does not reset or reseed it.');return;}
  if(!existing&&(existsSync(config.dataDir)||existsSync(secretFile)))throw new Error('UNOWNED_STAGING_DATA_REFUSING_INIT');
- let existingDatabase=false;try{pgStatus();existingDatabase=true;}catch{}if(!existingDatabase)await freePort(config.dbPort);await freePort(config.httpPort);await freePort(config.httpsPort);
+ const existingDatabase=databaseRunning();if(!existingDatabase)await freePort(config.dbPort);await freePort(config.httpPort);await freePort(config.httpsPort);
  run(config.openssl,['version'],process.env,'pipe');
  mkdirSync(config.stagingDir,{recursive:true});
  if(!existing)writeFileSync(secretFile,JSON.stringify({dbPassword:randomBytes(32).toString('hex'),authSecret:randomBytes(48).toString('hex')},null,2),{mode:0o600,flag:'wx'});
@@ -96,16 +104,21 @@ async function initialize(seed){
 }
 async function stop(){
  const state=owned();stopProcess(state.proxy);stopProcess(state.app);state.proxy=null;state.app=null;saveState(state);
- let running=false;try{pgStatus();running=true;}catch{}if(running)run(bin('pg_ctl'),['-D',nativePath(config.dataDir),'-m','fast','-w','stop']);
+ if(databaseRunning())run(bin('pg_ctl'),['-D',nativePath(config.dataDir),'-m','fast','-w','stop']);
  console.info('Owned staging processes stopped; data preserved.');
 }
 async function start(){
  const state=owned();if(!state.initialized)throw new Error('STAGING_INIT_INCOMPLETE');
  if(!existsSync(join(config.buildDir,'BUILD_ID')))throw new Error('STAGING_BUILD_MISSING');
- for(const record of [state.app,state.proxy])if(record&&getProcess(record.pid))throw new Error('STAGING_ALREADY_RUNNING_OR_PROCESS_ID_REUSED');
+ for(const key of ['app','proxy']){
+  const record=state[key];if(record&&matchesProcessIdentity(record,getProcess(record.pid)))throw new Error('STAGING_ALREADY_RUNNING');
+  // Reused/dead PIDs are never killed; discard only our obsolete saved metadata.
+  state[key]=null;
+ }
+ saveState(state);
  await freePort(config.httpPort);await freePort(config.httpsPort);
  // Do not reuse a database port belonging to an unknown cluster.
- try{pgStatus();}catch{await freePort(config.dbPort);}
+ if(!databaseRunning())await freePort(config.dbPort);
  ensureDatabase();
  try{
   state.app=await launch([join(root,'node_modules/next/dist/bin/next'),'start','--hostname',config.host,'--port',String(config.httpPort)],'app');saveState(state);
@@ -138,6 +151,7 @@ async function backup(){
  stopProcess(state.proxy);stopProcess(state.app);state.proxy=null;state.app=null;saveState(state);
  const before=await fingerprint();const target=join(config.nativeDir,'backups',`staging-${Date.now()}-${randomBytes(4).toString('hex')}`);
  mkdirSync(target,{recursive:true});
+ if(!databaseRunning())throw new Error('STAGING_DATABASE_NOT_RUNNING');
  run(bin('pg_ctl'),['-D',nativePath(config.dataDir),'-m','fast','-w','stop']);
  try{cpSync(config.dataDir,join(target,'data'),{recursive:true,force:false,errorOnExist:true});writeFileSync(join(target,'manifest.json'),JSON.stringify({...before,pgVersion:readFileSync(join(config.dataDir,'PG_VERSION'),'utf8').trim(),kind:'cold-physical-local-only'},null,2));}
  finally{ensureDatabase();if(wasRunning)await start();}
@@ -148,7 +162,7 @@ async function restoreCheck(){
  const port=await new Promise((accept,reject)=>{const server=netServer();server.once('error',reject);server.listen(0,config.host,()=>{const address=server.address();server.close(()=>accept(address.port));});});
  run(bin('pg_ctl'),['-D',nativePath(data),'-l',nativePath(join(scratch,'postgres.log')),'-o',`-p ${port} -h 127.0.0.1`,'-w','start']);
  try{const restored=await fingerprint(environment().DATABASE_URL.replace(`:${config.dbPort}/`,`:${port}/`));if(restored.hash!==snapshot.hash||restored.tables!==snapshot.tables)throw new Error('STAGING_RESTORE_MISMATCH');const result={restored:true,scratchDirectory:scratch,...restored,note:'Cold physical clone retained and stopped; no existing database overwritten. Not production PITR evidence.'};writeFileSync(join(scratch,'verification.json'),JSON.stringify(result,null,2));console.info(JSON.stringify(result,null,2));}
- finally{run(bin('pg_ctl'),['-D',nativePath(data),'-m','fast','-w','stop']);}
+ finally{if(databaseRunning(data,port))run(bin('pg_ctl'),['-D',nativePath(data),'-m','fast','-w','stop']);}
 }
 try{
  const command=process.argv[2];
@@ -160,7 +174,7 @@ try{
  else if(command==='stop')await stop();
  else if(command==='restart'){await stop();await start();}
  else if(command==='proxy')proxy();
- else if(command==='status'){const state=owned();const result=publicStagingStatus(config,state);result.appRunning=!!(state.app&&getProcess(state.app.pid));result.proxyRunning=!!(state.proxy&&getProcess(state.proxy.pid));try{pgStatus();result.databaseRunning=true;}catch{result.databaseRunning=false;}console.info(JSON.stringify(result,null,2));}
+ else if(command==='status'){const state=owned();const result=publicStagingStatus(config,state);result.appRunning=!!(state.app&&matchesProcessIdentity(state.app,getProcess(state.app.pid)));result.proxyRunning=!!(state.proxy&&matchesProcessIdentity(state.proxy,getProcess(state.proxy.pid)));result.databaseRunning=databaseRunning();console.info(JSON.stringify(result,null,2));}
  else if(command==='backup')console.info(JSON.stringify(await backup(),null,2));
  else if(command==='restore-check')await restoreCheck();
  else throw new Error('Usage: node scripts/staging.mjs init [--seed-synthetic] | migrate | reindex | build | start | status | stop | restart | backup | restore-check');

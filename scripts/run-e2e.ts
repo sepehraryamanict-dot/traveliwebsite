@@ -4,6 +4,6 @@ import { appOrigin } from '../tests/e2e/origin';
 const cluster = await startTestDatabase();
 try {
   execFileSync(process.execPath, ['node_modules/@playwright/test/cli.js', 'test', ...process.argv.slice(2)], {
-    env: { ...process.env, DATABASE_URL: cluster.url, APP_URL: appOrigin, AUTH_SECRET: 'test-only-not-production-secret-32-characters', PAYMENT_PROVIDER: 'local', NODE_ENV: 'development' }, stdio: 'inherit', windowsHide: true,
+    env: { ...process.env, TRAVELI_BUILD_TARGET: 'e2e', DATABASE_URL: cluster.url, APP_URL: appOrigin, AUTH_SECRET: 'test-only-not-production-secret-32-characters', PAYMENT_PROVIDER: 'local', NODE_ENV: 'development' }, stdio: 'inherit', windowsHide: true,
   });
 } catch { process.exitCode = 1; } finally { await cluster.stop(); }
