@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import {CooperationCTA} from '../partners/shared';
 import type { PublicProduct } from '../../modules/products/domain/types';
 import { filterSouvenirs, souvenirKindLabels, type SouvenirQuery } from '../../modules/products/domain/souvenirs';
 import { catalogStructuredData, formatProductPrice } from '../../modules/seo/product-data';
@@ -25,5 +26,6 @@ export function SouvenirCatalog({ products, query,ratings,ratingQuery={sort:'def
       {pageResult&&!pageResult.invalid&&<CatalogPager base="/fa/souvenirs" filters={filters} result={pageResult}/>}
     </section><section id="store-guide" className="souvenir-container grid gap-7 border-t border-[#d6ccbc] py-12 md:grid-cols-3" aria-label="راهنمای انتخاب">{[['۰۱ / ریشه', 'فراتر از یک نشانی', 'مقصد و داستان مبدأ، بخش جدانشدنی معرفی هر سوغات است.'], ['۰۲ / دست‌ساز و محلی', 'پشت هر اثر، یک سازنده', 'نام سازنده و روش تولید را پیش از انتخاب بررسی کنید.'], ['۰۳ / انتخاب آگاهانه', 'اطلاعات روشن، ادعای روشن', 'وضعیت اصالت و برای خوراکی‌ها مواد تشکیل‌دهنده و حساسیت‌زاها را بخوانید.']].map(([number, title, body]) => <article key={number}><p className="souvenir-eyebrow">{number}</p><h2 className="mt-4 text-xl font-bold">{title}</h2><p className="mt-3 text-sm leading-8 text-[#526057]">{body}</p></article>)}</section>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: catalogStructuredData(filtered, process.env.APP_URL ?? 'http://localhost:3000') }} />
+    <CooperationCTA channel="SOUVENIR_SHOP"/>
   </main>;
 }

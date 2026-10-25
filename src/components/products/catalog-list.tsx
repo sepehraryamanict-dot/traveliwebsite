@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import {CooperationCTA} from '../partners/shared';
 import {readPublicTaxonomy} from '../../modules/products/infrastructure/public-taxonomy';
 import {readCatalogPage} from '../../modules/products/infrastructure/catalog-page';
 import type {CatalogPagination} from '../../modules/products/domain/pagination';
@@ -30,6 +31,7 @@ export async function CatalogList({ storefront, query,ratingQuery={sort:'default
     {resolved.invalid||selection.invalid ? <div role="status" className="surface-card mt-7 p-8"><h3 className="font-bold">دسته‌بندی نامعتبر است.</h3><p className="mt-3 text-muted">یک دسته‌بندی از فهرست انتخاب کنید.</p></div> : products.length ? <div className="store-product-grid">{products.map(product => <ProductCard key={product.id} product={product} rating={ratings?.status==='ready'?ratings.byProductId[product.id]:null}/>)}</div> : <div role="status" className="surface-card mt-7 p-10 text-center"><div aria-hidden="true" className="mx-auto mb-5 h-3 w-16 rounded-full bg-secondary"/><p className="font-bold">محصولی برای این دسته‌بندی منتشر نشده است.</p><p className="mt-3 leading-7 text-muted">می‌توانید مجموعه کامل را ببینید یا دسته‌بندی دیگری انتخاب کنید.</p><Link href={base} className="button-primary mt-6">مشاهده همه محصولات</Link></div>}{!result.invalid&&<CatalogPager base={base} filters={filters} result={result}/>}</section>
     {storefront==='TRAVEL_SHOP'&&<TravelShopHighlights/>}
     <CatalogGuide jeweli={jeweli} />
+    <CooperationCTA channel={storefront}/>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: catalogStructuredData(products, process.env.APP_URL ?? 'http://localhost:3000') }} />
   </main>;
 }

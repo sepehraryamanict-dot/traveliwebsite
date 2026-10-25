@@ -1,4 +1,4 @@
 'use client';
 import Link from 'next/link';import {usePathname} from 'next/navigation';
-const links=[['/fa/account','حساب من'],['/fa/account/profile','مشخصات من'],['/fa/account/membership','عضویت من'],['/fa/account/orders','سفارش‌های کالا'],['/fa/account/photos','سفارش‌های عکس'],['/fa/account/licenses','مجوزهای من'],['/fa/account/privacy','حریم خصوصی']] as const;
+const links=[['/fa/account','حساب من'],['/fa/account/partner','همکاری من'],['/fa/account/profile','مشخصات من'],['/fa/account/membership','عضویت من'],['/fa/account/orders','سفارش‌های کالا'],['/fa/account/photos','سفارش‌های عکس'],['/fa/account/licenses','مجوزهای من'],['/fa/account/privacy','حریم خصوصی']] as const;
 export function AccountNavigation(){const pathname=usePathname();return <nav aria-label="ناوبری حساب" className="border-b border-line bg-primary/5"><div className="mx-auto flex max-w-6xl flex-wrap gap-2 px-6 py-3">{links.map(([href,label])=><Link key={href} href={href} aria-current={pathname===href||href!=='/fa/account'&&pathname?.startsWith(href+'/')?'page':undefined} className="rounded-xl px-4 py-3 text-sm font-bold hover:bg-primary/20">{label}</Link>)}</div></nav>;}

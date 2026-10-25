@@ -1,4 +1,5 @@
 import { StayDirectory } from '../../../components/accommodations/stay-directory';
+import {CooperationCTA} from '../../../components/partners/shared';
 import { Suspense } from 'react';
 import StayLoading from '../../../components/accommodations/stay-loading';
 import type { StayQuery } from '../../../modules/accommodations/domain/types';
@@ -10,7 +11,7 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 export async function generateMetadata({ searchParams }: Props) { return pageMetadata('/fa/stays', 'کشف اقامتگاه‌ها', { filtered: Object.keys(await searchParams).length > 0 }); }
 export default async function Stays({ searchParams }: Props) {
   const query = parseStayQuery(await searchParams);
-  return <Suspense fallback={<StayLoading />}><StayResults query={query} /></Suspense>;
+  return <><Suspense fallback={<StayLoading />}><StayResults query={query} /></Suspense><CooperationCTA channel="STAYS"/></>;
 }
 async function StayResults({ query }: { query: StayQuery }) {
   const result = await readPublishedStays(query);
