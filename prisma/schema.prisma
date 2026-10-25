@@ -204,6 +204,11 @@ model User {
   photoOffers PhotoOffer[] @relation("PhotoOfferAuthor")
   photoOfferRevisions PhotoOfferRevision[] @relation("PhotoOfferRevisionAuthor")
   photoOrders PhotoOrder[]
+  partnerProfile PartnerProfile?
+  partnerSubmissionRevisions PartnerSubmissionRevision[]
+  partnerProfileRevisions PartnerProfileRevision[]
+  partnerReviewEvents PartnerReviewEvent[]
+  partnerCommands PartnerCommand[]
   @@map("users")
 }
 model Session {
@@ -1116,4 +1121,125 @@ model PhotoRefund {
   createdAt DateTime @default(now())
   @@unique([provider, providerEventId])
   @@index([status, createdAt])
+}
+
+// Curated cooperation. All private application payloads stay outside public projections.
+model PartnerProfile {
+ id String @id @default(cuid())
+ ownerId String @unique
+ owner User @relation(fields:[ownerId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ state String @default("DRAFT")
+ version Int @default(1)
+ slug String? @unique
+ publishedRevisionId String?
+ publishedRevision PartnerProfileRevision? @relation("PartnerProfilePublication",fields:[id,publishedRevisionId],references:[partnerId,id],onDelete:Restrict,onUpdate:NoAction)
+ revisions PartnerProfileRevision[] @relation("PartnerProfileHistory")
+ channels PartnerChannel[]
+ submissions PartnerSubmission[]
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ @@index([state,id])
+}
+model PartnerChannel {
+ partnerId String
+ channel String
+ partner PartnerProfile @relation(fields:[partnerId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ @@id([partnerId,channel])
+ @@index([channel,partnerId])
+}
+model PartnerProfileRevision {
+ id String @id @default(cuid())
+ partnerId String
+ partner PartnerProfile @relation("PartnerProfileHistory",fields:[partnerId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ version Int
+ definition Json
+ approvedSubmissionRevisionId String @unique
+ source PartnerSubmissionRevision @relation(fields:[approvedSubmissionRevisionId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ actorId String
+ actor User @relation(fields:[actorId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ publishedBy PartnerProfile[] @relation("PartnerProfilePublication")
+ createdAt DateTime @default(now())
+ @@unique([partnerId,version])
+ @@unique([partnerId,id])
+ @@index([actorId])
+}
+model PartnerSubmission {
+ id String @id @default(cuid())
+ partnerId String
+ partner PartnerProfile @relation(fields:[partnerId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ kind String
+ state String @default("DRAFT")
+ version Int @default(1)
+ currentRevisionId String?
+ currentRevision PartnerSubmissionRevision? @relation("PartnerCurrentSubmission",fields:[id,currentRevisionId],references:[submissionId,id],onDelete:Restrict,onUpdate:NoAction)
+ approvedRevisionId String?
+ approvedRevision PartnerSubmissionRevision? @relation("PartnerApprovedSubmission",fields:[id,approvedRevisionId],references:[submissionId,id],onDelete:Restrict,onUpdate:NoAction)
+ revisions PartnerSubmissionRevision[] @relation("PartnerSubmissionHistory")
+ events PartnerReviewEvent[]
+ commands PartnerCommand[]
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ @@index([partnerId,createdAt,id])
+ @@index([state,updatedAt,id])
+}
+model PartnerGoodsDefinition {
+ id String @id @default(cuid())
+ definition Json
+ revision PartnerSubmissionRevision?
+}
+model PartnerServiceDefinition {
+ id String @id @default(cuid())
+ definition Json
+ revision PartnerSubmissionRevision?
+}
+model PartnerSubmissionRevision {
+ id String @id @default(cuid())
+ submissionId String
+ submission PartnerSubmission @relation("PartnerSubmissionHistory",fields:[submissionId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ revision Int
+ kind String
+ definition Json
+ goodsId String? @unique
+ goods PartnerGoodsDefinition? @relation(fields:[goodsId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ serviceId String? @unique
+ service PartnerServiceDefinition? @relation(fields:[serviceId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ actorId String
+ actor User @relation(fields:[actorId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ currentFor PartnerSubmission[] @relation("PartnerCurrentSubmission")
+ approvedFor PartnerSubmission[] @relation("PartnerApprovedSubmission")
+ profileRevision PartnerProfileRevision?
+ events PartnerReviewEvent[]
+ createdAt DateTime @default(now())
+ @@unique([submissionId,revision])
+ @@unique([submissionId,id])
+ @@index([actorId])
+}
+model PartnerReviewEvent {
+ id String @id @default(cuid())
+ submissionId String
+ submission PartnerSubmission @relation(fields:[submissionId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ revisionId String
+ revision PartnerSubmissionRevision @relation(fields:[submissionId,revisionId],references:[submissionId,id],onDelete:Restrict,onUpdate:NoAction)
+ version Int
+ action String
+ state String
+ reason String?
+ actorId String
+ actor User @relation(fields:[actorId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ createdAt DateTime @default(now())
+ @@unique([submissionId,version])
+ @@index([actorId])
+}
+model PartnerCommand {
+ id String @id @default(cuid())
+ actorId String
+ actor User @relation(fields:[actorId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ requestKey String
+ payloadHash String
+ submissionId String
+ submission PartnerSubmission @relation(fields:[submissionId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ result Json
+ createdAt DateTime @default(now())
+ @@unique([actorId,requestKey])
+ @@index([submissionId])
 }
