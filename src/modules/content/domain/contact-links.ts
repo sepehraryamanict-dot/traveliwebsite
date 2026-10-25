@@ -5,7 +5,7 @@ export type ContactLinks=Record<'instagram'|'telegram'|'youtube'|'email'|'phone'
 // each field; an explicit empty field removes that destination.
 export const initialContactLinks:Readonly<ContactLinks>={
  instagram:'https://www.instagram.com/eli.traveli',telegram:'https://t.me/eli_traveli',
- youtube:null,email:null,phone:'tel:+989360021011',support:'/fa/contact#purchase-support',
+ youtube:null,email:'mailto:eli.traveli.acc@gmail.com',phone:'tel:+989360021011',support:'/fa/contact#purchase-support',
 };
 const hosts={instagram:['instagram.com','www.instagram.com'],telegram:['t.me','telegram.me'],youtube:['youtube.com','www.youtube.com','youtu.be']} as const;
 function destination(key:keyof ContactLinks,value:string):string|null{

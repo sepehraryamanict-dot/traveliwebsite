@@ -11,9 +11,9 @@ test('contact settings become actionable links, not visible configuration text, 
  expect(html).toContain('href="https://t.me/updated"');expect(html).toContain('href="mailto:help@example.test"');
  expect(html).toContain('id="purchase-support"');expect(html).not.toContain('Telegram:');expect(html).not.toContain('YouTube:');
 });
-test('unpublished page is controlled, noindex, and does not invent contact information', async () => {
+test('unpublished page stays noindex while exposing the owner approved email link', async () => {
   const html = renderToStaticMarkup(await SitePage({ slug: 'contact' }));
-  expect(html).toContain('به‌زودی منتشر می‌شود'); expect(html).not.toContain('mailto:');
+  expect(html).toContain('به‌زودی منتشر می‌شود'); expect(html).toContain('href="mailto:eli.traveli.acc@gmail.com"');
   expect((await sitePageMetadata('contact')).robots).toEqual({ index: false, follow: false });
 });
 test('published copy, not current draft, supplies visible content and metadata as escaped text', async () => {

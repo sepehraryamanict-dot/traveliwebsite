@@ -3,7 +3,11 @@ import {parseContactPage} from './contact-links';
 
 test('initial destinations use owner supplied links and leave unknown destinations unavailable',()=>{
  const {links}=parseContactPage('');
- expect(links).toMatchObject({instagram:'https://www.instagram.com/eli.traveli',telegram:'https://t.me/eli_traveli',youtube:null,email:null,phone:'tel:+989360021011',support:'/fa/contact#purchase-support'});
+ expect(links).toMatchObject({instagram:'https://www.instagram.com/eli.traveli',telegram:'https://t.me/eli_traveli',youtube:null,email:'mailto:eli.traveli.acc@gmail.com',phone:'tel:+989360021011',support:'/fa/contact#purchase-support'});
+});
+
+test('an explicitly cleared email stays unavailable instead of restoring the owner default',()=>{
+ expect(parseContactPage('Email:').links.email).toBeNull();
 });
 test('published page settings override defaults, support explicit removal, and remain separate from prose',()=>{
  const result=parseContactPage('متن ارتباط\nInstagram: https://www.instagram.com/new.handle/\nTelegram:\nYouTube: https://www.youtube.com/@traveli\nEmail: hello@example.test\nPhone: 09121234567\nSupport: https://support.example.test/help');

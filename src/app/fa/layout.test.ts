@@ -14,4 +14,5 @@ test('home locale header also consumes published contact settings rather than st
  mocks.find.mockResolvedValue({id:'contact',publishedTitle:'ارتباط',publishedBody:'Telegram: https://t.me/public_home',publishedAt:new Date(),publishedRevision:2});
  const html=renderToStaticMarkup(await LocaleLayout({children:'home',params:Promise.resolve({locale:'fa'})}));
  expect(html).toContain('href="https://t.me/public_home"');expect(html).not.toContain('href="https://t.me/eli_traveli"');
+ expect(html).toContain('href="mailto:eli.traveli.acc@gmail.com"');
 });
