@@ -12,11 +12,11 @@ test('home tour category controls fit inside the taller photo at mobile and desk
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  }
 });
-test('home secondary links are unique and accessible at the header breakpoints', async ({page})=>{
- for(const width of [390,1320,1321,1440]) {
+for(const width of [390,1199,1200,1320,1321,1440]) test(`home secondary links are unique and accessible at the header breakpoints (${width}px)`, async ({page})=>{
   await page.setViewportSize({width,height:900}); await page.goto('/fa');
   const header=page.getByRole('navigation',{name:'ناوبری اصلی'});
-  if(width<=1320) await header.getByRole('button',{name:'باز کردن منو',exact:true}).click();
+  const toggle=header.getByRole('button',{name:'باز کردن منو',exact:true}),compact=await toggle.isVisible();
+  if(compact) await toggle.click();
   const gallery=header.getByRole('button',{name:'گالری',exact:true});
   await expect(gallery).toHaveCount(1);await gallery.click();
   await expect(header.getByRole('link',{name:'عکس‌های VIP',exact:false})).toHaveAttribute('href','/fa/gallery?access=vip#gallery-catalog');
@@ -27,7 +27,7 @@ test('home secondary links are unique and accessible at the header breakpoints',
   await expect(header.getByRole('link',{name:'کانال تلگرام',exact:true})).toHaveAttribute('href','https://t.me/eli_traveli');
   await expect(header.getByRole('button',{name:'یوتیوب به‌زودی'})).toBeDisabled();
   await page.keyboard.press('Escape');await expect(contact).toBeFocused();
-  if(width>1320){
+  if(!compact){
    const controls=header.locator('.public-primary-nav .public-nav-group > button, .public-home-secondary > a, .public-home-secondary .public-nav-group > button');
    const metrics=await controls.evaluateAll(nodes=>nodes.filter(node=>node.getClientRects().length>0).map(node=>{const css=getComputedStyle(node);return [css.fontFamily,css.fontSize,css.fontWeight,css.minHeight,css.padding,css.lineHeight].join('|');}));
    expect(new Set(metrics).size).toBe(1);
@@ -36,7 +36,8 @@ test('home secondary links are unique and accessible at the header breakpoints',
   const trigger=header.getByRole('button',{name:'کشف تراولی'}); await trigger.click();
   await page.keyboard.press('Escape'); await expect(trigger).toBeFocused();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
- }
+  if(compact)await page.keyboard.press('Escape');
+  await page.screenshot({path:`.local/partners-a-header-${width}.png`});
 });
 test('mobile menu supports keyboard, active links and route dismissal without overflow', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
