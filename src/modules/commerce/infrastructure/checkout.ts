@@ -7,6 +7,7 @@ import type {PaymentProvider} from '../../payments/port';
 import {money} from '../../payments/money';
 import {historyCursor,readHistoryCursor,historyPageSize} from '../domain/history-cursor';
 import {initializeProtectedPayment} from './shipments';
+import {postVerifiedBuyerPayment} from '../../settlements/infrastructure/repository';
 
 type Tx=Prisma.TransactionClient;
 type SavedOrder=Prisma.PhysicalOrderGetPayload<{include:{items:true}}>;
@@ -86,14 +87,15 @@ export class PhysicalCheckoutRepository{
    const order=await tx.physicalOrder.findUniqueOrThrow({where:{id:event.orderId},include:{items:true}});
    if(order.provider!==provider.name||order.providerReference!==event.providerReference||money(event.amountMinor,event.currency,order.currency)!==order.amountMinor)throw new Error('FORBIDDEN');
    await lockStocks(tx,order.items.map(item=>item.productId));
-   await tx.physicalPaymentEvent.create({data:{provider:provider.name,eventId:event.eventId,payloadHash,orderId:order.id,outcome:event.outcome}});
+   const verified=await tx.physicalPaymentEvent.create({data:{provider:provider.name,eventId:event.eventId,payloadHash,orderId:order.id,outcome:event.outcome}});
    if(order.status==='PAID')return {replayed:false};
    const now=this.clock();const expired=order.status==='PENDING'&&now>=order.expiresAt;
    if(expired)await release(tx,order,'EXPIRED');
    if(event.outcome==='success'){
-    if(order.status!=='PENDING'||expired){await tx.physicalOrder.update({where:{id:order.id},data:{paymentStatus:'REFUND_REQUIRED'}});await tx.auditEvent.create({data:{actorId:order.userId,action:'physical_payment.refund_required',resourceId:order.id}});}
+    if(order.status!=='PENDING'||expired){await tx.physicalOrder.update({where:{id:order.id},data:{paymentStatus:'REFUND_REQUIRED'}});await postVerifiedBuyerPayment(tx,order.id,verified.id,true);await tx.auditEvent.create({data:{actorId:order.userId,action:'physical_payment.refund_required',resourceId:order.id}});}
     else{for(const item of order.items){if(item.state!=='RESERVED')throw new Error('INVALID_RESERVATION');await tx.stock.update({where:{productId:item.productId},data:{reserved:{decrement:item.quantity},committed:{increment:item.quantity},version:{increment:1}}});}await tx.physicalOrderItem.updateMany({where:{orderId:order.id,state:'RESERVED'},data:{state:'COMMITTED'}});await tx.physicalOrder.update({where:{id:order.id},data:{status:'PAID',paymentStatus:'PAID'}});await initializeProtectedPayment(tx,order.id,now);}
    }else if(order.status==='PENDING'&&!expired)await release(tx,order,'FAILED');
+   if(event.outcome==='success'&&order.status==='PENDING'&&!expired)await postVerifiedBuyerPayment(tx,order.id,verified.id);
    await tx.auditEvent.create({data:{actorId:order.userId,action:`physical_payment.verified_${event.outcome}`,resourceId:order.id}});return {replayed:false};
   });
  }

@@ -863,6 +863,7 @@ model PhysicalOrderItem {
   @@index([productId])
 }
 model PhysicalPaymentEvent {
+  ledgerTransaction LedgerTransaction?
   id String @id @default(cuid())
   provider String
   eventId String
@@ -1414,6 +1415,7 @@ model ProtectionPolicyRevision {
  orders ProtectedOrder[]
 }
 model ProtectedOrder {
+ journals LedgerTransaction[]
  orderId String @id
  order PhysicalOrder @relation(fields:[orderId],references:[id],onDelete:Restrict,onUpdate:NoAction)
  policyRevisionId String
@@ -1425,6 +1427,7 @@ model ProtectedOrder {
  events ProtectedEvent[]
 }
 model SellerAllocation {
+ ledgerEntries LedgerEntry[]
  id String @id
  orderId String
  order ProtectedOrder @relation(fields:[orderId],references:[orderId],onDelete:Restrict,onUpdate:NoAction)
@@ -1549,6 +1552,38 @@ model ProtectedEvent {
  @@index([orderId,createdAt])
  @@index([allocationId])
  @@index([actorId])
+}
+model LedgerTransaction {
+ id String @id
+ orderId String
+ order ProtectedOrder @relation(fields:[orderId],references:[orderId],onDelete:Restrict,onUpdate:NoAction)
+ sourceKey String @unique
+ payloadHash String
+ kind String
+ currency String @db.Char(3)
+ paymentEventId String? @unique
+ paymentEvent PhysicalPaymentEvent? @relation(fields:[paymentEventId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ createdAt DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+ createdXid BigInt @default(dbgenerated("txid_current()"))
+ entries LedgerEntry[]
+ @@unique([id,orderId])
+ @@index([orderId,createdAt])
+}
+model LedgerEntry {
+ id String @id
+ transactionId String
+ orderId String
+ transaction LedgerTransaction @relation(fields:[transactionId,orderId],references:[id,orderId],onDelete:Restrict,onUpdate:NoAction)
+ allocationId String?
+ allocation SellerAllocation? @relation(fields:[allocationId,orderId],references:[id,orderId],onDelete:Restrict,onUpdate:NoAction)
+ ordinal Int
+ account String
+ direction String
+ amountMinor BigInt
+ currency String @db.Char(3)
+ @@unique([transactionId,ordinal])
+ @@index([orderId,account])
+ @@index([allocationId,account])
 }
 model PartnerListingApproval {
  revisionId String @id

@@ -9,10 +9,14 @@ import {LocalPaymentProvider} from '../../src/modules/payments/local';
 import {PrismaCommerceRepository} from '../../src/modules/commerce/infrastructure/repository';
 import {PhysicalOperationsRepository} from '../../src/modules/commerce/infrastructure/operations';
 afterAll(()=>db.$disconnect());
-test('protected orders have additive policy, allocation and shipment tables without attributing old orders',async()=>{
+test('protected tables coexist with an unallocated legacy receipt',async()=>{
  const [row]=await db.$queryRaw<{policy:string|null;allocation:string|null;shipment:string|null}[]>`SELECT to_regclass('"ProtectionPolicyRevision"')::text AS policy,to_regclass('"SellerAllocation"')::text AS allocation,to_regclass('"Fulfillment"')::text AS shipment`;
  expect(row.policy).not.toBeNull();expect(row.allocation).not.toBeNull();expect(row.shipment).not.toBeNull();
- expect(await db.$queryRaw`SELECT id FROM "SellerAllocation"`).toEqual([]);
+ // Files share the same disposable cluster. Assert the specific legacy receipt,
+ // not global emptiness after another file has already created protected orders.
+ const buyer=await protectedBuyerPolicy(),id=key();
+ await db.physicalOrder.create({data:{id,number:'TRV-LEGACY-'+key(),userId:buyer.userId,idempotencyKey:key(),requestHash:'0'.repeat(64),snapshot:{},shipping:testAddress,subtotalMinor:100n,taxMinor:0n,shippingMinor:0n,amountMinor:100n,currency:'IRR',policyVersion:'development-commerce-v1',provider:'local',providerReference:'local:'+id,expiresAt:new Date('2026-10-27T10:00:00Z')}});
+ expect(await db.$queryRaw`SELECT id FROM "SellerAllocation" WHERE "orderId"=${id}`).toEqual([]);
 });
 
 test('a newly approved price requires a fresh quote and cannot mutate an existing receipt',async()=>{
