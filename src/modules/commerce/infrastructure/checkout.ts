@@ -6,6 +6,7 @@ import {availabilities} from './eligibility';
 import type {PaymentProvider} from '../../payments/port';
 import {money} from '../../payments/money';
 import {historyCursor,readHistoryCursor,historyPageSize} from '../domain/history-cursor';
+import {initializeProtectedPayment} from './shipments';
 
 type Tx=Prisma.TransactionClient;
 type SavedOrder=Prisma.PhysicalOrderGetPayload<{include:{items:true}}>;
@@ -91,7 +92,7 @@ export class PhysicalCheckoutRepository{
    if(expired)await release(tx,order,'EXPIRED');
    if(event.outcome==='success'){
     if(order.status!=='PENDING'||expired){await tx.physicalOrder.update({where:{id:order.id},data:{paymentStatus:'REFUND_REQUIRED'}});await tx.auditEvent.create({data:{actorId:order.userId,action:'physical_payment.refund_required',resourceId:order.id}});}
-    else{for(const item of order.items){if(item.state!=='RESERVED')throw new Error('INVALID_RESERVATION');await tx.stock.update({where:{productId:item.productId},data:{reserved:{decrement:item.quantity},committed:{increment:item.quantity},version:{increment:1}}});}await tx.physicalOrderItem.updateMany({where:{orderId:order.id,state:'RESERVED'},data:{state:'COMMITTED'}});await tx.physicalOrder.update({where:{id:order.id},data:{status:'PAID',paymentStatus:'PAID'}});}
+    else{for(const item of order.items){if(item.state!=='RESERVED')throw new Error('INVALID_RESERVATION');await tx.stock.update({where:{productId:item.productId},data:{reserved:{decrement:item.quantity},committed:{increment:item.quantity},version:{increment:1}}});}await tx.physicalOrderItem.updateMany({where:{orderId:order.id,state:'RESERVED'},data:{state:'COMMITTED'}});await tx.physicalOrder.update({where:{id:order.id},data:{status:'PAID',paymentStatus:'PAID'}});await initializeProtectedPayment(tx,order.id,now);}
    }else if(order.status==='PENDING'&&!expired)await release(tx,order,'FAILED');
    await tx.auditEvent.create({data:{actorId:order.userId,action:`physical_payment.verified_${event.outcome}`,resourceId:order.id}});return {replayed:false};
   });

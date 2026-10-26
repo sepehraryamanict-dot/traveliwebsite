@@ -216,6 +216,12 @@ model User {
   partnerListingApprovals PartnerListingApproval[]
   partnerPublicationCommands PartnerPublicationCommand[]
   partnerPublicationEvents PartnerPublicationEvent[]
+  protectionPoliciesCreated ProtectionPolicyRevision[] @relation("PolicyCreator")
+  protectionPoliciesApproved ProtectionPolicyRevision[] @relation("PolicyApprover")
+  fulfillments Fulfillment[]
+  fulfillmentEvents FulfillmentEvent[]
+  protectedCommands ProtectedCommand[]
+  protectedEvents ProtectedEvent[]
   @@map("users")
 }
 model Session {
@@ -821,6 +827,7 @@ model PhysicalOrder {
   subtotalMinor BigInt
   taxMinor BigInt
   shippingMinor BigInt
+  discountMinor BigInt @default(0)
   amountMinor BigInt
   currency String @db.Char(3)
   policyVersion String
@@ -836,6 +843,7 @@ model PhysicalOrder {
   operation PhysicalOrderOperation?
   refund PhysicalRefund?
   operationEvents PhysicalOperationEvent[]
+  protected ProtectedOrder?
   @@unique([userId, idempotencyKey])
   @@unique([id,userId])
   @@index([userId, createdAt])
@@ -850,6 +858,7 @@ model PhysicalOrderItem {
   snapshot Json
   state String @default("RESERVED")
   ratings ProductRating[] @relation("RatingLine")
+  allocationLine SellerAllocationLine?
   @@id([orderId, productId])
   @@index([productId])
 }
@@ -1142,6 +1151,7 @@ model PhotoRefund {
 
 // Curated cooperation. All private application payloads stay outside public projections.
 model PartnerProfile {
+ allocations SellerAllocation[]
  listingRevisions PartnerListingRevision[]
  publicationCommands PartnerPublicationCommand[]
  publicationEvents PartnerPublicationEvent[]
@@ -1168,6 +1178,7 @@ model PartnerChannel {
  @@index([channel,partnerId])
 }
 model PartnerProfileRevision {
+ allocations SellerAllocation[]
  listingRevisions PartnerListingRevision[]
  publicationEvents PartnerPublicationEvent[]
  id String @id @default(cuid())
@@ -1344,6 +1355,7 @@ model PartnerListing {
  @@index([state,publishedAt,id])
 }
 model PartnerListingRevision {
+ allocationLines SellerAllocationLine[]
  id String @id
  listingId String
  listing PartnerListing @relation("PartnerListingHistory",fields:[listingId],references:[id],onDelete:Restrict,onUpdate:NoAction)
@@ -1385,6 +1397,158 @@ model PartnerListingRevision {
  @@index([productRevisionId])
  @@index([contentRevisionId])
  @@index([accommodationRevisionId])
+}
+// Protected physical commerce. SQL migrations additionally enforce immutable
+// evidence, monetary conservation and supplier/item/quantity binding.
+model ProtectionPolicyRevision {
+ id String @id
+ scope String
+ state String
+ definition Json
+ version Int @default(1)
+ createdById String
+ createdBy User @relation("PolicyCreator",fields:[createdById],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ approvedById String?
+ approvedBy User? @relation("PolicyApprover",fields:[approvedById],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ createdAt DateTime @default(now())
+ orders ProtectedOrder[]
+}
+model ProtectedOrder {
+ orderId String @id
+ order PhysicalOrder @relation(fields:[orderId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ policyRevisionId String
+ policyRevision ProtectionPolicyRevision @relation(fields:[policyRevisionId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ policySnapshot Json
+ createdAt DateTime @default(now())
+ allocations SellerAllocation[]
+ commands ProtectedCommand[]
+ events ProtectedEvent[]
+}
+model SellerAllocation {
+ id String @id
+ orderId String
+ order ProtectedOrder @relation(fields:[orderId],references:[orderId],onDelete:Restrict,onUpdate:NoAction)
+ partnerId String
+ partner PartnerProfile @relation(fields:[partnerId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ profileRevisionId String
+ profileRevision PartnerProfileRevision @relation(fields:[partnerId,profileRevisionId],references:[partnerId,id],onDelete:Restrict,onUpdate:NoAction)
+ partnerSnapshot Json
+ currency String @db.Char(3)
+ amountMinor BigInt
+ partnerMinor BigInt
+ platformMinor BigInt
+ reserveMinor BigInt
+ financialSnapshot Json
+ state String @default("AWAITING_ACCEPTANCE")
+ version Int @default(1)
+ acceptBy DateTime?
+ acceptedAt DateTime?
+ shipBy DateTime?
+ deliveredAt DateTime?
+ createdAt DateTime @default(now())
+ updatedAt DateTime @default(now())
+ lines SellerAllocationLine[]
+ fulfillments Fulfillment[]
+ events ProtectedEvent[]
+ @@unique([orderId,partnerId])
+ @@unique([id,orderId])
+ @@index([partnerId,createdAt,id])
+ @@index([profileRevisionId])
+}
+model SellerAllocationLine {
+ id String @id
+ allocationId String
+ orderId String
+ allocation SellerAllocation @relation(fields:[allocationId,orderId],references:[id,orderId],onDelete:Restrict,onUpdate:NoAction)
+ productId String
+ item PhysicalOrderItem @relation(fields:[orderId,productId],references:[orderId,productId],onDelete:Restrict,onUpdate:NoAction)
+ listingRevisionId String
+ listingRevision PartnerListingRevision @relation(fields:[listingRevisionId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ quantity Int
+ amountMinor BigInt
+ partnerMinor BigInt
+ platformMinor BigInt
+ reserveMinor BigInt
+ shipments FulfillmentLine[]
+ @@unique([orderId,productId])
+ @@unique([id,allocationId])
+ @@index([allocationId])
+ @@index([productId])
+ @@index([listingRevisionId])
+}
+model Fulfillment {
+ id String @id
+ allocationId String
+ allocation SellerAllocation @relation(fields:[allocationId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ carrier String
+ tracking String
+ state String @default("TRACKING_SUBMITTED")
+ version Int @default(1)
+ createdById String
+ createdBy User @relation(fields:[createdById],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ deliveredAt DateTime?
+ createdAt DateTime @default(now())
+ lines FulfillmentLine[]
+ events FulfillmentEvent[]
+ @@unique([id,allocationId])
+ @@index([allocationId,createdAt,id])
+ @@index([createdById])
+}
+model FulfillmentLine {
+ fulfillmentId String
+ allocationId String
+ fulfillment Fulfillment @relation(fields:[fulfillmentId,allocationId],references:[id,allocationId],onDelete:Restrict,onUpdate:NoAction)
+ lineId String
+ line SellerAllocationLine @relation(fields:[lineId,allocationId],references:[id,allocationId],onDelete:Restrict,onUpdate:NoAction)
+ quantity Int
+ @@id([fulfillmentId,lineId])
+ @@index([lineId])
+ @@index([allocationId])
+}
+model FulfillmentEvent {
+ id String @id
+ fulfillmentId String
+ fulfillment Fulfillment @relation(fields:[fulfillmentId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ provider String
+ providerEventId String
+ payloadHash String
+ kind String
+ provenance String
+ actorId String?
+ actor User? @relation(fields:[actorId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ proof String
+ occurredAt DateTime
+ createdAt DateTime @default(now())
+ @@unique([provider,providerEventId])
+ @@index([fulfillmentId])
+ @@index([actorId])
+}
+model ProtectedCommand {
+ actorId String
+ actor User @relation(fields:[actorId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ requestKey String
+ payloadHash String
+ orderId String
+ order ProtectedOrder @relation(fields:[orderId],references:[orderId],onDelete:Restrict,onUpdate:NoAction)
+ result Json
+ createdAt DateTime @default(now())
+ @@id([actorId,requestKey])
+ @@index([orderId])
+}
+model ProtectedEvent {
+ id String @id
+ orderId String
+ order ProtectedOrder @relation(fields:[orderId],references:[orderId],onDelete:Restrict,onUpdate:NoAction)
+ allocationId String?
+ allocation SellerAllocation? @relation(fields:[allocationId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ actorId String?
+ actor User? @relation(fields:[actorId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ action String
+ metadata Json
+ createdAt DateTime @default(now())
+ @@index([orderId,createdAt])
+ @@index([allocationId])
+ @@index([actorId])
 }
 model PartnerListingApproval {
  revisionId String @id
