@@ -1,10 +1,15 @@
 import {expect,test} from 'vitest';
 import {protectionPolicy,allocateQuote} from './policy';
-const policy={currency:'IRR',feeBasisPoints:1000,taxBasisPoints:1000,shippingMinor:'7',discountMinor:'1',reserveBasisPoints:500,acceptanceMs:3600000,shipMs:86400000,objectionMs:172800000,returnWindowMs:604800000,reservationMs:900000,rounding:'LARGEST_REMAINDER',chargeAllocation:'PRO_RATA_SUBTOTAL',feeBase:'MERCHANDISE',taxBase:'SUBTOTAL',taxBeneficiary:'PARTNER',shippingBeneficiary:'PARTNER',discountBearer:'PARTNER',reserveBase:'MERCHANDISE',earlyPayout:false,recoverySource:'TEST_FUNDED_POOL'};
+const policy={currency:'IRR',feeBasisPoints:1000,taxBasisPoints:1000,shippingMinor:'7',discountMinor:'1',reserveBasisPoints:500,acceptanceMs:3600000,shipMs:86400000,objectionMs:172800000,returnWindowMs:604800000,reservationMs:900000,rounding:'LARGEST_REMAINDER',chargeAllocation:'PRO_RATA_SUBTOTAL',feeBase:'MERCHANDISE',taxBase:'SUBTOTAL',taxBeneficiary:'PARTNER',shippingBeneficiary:'PARTNER',discountBearer:'PARTNER',reserveBase:'MERCHANDISE',earlyPayout:false,refundTreatment:'FULL_ALLOCATED_UNIT_GROSS',recoverySource:'TEST_FUNDED_POOL'};
 test('missing business policy does not become implicit zero fees or deadlines',()=>{
  expect(()=>protectionPolicy.parse({...policy,feeBasisPoints:undefined})).toThrow();
  expect(()=>protectionPolicy.parse({...policy,objectionMs:undefined})).toThrow();
  expect(()=>protectionPolicy.parse({...policy,shippingMinor:'9223372036854775808'})).toThrow();
+});
+
+test('refund treatment cannot be inferred from the shipping or fee settings',()=>{
+ const missing={...policy};Reflect.deleteProperty(missing,'refundTreatment');
+ expect(()=>protectionPolicy.parse(missing)).toThrow();
 });
 test('two suppliers receive exact integer shares with deterministic remainder and no floating money',()=>{
  const q=allocateQuote([{id:'b',subtotalMinor:'101'},{id:'a',subtotalMinor:'100'}],policy);

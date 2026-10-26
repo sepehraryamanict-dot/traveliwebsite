@@ -223,6 +223,11 @@ model User {
   settlementQualifications SettlementQualificationRevision[]
   settlementCoverage SettlementCoverageReceipt[]
   settlementAuthorityEvents SettlementAuthorityEvent[]
+  financeAuthorityGrants FinanceAuthorityRevision[] @relation("FinanceGrantee")
+  financeAuthorityDecisions FinanceAuthorityRevision[] @relation("FinanceIssuer")
+  protectedCases ProtectedCase[]
+  protectedCaseEvents ProtectedCaseEvent[]
+  protectedRefundAuthorizations ProtectedRefundIntent[]
   fulfillments Fulfillment[]
   fulfillmentEvents FulfillmentEvent[]
   protectedCommands ProtectedCommand[]
@@ -520,6 +525,7 @@ model ProductCategory {
   @@unique([id, storefront])
 }
 model Product {
+ returnStock ProtectedReturnStock[]
   partnerListing PartnerListing?
   editorialRecords ProductEditorial[]
   id String @id @default(cuid())
@@ -821,6 +827,7 @@ model Stock {
   orderItems PhysicalOrderItem[]
 }
 model PhysicalOrder {
+ cases ProtectedCase[]
   id String @id
   number String @unique
   userId String
@@ -868,6 +875,7 @@ model PhysicalOrderItem {
   @@index([productId])
 }
 model PhysicalPaymentEvent {
+ protectedRefundIntents ProtectedRefundIntent[]
   ledgerTransaction LedgerTransaction?
   id String @id @default(cuid())
   provider String
@@ -1457,6 +1465,8 @@ model ProtectedOrder {
  events ProtectedEvent[]
 }
 model SellerAllocation {
+ refundIntents ProtectedRefundIntent[]
+ caseHolds ProtectedCaseHold[]
  riskReservations SettlementRiskReservation[]
  ledgerEntries LedgerEntry[]
  id String @id
@@ -1491,6 +1501,8 @@ model SellerAllocation {
  @@index([profileRevisionId])
 }
 model SellerAllocationLine {
+ caseUnitsByOrder ProtectedCaseUnit[] @relation("ClaimLineOrder")
+ caseUnitsByAllocation ProtectedCaseUnit[] @relation("ClaimLineAllocation")
  id String @id
  allocationId String
  orderId String
@@ -1507,6 +1519,7 @@ model SellerAllocationLine {
  shipments FulfillmentLine[]
  @@unique([orderId,productId])
  @@unique([id,allocationId])
+ @@unique([id,orderId])
  @@index([allocationId])
  @@index([productId])
  @@index([listingRevisionId])
@@ -1586,6 +1599,7 @@ model ProtectedEvent {
  @@index([actorId])
 }
 model LedgerTransaction {
+ caseHold ProtectedCaseHold?
  riskReservation SettlementRiskReservation?
  id String @id
  orderId String
@@ -1683,6 +1697,124 @@ model SettlementDestinationRevision {
  createdAt DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
  currentFor SettlementControl[]
  @@unique([id,partnerId])
+}
+model FinanceAuthorityRevision {
+ id String @id
+ userId String
+ user User @relation("FinanceGrantee",fields:[userId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ actorId String
+ actor User @relation("FinanceIssuer",fields:[actorId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ version Int
+ enabled Boolean
+ reason String
+ requestKey String
+ payloadHash String
+ createdAt DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+ @@unique([userId,version])
+ @@unique([actorId,requestKey])
+ @@index([actorId])
+}
+model ProtectedCase {
+ refundIntents ProtectedRefundIntent[]
+ id String @id
+ orderId String
+ userId String
+ order PhysicalOrder @relation(fields:[orderId,userId],references:[id,userId],onDelete:Restrict,onUpdate:NoAction)
+ user User @relation(fields:[userId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ kind String
+ state String @default("OPEN")
+ version Int @default(1)
+ reason String
+ createdXid BigInt @default(dbgenerated("txid_current()"))
+ createdAt DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+ units ProtectedCaseUnit[]
+ holds ProtectedCaseHold[]
+ events ProtectedCaseEvent[]
+ returnedStock ProtectedReturnStock[]
+ @@unique([id,orderId])
+ @@index([orderId,createdAt])
+ @@index([state,createdAt])
+ @@index([userId])
+}
+model ProtectedCaseUnit {
+ caseId String
+ orderId String
+ case ProtectedCase @relation(fields:[caseId,orderId],references:[id,orderId],onDelete:Restrict,onUpdate:NoAction)
+ lineId String
+ allocationId String
+ lineByOrder SellerAllocationLine @relation("ClaimLineOrder",fields:[lineId,orderId],references:[id,orderId],onDelete:Restrict,onUpdate:NoAction)
+ lineByAllocation SellerAllocationLine @relation("ClaimLineAllocation",fields:[lineId,allocationId],references:[id,allocationId],onDelete:Restrict,onUpdate:NoAction)
+ ordinal Int
+ amountMinor BigInt
+ partnerMinor BigInt
+ platformMinor BigInt
+ reserveMinor BigInt
+ @@id([caseId,lineId,ordinal])
+ @@index([lineId])
+ @@index([allocationId])
+}
+model ProtectedCaseHold {
+ id String @id
+ caseId String
+ case ProtectedCase @relation(fields:[caseId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ allocationId String
+ allocation SellerAllocation @relation(fields:[allocationId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ sourceAccount String
+ amountMinor BigInt
+ journalId String @unique
+ journal LedgerTransaction @relation(fields:[journalId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ @@index([caseId])
+ @@index([allocationId])
+}
+model ProtectedCaseEvent {
+ id String @id
+ caseId String
+ case ProtectedCase @relation(fields:[caseId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ actorId String
+ actor User @relation(fields:[actorId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ requestKey String
+ payloadHash String
+ action String
+ evidence String
+ result Json
+ createdAt DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+ @@unique([actorId,requestKey])
+ @@index([caseId,createdAt])
+}
+model ProtectedReturnStock {
+ id String @id
+ caseId String
+ case ProtectedCase @relation(fields:[caseId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ productId String
+ product Product @relation(fields:[productId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ quantity Int
+ state String @default("QUARANTINED")
+ version Int @default(1)
+ createdAt DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+ @@unique([caseId,productId])
+}
+model ProtectedRefundIntent {
+ id String @id
+ caseId String
+ orderId String
+ case ProtectedCase @relation(fields:[caseId,orderId],references:[id,orderId],onDelete:Restrict,onUpdate:NoAction)
+ allocationId String
+ allocation SellerAllocation @relation(fields:[allocationId,orderId],references:[id,orderId],onDelete:Restrict,onUpdate:NoAction)
+ amountMinor BigInt
+ currency String @db.Char(3)
+ authorizedById String
+ authorizedBy User @relation(fields:[authorizedById],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ paymentEventId String
+ paymentEvent PhysicalPaymentEvent @relation(fields:[paymentEventId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ providerReference String
+ snapshot Json
+ state String @default("AUTHORIZED")
+ version Int @default(1)
+ createdAt DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+ @@unique([caseId,allocationId])
+ @@index([orderId,state])
+ @@index([authorizedById])
+ @@index([paymentEventId])
 }
 model SettlementQualificationRevision {
  id String @id

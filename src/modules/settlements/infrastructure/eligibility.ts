@@ -9,6 +9,7 @@ import {minor,amount} from '../domain/money';
 import {payoutEligibility} from '../domain/eligibility';
 import {moveLiability} from '../domain/ledger';
 import {postLedgerTransaction} from './repository';
+import {requireFinance} from './finance-authority';
 
 type Tx=Prisma.TransactionClient;
 type Control={version:number;destinationId:string|null;qualificationId:string|null;coverageId:string|null};
@@ -43,17 +44,24 @@ async function allocation(tx:Tx,id:string):Promise<Allocation>{
 }
 /** Lock order shared with supplier fulfillment: all participant users, profiles,
  * settlement control, then parent receipt/allocation. No network while locked. */
-export async function settlementScope(tx:Tx,actorId:string,partnerId:string,eliUserId:string|undefined,orderId?:string,requireEli=false){
+export async function settlementScope(tx:Tx,actorId:string,partnerId:string,eliUserId:string|undefined,orderId?:string,access:boolean|'BUYER'|'FINANCE'=false,stockLocks=false){
  const profile=await tx.partnerProfile.findUnique({where:{id:partnerId},select:{id:true,ownerId:true,state:true}});if(!profile)throw new Error('NOT_FOUND');
  const participants=orderId?await tx.$queryRaw<{ownerId:string;partnerId:string;buyerId:string}[]>`SELECT p."ownerId",p.id AS "partnerId",o."userId" AS "buyerId" FROM "SellerAllocation" a JOIN "PartnerProfile" p ON p.id=a."partnerId" JOIN "PhysicalOrder" o ON o.id=a."orderId" WHERE a."orderId"=${orderId}`:[];
  const users=[...new Set([actorId,profile.ownerId,...(eliUserId?[eliUserId]:[]),...participants.flatMap(p=>[p.ownerId,p.buyerId])])].sort();
  await tx.$queryRaw(Prisma.sql`SELECT id FROM users WHERE id IN (${Prisma.join(users)}) ORDER BY id FOR NO KEY UPDATE`);
  const actor=await tx.user.findUnique({where:{id:actorId}});if(!actor||actor.deletedAt)throw new Error('AUTH_REQUIRED');
- if(requireEli)assertEli(actorId,eliUserId);else if(actorId!==profile.ownerId&&actorId!==eliUserId)throw new Error('NOT_FOUND');
+ if(access===true)assertEli(actorId,eliUserId);
+ else if(access==='FINANCE')await requireFinance(tx,actorId,eliUserId);
+ else if(access==='BUYER'){if(!participants.length||participants[0].buyerId!==actorId)throw new Error('NOT_FOUND');}
+ else if(actorId!==profile.ownerId&&actorId!==eliUserId)throw new Error('NOT_FOUND');
  const partners=[...new Set([partnerId,...participants.map(p=>p.partnerId)])].sort();
  await tx.$queryRaw(Prisma.sql`SELECT id FROM "PartnerProfile" WHERE id IN (${Prisma.join(partners)}) ORDER BY id FOR UPDATE`);
  const current=await tx.partnerProfile.findUniqueOrThrow({where:{id:partnerId},select:{id:true,ownerId:true,state:true}});if(current.ownerId!==profile.ownerId)throw new Error('CONFLICT');
- const ctl=await control(tx,partnerId,requireEli);
+ const ctl=await control(tx,partnerId,access===true);
+ if(stockLocks&&orderId){
+  const ids=await tx.$queryRaw<{productId:string}[]>`SELECT "productId" FROM "PhysicalOrderItem" WHERE "orderId"=${orderId} ORDER BY "productId"`;
+  if(ids.length){await tx.$queryRaw(Prisma.sql`SELECT id FROM "Product" WHERE id IN (${Prisma.join(ids.map(r=>r.productId))}) ORDER BY id FOR UPDATE`);await tx.$queryRaw(Prisma.sql`SELECT "productId" FROM "Stock" WHERE "productId" IN (${Prisma.join(ids.map(r=>r.productId))}) ORDER BY "productId" FOR UPDATE`);}
+ }
  if(orderId){await tx.$queryRaw`SELECT id FROM "PhysicalOrder" WHERE id=${orderId} FOR UPDATE`;}
  return {profile:current,control:ctl};
 }
