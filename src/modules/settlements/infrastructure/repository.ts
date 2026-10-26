@@ -4,7 +4,29 @@ import {z} from 'zod';
 import {canonicalJSON} from '../../partners/domain/publication';
 import {validateJournal,type LedgerEntry} from '../domain/ledger';
 import {partnerId} from '../../partners/domain/validation';
+import {bounded} from '../domain/money';
+export {ProtectionPolicies} from './policies';
 type Tx=Prisma.TransactionClient;
+/** Private, uncached, single-allocation owner view. Generic admin roles grant no access.
+ * One statement binds active identity, immutable attribution and journal snapshot.
+ * Finance/Eli views use their separately authorized command boundary, not this reader.
+ */
+export async function allocationBalances(client:Pick<Tx,'$queryRaw'>,actorId:string,allocationId:string){
+ partnerId.parse(actorId);partnerId.parse(allocationId);
+ const rows=await client.$queryRaw<{currency:string;account:string|null;balance:bigint;paid:bigint}[]>`
+  SELECT a.currency,e.account,
+   COALESCE(SUM(CASE WHEN e.direction='CREDIT' THEN e."amountMinor"::numeric ELSE -e."amountMinor"::numeric END),0)::bigint AS balance,
+   COALESCE(SUM(CASE WHEN t.kind='PAYOUT_SUCCEEDED' AND e.account='FUNDS' AND e.direction='CREDIT' THEN e."amountMinor"::numeric ELSE 0 END),0)::bigint AS paid
+  FROM "SellerAllocation" a JOIN "PartnerProfile" p ON p.id=a."partnerId"
+  JOIN users u ON u.id=p."ownerId" AND u.id=${actorId} AND u."deletedAt" IS NULL
+  LEFT JOIN "LedgerEntry" e ON e."allocationId"=a.id AND e."orderId"=a."orderId"
+  LEFT JOIN "LedgerTransaction" t ON t.id=e."transactionId"
+  WHERE a.id=${allocationId} GROUP BY a.currency,e.account`;
+ if(!rows.length)throw new Error('NOT_FOUND');
+ const value=(account:string)=>bounded(rows.find(r=>r.account===account)?.balance??0n).toString();
+ const recovery=rows.find(r=>r.account==='RECOVERY_RECEIVABLE');
+ return {allocationId,currency:rows[0].currency,heldMinor:value('PARTNER_HELD'),reserveMinor:value('PARTNER_RESERVE'),disputedMinor:value('PARTNER_DISPUTED'),availableMinor:value('PARTNER_AVAILABLE'),inflightMinor:value('PARTNER_INFLIGHT'),refundHeldMinor:value('REFUND_HELD'),recoveryReceivableMinor:bounded(-(recovery?.balance??0n)).toString(),paidMinor:bounded(rows.reduce((sum,row)=>sum+row.paid,0n)).toString()};
+}
 const journalInput=z.object({orderId:partnerId,sourceKey:z.string().min(8).max(160).regex(/^[a-zA-Z0-9:_-]+$/),currency:z.string().regex(/^[A-Z]{3}$/),kind:z.enum(['PAYMENT_VERIFIED','PAYMENT_LATE','HOLD_PLACED','HOLD_RELEASED','AVAILABLE_RELEASED','PAYOUT_RESERVED','PAYOUT_SUCCEEDED','PAYOUT_FAILED','REFUND_RESERVED','REFUND_SUCCEEDED','REFUND_FAILED','RECOVERY_RECOGNIZED','RECOVERY_FUNDED']),paymentEventId:partnerId.nullable()}).strict();
 /** Internal transaction primitive. Never expose arbitrary entries in a route/action.
  * Caller authenticates, locks actor/buyer in ID order and validates source authority.

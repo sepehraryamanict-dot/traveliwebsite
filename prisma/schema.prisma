@@ -218,6 +218,7 @@ model User {
   partnerPublicationEvents PartnerPublicationEvent[]
   protectionPoliciesCreated ProtectionPolicyRevision[] @relation("PolicyCreator")
   protectionPoliciesApproved ProtectionPolicyRevision[] @relation("PolicyApprover")
+  protectionPolicyEvents ProtectionPolicyEvent[]
   fulfillments Fulfillment[]
   fulfillmentEvents FulfillmentEvent[]
   protectedCommands ProtectedCommand[]
@@ -1402,6 +1403,7 @@ model PartnerListingRevision {
 // Protected physical commerce. SQL migrations additionally enforce immutable
 // evidence, monetary conservation and supplier/item/quantity binding.
 model ProtectionPolicyRevision {
+ events ProtectionPolicyEvent[]
  id String @id
  scope String
  state String
@@ -1413,6 +1415,23 @@ model ProtectionPolicyRevision {
  approvedBy User? @relation("PolicyApprover",fields:[approvedById],references:[id],onDelete:Restrict,onUpdate:NoAction)
  createdAt DateTime @default(now())
  orders ProtectedOrder[]
+}
+model ProtectionPolicyEvent {
+ id String @id
+ policyRevisionId String
+ policyRevision ProtectionPolicyRevision @relation(fields:[policyRevisionId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ actorId String
+ actor User @relation(fields:[actorId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ requestKey String
+ payloadHash String
+ action String
+ version Int
+ reason String
+ result Json
+ createdAt DateTime @default(now())
+ @@unique([actorId,requestKey])
+ @@unique([policyRevisionId,version])
+ @@index([policyRevisionId,createdAt],map:"ProtectionPolicyEvent_policy_created_idx")
 }
 model ProtectedOrder {
  journals LedgerTransaction[]
