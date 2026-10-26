@@ -33,19 +33,31 @@ export class PartnerEvidenceRepository {
   if(reserved.state==='CLEARED')return {id:reserved.id,state:'CLEARED'};
   const {store,scanner}=this.storage();
   // External storage/scanning happens outside DB locks. Never serve quarantine.
+  try{
   await store.put(reserved.id,body);
   const scan=await scanner.scan(body,validated.mime);
   if(scan!=='CLEAN'){
    await this.applications.withApplication(actor,id,'READER',async tx=>{await tx.$executeRaw`UPDATE "PartnerEvidence" SET state='REJECTED' WHERE id=${reserved.id} AND state IN ('QUARANTINED','CLEARED')`;});
-   await store.remove(reserved.id);throw new Error(scan==='BLOCKED'?'EVIDENCE_REJECTED':'SCAN_UNAVAILABLE');
+   throw new Error(scan==='BLOCKED'?'EVIDENCE_REJECTED':'SCAN_UNAVAILABLE');
   }
-  return this.applications.withApplication(actor,id,'READER',async tx=>{
+  return await this.applications.withApplication(actor,id,'READER',async tx=>{
    const changed=await tx.$executeRaw`UPDATE "PartnerEvidence" SET state='CLEARED' WHERE id=${reserved.id} AND state='QUARANTINED'`;
    const [current]=await tx.$queryRaw<Evidence[]>`SELECT * FROM "PartnerEvidence" WHERE id=${reserved.id}`;
    if(current?.state!=='CLEARED')throw new Error('UNAVAILABLE');
    if(changed)await tx.auditEvent.create({data:{actorId:actor.userId,resourceId:reserved.id,action:'partners.evidence.cleared',metadata:{submissionId:id}}});
    return {id:reserved.id,state:'CLEARED'};
   });
+  }catch(error){
+   // A put may finish AFTER account deletion and an earlier purge. Requeue even
+   // PURGED metadata before cleanup; a failed remove must remain worker-visible.
+   const [previous]=await this.client.$queryRaw<{state:string}[]>`WITH previous AS (SELECT id,state FROM "PartnerEvidence" WHERE id=${reserved.id} FOR UPDATE) UPDATE "PartnerEvidence" e SET state='PURGE_PENDING' FROM previous p WHERE e.id=p.id RETURNING p.state`;
+   try{
+    await store.remove(reserved.id);
+    const terminal=previous&&['PURGE_PENDING','PURGED'].includes(previous.state)?'PURGED':'REJECTED';
+    await this.client.$executeRaw`UPDATE "PartnerEvidence" SET state=${terminal} WHERE id=${reserved.id} AND state='PURGE_PENDING'`;
+   }catch{/* Durable PURGE_PENDING is retried by the existing bounded worker. */}
+   throw error;
+  }
  }
  async read(actor:PartnerActor,id:string):Promise<{body:Uint8Array;mime:string;filename:string}>{
   partnerId.parse(id);

@@ -3,6 +3,7 @@ import {db} from '../../src/lib/db';
 import {partnerFixture,partnerGoodsInput} from './partner-fixture';
 import {PartnerEvidenceRepository,evidenceResponse,type PrivatePartnerEvidenceStore,type PartnerEvidenceScanner} from '../../src/modules/partners/infrastructure/attachments';
 import {PartnerAssessments} from '../../src/modules/partners/infrastructure/assessments';
+import {PartnerUI} from '../../src/modules/partners/infrastructure/ui';
 import {processDataRequest,requestData} from '../../src/modules/privacy/service';
 import {purgePendingPartnerEvidence} from '../../src/modules/partners/infrastructure/privacy';
 
@@ -117,4 +118,38 @@ test('services arrange contact without compulsory postal shipment; owner deletio
  expect((await purgePendingPartnerEvidence(db,s.store,100)).purged).toBeGreaterThanOrEqual(1);
  expect(s.files.has(file.id)).toBe(false);
  expect(await db.$queryRaw`SELECT state FROM "PartnerEvidence" WHERE id=${file.id}`).toEqual([{state:'PURGED'}]);
+});
+
+test.each([false,true])('a delayed retry cannot recreate purged private bytes after deletion (cleanup fails: %s)',async(failCleanup)=>{
+ const f=await partnerFixture(),s=storage(),entered=Promise.withResolvers<void>(),release=Promise.withResolvers<void>();let puts=0;
+ const store:PrivatePartnerEvidenceStore={...s.store,put:async(id,bytes)=>{if(++puts===2)entered.resolve();await release.promise;await s.store.put(id,bytes);},remove:async id=>{if(failCleanup&&s.files.has(id))throw new Error('PRIVATE_STORE_OFFLINE');await s.store.remove(id);}};
+ const repo=new PartnerEvidenceRepository(db,{eliUserId:f.eli.userId,store,scanner:s.scanner}),request=key();
+ const one=repo.upload(f.owner,f.application.id,pdf,request).catch(error=>error);
+ const two=repo.upload(f.owner,f.application.id,pdf,request).catch(error=>error);
+ await entered.promise;
+ const del=await requestData(f.owner.userId,'DELETE');await processDataRequest(del.id);
+ await purgePendingPartnerEvidence(db,store,100);
+ const [file]=await db.$queryRaw<{id:string;state:string}[]>`SELECT id,state FROM "PartnerEvidence" WHERE "submissionId"=${f.application.id}`;
+ expect(file.state).toBe('PURGED');release.resolve();
+ for(const result of await Promise.all([one,two]))expect(result).toBeInstanceOf(Error);
+ if(failCleanup)expect(await db.$queryRaw`SELECT state FROM "PartnerEvidence" WHERE id=${file.id}`).toEqual([{state:'PURGE_PENDING'}]);
+ else expect(s.files.has(file.id)).toBe(false);
+ await purgePendingPartnerEvidence(db,s.store,100);
+ expect(s.files.has(file.id)).toBe(false);
+ expect(await db.$queryRaw`SELECT state FROM "PartnerEvidence" WHERE id=${file.id}`).toEqual([{state:'PURGED'}]);
+});
+
+test.each(['CANCELED','DECLINED','SUSPENDED'] as const)('account DTO withholds assessment instructions after %s',async(state)=>{
+ const f=await partnerFixture(),ui=new PartnerUI(db,{eliUserId:f.eli.userId});
+ const a=await f.service.submitApplication(f.owner,f.application.id,1,key());
+ const assess=new PartnerAssessments(db,{eliUserId:f.eli.userId,goodsInstructions:{mode:'POSTAL',text:'PRIVATE_POSTAL_ADDRESS',version:'test-only'}});
+ let r=await assess.request(f.owner,a.id,a.version,key());
+ r=await assess.move(f.admin,r.id,r.version,'CONTACT_REQUIRED','هماهنگی',key());
+ r=await assess.move(f.admin,r.id,r.version,'ARRANGED','توافق',key());
+ expect((await ui.detail(f.owner,a.id)).assessments[0].instructions).toMatchObject({text:'PRIVATE_POSTAL_ADDRESS'});
+ if(state==='SUSPENDED')await db.partnerProfile.update({where:{id:a.partnerId},data:{state:'SUSPENDED'}});
+ else await assess.move(state==='CANCELED'?f.owner:f.admin,r.id,r.version,state,'پایان هماهنگی',key());
+ const detail=await ui.detail(f.owner,a.id);
+ expect(detail.assessments[0].instructions).toBeNull();
+ expect(JSON.stringify(detail.assessments)).not.toContain('PRIVATE_POSTAL_ADDRESS');
 });

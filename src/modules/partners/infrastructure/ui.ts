@@ -1,4 +1,4 @@
-import type {PrismaClient} from '@prisma/client';
+import {Prisma,type PrismaClient} from '@prisma/client';
 import {db} from '../../../lib/db';
 import {PartnerRepository} from './repository';
 import {PartnerPublication} from './publication';
@@ -8,7 +8,7 @@ import {assertPartnerPermission} from '../domain/authorization';
 import {partnerId,expectedVersionInput,requestKeyInput,applicationPage} from '../domain/validation';
 import {readApplicationForm,formValues,type PartnerFormState} from '../application/form-state';
 import type {PartnerActor} from '../domain/types';
-import type {AssessmentState} from '../domain/evidence';
+import {canReadAssessmentInstructions,type AssessmentState} from '../domain/evidence';
 import {z} from 'zod';
 export type SupplyRow={id:string;targetId:string;candidate:unknown;version:number;state:string;currentRevisionId:string;publishedRevisionId:string|null;kind:'PRODUCT'|'TOUR'|'STAY';partnerId:string;productRevisionId:string|null;contentRevisionId:string|null;accommodationRevisionId:string|null};
 export class PartnerUI{
@@ -22,15 +22,18 @@ export class PartnerUI{
   const assessments=await tx.$queryRaw<{id:string;state:AssessmentState;kind:'GOODS'|'SERVICE';version:number;instructions:unknown}[]>`SELECT id,state,kind,version,instructions FROM "PartnerAssessmentRequest" WHERE "submissionId"=${id} ORDER BY "createdAt" DESC LIMIT 24`;
   const events=await tx.partnerReviewEvent.findMany({where:{submissionId:id},orderBy:{version:'desc'},take:100,select:{id:true,version:true,action:true,state:true,reason:true,createdAt:true}});
   const profileRevision=scope.profile?await tx.partnerProfileRevision.findFirst({where:{partnerId:scope.profile.id},orderBy:{version:'desc'}}):null;
-  return {application:scope.submission!,profile:scope.profile!,profileRevision,evidence,assessments,events};
+  return {application:scope.submission!,profile:scope.profile!,profileRevision,evidence,assessments:assessments.map(r=>({...r,instructions:canReadAssessmentInstructions(scope.profile?.state,r.state)?r.instructions:null})),events};
  });}
- async supply(actor:PartnerActor,partner:string){
-  await this.authorize(actor);partnerId.parse(partner);
-  return this.client.$queryRaw<SupplyRow[]>`SELECT l.id,COALESCE(l."productId",l."contentId",l."accommodationId") AS "targetId",COALESCE(pr.definition,ar.definition,jsonb_build_object('title',cr.title,'body',cr.body,'tourDefinition',cr."tourDefinition")) AS candidate,l.version,l.state,l."currentRevisionId",l."publishedRevisionId",l.kind,r."partnerId",r."productRevisionId",r."contentRevisionId",r."accommodationRevisionId" FROM "PartnerListing" l JOIN "PartnerListingRevision" r ON r.id=l."currentRevisionId" LEFT JOIN "ProductRevision" pr ON pr.id=r."productRevisionId" LEFT JOIN "ContentRevision" cr ON cr.id=r."contentRevisionId" LEFT JOIN "AccommodationRevision" ar ON ar.id=r."accommodationRevisionId" WHERE r."partnerId"=${partner} ORDER BY l."updatedAt" DESC LIMIT 100`;
+ async supply(actor:PartnerActor,partner:string,page=1){
+  await this.authorize(actor);partnerId.parse(partner);applicationPage.parse({page});
+  return this.client.$queryRaw<SupplyRow[]>`SELECT l.id,COALESCE(l."productId",l."contentId",l."accommodationId") AS "targetId",COALESCE(pr.definition,ar.definition,jsonb_build_object('title',cr.title,'body',cr.body,'tourDefinition',cr."tourDefinition")) AS candidate,l.version,l.state,l."currentRevisionId",l."publishedRevisionId",l.kind,r."partnerId",r."productRevisionId",r."contentRevisionId",r."accommodationRevisionId" FROM "PartnerListing" l JOIN "PartnerListingRevision" r ON r.id=l."currentRevisionId" LEFT JOIN "ProductRevision" pr ON pr.id=r."productRevisionId" LEFT JOIN "ContentRevision" cr ON cr.id=r."contentRevisionId" LEFT JOIN "AccommodationRevision" ar ON ar.id=r."accommodationRevisionId" WHERE r."partnerId"=${partner} ORDER BY l."updatedAt" DESC,l.id ASC LIMIT 100 OFFSET ${(page-1)*100}`;
  }
- async targets(actor:PartnerActor){
+ async targets(actor:PartnerActor,query:{page?:number;search?:string;exact?:{kind:SupplyRow['kind'];id:string}[]}={}){
   await this.authorize(actor);
-  return this.client.$queryRaw<{kind:'PRODUCT'|'TOUR'|'STAY';id:string;revisionId:string;title:string}[]>`SELECT * FROM ((SELECT 'PRODUCT' AS kind,p.id,r.id AS "revisionId",p.title FROM "Product" p JOIN "ProductRevision" r ON r."productId"=p.id AND r.version=p.version WHERE p.state IN ('Approved','Published') ORDER BY p.id LIMIT 100) UNION ALL (SELECT 'TOUR' AS kind,c.id,r.id AS "revisionId",c.title FROM "Content" c JOIN "ContentRevision" r ON r."contentId"=c.id AND r.version=c.version WHERE c.kind='tours' AND c.state IN ('Approved','Published') AND c.locale='fa' ORDER BY c.id LIMIT 100) UNION ALL (SELECT 'STAY' AS kind,a.id,r.id AS "revisionId",r.definition->>'title' AS title FROM "Accommodation" a JOIN "AccommodationRevision" r ON r."accommodationId"=a.id AND r.version=a.version WHERE a.state IN ('Approved','Published') ORDER BY a.id LIMIT 100)) choices`;
+  const q=z.object({page:z.number().int().min(1).max(100000).default(1),search:z.string().trim().max(180).default(''),exact:z.array(z.object({kind:z.enum(['PRODUCT','TOUR','STAY']),id:partnerId}).strict()).max(100).optional()}).strict().parse(query);
+  const pattern='%'+q.search.replace(/[\\%_]/g,'\\$&')+'%';
+  const where=q.exact?(q.exact.length?Prisma.sql`(${Prisma.join(q.exact.map(t=>Prisma.sql`(kind=${t.kind} AND id=${t.id})`),' OR ')})`:Prisma.sql`false`):Prisma.sql`(title ILIKE ${pattern} OR id ILIKE ${pattern})`;
+  return this.client.$queryRaw<{kind:'PRODUCT'|'TOUR'|'STAY';id:string;revisionId:string;title:string}[]>(Prisma.sql`SELECT * FROM ((SELECT 'PRODUCT' AS kind,p.id,r.id AS "revisionId",p.title FROM "Product" p JOIN "ProductRevision" r ON r."productId"=p.id AND r.version=p.version WHERE p.state IN ('Approved','Published')) UNION ALL (SELECT 'TOUR' AS kind,c.id,r.id AS "revisionId",c.title FROM "Content" c JOIN "ContentRevision" r ON r."contentId"=c.id AND r.version=c.version WHERE c.kind='tours' AND c.state IN ('Approved','Published') AND c.locale='fa') UNION ALL (SELECT 'STAY' AS kind,a.id,r.id AS "revisionId",r.definition->>'title' AS title FROM "Accommodation" a JOIN "AccommodationRevision" r ON r."accommodationId"=a.id AND r.version=a.version WHERE a.state IN ('Approved','Published'))) choices WHERE ${where} ORDER BY kind,id LIMIT 100 OFFSET ${(q.page-1)*100}`);
  }
 }
 const intentInput=z.enum(['save','submit','withdraw','start','changes','ready','approve','reject','assessment','assessmentMove','upload','profilePublish','prepare','listingApprove','listingPublish','listingRevoke','suspend']);

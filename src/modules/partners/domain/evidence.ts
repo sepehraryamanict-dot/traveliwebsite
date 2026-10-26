@@ -10,6 +10,9 @@ export function validatePartnerFile(file:PartnerFile):{mime:string;extension:str
  return {mime:file.mime,extension,size:b.length};
 }
 export type AssessmentState='REQUESTED'|'CONTACT_REQUIRED'|'ARRANGED'|'SAMPLE_RECEIVED'|'EXPERIENCE_CONFIRMED'|'UNDER_REVIEW'|'COMPLETED'|'DECLINED'|'CANCELED';
+export function canReadAssessmentInstructions(profileState:string|undefined,state:AssessmentState){
+ return !!profileState&&!['SUSPENDED','ARCHIVED'].includes(profileState)&&['ARRANGED','SAMPLE_RECEIVED','EXPERIENCE_CONFIRMED','UNDER_REVIEW','COMPLETED'].includes(state);
+}
 export function assessmentTransition(from:AssessmentState,to:AssessmentState,kind:'GOODS'|'SERVICE'):AssessmentState {
  const states:Partial<Record<AssessmentState,AssessmentState[]>>={REQUESTED:['CONTACT_REQUIRED','DECLINED','CANCELED'],CONTACT_REQUIRED:['ARRANGED','DECLINED','CANCELED'],ARRANGED:[kind==='GOODS'?'SAMPLE_RECEIVED':'EXPERIENCE_CONFIRMED','DECLINED','CANCELED'],SAMPLE_RECEIVED:['UNDER_REVIEW','CANCELED'],EXPERIENCE_CONFIRMED:['UNDER_REVIEW','CANCELED'],UNDER_REVIEW:['COMPLETED','DECLINED','CANCELED']};
  if(!states[from]?.includes(to))throw new Error('INVALID_TRANSITION');return to;

@@ -195,12 +195,16 @@ test('failed target publication rolls back the listing pointer and can retry the
 });
 
 test('an identical approval retry reports the original decision after expiry without enabling expired publication or public visibility',async()=>{
- const f=await approved(),profile=await publishProfile(f),p=await product(f);let now=new Date('2026-10-25T00:00:00Z');const deadline=new Date('2026-10-26T00:00:00Z');
+ const f=await approved(),profile=await publishProfile(f),p=await product(f);
+ // The target's SQL guard uses the real database clock; a fixed calendar date
+ // expires independently of the injected application clock as the suite ages.
+ const [databaseClock]=await db.$queryRaw<{now:Date}[]>`SELECT CURRENT_TIMESTAMP AS now`;
+ let now=databaseClock.now;const deadline=new Date(+now+86_400_000);
  const service=new PartnerPublication(db,{eliUserId:f.eli.userId,clock:()=>now}),candidate=await service.prepareListing(f.admin,f.profile.id,p.target,0,key()),request=key();
  const accepted=await service.approveListingByEli(f.eli,candidate.id,candidate.currentRevisionId,candidate.version,'مهلت صریح الی',request,deadline);
  await service.publishApprovedListing(f.admin,accepted.id,accepted.version,key());
  expect((await new PublishedPartners(db,()=>now).readPartnerListings(profile.slug,'SOUVENIR_SHOP')).total).toBe(1);
- now=new Date('2026-10-27T00:00:00Z');
+ now=new Date(+deadline+86_400_000);
  expect(await service.approveListingByEli(f.eli,candidate.id,candidate.currentRevisionId,candidate.version,'مهلت صریح الی',request,deadline)).toEqual(accepted);
  expect((await new PublishedPartners(db,()=>now).readPartnerListings(profile.slug,'SOUVENIR_SHOP')).total).toBe(0);
 });

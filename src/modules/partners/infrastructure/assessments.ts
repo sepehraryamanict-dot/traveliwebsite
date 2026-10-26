@@ -3,7 +3,7 @@ import {createHash,randomUUID} from 'node:crypto';
 import {z} from 'zod';
 import type {PartnerActor} from '../domain/types';
 import {applicationInput,expectedVersionInput,partnerId,requestKeyInput,reviewReason} from '../domain/validation';
-import {assessmentTransition,type AssessmentState} from '../domain/evidence';
+import {assessmentTransition,canReadAssessmentInstructions,type AssessmentState} from '../domain/evidence';
 import {PartnerRepository} from './repository';
 type Instructions={mode:'CONTACT'|'POSTAL';text:string;version:string};
 type Assessment={id:string;submissionId:string;revisionId:string;state:AssessmentState;kind:'GOODS'|'SERVICE';version:number;instructions:Instructions|null};
@@ -59,7 +59,7 @@ export class PartnerAssessments {
   return this.applications.withApplication(actor,identity.submissionId,'READER',async(tx,{profile})=>{
    const [r]=await tx.$queryRaw<Assessment[]>`SELECT * FROM "PartnerAssessmentRequest" WHERE id=${id}`;
    if(!profile||['SUSPENDED','ARCHIVED'].includes(profile.state))throw new Error('UNAVAILABLE');
-   if(!['ARRANGED','SAMPLE_RECEIVED','EXPERIENCE_CONFIRMED','UNDER_REVIEW','COMPLETED'].includes(r.state)||!r.instructions)return {state:'COORDINATION_REQUIRED'};
+   if(!canReadAssessmentInstructions(profile.state,r.state)||!r.instructions)return {state:'COORDINATION_REQUIRED'};
    return {state:'AVAILABLE',instructions:instructionsInput.parse(r.instructions)};
   });
  }
