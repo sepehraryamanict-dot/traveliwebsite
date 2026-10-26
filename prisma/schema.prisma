@@ -219,6 +219,10 @@ model User {
   protectionPoliciesCreated ProtectionPolicyRevision[] @relation("PolicyCreator")
   protectionPoliciesApproved ProtectionPolicyRevision[] @relation("PolicyApprover")
   protectionPolicyEvents ProtectionPolicyEvent[]
+  settlementDestinations SettlementDestinationRevision[]
+  settlementQualifications SettlementQualificationRevision[]
+  settlementCoverage SettlementCoverageReceipt[]
+  settlementAuthorityEvents SettlementAuthorityEvent[]
   fulfillments Fulfillment[]
   fulfillmentEvents FulfillmentEvent[]
   protectedCommands ProtectedCommand[]
@@ -1153,6 +1157,11 @@ model PhotoRefund {
 
 // Curated cooperation. All private application payloads stay outside public projections.
 model PartnerProfile {
+ settlementControl SettlementControl?
+ settlementDestinations SettlementDestinationRevision[]
+ settlementQualifications SettlementQualificationRevision[]
+ settlementCoverage SettlementCoverageReceipt[]
+ settlementAuthorityEvents SettlementAuthorityEvent[]
  allocations SellerAllocation[]
  listingRevisions PartnerListingRevision[]
  publicationCommands PartnerPublicationCommand[]
@@ -1403,6 +1412,8 @@ model PartnerListingRevision {
 // Protected physical commerce. SQL migrations additionally enforce immutable
 // evidence, monetary conservation and supplier/item/quantity binding.
 model ProtectionPolicyRevision {
+ qualifications SettlementQualificationRevision[]
+ coverage SettlementCoverageReceipt[]
  events ProtectionPolicyEvent[]
  id String @id
  scope String
@@ -1446,6 +1457,7 @@ model ProtectedOrder {
  events ProtectedEvent[]
 }
 model SellerAllocation {
+ riskReservations SettlementRiskReservation[]
  ledgerEntries LedgerEntry[]
  id String @id
  orderId String
@@ -1473,6 +1485,7 @@ model SellerAllocation {
  fulfillments Fulfillment[]
  events ProtectedEvent[]
  @@unique([orderId,partnerId])
+ @@unique([id,partnerId])
  @@unique([id,orderId])
  @@index([partnerId,createdAt,id])
  @@index([profileRevisionId])
@@ -1573,6 +1586,7 @@ model ProtectedEvent {
  @@index([actorId])
 }
 model LedgerTransaction {
+ riskReservation SettlementRiskReservation?
  id String @id
  orderId String
  order ProtectedOrder @relation(fields:[orderId],references:[orderId],onDelete:Restrict,onUpdate:NoAction)
@@ -1654,4 +1668,105 @@ model PartnerPublicationEvent {
  @@index([actorId])
  @@index([profileRevisionId])
  @@index([listingRevisionId])
+}
+
+model SettlementDestinationRevision {
+ id String @id
+ partnerId String
+ partner PartnerProfile @relation(fields:[partnerId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ scope String
+ currency String @db.Char(3)
+ providerRef String
+ maskedLabel String
+ actorId String
+ actor User @relation(fields:[actorId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ createdAt DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+ currentFor SettlementControl[]
+ @@unique([id,partnerId])
+}
+model SettlementQualificationRevision {
+ id String @id
+ partnerId String
+ partner PartnerProfile @relation(fields:[partnerId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ policyRevisionId String
+ policy ProtectionPolicyRevision @relation(fields:[policyRevisionId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ scope String
+ currency String @db.Char(3)
+ limitMinor BigInt
+ expiresAt DateTime
+ actorId String
+ actor User @relation(fields:[actorId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ reason String
+ version Int
+ createdAt DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+ currentFor SettlementControl[]
+ reservations SettlementRiskReservation[]
+ @@unique([id,partnerId])
+}
+model SettlementCoverageReceipt {
+ id String @id
+ partnerId String
+ partner PartnerProfile @relation(fields:[partnerId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ policyRevisionId String
+ policy ProtectionPolicyRevision @relation(fields:[policyRevisionId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ scope String
+ currency String @db.Char(3)
+ amountMinor BigInt
+ expiresAt DateTime
+ provider String
+ providerEventId String
+ payloadHash String
+ source String
+ actorId String
+ actor User @relation(fields:[actorId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ createdAt DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+ currentFor SettlementControl[]
+ reservations SettlementRiskReservation[]
+ @@unique([id,partnerId])
+ @@unique([provider,providerEventId])
+}
+model SettlementControl {
+ partnerId String @id
+ partner PartnerProfile @relation(fields:[partnerId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ version Int @default(0)
+ destinationId String?
+ destination SettlementDestinationRevision? @relation(fields:[destinationId,partnerId],references:[id,partnerId],onDelete:Restrict,onUpdate:NoAction)
+ qualificationId String?
+ qualification SettlementQualificationRevision? @relation(fields:[qualificationId,partnerId],references:[id,partnerId],onDelete:Restrict,onUpdate:NoAction)
+ coverageId String?
+ coverage SettlementCoverageReceipt? @relation(fields:[coverageId,partnerId],references:[id,partnerId],onDelete:Restrict,onUpdate:NoAction)
+}
+model SettlementAuthorityEvent {
+ id String @id
+ partnerId String
+ partner PartnerProfile @relation(fields:[partnerId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ actorId String
+ actor User @relation(fields:[actorId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ requestKey String
+ payloadHash String
+ action String
+ result Json
+ createdAt DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+ @@unique([actorId,requestKey])
+ @@index([partnerId,createdAt])
+}
+model SettlementRiskReservation {
+ id String @id
+ partnerId String
+ allocationId String
+ allocation SellerAllocation @relation(fields:[allocationId,partnerId],references:[id,partnerId],onDelete:Restrict,onUpdate:NoAction)
+ qualificationId String
+ qualification SettlementQualificationRevision @relation(fields:[qualificationId,partnerId],references:[id,partnerId],onDelete:Restrict,onUpdate:NoAction)
+ coverageId String
+ coverage SettlementCoverageReceipt @relation(fields:[coverageId,partnerId],references:[id,partnerId],onDelete:Restrict,onUpdate:NoAction)
+ journalId String @unique
+ journal LedgerTransaction @relation(fields:[journalId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ currency String @db.Char(3)
+ amountMinor BigInt
+ state String @default("ACTIVE")
+ version Int @default(1)
+ createdAt DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+ @@index([partnerId,currency,state])
+ @@index([coverageId,state])
+ @@index([allocationId])
 }

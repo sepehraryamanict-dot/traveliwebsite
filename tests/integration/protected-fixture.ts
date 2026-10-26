@@ -23,9 +23,9 @@ export async function protectedSupplier(price='100'){
  await new PrismaCommerceRepository(db).adjustStock(f.admin.userId,product.id,0,3,'موجودی صرفاً آزمایشی');
  return {...f,profile,publication,listing,product,products,actor};
 }
-export async function protectedBuyerPolicy(){
+export async function protectedBuyerPolicy(definition:unknown=testProtectionPolicy){
  const id=key();await db.user.create({data:{id,name:'TEST_ONLY buyer',email:id+'@example.test'}});
- const policyId=key();await db.$executeRaw`INSERT INTO "ProtectionPolicyRevision" (id,scope,state,definition,"createdById") VALUES (${policyId},'TEST_ONLY','ACTIVE',${JSON.stringify(testProtectionPolicy)}::jsonb,${id})`;
+ const policyId=key();await db.$executeRaw`INSERT INTO "ProtectionPolicyRevision" (id,scope,state,definition,"createdById") VALUES (${policyId},'TEST_ONLY','ACTIVE',${JSON.stringify(definition)}::jsonb,${id})`;
  return {userId:id,policyId};
 }
 export const testCarrier={name:'test-carrier',scope:'TEST_ONLY' as const,verify(raw:string,signature:string):unknown{
