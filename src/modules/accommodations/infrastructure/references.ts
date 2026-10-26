@@ -4,6 +4,7 @@ import type { AccommodationMediaProvider } from '../media';
 import { contentPublicPath } from '../../content/domain/pages';
 import { narrativePath } from '../../narrative/domain/types';
 import { narrativeInput } from '../../narrative/domain/validation';
+import {visibleSupplyIds} from '../../partners/infrastructure/visibility';
 const liveNarrative = { publishedRevisionId: { not: null }, publishedAt: { not: null }, publishedSlug: { not: null }, locale: 'fa' } as const;
 async function publishedNarrativeLink(tx: Prisma.TransactionClient, id: string, kind: 'JOURNEY' | 'EXPERIENCE') {
   const row = await tx.narrative.findFirst({ where: { id, kind, ...liveNarrative }, include: { publishedRevision: true } });
@@ -42,7 +43,8 @@ export async function resolveStayLinks(tx: Prisma.TransactionClient, related: Ac
       if (link) links.push(link);
     } else {
       const row = await tx.content.findFirst({ where: { id: item.id, kind: item.kind, locale: 'fa', publishedAt: { not: null }, publishedTitle: { not: null }, publishedBody: { not: null }, publishedRevision: { not: null } } });
-      const href = row ? contentPublicPath(item.kind, row.slug) : null;
+      const visible=row&&(item.kind!=='tours'||(await visibleSupplyIds(tx,'TOUR',[row.id])).has(row.id));
+      const href = visible ? contentPublicPath(item.kind, row.slug) : null;
       if (href && row?.publishedTitle) links.push({ title: row.publishedTitle, href });
     }
   }

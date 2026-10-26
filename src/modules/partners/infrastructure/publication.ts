@@ -5,6 +5,7 @@ import {assertPartnerPermission} from '../domain/authorization';
 import {partnerId as idInput,expectedVersionInput,requestKeyInput,reviewReason} from '../domain/validation';
 import {canonicalJSON,listingTargetInput,publicPartnerProfile} from '../domain/publication';
 import {lockAndValidateTarget,stageTarget,publishManagedTarget,clearManagedTarget} from './targets';
+import {refreshPartnerPublicSources} from './refresh';
 export type ListingTarget={kind:'PRODUCT'|'TOUR'|'STAY';id:string;revisionId:string};
 export type ListingResult={id:string;version:number;currentRevisionId:string;target:ListingTarget};
 type Tx=Prisma.TransactionClient;
@@ -31,6 +32,7 @@ async function journal(tx:Tx,actor:PartnerActor,key:string,hash:string,result:un
  await tx.$executeRaw`INSERT INTO "PartnerPublicationCommand" (id,"actorId","requestKey","payloadHash","partnerId","listingId",result) VALUES (${randomUUID()},${actor.userId},${key},${hash},${resource.partnerId??null},${resource.listingId??null},${JSON.stringify(result)}::jsonb)`;
 }
 async function event(tx:Tx,actor:PartnerActor,action:string,version:number,resource:{partnerId?:string;listingId?:string;profileRevisionId?:string;listingRevisionId?:string},reason?:string){
+ await refreshPartnerPublicSources(tx,resource);
  await tx.$executeRaw`INSERT INTO "PartnerPublicationEvent" (id,"actorId",action,version,"partnerId","listingId","profileRevisionId","listingRevisionId",reason) VALUES (${randomUUID()},${actor.userId},${action},${version},${resource.partnerId??null},${resource.listingId??null},${resource.profileRevisionId??null},${resource.listingRevisionId??null},${reason??null})`;
  await tx.auditEvent.create({data:{actorId:actor.userId,resourceId:resource.partnerId??resource.listingId,action:'partners.publication.'+action.toLowerCase(),metadata:{version,...resource}}});
 }

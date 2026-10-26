@@ -5,7 +5,14 @@ import {PartnerUI,runPartnerCommand} from '../../src/modules/partners/infrastruc
 import {PartnerPublication} from '../../src/modules/partners/infrastructure/publication';
 afterAll(()=>db.$disconnect());
 test('staff target selector uses real source fields and shows the immutable candidate rather than a later draft',async()=>{
- const f=await partnerFixture({...partnerGoodsInput,channels:['TRAVEL_SHOP']}),ui=new PartnerUI(db,{eliUserId:f.eli.userId});await expect(ui.targets(f.owner)).rejects.toThrow('FORBIDDEN');const choices=await ui.targets(f.admin);const p=await db.product.findFirstOrThrow({where:{storefront:'TRAVEL_SHOP',state:'Published'}});const source=await db.productRevision.findUniqueOrThrow({where:{productId_version:{productId:p.id,version:p.version}}});expect(choices).toContainEqual({kind:'PRODUCT',id:p.id,revisionId:source.id,title:p.title});
+ const f=await partnerFixture({...partnerGoodsInput,channels:['TRAVEL_SHOP']}),ui=new PartnerUI(db,{eliUserId:f.eli.userId});
+ // Own the target instead of selecting another test's product outside the
+ // intentionally bounded first100 choices. Persistence fixture, not a sale.
+ const id='000-ui-'+crypto.randomUUID(),category=await db.productCategory.create({data:{id,slug:id,name:'دسته آزمون رابط',storefront:'TRAVEL_SHOP'}});
+ const definition={sku:id,slug:id,storefront:'TRAVEL_SHOP',categoryId:id,categorySlug:id,categoryName:category.name,title:'کالای آزمون رابط',body:'Public fixture',specifications:[],priceMinor:'100',currency:'IRR',seedOnly:false};
+ await db.product.create({data:{id,sku:id,slug:id,storefront:'TRAVEL_SHOP',categoryId:id,title:definition.title,body:definition.body,specifications:[],priceMinor:100n,currency:'IRR',state:'Published',createdById:f.admin.userId,revisions:{create:{id:id+'-r',version:1,state:'Published',definition,authorId:f.admin.userId}}}});
+ const p=await db.product.update({where:{id},data:{publishedRevisionId:id+'-r',publishedSlug:id,publishedAt:new Date()}});
+ await expect(ui.targets(f.owner)).rejects.toThrow('FORBIDDEN');const choices=await ui.targets(f.admin),source=await db.productRevision.findUniqueOrThrow({where:{productId_version:{productId:p.id,version:p.version}}});expect(choices).toContainEqual({kind:'PRODUCT',id:p.id,revisionId:source.id,title:p.title});
  let a=await f.service.submitApplication(f.owner,f.application.id,1,crypto.randomUUID());a=await f.service.startReview(f.admin,a.id,a.version,'بررسی',crypto.randomUUID());a=await f.service.markReadyForEli(f.admin,a.id,a.version,'کامل',crypto.randomUUID());await f.service.decideApplicationByEli(f.eli,a.id,a.version,'APPROVE','تأیید',crypto.randomUUID());
  await new PartnerPublication(db,{eliUserId:f.eli.userId}).prepareListing(f.admin,a.partnerId,{kind:'PRODUCT',id:p.id,revisionId:source.id},0,crypto.randomUUID());expect((await ui.supply(f.eli,a.partnerId))[0]).toMatchObject({targetId:p.id,candidate:source.definition});
 });

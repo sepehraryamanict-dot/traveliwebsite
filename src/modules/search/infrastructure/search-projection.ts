@@ -8,6 +8,7 @@ import {tourPublicationSchema} from '../../tours/domain/validation';
 import {narrativeInput} from '../../narrative/domain/validation';
 import {narrativePath} from '../../narrative/domain/types';
 import {readPublishedDestination} from '../../destinations/infrastructure/published';
+import {visibleSupplyIds} from '../../partners/infrastructure/visibility';
 
 export type SearchSource='content'|'product'|'narrative'|'destination'|'gallery';
 type Tx=Prisma.TransactionClient;
@@ -15,12 +16,14 @@ type Projection={document:SearchDocument;version:string;guard:Record<string,unkn
 export async function searchSchemaAvailable(client:Pick<Tx,'$queryRaw'>){return (await client.$queryRaw<{available:boolean}[]>`SELECT to_regclass('"PublicSearchDocument"') IS NOT NULL AS available`)[0].available;}
 async function sourceDocument(tx:Tx,source:SearchSource,id:string):Promise<Projection|null>{
  if(source==='content'){
+  if(!(await visibleSupplyIds(tx,'TOUR',[id])).has(id))return null;
   const row=await tx.content.findUnique({where:{id}});if(!row||row.locale!=='fa'||!row.publishedAt||row.publishedTitle===null||row.publishedBody===null||row.publishedRevision===null)return null;
   if(row.kind==='tours'&&row.publishedTour!==null&&!tourPublicationSchema.safeParse(row.publishedTour).success)return null;
   const href=contentPublicPath(row.kind,row.slug);if(!href)return null;
   return {version:String(row.publishedRevision),guard:{title:row.publishedTitle,body:row.publishedBody,slug:row.slug,kind:row.kind,locale:row.locale,tour:row.publishedTour},document:{id,kind:row.kind==='page'?'pages':row.kind as SearchDocument['kind'],title:row.publishedTitle,text:row.kind==='page'&&row.slug==='contact'?parseContactPage(row.publishedBody).body:row.publishedBody,href,publishedAt:row.publishedAt}};
  }
  if(source==='product'){
+  if(!(await visibleSupplyIds(tx,'PRODUCT',[id])).has(id))return null;
   const row=await tx.product.findUnique({where:{id},select:{id:true,storefront:true,publishedAt:true,publishedSlug:true,publishedRevisionId:true,publishedRevision:{select:{definition:true}}}});
   const p=row?projectPublishedProduct(row):null;if(!p||!row?.publishedRevisionId)return null;
   const text=[p.body,p.categoryName,p.brand,p.souvenir?.destinationName,p.souvenir?.maker,p.souvenir?.originStory,...p.specifications.map(field=>`${field.key} ${field.value}`)].filter(Boolean).join(' ');

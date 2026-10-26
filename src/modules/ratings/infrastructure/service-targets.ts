@@ -5,6 +5,7 @@ import {accommodationSchema,staySlug} from '../../accommodations/domain/validati
 import {narrativeInput} from '../../narrative/domain/validation';
 import {narrativePath} from '../../narrative/domain/types';
 import {tourPublicationSchema} from '../../tours/domain/validation';
+import {visibleSupplyIds} from '../../partners/infrastructure/visibility';
 export const serviceTargetInput=z.object({kind:z.enum(['STAY','TOUR','EXPERIENCE']),id:z.string().min(1).max(120)}).strict();
 type Tx=Prisma.TransactionClient;
 function publishedNarrative(row:{kind:string;locale:string;publishedAt:Date|null;publishedSlug:string|null;publishedRevisionId:string|null;publishedRevision:{state:string;definition:Prisma.JsonValue}|null}|null){
@@ -16,6 +17,7 @@ export async function readServiceTarget(tx:Tx,target:ServiceTarget,{lock}:{lock:
  serviceTargetInput.parse(target);
  if(target.kind==='STAY'){
   if(lock)await tx.$queryRaw`SELECT id FROM "Accommodation" WHERE id=${target.id} FOR SHARE`;
+  if(!(await visibleSupplyIds(tx,'STAY',[target.id])).has(target.id))return null;
   const row=await tx.accommodation.findUnique({where:{id:target.id},include:{publishedRevision:true}});
   if(!row?.publishedAt||!row.publishedSlug||!row.publishedRevisionId||row.publishedRevision?.state!=='Published')return null;
   const parsed=accommodationSchema.safeParse(row.publishedRevision.definition);
@@ -23,6 +25,7 @@ export async function readServiceTarget(tx:Tx,target:ServiceTarget,{lock}:{lock:
  }
  if(target.kind==='TOUR'){
   if(lock)await tx.$queryRaw`SELECT id FROM "Content" WHERE id=${target.id} FOR SHARE`;
+  if(!(await visibleSupplyIds(tx,'TOUR',[target.id])).has(target.id))return null;
   const row=await tx.content.findUnique({where:{id:target.id}});
   if(!row||row.kind!=='tours'||row.locale!=='fa'||!row.publishedAt||row.publishedTitle===null||row.publishedBody===null||row.publishedRevision===null||!/^[a-z0-9-]{1,120}$/.test(row.slug))return null;
   if(row.publishedTour!==null&&!tourPublicationSchema.safeParse(row.publishedTour).success)return null;

@@ -1,4 +1,4 @@
-export const publicReadSources=['taxonomy:fa:JEWELI','taxonomy:fa:TRAVEL_SHOP','taxonomy:fa:SOUVENIR_SHOP','destination-menu:fa','contact:fa'] as const;
+export const publicReadSources=['taxonomy:fa:JEWELI','taxonomy:fa:TRAVEL_SHOP','taxonomy:fa:SOUVENIR_SHOP','destination-menu:fa','contact:fa','partners:fa'] as const;
 export type PublicReadSource=typeof publicReadSources[number];
 export function assertPublicReadSource(source:unknown):asserts source is PublicReadSource{if(typeof source!=='string'||!(publicReadSources as readonly string[]).includes(source))throw new Error('INVALID_PUBLIC_CACHE_SOURCE');}
 

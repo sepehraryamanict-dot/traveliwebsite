@@ -1,5 +1,6 @@
 import type {Prisma,PrismaClient} from '@prisma/client';
 import type {PrivatePartnerEvidenceStore} from './attachments';
+import {refreshPartnerPublicSources} from './refresh';
 type Tx=Prisma.TransactionClient;
 async function installed(tx:Tx){const [r]=await tx.$queryRaw<{profiles:boolean;evidence:boolean;publication:boolean}[]>`SELECT to_regclass('"PartnerProfile"') IS NOT NULL AS profiles,to_regclass('"PartnerEvidence"') IS NOT NULL AS evidence,to_regclass('"PartnerPublicationEvent"') IS NOT NULL AS publication`;return r;}
 /** Called within the existing owner-locked authenticated privacy transaction. */
@@ -34,6 +35,7 @@ export async function redactPartnerData(tx:Tx,userId:string,requestId:string){
   await tx.$executeRaw`UPDATE "PartnerAssessmentEvent" SET reason=NULL WHERE "requestId" IN (SELECT r.id FROM "PartnerAssessmentRequest" r JOIN "PartnerSubmission" s ON s.id=r."submissionId" WHERE s."partnerId"=${profile.id})`;
  }
  if(schema.publication){
+  await refreshPartnerPublicSources(tx,{partnerId:profile.id});
   await tx.$executeRaw`UPDATE "PartnerListingApproval" SET reason='[redacted]' WHERE "revisionId" IN (SELECT id FROM "PartnerListingRevision" WHERE "partnerId"=${profile.id})`;
   await tx.$executeRaw`UPDATE "PartnerPublicationEvent" SET reason=NULL WHERE "partnerId"=${profile.id} OR "listingRevisionId" IN (SELECT id FROM "PartnerListingRevision" WHERE "partnerId"=${profile.id})`;
  }

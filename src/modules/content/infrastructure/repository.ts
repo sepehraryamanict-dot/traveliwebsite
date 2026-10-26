@@ -7,6 +7,7 @@ import {validateTourExperiences} from '../../tours/infrastructure/references';
 import type { ContentRepository, ContentInput, ContentDocument } from '../application/service';
 import {validateCityPlaceIds} from '../../destinations/infrastructure/geography';
 import {syncPublishedPlaceLinks,clearPublishedPlaceLinks} from '../../destinations/infrastructure/publication-links';
+import {visibleSupplyIds} from '../../partners/infrastructure/visibility';
 function document(row:import('@prisma/client').Content):ContentDocument{
  return {id:row.id,kind:row.kind as ContentInput['kind'],slug:row.slug,locale:'fa',title:row.title,body:row.body,state:row.state,version:row.version,publishedAt:row.publishedAt??undefined,...(row.mediaId?{mediaId:row.mediaId}:{}),...(row.tourDraft?{tourDraft:parseTourDraft(row.tourDraft)}:{})};
 }
@@ -51,7 +52,9 @@ export class PrismaContentRepository implements ContentRepository {
   async published(locale: string): Promise<ContentDocument[]> {
     if (locale !== 'fa') return [];
     const rows = await this.database.content.findMany({ where: { locale, publishedTitle: { not: null } }, orderBy: { publishedAt: 'desc' } });
+    const visible=await visibleSupplyIds(this.database,'TOUR',rows.filter(r=>r.kind==='tours').map(r=>r.id));
     return rows.flatMap(row => {
+      if(row.kind==='tours'&&!visible.has(row.id))return [];
       if(!row.publishedAt||row.publishedBody===null||row.publishedRevision===null)return [];
       const parsed=row.kind==='tours'&&row.publishedTour!==null?tourPublicationSchema.safeParse(row.publishedTour):null;
       if(parsed&&!parsed.success)return [];
