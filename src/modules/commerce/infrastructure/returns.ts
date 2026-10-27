@@ -8,6 +8,8 @@ import {postLedgerTransaction} from '../../settlements/infrastructure/repository
 import {protectionPolicy} from '../../settlements/domain/policy';
 import {claimUnitAmounts} from '../domain/returns';
 import {moveLiability} from '../../settlements/domain/ledger';
+import {minor} from '../../settlements/domain/money';
+import {FinanceAuthority} from '../../settlements/infrastructure/finance-authority';
 
 type Tx=Prisma.TransactionClient;
 type Result={id:string;version:number;state:string};
@@ -43,6 +45,88 @@ export class ProtectedCases {
  constructor(private client:PrismaClient,private options:{eliUserId?:string;clock?:()=>Date}={}){this.clock=options.clock??(()=>new Date());}
  async openDispute(actorId:string,orderId:string,lines:unknown,reason:string,key:string){return this.open(actorId,orderId,lines,reason,key,'DISPUTE');}
  async openReturn(actorId:string,orderId:string,lines:unknown,reason:string,key:string){return this.open(actorId,orderId,lines,reason,key,'RETURN');}
+ async openLatePaymentCase(actorId:string,orderId:string,reason:string,key:string){
+  parameters(actorId,orderId,key);await new FinanceAuthority(this.client,this.options).check(actorId);
+  const lines=await this.client.$queryRaw<{lineId:string;quantity:number}[]>`SELECT l.id AS "lineId",(l.quantity-(SELECT count(*) FROM "ProtectedCaseUnit" u JOIN "ProtectedCase" c ON c.id=u."caseId" WHERE u."lineId"=l.id AND c.state NOT IN ('REJECTED','WITHDRAWN')))::int AS quantity FROM "SellerAllocationLine" l WHERE l."orderId"=${orderId} AND l.quantity>(SELECT count(*) FROM "ProtectedCaseUnit" u JOIN "ProtectedCase" c ON c.id=u."caseId" WHERE u."lineId"=l.id AND c.state NOT IN ('REJECTED','WITHDRAWN')) ORDER BY l.id LIMIT 20`;
+  return this.open(actorId,orderId,lines,reason,key,'DISPUTE',true);
+ }
+ async respondSeller(actorId:string,id:string,allocationId:string,version:number,evidence:string,key:string):Promise<Result>{
+  parameters(actorId,id,key,version);partnerId.parse(allocationId);evidence=evidenceInput.parse(evidence);const payloadHash=hash(['seller.response',id,allocationId,version,evidence]);
+  return this.client.$transaction(async tx=>{
+   const c=await identity(tx,id),[allocation]=await tx.$queryRaw<{partnerId:string}[]>`SELECT a."partnerId" FROM "SellerAllocation" a WHERE a.id=${allocationId} AND a."orderId"=${c.orderId} AND EXISTS(SELECT 1 FROM "ProtectedCaseUnit" u WHERE u."caseId"=${id} AND u."allocationId"=a.id)`;
+   if(!allocation)throw new Error('NOT_FOUND');
+   const {profile}=await settlementScope(tx,actorId,allocation.partnerId,this.options.eliUserId,c.orderId);
+   if(profile.ownerId!==actorId)throw new Error('NOT_FOUND');
+   await tx.$queryRaw`SELECT id FROM "ProtectedCase" WHERE id=${id} FOR UPDATE`;const current=await identity(tx,id),prior=await previous(tx,actorId,key,payloadHash);if(prior)return prior;
+   if(current.version!==version)throw new Error('CONFLICT');
+   // Appending a response never reopens/reverses a financial decision or moves cash.
+   await tx.$executeRaw`UPDATE "ProtectedCase" SET version=version+1 WHERE id=${id}`;
+   const result={id,state:current.state,version:version+1};await append(tx,actorId,key,payloadHash,result,'SELLER_RESPONSE',evidence);return result;
+  });
+ }
+ async submitReturnTracking(actorId:string,id:string,version:number,input:unknown,key:string):Promise<Result>{
+  parameters(actorId,id,key,version);const value=z.object({carrier:z.string().trim().min(2).max(120),tracking:z.string().trim().min(3).max(120)}).strict().parse(input),payloadHash=hash(['return.tracking',id,version,value]);
+  return this.client.$transaction(async tx=>{
+   const c=await this.scoped(tx,actorId,id,false),prior=await previous(tx,actorId,key,payloadHash);if(prior)return prior;
+   if(c.version!==version)throw new Error('CONFLICT');if(c.kind!=='RETURN'||c.state!=='RETURN_EXPECTED')throw new Error('INVALID_TRANSITION');
+   await tx.$executeRaw`UPDATE "ProtectedCase" SET state='RETURN_IN_TRANSIT',version=version+1 WHERE id=${id}`;
+   const result={id,state:'RETURN_IN_TRANSIT',version:version+1};await append(tx,actorId,key,payloadHash,result,'RETURN_TRACKING',JSON.stringify(value));return result;
+  });
+ }
+ async recordRecoveryFunding(actorId:string,provider:{name:string;scope:string;verify(raw:string,signature:string):unknown},raw:string,signature:string,key:string){
+  partnerId.parse(actorId);requestKeyInput.parse(key);
+  if(provider.scope!=='TEST_ONLY')throw new Error('REAL_PROVIDER_UNAVAILABLE');if(process.env.NODE_ENV==='production')throw new Error('TEST_PROVIDER_FORBIDDEN');
+  z.string().min(2).max(120).regex(/^[a-zA-Z0-9_-]+$/).parse(provider.name);if(Buffer.byteLength(raw,'utf8')>16384)throw new Error('INVALID_PROOF');
+  const proof=z.object({eventId:partnerId,caseId:partnerId,allocationId:partnerId,amountMinor:minor.refine(v=>BigInt(v)>0n),currency:z.string().regex(/^[A-Z]{3}$/),source:z.string().min(1).max(200),occurredAt:z.iso.datetime(),outcome:z.literal('success')}).strict().parse(provider.verify(raw,signature));
+  const payloadHash=hash(['recovery',provider.name,proof]),receiptHash=createHash('sha256').update(raw).digest('hex');
+  return this.client.$transaction(async tx=>{
+   const c=await this.scoped(tx,actorId,proof.caseId,true),prior=await previous(tx,actorId,key,payloadHash);if(prior)return {id:prior.id};
+   const [duplicate]=await tx.$queryRaw<{caseId:string;payloadHash:string}[]>`SELECT "caseId","payloadHash" FROM "ProtectedRecoveryReceipt" WHERE provider=${provider.name} AND "eventId"=${proof.eventId}`;
+   if(duplicate){if(duplicate.payloadHash!==receiptHash)throw new Error('IDEMPOTENCY_CONFLICT');return {id:duplicate.caseId};}
+   if(c.state!=='NEEDS_FUNDING')throw new Error('INVALID_TRANSITION');
+   if(((await balances(tx,proof.allocationId)).get('PARTNER_INFLIGHT')??0n)>0n)throw new Error('PAYOUT_RECONCILIATION_REQUIRED');
+   const h=await header(tx,c.orderId),policy=protectionPolicy.parse(h.policySnapshot);
+   const [scope]=await tx.$queryRaw<{scope:string}[]>`SELECT p.scope FROM "ProtectedOrder" o JOIN "ProtectionPolicyRevision" p ON p.id=o."policyRevisionId" WHERE o."orderId"=${c.orderId}`;
+   if(scope.scope!=='TEST_ONLY'||proof.source!==policy.recoverySource||proof.currency!==policy.currency||+new Date(proof.occurredAt)>+this.clock())throw new Error('RECOVERY_PROOF_MISMATCH');
+   const [need]=await tx.$queryRaw<{partner:bigint;held:bigint;funded:bigint}[]>`SELECT COALESCE(sum(u."partnerMinor"::numeric),0)::bigint AS partner,(SELECT COALESCE(sum("amountMinor"::numeric),0)::bigint FROM "ProtectedCaseHold" WHERE "caseId"=${c.id} AND "allocationId"=${proof.allocationId}) AS held,(SELECT COALESCE(sum("amountMinor"::numeric),0)::bigint FROM "ProtectedRecoveryReceipt" WHERE "caseId"=${c.id} AND "allocationId"=${proof.allocationId}) AS funded FROM "ProtectedCaseUnit" u WHERE u."caseId"=${c.id} AND u."allocationId"=${proof.allocationId}`;
+   if(BigInt(proof.amountMinor)>need.partner-need.held-need.funded)throw new Error('RECOVERY_EXCEEDS_OBLIGATION');
+   const id=randomUUID(),common={orderId:c.orderId,currency:proof.currency,paymentEventId:null},entry={allocationId:proof.allocationId,currency:proof.currency,amountMinor:proof.amountMinor};
+   const funding=await postLedgerTransaction(tx,{...common,sourceKey:'recovery-funding:'+id,kind:'RECOVERY_FUNDED'},[{...entry,account:'FUNDS',direction:'DEBIT'},{...entry,account:'COVERAGE_PAYABLE',direction:'CREDIT'}]);
+   const debt=await postLedgerTransaction(tx,{...common,sourceKey:'recovery-debt:'+id,kind:'RECOVERY_RECOGNIZED'},[{...entry,account:'RECOVERY_RECEIVABLE',direction:'DEBIT'},{...entry,account:'PARTNER_DISPUTED',direction:'CREDIT'}]);
+   await tx.$executeRaw`INSERT INTO "ProtectedRecoveryReceipt" (id,"caseId","allocationId","amountMinor",currency,provider,"eventId","payloadHash",source,payload,"actorId","fundingJournalId","debtJournalId") VALUES (${id},${c.id},${proof.allocationId},${BigInt(proof.amountMinor)},${proof.currency},${provider.name},${proof.eventId},${receiptHash},${proof.source},${JSON.stringify(proof)}::jsonb,${actorId},${funding.id},${debt.id})`;
+   await tx.$executeRaw`UPDATE "ProtectedCase" SET version=version+1 WHERE id=${c.id}`;
+   await append(tx,actorId,key,payloadHash,{id:c.id,state:c.state,version:c.version+1},'RECOVERY_FUNDED','Verified funding receipt '+id);return {id:c.id};
+  });
+ }
+ async withdraw(actorId:string,id:string,version:number,reason:string,key:string):Promise<Result>{
+  parameters(actorId,id,key,version);reason=evidenceInput.parse(reason);const payloadHash=hash(['withdraw',id,version,reason]);
+  return this.client.$transaction(async tx=>{
+   const c=await this.scoped(tx,actorId,id,false),prior=await previous(tx,actorId,key,payloadHash);if(prior)return prior;
+   if(c.version!==version)throw new Error('CONFLICT');if(c.state!=='OPEN')throw new Error('INVALID_TRANSITION');
+   await this.releaseHolds(tx,c);
+   await tx.$executeRaw`UPDATE "ProtectedCase" SET state='WITHDRAWN',version=version+1 WHERE id=${id}`;
+   const result={id,state:'WITHDRAWN',version:version+1};await append(tx,actorId,key,payloadHash,result,'WITHDRAWN',reason);return result;
+  });
+ }
+ private async releaseHolds(tx:Tx,c:Case){
+  const holds=await tx.$queryRaw<{id:string;allocationId:string;sourceAccount:'PARTNER_HELD'|'PARTNER_AVAILABLE'|'PARTNER_RESERVE';amountMinor:bigint;currency:string}[]>`SELECT h.*,a.currency FROM "ProtectedCaseHold" h JOIN "SellerAllocation" a ON a.id=h."allocationId" WHERE h."caseId"=${c.id} ORDER BY h."allocationId",h.id`;
+  for(const h of holds){const balance=(await balances(tx,h.allocationId)).get('PARTNER_DISPUTED')??0n;await postLedgerTransaction(tx,{orderId:c.orderId,sourceKey:'case-release:'+c.id+':'+h.id,currency:h.currency,kind:'HOLD_RELEASED',paymentEventId:null},moveLiability({allocationId:h.allocationId,currency:h.currency,from:'PARTNER_DISPUTED',to:h.sourceAccount,amountMinor:h.amountMinor.toString(),sourceBalanceMinor:balance.toString()}));}
+ }
+ async disposeReturnedStock(actorId:string,id:string,version:number,disposition:unknown,evidence:string,key:string):Promise<Result>{
+  parameters(actorId,id,key,version);const value=z.enum(['RESTOCK','DISPOSE']).parse(disposition);evidence=evidenceInput.parse(evidence);const payloadHash=hash(['return.disposition',id,version,value,evidence]);
+  return this.client.$transaction(async tx=>{
+   const c=await this.scoped(tx,actorId,id,true,true),prior=await previous(tx,actorId,key,payloadHash);if(prior)return prior;
+   if(c.version!==version)throw new Error('CONFLICT');
+   const rows=await tx.$queryRaw<{id:string;productId:string;quantity:number;state:string}[]>`SELECT id,"productId",quantity,state FROM "ProtectedReturnStock" WHERE "caseId"=${id} ORDER BY "productId" FOR UPDATE`;
+   if(!rows.length||rows.some(r=>r.state!=='QUARANTINED'))throw new Error('INVALID_TRANSITION');
+   for(const row of rows){
+    if(value==='RESTOCK')await tx.stock.update({where:{productId:row.productId},data:{onHand:{increment:row.quantity}}});
+    await tx.$executeRaw`UPDATE "ProtectedReturnStock" SET state=${value==='RESTOCK'?'RESTOCKED':'DISPOSED'},version=version+1 WHERE id=${row.id}`;
+   }
+   await tx.$executeRaw`UPDATE "ProtectedCase" SET version=version+1 WHERE id=${id}`;
+   const result={id,state:c.state,version:version+1};await append(tx,actorId,key,payloadHash,result,'STOCK_'+value,evidence);return result;
+  });
+ }
  async requestRefund(actorId:string,id:string,version:number,reason:string,key:string):Promise<Result>{
   parameters(actorId,id,key,version);reason=evidenceInput.parse(reason);const payloadHash=hash(['refund.authorize',id,version,reason]);
   return this.client.$transaction(async tx=>{
@@ -54,12 +138,20 @@ export class ProtectedCases {
    const allocations=await tx.$queryRaw<{allocationId:string;currency:string;gross:bigint;partner:bigint;platform:bigint}[]>`SELECT u."allocationId",a.currency,sum(u."amountMinor")::bigint AS gross,sum(u."partnerMinor")::bigint AS partner,sum(u."platformMinor")::bigint AS platform FROM "ProtectedCaseUnit" u JOIN "SellerAllocation" a ON a.id=u."allocationId" WHERE u."caseId"=${id} GROUP BY u."allocationId",a.currency ORDER BY u."allocationId"`;
    let funded=true;
    for(const a of allocations){
+    if(payment.kind!=='PAYMENT_LATE'){
+     const [held]=await tx.$queryRaw<{amount:bigint}[]>`SELECT ((SELECT COALESCE(sum("amountMinor"::numeric),0) FROM "ProtectedCaseHold" WHERE "caseId"=${id} AND "allocationId"=${a.allocationId})+(SELECT COALESCE(sum("amountMinor"::numeric),0) FROM "ProtectedRecoveryReceipt" WHERE "caseId"=${id} AND "allocationId"=${a.allocationId}))::bigint AS amount`;
+     const missing=a.partner-held.amount,available=(await balances(tx,a.allocationId)).get('PARTNER_AVAILABLE')??0n,topup=missing<available?missing:available;
+     if(topup>0n){
+      const journal=await postLedgerTransaction(tx,{orderId:c.orderId,sourceKey:'case-topup:'+id+':'+key+':'+a.allocationId,currency:a.currency,kind:'HOLD_PLACED',paymentEventId:null},moveLiability({allocationId:a.allocationId,currency:a.currency,from:'PARTNER_AVAILABLE',to:'PARTNER_DISPUTED',amountMinor:topup.toString(),sourceBalanceMinor:available.toString()}));
+      await tx.$executeRaw`INSERT INTO "ProtectedCaseHold" (id,"caseId","allocationId","sourceAccount","amountMinor","journalId") VALUES (${randomUUID()},${id},${a.allocationId},'PARTNER_AVAILABLE',${topup},${journal.id})`;
+     }
+    }
     const balance=await balances(tx,a.allocationId);
     if(payment.kind==='PAYMENT_LATE'){
      const [other]=await tx.$queryRaw<{amount:bigint}[]>`SELECT COALESCE(sum("amountMinor"::numeric),0)::bigint AS amount FROM "ProtectedRefundIntent" WHERE "allocationId"=${a.allocationId} AND state IN ('AUTHORIZED','REQUESTED','PROCESSING','RECONCILIATION_REQUIRED')`;
      if((balance.get('REFUND_HELD')??0n)-other.amount<a.gross)funded=false;
     }else {
-     const [hold]=await tx.$queryRaw<{amount:bigint}[]>`SELECT COALESCE(sum("amountMinor"::numeric),0)::bigint AS amount FROM "ProtectedCaseHold" WHERE "caseId"=${id} AND "allocationId"=${a.allocationId}`;
+     const [hold]=await tx.$queryRaw<{amount:bigint}[]>`SELECT ((SELECT COALESCE(sum("amountMinor"::numeric),0) FROM "ProtectedCaseHold" WHERE "caseId"=${id} AND "allocationId"=${a.allocationId})+(SELECT COALESCE(sum("amountMinor"::numeric),0) FROM "ProtectedRecoveryReceipt" WHERE "caseId"=${id} AND "allocationId"=${a.allocationId}))::bigint AS amount`;
      if(hold.amount<a.partner||(balance.get('PARTNER_DISPUTED')??0n)<a.partner||(balance.get('PLATFORM_SHARE')??0n)<a.platform)funded=false;
     }
    }
@@ -81,13 +173,15 @@ export class ProtectedCases {
    const result={id,state:'REFUND_AUTHORIZED',version:version+1};await append(tx,actorId,key,payloadHash,result,'REFUND_AUTHORIZED',reason);return result;
   });
  }
- private async open(actorId:string,orderId:string,input:unknown,reason:string,key:string,kind:'DISPUTE'|'RETURN'):Promise<Result>{
-  parameters(actorId,orderId,key);reason=reasonInput.parse(reason);const selected=selectionInput.parse(input).sort((a,b)=>a.lineId<b.lineId?-1:1),payloadHash=hash([kind,orderId,selected,reason]);
+ private async open(actorId:string,orderId:string,input:unknown,reason:string,key:string,kind:'DISPUTE'|'RETURN',financeLate=false):Promise<Result>{
+  parameters(actorId,orderId,key);reason=reasonInput.parse(reason);const selected=(financeLate&&Array.isArray(input)&&!input.length?[]:selectionInput.parse(input)).sort((a,b)=>a.lineId<b.lineId?-1:1),payloadHash=hash([financeLate?'LATE_PAYMENT_CASE':kind,orderId,financeLate?null:selected,reason]);
   return this.client.$transaction(async tx=>{
-   const h=await header(tx,orderId);await settlementScope(tx,actorId,h.partnerId,this.options.eliUserId,orderId,'BUYER');
+   const h=await header(tx,orderId);await settlementScope(tx,actorId,h.partnerId,this.options.eliUserId,orderId,financeLate?'FINANCE':'BUYER');
    const prior=await previous(tx,actorId,key,payloadHash);if(prior)return prior;
-   const [payment]=await tx.$queryRaw<{id:string}[]>`SELECT id FROM "LedgerTransaction" WHERE "orderId"=${orderId} AND kind IN ('PAYMENT_VERIFIED','PAYMENT_LATE')`;
+   if(financeLate&&!selected.length)throw new Error('NO_UNCLAIMED_LINES');
+   const [payment]=await tx.$queryRaw<{id:string;kind:string}[]>`SELECT id,kind FROM "LedgerTransaction" WHERE "orderId"=${orderId} AND kind IN ('PAYMENT_VERIFIED','PAYMENT_LATE')`;
    if(!payment)throw new Error('VERIFIED_PAYMENT_REQUIRED');
+   if(financeLate&&payment.kind!=='PAYMENT_LATE')throw new Error('LATE_PAYMENT_REQUIRED');
    const policy=protectionPolicy.parse(h.policySnapshot),units:Unit[]=[];
    for(const pick of selected){
     const [line]=await tx.$queryRaw<SourceLine[]>`SELECT l.*,a.currency FROM "SellerAllocationLine" l JOIN "SellerAllocation" a ON a.id=l."allocationId" WHERE l.id=${pick.lineId} AND l."orderId"=${orderId} FOR UPDATE OF l`;
@@ -103,7 +197,7 @@ export class ProtectedCases {
     if(candidates.length!==pick.quantity)throw new Error('CLAIM_QUANTITY_EXCEEDED');
     units.push(...candidates.map(u=>({...u,lineId:line.id,allocationId:line.allocationId,productId:line.productId,currency:line.currency})));
    }
-   const id=randomUUID();await tx.$executeRaw`INSERT INTO "ProtectedCase" (id,"orderId","userId",kind,reason) VALUES (${id},${orderId},${actorId},${kind},${reason})`;
+   const id=randomUUID();await tx.$executeRaw`INSERT INTO "ProtectedCase" (id,"orderId","userId",kind,reason) VALUES (${id},${orderId},${h.userId},${kind},${reason})`;
    await tx.$executeRaw(Prisma.sql`INSERT INTO "ProtectedCaseUnit" ("caseId","orderId","lineId","allocationId",ordinal,"amountMinor","partnerMinor","platformMinor","reserveMinor") VALUES ${Prisma.join(units.map(u=>Prisma.sql`(${id},${orderId},${u.lineId},${u.allocationId},${u.ordinal},${BigInt(u.gross)},${BigInt(u.partner)},${BigInt(u.platform)},${BigInt(u.reserve)})`))}`);
    for(const allocationId of [...new Set(units.map(u=>u.allocationId))].sort()){
     const own=units.filter(u=>u.allocationId===allocationId),currency=own[0].currency,available=await balances(tx,allocationId);
@@ -115,7 +209,7 @@ export class ProtectedCases {
      await tx.$executeRaw`INSERT INTO "ProtectedCaseHold" (id,"caseId","allocationId","sourceAccount","amountMinor","journalId") VALUES (${randomUUID()},${id},${allocationId},${account},${value},${journal.id})`;
     }
    }
-   const result={id,state:'OPEN',version:1};await append(tx,actorId,key,payloadHash,result,'OPEN',reason);return result;
+   const result={id,state:'OPEN',version:1};await append(tx,actorId,key,payloadHash,result,financeLate?'LATE_PAYMENT_CASE':'OPEN',reason);return result;
   });
  }
  private async scoped(tx:Tx,actorId:string,id:string,finance:boolean,stock=false){
@@ -128,10 +222,7 @@ export class ProtectedCases {
    const c=await this.scoped(tx,actorId,id,true),prior=await previous(tx,actorId,key,payloadHash);if(prior)return prior;
    if(c.version!==version)throw new Error('CONFLICT');if(c.state!=='OPEN')throw new Error('INVALID_TRANSITION');
    const next=value==='REJECT'?'REJECTED':c.kind==='RETURN'?'RETURN_EXPECTED':'APPROVED';
-   if(value==='REJECT'){
-    const holds=await tx.$queryRaw<{id:string;allocationId:string;sourceAccount:'PARTNER_HELD'|'PARTNER_AVAILABLE'|'PARTNER_RESERVE';amountMinor:bigint;currency:string}[]>`SELECT h.*,a.currency FROM "ProtectedCaseHold" h JOIN "SellerAllocation" a ON a.id=h."allocationId" WHERE h."caseId"=${id} ORDER BY h."allocationId",h.id`;
-    for(const h of holds){const balance=(await balances(tx,h.allocationId)).get('PARTNER_DISPUTED')??0n;await postLedgerTransaction(tx,{orderId:c.orderId,sourceKey:'case-release:'+id+':'+h.id,currency:h.currency,kind:'HOLD_RELEASED',paymentEventId:null},moveLiability({allocationId:h.allocationId,currency:h.currency,from:'PARTNER_DISPUTED',to:h.sourceAccount,amountMinor:h.amountMinor.toString(),sourceBalanceMinor:balance.toString()}));}
-   }
+   if(value==='REJECT')await this.releaseHolds(tx,c);
    await tx.$executeRaw`UPDATE "ProtectedCase" SET state=${next},version=version+1 WHERE id=${id}`;
    const result={id,state:next,version:version+1};await append(tx,actorId,key,payloadHash,result,value,reason);return result;
   });

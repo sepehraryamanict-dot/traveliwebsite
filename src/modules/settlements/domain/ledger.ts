@@ -2,7 +2,7 @@ import {z} from 'zod';
 import {amount,bounded,minor} from './money';
 const currency=z.string().regex(/^[A-Z]{3}$/),id=z.string().min(1).max(120).regex(/^[a-zA-Z0-9_-]+$/);
 export const liabilityAccount=z.enum(['PARTNER_HELD','PARTNER_RESERVE','PARTNER_DISPUTED','PARTNER_AVAILABLE','PARTNER_INFLIGHT','REFUND_HELD']);
-export const ledgerAccount=z.enum(['FUNDS','RECOVERY_RECEIVABLE','PLATFORM_SHARE',...liabilityAccount.options]);
+export const ledgerAccount=z.enum(['FUNDS','RECOVERY_RECEIVABLE','COVERAGE_PAYABLE','PLATFORM_SHARE',...liabilityAccount.options]);
 const entry=z.object({account:ledgerAccount,direction:z.enum(['DEBIT','CREDIT']),amountMinor:minor.refine(v=>BigInt(v)>0n),currency,allocationId:id.nullable()}).strict().refine(row=>['FUNDS','PLATFORM_SHARE'].includes(row.account)||row.allocationId!==null,'Allocation required');
 export type LedgerEntry=z.infer<typeof entry>;
 /** Accounting validation only. Posting authority and source proof belong to the repository. */

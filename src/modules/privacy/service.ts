@@ -7,6 +7,7 @@ import {closePendingPhotoOrders,photoOrderInclude,photoOrderView} from '../comme
 import {redactRatingText,exportRatingData} from '../ratings/infrastructure/privacy';
 import {redactServiceReviewText,exportServiceReviewData} from '../ratings/infrastructure/service-privacy';
 import {redactPartnerData,exportPartnerData} from '../partners/infrastructure/privacy';
+import {exportProtectedCommerce} from '../commerce/infrastructure/protected-privacy';
 export const purposes = ['analytics', 'travel_notifications'] as const;
 export const consentVersion = () => process.env.CONSENT_POLICY_VERSION ?? 'privacy-v1-dev';
 async function lockUser(tx: Prisma.TransactionClient, userId: string) {
@@ -78,7 +79,8 @@ export async function processDataRequest(id: string) {
       const productRatings=await exportRatingData(tx,user.id);
       const serviceReviews=await exportServiceReviewData(tx,user.id);
       const partners=await exportPartnerData(tx,user.id);
-      const result = JSON.parse(JSON.stringify({ user: { id: user.id, name: user.name, email: user.email, createdAt: user.createdAt }, consents, subscriptions, orders: orders.map(order => ({ ...order, amountMinor: order.amountMinor.toString() })), physicalOrders:physicalOrders.map(order=>({...order,amountMinor:order.amountMinor.toString(),refund:order.refund?{...order.refund,amountMinor:order.refund.amountMinor.toString()}:null})),photoOrders:photoOrders.map(photoOrderView), cart, auditEvents,productRatings,serviceReviews,partners })) as Prisma.InputJsonObject;
+      const protectedCommerce=await exportProtectedCommerce(tx,user.id);
+      const result = JSON.parse(JSON.stringify({ user: { id: user.id, name: user.name, email: user.email, createdAt: user.createdAt }, consents, subscriptions, orders: orders.map(order => ({ ...order, amountMinor: order.amountMinor.toString() })), physicalOrders:physicalOrders.map(order=>({...order,amountMinor:order.amountMinor.toString(),refund:order.refund?{...order.refund,amountMinor:order.refund.amountMinor.toString()}:null})),photoOrders:photoOrders.map(photoOrderView), cart, auditEvents,productRatings,serviceReviews,partners,protectedCommerce })) as Prisma.InputJsonObject;
       const retention = await tx.retentionPolicy.findUnique({ where: { scope: 'export' } });
       const days = retention?.enabled ? retention.days : 7;
       if (days < 1 || days > 30) throw new Error('INVALID_RETENTION_POLICY');

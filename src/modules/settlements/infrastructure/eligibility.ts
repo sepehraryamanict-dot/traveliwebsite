@@ -38,7 +38,7 @@ async function append(tx:Tx,actorId:string,partnerId:string,key:string,payloadHa
  await tx.$executeRaw`INSERT INTO "SettlementAuthorityEvent" (id,"partnerId","actorId","requestKey","payloadHash",action,result) VALUES (${randomUUID()},${partnerId},${actorId},${key},${payloadHash},${action},${JSON.stringify(result)}::jsonb)`;
  await tx.auditEvent.create({data:{actorId,resourceId:partnerId,action:'settlements.authority.'+action.toLowerCase(),metadata:{}}});
 }
-async function allocation(tx:Tx,id:string):Promise<Allocation>{
+export async function settlementAllocation(tx:Tx,id:string):Promise<Allocation>{
  const [row]=await tx.$queryRaw<Allocation[]>`SELECT a.*,p."policyRevisionId",p."policySnapshot",r.scope FROM "SellerAllocation" a JOIN "ProtectedOrder" p ON p."orderId"=a."orderId" JOIN "ProtectionPolicyRevision" r ON r.id=p."policyRevisionId" WHERE a.id=${id}`;
  if(!row)throw new Error('NOT_FOUND');return row;
 }
@@ -70,9 +70,9 @@ async function policy(tx:Tx,id:string){
  const [row]=await tx.$queryRaw<{scope:string;definition:unknown;state:string}[]>`SELECT scope,definition,state FROM "ProtectionPolicyRevision" WHERE id=${id} FOR SHARE`;
  if(!row||row.state!=='ACTIVE')throw new Error('ACTIVE_POLICY_REQUIRED');testOnly(row.scope);return {...row,definition:protectionPolicy.parse(row.definition)};
 }
-async function facts(tx:Tx,a:Allocation,p:Profile,ctl:Control,eliUserId:string|undefined,now:Date,requestedMinor:string,reuseReserved=false){
+export async function settlementFacts(tx:Tx,a:Allocation,p:Profile,ctl:Control,eliUserId:string|undefined,now:Date,requestedMinor:string,reuseReserved=false,ownInflightMinor='0'){
  const sums=await tx.$queryRaw<{account:string;balance:bigint}[]>`SELECT account,COALESCE(sum(CASE direction WHEN 'CREDIT' THEN "amountMinor"::numeric ELSE -"amountMinor"::numeric END),0)::bigint AS balance FROM "LedgerEntry" WHERE "allocationId"=${a.id} GROUP BY account`;
- const balance=(name:string)=>(sums.find(r=>r.account===name)?.balance??0n).toString();
+ const balance=(name:string)=>((sums.find(r=>r.account===name)?.balance??0n)+(name==='PARTNER_AVAILABLE'?amount(ownInflightMinor):0n)).toString();
  const [destination]=await tx.$queryRaw<{id:string;currency:string;scope:string}[]>`SELECT id,currency,scope FROM "SettlementDestinationRevision" WHERE id=${ctl.destinationId} AND "partnerId"=${a.partnerId}`;
  const [q]=await tx.$queryRaw<Qualification[]>`SELECT * FROM "SettlementQualificationRevision" WHERE id=${ctl.qualificationId} AND "partnerId"=${a.partnerId} AND "policyRevisionId"=${a.policyRevisionId}`;
  const [c]=await tx.$queryRaw<Coverage[]>`SELECT * FROM "SettlementCoverageReceipt" WHERE id=${ctl.coverageId} AND "partnerId"=${a.partnerId} AND "policyRevisionId"=${a.policyRevisionId}`;
@@ -80,13 +80,16 @@ async function facts(tx:Tx,a:Allocation,p:Profile,ctl:Control,eliUserId:string|u
  const [own]=await tx.$queryRaw<{amount:bigint}[]>`SELECT COALESCE(sum("amountMinor"::numeric),0)::bigint AS amount FROM "SettlementRiskReservation" WHERE "allocationId"=${a.id} AND "qualificationId"=${q?.id??null} AND "coverageId"=${c?.id??null} AND state='ACTIVE'`;
  // Reading an already-reserved available obligation must not reserve twice.
  // A NEW held→available release never receives this offset, even on the same order.
- const reusable=reuseReserved?[amount(requestedMinor),amount(balance('PARTNER_AVAILABLE')),own.amount].reduce((a,b)=>a<b?a:b):0n;
+ const spendable=balance('PARTNER_AVAILABLE');
+ const reusable=reuseReserved?[amount(requestedMinor),amount(spendable),own.amount].reduce((a,b)=>a<b?a:b):0n;
  const [payment]=await tx.$queryRaw<{id:string}[]>`SELECT t.id FROM "LedgerTransaction" t JOIN "PhysicalPaymentEvent" e ON e.id=t."paymentEventId" AND e."orderId"=t."orderId" WHERE t."orderId"=${a.orderId} AND t.kind='PAYMENT_VERIFIED' AND e.outcome='success'`;
  const [dispatch]=await tx.$queryRaw<{at:Date|null}[]>`SELECT min(e."occurredAt") AS at FROM "FulfillmentEvent" e JOIN "Fulfillment" f ON f.id=e."fulfillmentId" WHERE f."allocationId"=${a.id} AND e.kind='CARRIER_ACCEPTED'`;
  const owner=await tx.user.findUnique({where:{id:p.ownerId}}),approver=q?await tx.user.findUnique({where:{id:q.actorId}}):null;
  const decision=payoutEligibility({allocationId:a.id,partnerId:a.partnerId,currency:a.currency,scope:a.scope,requestedMinor,heldMinor:balance('PARTNER_HELD'),availableMinor:balance('PARTNER_AVAILABLE'),paymentVerified:!!payment,partnerActive:p.state==='PUBLISHED',ownerActive:!!owner&&!owner.deletedAt,destination:destination&&destination.currency===a.currency&&destination.scope===a.scope?{partnerId:a.partnerId,revisionId:destination.id,active:true}:null,carrierAcceptedAt:dispatch.at?.toISOString()??null,deliveredAt:a.deliveredAt?.toISOString()??null,qualification:q?{id:q.id,version:q.version,partnerId:q.partnerId,currency:q.currency,approvedById:q.actorId,approverActive:!!approver&&!approver.deletedAt,active:q.scope===a.scope,expiresAt:q.expiresAt.toISOString(),limitMinor:q.limitMinor.toString(),committedMinor:(used.qualified-reusable).toString()}:null,coverage:c?{id:c.id,revisionId:c.id,partnerId:c.partnerId,currency:c.currency,scope:c.scope,proofId:c.providerEventId,fundedMinor:c.amountMinor.toString(),committedMinor:(used.covered-reusable).toString(),active:true,expiresAt:c.expiresAt.toISOString(),source:c.source}:null},a.policySnapshot,{now:now.toISOString(),production:process.env.NODE_ENV==='production',eliUserId});
  return {decision,heldMinor:balance('PARTNER_HELD'),qualification:q,coverage:c,destinationId:destination?.id??null};
 }
+const allocation=settlementAllocation;
+const facts=settlementFacts;
 /** Authoritative server-only boundary; does not accept eligibility facts from clients. */
 export class SettlementEligibility {
  private clock:()=>Date;

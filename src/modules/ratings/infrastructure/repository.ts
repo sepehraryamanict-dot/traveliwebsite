@@ -15,6 +15,12 @@ function delivered(order:{status:string;paymentStatus:string;operation:{fulfillm
  // Refund state deliberately does not gate an already delivered purchase (RRR-DEC-013).
  return order.status==='PAID'&&order.paymentStatus==='PAID'&&!!order.operation&&['DELIVERED','COMPLETED'].includes(order.operation.fulfillment)&&!!order.operation.deliveryEvidence?.trim();
 }
+async function protectedDeliveredProducts(tx:Tx,orderId:string){
+ const [schema]=await tx.$queryRaw<{ready:boolean}[]>`SELECT to_regclass('"Fulfillment"') IS NOT NULL AS ready`;
+ if(!schema.ready)return new Set<string>();
+ const rows=await tx.$queryRaw<{productId:string}[]>`SELECT l."productId" FROM "SellerAllocationLine" l JOIN "PhysicalOrder" o ON o.id=l."orderId" WHERE l."orderId"=${orderId} AND o.status='PAID' AND o."paymentStatus"='PAID' AND EXISTS(SELECT 1 FROM "FulfillmentLine" fl JOIN "Fulfillment" f ON f.id=fl."fulfillmentId" WHERE fl."lineId"=l.id AND f.state='DELIVERED' AND f."deliveredAt" IS NOT NULL AND EXISTS(SELECT 1 FROM "FulfillmentEvent" e WHERE e."fulfillmentId"=f.id AND e.kind='DELIVERED'))`;
+ return new Set(rows.map(r=>r.productId));
+}
 function publicRetail(product:{storefront:string;state:string;publishedRevisionId:string|null;publishedAt:Date|null;publishedSlug:string|null}){
  return ['TRAVEL_SHOP','SOUVENIR_SHOP'].includes(product.storefront)&&product.state!=='Archived'&&!!product.publishedRevisionId&&!!product.publishedAt&&!!product.publishedSlug;
 }
@@ -109,7 +115,8 @@ export class ProductRatingRepository {
    await tx.$queryRaw`SELECT id FROM "Product" WHERE id=${productId} FOR SHARE`;
    const product=await tx.product.findUnique({where:{id:productId}});
    if(!product||!publicRetail(product))throw new Error('UNAVAILABLE');
-   if(!delivered(order)||order.items[0].state!=='FULFILLED')throw new Error('NOT_DELIVERED');
+   const protectedProducts=await protectedDeliveredProducts(tx,orderId);
+   if((!delivered(order)||order.items[0].state!=='FULFILLED')&&!protectedProducts.has(productId))throw new Error('NOT_DELIVERED');
    if(await tx.productRating.findUnique({where:{qualifyingOrderId_productId:{qualifyingOrderId:orderId,productId}}}))throw new Error('CONFLICT');
    const row=await tx.productRating.create({data:{userId:actorId,productId,qualifyingOrderId:orderId,score:command.score,body:command.body,visibility:'PUBLISHED'}});
    await tx.auditEvent.create({data:{actorId,action:'rating.created',resourceId:row.id,metadata:{version:1,policy:'RRR-DEC-002/004/013'}}});
@@ -124,10 +131,11 @@ export class ProductRatingRepository {
    if(!order)throw new Error('NOT_FOUND');
    const ratings=await tx.productRating.findMany({where:{qualifyingOrderId:orderId,userId:actorId}});
    const products=await tx.product.findMany({where:{id:{in:order.items.map(line=>line.productId)}}});
+   const protectedProducts=await protectedDeliveredProducts(tx,orderId);
    return {number:order.number,entries:order.items.map(line=>{
     const review=ratings.find(row=>row.productId===line.productId);
     const product=products.find(row=>row.id===line.productId);
-    const supported=!!product&&publicRetail(product),eligible=delivered(order)&&line.state==='FULFILLED';
+    const supported=!!product&&publicRetail(product),eligible=(delivered(order)&&line.state==='FULFILLED')||protectedProducts.has(line.productId);
     return {productId:line.productId,title:lineTitle(line.snapshot),review:review?view(review):null,canCreate:!review&&supported&&eligible,reason:review?'ALREADY_REVIEWED':!supported?'UNAVAILABLE':!eligible?'NOT_DELIVERED':null};
    })};
   });

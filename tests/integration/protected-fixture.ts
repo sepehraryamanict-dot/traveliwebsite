@@ -9,8 +9,8 @@ export const key=()=>crypto.randomUUID();
 // Explicit simulation policy, never a commercial default or a production seed.
 export const testProtectionPolicy={currency:'IRR',feeBasisPoints:1000,taxBasisPoints:1000,shippingMinor:'7',discountMinor:'1',reserveBasisPoints:500,acceptanceMs:3600000,shipMs:86400000,objectionMs:3600000,returnWindowMs:86400000,reservationMs:900000,rounding:'LARGEST_REMAINDER',chargeAllocation:'PRO_RATA_SUBTOTAL',feeBase:'MERCHANDISE',taxBase:'SUBTOTAL',taxBeneficiary:'PARTNER',shippingBeneficiary:'PARTNER',discountBearer:'PARTNER',reserveBase:'MERCHANDISE',earlyPayout:false,refundTreatment:'FULL_ALLOCATED_UNIT_GROSS',recoverySource:'TEST_ONLY funded simulator'};
 export const testAddress={recipient:'خریدار آزمایشی',phone:'09120000000',city:'تهران',address:'نشانی خصوصی فقط برای آزمون',postalCode:'1234567890'};
-export async function protectedSupplier(price='100'){
- const f=await partnerFixture({...partnerGoodsInput,channels:['TRAVEL_SHOP']});let a=f.application;
+export async function protectedSupplier(price='100',identities:{ownerUserId?:string;eliUserId?:string}={}){
+ const f=await partnerFixture({...partnerGoodsInput,channels:['TRAVEL_SHOP']},identities);let a=f.application;
  a=await f.service.submitApplication(f.owner,a.id,a.version,key());a=await f.service.startReview(f.admin,a.id,a.version,'بررسی',key());a=await f.service.markReadyForEli(f.admin,a.id,a.version,'کامل',key());a=await f.service.decideApplicationByEli(f.eli,a.id,a.version,'APPROVE','مصوب',key());
  const profile=await db.partnerProfile.findUniqueOrThrow({where:{id:a.partnerId},include:{revisions:{orderBy:{version:'desc'},take:1}}}),publication=new PartnerPublication(db,{eliUserId:f.eli.userId});
  await publication.publishProfile(f.admin,profile.id,profile.revisions[0].id,profile.version,key());
@@ -27,6 +27,12 @@ export async function protectedBuyerPolicy(definition:unknown=testProtectionPoli
  const id=key();await db.user.create({data:{id,name:'TEST_ONLY buyer',email:id+'@example.test'}});
  const policyId=key();await db.$executeRaw`INSERT INTO "ProtectionPolicyRevision" (id,scope,state,definition,"createdById") VALUES (${policyId},'TEST_ONLY','ACTIVE',${JSON.stringify(definition)}::jsonb,${id})`;
  return {userId:id,policyId};
+}
+export async function extraProtectedProduct(s:Awaited<ReturnType<typeof protectedSupplier>>){
+ const slug='protected-extra-'+key();let p=await s.products.create(s.actor,{sku:slug,slug,storefront:'TRAVEL_SHOP',categoryId:s.product.categoryId,title:'قلم دوم همان همکار',body:'TEST_ONLY',specifications:[],priceMinor:'100',currency:'IRR'});
+ for(const next of ['Internal Review','Approved'] as const)p=await s.products.move(s.actor,p.id,p.version,next);
+ const revision=await db.productRevision.findUniqueOrThrow({where:{productId_version:{productId:p.id,version:p.version}}}),prepared=await s.publication.prepareListing(s.admin,s.profile.id,{kind:'PRODUCT',id:p.id,revisionId:revision.id},0,key()),approved=await s.publication.approveListingByEli(s.eli,prepared.id,prepared.currentRevisionId,prepared.version,'مصوب آزمون',key());
+ await s.publication.publishApprovedListing(s.admin,approved.id,approved.version,key());await new PrismaCommerceRepository(db).adjustStock(s.admin.userId,p.id,0,3,'موجودی آزمون');return p;
 }
 export const testCarrier={name:'test-carrier',scope:'TEST_ONLY' as const,verify(raw:string,signature:string):unknown{
  const want=createHmac('sha256','TEST_ONLY carrier secret').update(raw).digest('hex');if(!/^[a-f0-9]{64}$/.test(signature)||!timingSafeEqual(Buffer.from(want),Buffer.from(signature)))throw new Error('FORBIDDEN');return JSON.parse(raw);

@@ -1,7 +1,7 @@
 import {afterAll,expect,test} from 'vitest';
 import {db} from '../../src/lib/db';
 import {ProtectedOrders} from '../../src/modules/commerce/infrastructure/partner-orders';
-import {key,protectedSupplier,protectedBuyerPolicy,testAddress,testProtectionPolicy,testCarrier,signedTestCarrier} from './protected-fixture';
+import {key,protectedSupplier,protectedBuyerPolicy,testAddress,testProtectionPolicy,testCarrier,signedTestCarrier,extraProtectedProduct} from './protected-fixture';
 import {ProtectedShipments} from '../../src/modules/commerce/infrastructure/shipments';
 import {PhysicalCheckoutRepository} from '../../src/modules/commerce/infrastructure/checkout';
 import {localCommercePolicy} from '../../src/modules/commerce/domain/checkout';
@@ -9,6 +9,14 @@ import {LocalPaymentProvider} from '../../src/modules/payments/local';
 import {PrismaCommerceRepository} from '../../src/modules/commerce/infrastructure/repository';
 import {PhysicalOperationsRepository} from '../../src/modules/commerce/infrastructure/operations';
 afterAll(()=>db.$disconnect());
+test('committed shipment contents are sealed and an empty shipment cannot be committed',async()=>{
+ const s=await protectedSupplier(),extra=await extraProtectedProduct(s),b=await protectedBuyerPolicy(),orders=new ProtectedOrders(db),lines=[{productId:s.product.id,quantity:1},{productId:extra.id,quantity:1}],quote=await orders.review(b.userId,lines,b.policyId),order=await orders.confirmProtectedOrder(b.userId,{lines,quoteDigest:quote.digest,requestKey:key(),shipping:testAddress},b.policyId);
+ const provider=new LocalPaymentProvider('TEST_ONLY-seal-provider-secret-at-least-32-characters'),payment=provider.simulate({orderId:order.id,amountMinor:order.amountMinor,currency:'IRR',outcome:'success'});await new PhysicalCheckoutRepository(db,localCommercePolicy()).settle(provider,payment.body,payment.signature);
+ const [a]=await db.$queryRaw<{id:string}[]>`SELECT id FROM "SellerAllocation" WHERE "orderId"=${order.id}`,items=await db.$queryRaw<{id:string}[]>`SELECT id FROM "SellerAllocationLine" WHERE "allocationId"=${a.id} ORDER BY id`,shipping=new ProtectedShipments(db);
+ await shipping.acceptAllocation(s.owner.userId,a.id,1,key());const pack=await shipping.submitTracking(s.owner.userId,a.id,2,{carrier:'TEST_ONLY',tracking:'SEALED-'+key(),lines:[{id:items[0].id,quantity:1}]},key());
+ await expect(db.$executeRaw`INSERT INTO "FulfillmentLine" ("fulfillmentId","allocationId","lineId",quantity) VALUES (${pack.id},${a.id},${items[1].id},1)`).rejects.toThrow('FULFILLMENT_SEALED');
+ await expect(db.$executeRaw`INSERT INTO "Fulfillment" (id,"allocationId",carrier,tracking,"createdById") VALUES (${key()},${a.id},'TEST_ONLY','EMPTY-TEST',${s.owner.userId})`).rejects.toThrow('EMPTY_FULFILLMENT');
+});
 test('protected tables coexist with an unallocated legacy receipt',async()=>{
  const [row]=await db.$queryRaw<{policy:string|null;allocation:string|null;shipment:string|null}[]>`SELECT to_regclass('"ProtectionPolicyRevision"')::text AS policy,to_regclass('"SellerAllocation"')::text AS allocation,to_regclass('"Fulfillment"')::text AS shipment`;
  expect(row.policy).not.toBeNull();expect(row.allocation).not.toBeNull();expect(row.shipment).not.toBeNull();
@@ -95,6 +103,7 @@ test('tracking does not dispatch, operator evidence dispatches once, buyer recei
  const accepted=await shipping.acceptAllocation(a.owner.userId,allocation.id,1,key());expect(accepted.version).toBe(2);
  await expect(shipping.readSeller(b.owner.userId,allocation.id)).rejects.toThrow('NOT_FOUND');
  const view=await shipping.readSeller(a.owner.userId,allocation.id);expect(JSON.stringify(view)).not.toContain(b.product.id);expect(JSON.stringify(view)).not.toContain(b.profile.id);expect(JSON.stringify(view)).not.toContain(buyer.userId);
+ expect(view).toMatchObject({shipping:testAddress});
  const line=await db.$queryRaw<{id:string}[]>`SELECT id FROM "SellerAllocationLine" WHERE "allocationId"=${allocation.id}`;
  const shipment=await shipping.submitTracking(a.owner.userId,allocation.id,accepted.version,{carrier:'TEST_ONLY carrier',tracking:'TEST-123',lines:[{id:line[0].id,quantity:1}]},key());
  expect(await db.stock.findUnique({where:{productId:a.product.id}})).toMatchObject({onHand:3,committed:2});

@@ -16,6 +16,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "tsx scripts/run-e2e.ts",
+    "test:protected:e2e": "tsx scripts/run-protected-e2e.ts",
+    "verify:protected:build": "tsx scripts/verify-protected-build.ts",
     "db:migrate": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
     "db:generate": "prisma generate",

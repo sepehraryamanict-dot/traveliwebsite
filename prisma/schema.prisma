@@ -160,6 +160,10 @@ datasource db {
   url = env("DATABASE_URL")
 }
 model User {
+ protectedWriteBudget ProtectedWriteBudget?
+ createdSellerPayouts SellerPayout[]
+ sellerPayoutApprovals SellerPayoutApproval[]
+ protectedRecoveryReceipts ProtectedRecoveryReceipt[]
   id String @id
   name String
   email String @unique
@@ -1465,6 +1469,8 @@ model ProtectedOrder {
  events ProtectedEvent[]
 }
 model SellerAllocation {
+ payouts SellerPayout[]
+ recoveryReceipts ProtectedRecoveryReceipt[]
  refundIntents ProtectedRefundIntent[]
  caseHolds ProtectedCaseHold[]
  riskReservations SettlementRiskReservation[]
@@ -1525,6 +1531,7 @@ model SellerAllocationLine {
  @@index([listingRevisionId])
 }
 model Fulfillment {
+ createdXid BigInt @default(dbgenerated("txid_current()"))
  id String @id
  allocationId String
  allocation SellerAllocation @relation(fields:[allocationId],references:[id],onDelete:Restrict,onUpdate:NoAction)
@@ -1599,6 +1606,9 @@ model ProtectedEvent {
  @@index([actorId])
 }
 model LedgerTransaction {
+ sellerPayoutApproval SellerPayoutApproval?
+ recoveryFundingReceipts ProtectedRecoveryReceipt[] @relation("RecoveryFunding")
+ recoveryDebtReceipts ProtectedRecoveryReceipt[] @relation("RecoveryDebt")
  caseHold ProtectedCaseHold?
  riskReservation SettlementRiskReservation?
  id String @id
@@ -1685,6 +1695,7 @@ model PartnerPublicationEvent {
 }
 
 model SettlementDestinationRevision {
+ payouts SellerPayout[]
  id String @id
  partnerId String
  partner PartnerProfile @relation(fields:[partnerId],references:[id],onDelete:Restrict,onUpdate:NoAction)
@@ -1699,6 +1710,7 @@ model SettlementDestinationRevision {
  @@unique([id,partnerId])
 }
 model FinanceAuthorityRevision {
+ refundJobs ProtectedRefundJob[]
  id String @id
  userId String
  user User @relation("FinanceGrantee",fields:[userId],references:[id],onDelete:Restrict,onUpdate:NoAction)
@@ -1715,6 +1727,7 @@ model FinanceAuthorityRevision {
  @@index([actorId])
 }
 model ProtectedCase {
+ recoveryReceipts ProtectedRecoveryReceipt[]
  refundIntents ProtectedRefundIntent[]
  id String @id
  orderId String
@@ -1794,6 +1807,7 @@ model ProtectedReturnStock {
  @@unique([caseId,productId])
 }
 model ProtectedRefundIntent {
+ jobs ProtectedRefundJob[]
  id String @id
  caseId String
  orderId String
@@ -1815,6 +1829,150 @@ model ProtectedRefundIntent {
  @@index([orderId,state])
  @@index([authorizedById])
  @@index([paymentEventId])
+}
+model ProtectedWriteBudget {
+ userId String @id
+ user User @relation(fields:[userId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ windowStartedAt DateTime
+ attempts Int
+}
+model ProtectedLabReceipt {
+ kind String
+ jobId String
+ requestHash String
+ payload Json
+ createdAt DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+ @@id([kind,jobId])
+}
+model SellerPayout {
+ id String @id
+ allocationId String
+ allocation SellerAllocation @relation(fields:[allocationId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ destinationId String
+ destination SettlementDestinationRevision @relation(fields:[destinationId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ controlVersion Int
+ amountMinor BigInt
+ currency String @db.Char(3)
+ provider String
+ snapshot Json
+ createdById String
+ createdBy User @relation(fields:[createdById],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ state String @default("CANDIDATE")
+ version Int @default(1)
+ attempts Int @default(0)
+ leaseToken String?
+ leaseUntil DateTime?
+ nextAttemptAt DateTime
+ createdAt DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+ approval SellerPayoutApproval?
+ attemptsLog SellerPayoutAttempt[]
+ providerEvents SellerPayoutProviderEvent[]
+ @@index([state,nextAttemptAt])
+ @@index([allocationId])
+ @@index([destinationId])
+ @@index([createdById])
+}
+model SellerPayoutApproval {
+ payoutId String @id
+ payout SellerPayout @relation(fields:[payoutId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ actorId String
+ actor User @relation(fields:[actorId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ reason String
+ journalId String @unique
+ journal LedgerTransaction @relation(fields:[journalId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ createdAt DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+ @@index([actorId])
+}
+model SellerPayoutAttempt {
+ id String @id
+ payoutId String
+ payout SellerPayout @relation(fields:[payoutId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ leaseToken String @unique
+ mode String
+ createdAt DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+ @@index([payoutId,createdAt])
+}
+model SellerPayoutProviderEvent {
+ id String @id
+ payoutId String
+ payout SellerPayout @relation(fields:[payoutId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ provider String
+ eventId String
+ payloadHash String
+ outcome String
+ payload Json
+ createdAt DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+ @@unique([provider,eventId])
+ @@index([payoutId,createdAt])
+}
+model ProtectedRefundJob {
+ id String @id
+ intentId String
+ generation Int @default(1)
+ predecessorId String? @unique
+ predecessor ProtectedRefundJob? @relation("RefundReplacement",fields:[predecessorId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ successor ProtectedRefundJob? @relation("RefundReplacement")
+ intent ProtectedRefundIntent @relation(fields:[intentId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ provider String
+ authorityRevisionId String
+ authority FinanceAuthorityRevision @relation(fields:[authorityRevisionId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ state String @default("PENDING")
+ leaseToken String?
+ leaseUntil DateTime?
+ nextAttemptAt DateTime
+ attempts Int @default(0)
+ version Int @default(1)
+ createdAt DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+ attemptsLog ProtectedRefundAttempt[]
+ providerEvents ProtectedRefundProviderEvent[]
+ @@index([state,nextAttemptAt])
+ @@index([authorityRevisionId])
+ @@unique([intentId,generation])
+}
+model ProtectedRecoveryReceipt {
+ id String @id
+ caseId String
+ case ProtectedCase @relation(fields:[caseId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ allocationId String
+ allocation SellerAllocation @relation(fields:[allocationId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ amountMinor BigInt
+ currency String @db.Char(3)
+ provider String
+ eventId String
+ payloadHash String
+ source String
+ payload Json
+ actorId String
+ actor User @relation(fields:[actorId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ fundingJournalId String @unique
+ fundingJournal LedgerTransaction @relation("RecoveryFunding",fields:[fundingJournalId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ debtJournalId String @unique
+ debtJournal LedgerTransaction @relation("RecoveryDebt",fields:[debtJournalId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ createdAt DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+ @@unique([provider,eventId])
+ @@index([caseId,allocationId])
+}
+model ProtectedRefundAttempt {
+ id String @id
+ jobId String
+ job ProtectedRefundJob @relation(fields:[jobId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ leaseToken String @unique
+ mode String
+ createdAt DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+ @@index([jobId,createdAt])
+}
+model ProtectedRefundProviderEvent {
+ id String @id
+ jobId String
+ job ProtectedRefundJob @relation(fields:[jobId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ provider String
+ eventId String
+ payloadHash String
+ outcome String
+ payload Json
+ createdAt DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+ @@unique([provider,eventId])
+ @@index([jobId,createdAt])
 }
 model SettlementQualificationRevision {
  id String @id

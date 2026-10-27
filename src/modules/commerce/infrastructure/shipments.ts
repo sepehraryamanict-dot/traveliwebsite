@@ -5,6 +5,7 @@ import {canonicalJSON} from '../../partners/domain/publication';
 import {partnerId,expectedVersionInput,requestKeyInput} from '../../partners/domain/validation';
 import {protectionPolicy} from '../../settlements/domain/policy';
 import {allocationTransition,shipmentTransition,shipmentQuantities,type AllocationState,type ShipmentState} from '../domain/shipment';
+import {shippingAddress} from '../domain/checkout';
 type Tx=Prisma.TransactionClient;
 export interface CarrierProofProvider {name:string;scope:'TEST_ONLY'|'REAL';verify(raw:string,signature:string):unknown;}
 type Allocation={id:string;orderId:string;partnerId:string;ownerId:string;buyerId:string;profileState:string;state:AllocationState;version:number;acceptBy:Date|null;shipBy:Date|null;policySnapshot:unknown};
@@ -48,7 +49,7 @@ export class ProtectedShipments {
   if(permission==='SELLER'&&(current.profileState!=='PUBLISHED'||(await tx.user.findUnique({where:{id:current.ownerId}}))?.deletedAt))throw new Error('PARTNER_UNAVAILABLE');return current;
  }
  private async replay<T>(tx:Tx,actorId:string,key:string,payloadHash:string){const [row]=await tx.$queryRaw<{payloadHash:string;result:T}[]>`SELECT "payloadHash",result FROM "ProtectedCommand" WHERE "actorId"=${actorId} AND "requestKey"=${key}`;if(!row)return null;if(row.payloadHash!==payloadHash)throw new Error('IDEMPOTENCY_CONFLICT');return row.result;}
- async readSeller(actorId:string,id:string){return this.client.$transaction(async tx=>{const a=await this.scoped(tx,actorId,id,'SELLER'),items=await lines(tx,id);const shipments=await tx.$queryRaw<{id:string;state:string;version:number;tracking:string;carrier:string}[]>`SELECT id,state,version,tracking,carrier FROM "Fulfillment" WHERE "allocationId"=${id} ORDER BY "createdAt",id LIMIT 100`;return {id:a.id,state:a.state,version:a.version,acceptBy:a.acceptBy?.toISOString()??null,shipBy:a.shipBy?.toISOString()??null,lines:items,shipments};});}
+ async readSeller(actorId:string,id:string){return this.client.$transaction(async tx=>{const a=await this.scoped(tx,actorId,id,'SELLER'),items=await lines(tx,id);const shipments=await tx.$queryRaw<{id:string;state:string;version:number;tracking:string;carrier:string}[]>`SELECT id,state,version,tracking,carrier FROM "Fulfillment" WHERE "allocationId"=${id} ORDER BY "createdAt",id LIMIT 100`;const order=await tx.physicalOrder.findUniqueOrThrow({where:{id:a.orderId},select:{shipping:true,status:true,paymentStatus:true}});const shipping=order.status==='PAID'&&order.paymentStatus==='PAID'&&a.state==='ACCEPTED'?shippingAddress.parse(order.shipping):null;return {id:a.id,state:a.state,version:a.version,acceptBy:a.acceptBy?.toISOString()??null,shipBy:a.shipBy?.toISOString()??null,lines:items,shipments,shipping};});}
  async acceptAllocation(actorId:string,id:string,version:number,key:string){return this.decide(actorId,id,version,'ACCEPTED',key);}
  async rejectAllocation(actorId:string,id:string,version:number,key:string){return this.decide(actorId,id,version,'REJECTED',key);}
  async expireAllocation(actorId:string,id:string,version:number,key:string){return this.decide(actorId,id,version,'ACCEPTANCE_EXPIRED',key);}
