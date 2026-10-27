@@ -67,6 +67,6 @@ test('two suppliers, partial shipments, buyer return, Finance refund and Eli pay
  expect((await admin.goto('/fa/admin/settlements'))!.url()).toContain('/fa/account');
  await eli.reload();await submit(eli,'تأیید مستقل الی و رزرو مبلغ');await submit(eli,'اجرای شبیه‌ساز یا تطبیق نتیجه');await expect(eli.locator('main')).toContainText('نتیجه موفق شبیه‌ساز');
  expect(await allocationBalances(db,firstUser.id,aa.id)).toMatchObject({paidMinor:'40',inflightMinor:'0'});expect(await allocationBalances(db,secondUser.id,bb.id)).toMatchObject({paidMinor:'0'});
- await seller.setViewportSize({width:390,height:844});await seller.reload();expect(await seller.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await seller.screenshot({path:'.local/protected-B5-settlements-mobile.png',fullPage:true});
+ await seller.setViewportSize({width:390,height:844});await seller.reload();expect(await seller.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await seller.screenshot({path:'.local/protected-B5-settlements-mobile.png',fullPage:true,caret:'initial'});
  await Promise.all([seller.close(),second.close(),admin.close(),eli.close()]);
 });
