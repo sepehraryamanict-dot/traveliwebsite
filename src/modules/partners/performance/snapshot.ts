@@ -42,7 +42,11 @@ export class PartnerRankings {
     for(const previous of old){await tx.$executeRaw`UPDATE "RankingPolicyRevision" SET state='WITHDRAWN',version=version+1 WHERE id=${previous.id}`;await append(tx,actorId,{id:previous.id,state:'WITHDRAWN',version:previous.version+1},rankingHash(['superseded',key,previous.id]),hash,'Superseded by explicitly activated policy '+id);}
    }
    await tx.$executeRaw`UPDATE "RankingPolicyRevision" SET state=${next},version=version+1,"approvedById"=COALESCE("approvedById",${actorId}) WHERE id=${id}`;const result={id,state:next,version:version+1};await append(tx,actorId,result,key,hash,reason);
-   if(action!=='APPROVE'){await tx.$executeRaw`DELETE FROM "PartnerRankingHead" WHERE scope=${p.scope} AND cohort=${p.cohort}`;await epoch(tx,p.cohort);}return result;
+   if(action!=='APPROVE'){
+    if(action==='ACTIVATE')await tx.$executeRaw`DELETE FROM "PartnerRankingHead" WHERE scope=${p.scope} AND cohort=${p.cohort}`;
+    else await tx.$executeRaw`DELETE FROM "PartnerRankingHead" h USING "PartnerRankingSnapshot" s WHERE h."snapshotId"=s.id AND s."policyId"=${id} AND h.scope=${p.scope} AND h.cohort=${p.cohort}`;
+    await epoch(tx,p.cohort);
+   }return result;
   });
  }
  async rebuildRanking(actorId:string,id:string,cutoff:Date):Promise<{id:string;count:number}>{
