@@ -1,4 +1,5 @@
 import { SouvenirCatalog } from '../../../components/products/souvenir-catalog';
+import {TopProviders} from '../../../components/partners/top-providers';
 import {readCatalogPage,readSouvenirFacets} from '../../../modules/products/infrastructure/catalog-page';
 import {parseCatalogPagination} from '../../../modules/products/domain/pagination';
 import { parseSouvenirQuery } from '../../../modules/products/domain/souvenirs';
@@ -13,5 +14,5 @@ export async function generateMetadata({ searchParams }: Props) {
 export default async function Souvenirs({ searchParams }: Props) {
   const input=await searchParams,query=parseSouvenirQuery(input),ratingQuery=parseRatingQuery(input);
   const [result,facets]=await Promise.all([readCatalogPage('SOUVENIR_SHOP',{query,pagination:parseCatalogPagination(input),ratingQuery,destination:query.destination}),readSouvenirFacets()]);
-  return <SouvenirCatalog products={result.items} query={query} ratingQuery={ratingQuery} ratings={result.ratings} pageResult={result} facets={facets} filters={input}/>;
+  return <SouvenirCatalog products={result.items} query={query} ratingQuery={ratingQuery} ratings={result.ratings} pageResult={result} facets={facets} filters={input} providers={<TopProviders cohort="SOUVENIR_SHOP"/>}/>;
 }

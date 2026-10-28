@@ -10,7 +10,7 @@ import {RatingBadge,RatingControls} from '../ratings/rating-controls';
 import {CatalogPager} from './catalog-pagination';
 import type {CatalogPage} from '../../modules/products/infrastructure/catalog-page';
 
-export function SouvenirCatalog({ products, query,ratings,ratingQuery={sort:'default',invalid:false},pageResult,facets,filters={} }: { products: PublicProduct[]; query: SouvenirQuery;ratings?:RatingSummaries;ratingQuery?:RatingQuery;pageResult?:Pick<CatalogPage,'page'|'pageCount'|'total'|'invalid'|'ratingStatus'>;facets?:{categories:[string,string][];destinations:[string,string][]};filters?:Record<string,string|string[]|undefined> }) {
+export function SouvenirCatalog({ products, query,ratings,ratingQuery={sort:'default',invalid:false},pageResult,facets,filters={},providers }: { products: PublicProduct[]; query: SouvenirQuery;ratings?:RatingSummaries;ratingQuery?:RatingQuery;pageResult?:Pick<CatalogPage,'page'|'pageCount'|'total'|'invalid'|'ratingStatus'>;facets?:{categories:[string,string][];destinations:[string,string][]};filters?:Record<string,string|string[]|undefined>;providers?:React.ReactNode }) {
   const available = products.filter(product => product.storefront === 'SOUVENIR_SHOP' && product.souvenir);
   const categories = facets?.categories??[...new Map(available.map(p => [p.categorySlug, p.categoryName])).entries()];
   const destinations = facets?.destinations??[...new Map(available.map(p => [p.souvenir!.destinationSlug, p.souvenir!.destinationName])).entries()];
@@ -26,6 +26,6 @@ export function SouvenirCatalog({ products, query,ratings,ratingQuery={sort:'def
       {pageResult&&!pageResult.invalid&&<CatalogPager base="/fa/souvenirs" filters={filters} result={pageResult}/>}
     </section><section id="store-guide" className="souvenir-container grid gap-7 border-t border-[#d6ccbc] py-12 md:grid-cols-3" aria-label="راهنمای انتخاب">{[['۰۱ / ریشه', 'فراتر از یک نشانی', 'مقصد و داستان مبدأ، بخش جدانشدنی معرفی هر سوغات است.'], ['۰۲ / دست‌ساز و محلی', 'پشت هر اثر، یک سازنده', 'نام سازنده و روش تولید را پیش از انتخاب بررسی کنید.'], ['۰۳ / انتخاب آگاهانه', 'اطلاعات روشن، ادعای روشن', 'وضعیت اصالت و برای خوراکی‌ها مواد تشکیل‌دهنده و حساسیت‌زاها را بخوانید.']].map(([number, title, body]) => <article key={number}><p className="souvenir-eyebrow">{number}</p><h2 className="mt-4 text-xl font-bold">{title}</h2><p className="mt-3 text-sm leading-8 text-[#526057]">{body}</p></article>)}</section>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: catalogStructuredData(filtered, process.env.APP_URL ?? 'http://localhost:3000') }} />
-    <CooperationCTA channel="SOUVENIR_SHOP"/>
+    {providers}<CooperationCTA channel="SOUVENIR_SHOP"/>
   </main>;
 }
