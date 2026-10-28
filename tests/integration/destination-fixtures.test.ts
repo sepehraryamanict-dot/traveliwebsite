@@ -1,11 +1,15 @@
-import {afterAll,expect,test,vi} from 'vitest';
-import {db} from '../../src/lib/db';
+import {beforeAll,afterAll,expect,test,vi} from 'vitest';
+import {PrismaClient} from '@prisma/client';
+import {startTestDatabase} from './setup';
 import {seedDestinationPreview} from '../../src/modules/destinations/infrastructure/seed';
 import {readPublishedDestination,readCityAttractions,discoverDestinations} from '../../src/modules/destinations/infrastructure/published';
 import {parseDestinationQuery} from '../../src/modules/destinations/domain/discovery';
 import {GeographyService} from '../../src/modules/destinations/infrastructure/geography';
 import {DestinationService} from '../../src/modules/destinations/application/service';
-afterAll(()=>db.$disconnect());
+// Fixture ownership depends on the original seeded Admin, not unrelated test admins.
+let db:PrismaClient,cluster:Awaited<ReturnType<typeof startTestDatabase>>;
+beforeAll(async()=>{cluster=await startTestDatabase();db=new PrismaClient({datasources:{db:{url:cluster.url}}});},60000);
+afterAll(async()=>{await db?.$disconnect();await cluster?.stop();});
 test('unchanged first-generation preview content can be upgraded without overwriting an owner draft',async()=>{
  const actor={id:(await db.user.findUniqueOrThrow({where:{email:'admin@example.test'}})).id},geo=new GeographyService(db),service=new DestinationService(db);
  await geo.save(actor,{id:'ir',slug:'iran',kind:'COUNTRY',countryId:'ir',name:'ایران',sourceReference:'QA',expectedVersion:0});

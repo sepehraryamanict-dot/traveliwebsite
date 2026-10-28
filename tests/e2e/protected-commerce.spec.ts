@@ -1,11 +1,7 @@
 import {test,expect,type Page} from '@playwright/test';
 import {db} from '../../src/lib/db';
 import {appOrigin} from './origin';
-import {key,protectedSupplier,protectedBuyerPolicy,testProtectionPolicy,testAddress} from '../integration/protected-fixture';
-import {ProtectedOrders} from '../../src/modules/commerce/infrastructure/partner-orders';
-import {PhysicalCheckoutRepository} from '../../src/modules/commerce/infrastructure/checkout';
-import {LocalPaymentProvider} from '../../src/modules/payments/local';
-import {localCommercePolicy} from '../../src/modules/commerce/domain/checkout';
+import {key,protectedSupplier} from '../integration/protected-fixture';
 import {allocationBalances} from '../../src/modules/settlements/infrastructure/repository';
 
 test.afterAll(()=>db.$disconnect());
@@ -27,9 +23,10 @@ test('two suppliers, partial shipments, buyer return, Finance refund and Eli pay
  const buyerUser=await register(buyer,'خریدار بسته بی'),firstUser=await register(seller,'همکار اول'),secondUser=await register(second,'همکار دوم');
  const eliId=process.env.ELI_APPROVER_USER_ID!;
  const a=await protectedSupplier('100',{ownerUserId:firstUser.id,eliUserId:eliId}),b=await protectedSupplier('100',{ownerUserId:secondUser.id,eliUserId:eliId});
- const policy=await protectedBuyerPolicy({...testProtectionPolicy,objectionMs:1});
- const orders=new ProtectedOrders(db),lines=[{productId:a.product.id,quantity:2},{productId:b.product.id,quantity:1}],quote=await orders.review(buyerUser.id,lines,policy.policyId),order=await orders.confirmProtectedOrder(buyerUser.id,{lines,quoteDigest:quote.digest,requestKey:key(),shipping:testAddress},policy.policyId);
- const provider=new LocalPaymentProvider('TEST_ONLY-provider-secret-at-least-32-characters'),payment=provider.simulate({orderId:order.id,amountMinor:order.amountMinor,currency:'IRR',outcome:'success'});await new PhysicalCheckoutRepository(db,localCommercePolicy()).settle(provider,payment.body,payment.signature);
+ expect(buyerUser.id).toBeTruthy();
+ for(const [supplier,quantity] of [[a,2],[b,1]] as const){const product=await db.product.findUniqueOrThrow({where:{id:supplier.product.id}});await buyer.goto(`/fa/travel-shop/${product.slug}`);await buyer.getByLabel('تعداد',{exact:true}).fill(String(quantity));await submit(buyer,'افزودن به سبد');}
+ await buyer.goto('/fa/cart');await expect(buyer.locator('[data-product-id]')).toHaveCount(2);await buyer.goto('/fa/checkout');await submit(buyer,'تأیید و ثبت سفارش آزمایشی',{'نام گیرنده':'خریدار آزمون','شماره تماس':'09123456789','شهر':'تهران','کد پستی ۱۰ رقمی':'1234567890','نشانی کامل':'خیابان آزمون پلاک یک، نشانی صرفاً مصنوعی'});await expect(buyer).toHaveURL(/\/fa\/account\/orders\/[^/]+$/);
+ const order={id:new URL(buyer.url()).pathname.split('/').at(-1)!};await submit(buyer,'شبیه‌سازی پرداخت موفق');
  const allocations=await db.$queryRaw<{id:string;partnerId:string}[]>`SELECT id,"partnerId" FROM "SellerAllocation" WHERE "orderId"=${order.id}`,aa=allocations.find(r=>r.partnerId===a.profile.id)!,bb=allocations.find(r=>r.partnerId===b.profile.id)!;
  const [line]=await db.$queryRaw<{id:string}[]>`SELECT id FROM "SellerAllocationLine" WHERE "allocationId"=${aa.id}`;
  expect((await second.goto(`/fa/account/partner/orders/${aa.id}`))!.status()).toBe(404);
@@ -57,7 +54,7 @@ test('two suppliers, partial shipments, buyer return, Finance refund and Eli pay
  await eli.goto('/fa/admin/settlements');const financeForm=eli.locator('form').filter({has:eli.locator(`input[name="id"][value="${adminUser.id}"]`)});await financeForm.getByLabel('وضعیت مجوز').selectOption('true');await submit(eli,`اختیار مالی ${adminUser.name} — غیرفعال`);
  await admin.goto(`/fa/admin/disputes/${issue.id}`);await submit(admin,'پذیرش مستند درخواست');
  await buyer.reload();await submit(buyer,'ثبت رهگیری برگشت',{'حمل‌کننده':'TEST_ONLY','کد رهگیری برگشت':'TEST-RETURN-1'});
- await admin.reload();await submit(admin,'ثبت دریافت فیزیکی و قرنطینه');await submit(admin,'بررسی وجه و مجوز بازپرداخت');await submit(admin,'قرار دادن بازپرداخت در صف');await submit(admin,'اجرا یا تطبیق شبیه‌ساز بازپرداخت');
+ await admin.reload();await submit(admin,'ثبت دریافت فیزیکی و قرنطینه');await submit(admin,'تأیید بازرسی کالای برگشتی');await submit(admin,'بررسی وجه و مجوز بازپرداخت');await submit(admin,'قرار دادن بازپرداخت در صف');await submit(admin,'اجرا یا تطبیق شبیه‌ساز بازپرداخت');
  await expect(admin.locator('main')).toContainText('بازپرداخت تأییدشدهٔ شبیه‌ساز');
  await buyer.goto(`/fa/account/orders/${order.id}/reviews`);await expect(buyer.locator('main')).not.toContainText('برای ثبت نظر، ابتدا');
  await eli.goto('/fa/admin/settlements');

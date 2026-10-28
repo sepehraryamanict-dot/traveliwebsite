@@ -8,7 +8,14 @@ export async function ratingSchemaFixture(client:PrismaClient,storefront:Product
   const product=await client.product.create({data:{sku:key,storefront,categoryId:category.id,slug:key,title:'کالای آزمون',body:'Fixture only',createdById:user.id,stock:{create:{onHand:10}}}});
   async function order(buyerId=user.id) {
     const id=crypto.randomUUID();
-    return client.physicalOrder.create({data:{id,number:id,userId:buyerId,idempotencyKey:id,requestHash:id,snapshot:{},shipping:{},subtotalMinor:100n,taxMinor:0n,shippingMinor:0n,amountMinor:100n,currency:'IRR',policyVersion:'test-only',provider:'local',providerReference:id,expiresAt:new Date('2099-01-01'),status:'PAID',paymentStatus:'PAID',items:{create:{productId:product.id,quantity:1,snapshot:{},state:'COMMITTED'}},operation:{create:{fulfillment:'DELIVERED',carrier:'Fixture carrier',tracking:id,deliveryEvidence:'Explicit test-only delivery evidence'}}}});
+    // The current generated Client also inserts defaults for new columns. Historical
+    // migration fixtures must insert only the columns that existed at that point.
+    return client.$transaction(async tx=>{
+      await tx.$executeRaw`INSERT INTO "PhysicalOrder" (id,number,"userId","idempotencyKey","requestHash",snapshot,shipping,"subtotalMinor","taxMinor","shippingMinor","amountMinor",currency,"policyVersion",provider,"providerReference","expiresAt",status,"paymentStatus") VALUES (${id},${id},${buyerId},${id},${id},'{}'::jsonb,'{}'::jsonb,100,0,0,100,'IRR','test-only','local',${id},TIMESTAMP '2099-01-01','PAID','PAID')`;
+      await tx.physicalOrderItem.create({data:{orderId:id,productId:product.id,quantity:1,snapshot:{},state:'COMMITTED'}});
+      await tx.physicalOrderOperation.create({data:{orderId:id,fulfillment:'DELIVERED',carrier:'Fixture carrier',tracking:id,deliveryEvidence:'Explicit test-only delivery evidence'}});
+      return tx.physicalOrder.findUniqueOrThrow({where:{id},omit:{discountMinor:true}});
+    });
   }
   return {user,product,order};
 }

@@ -16,11 +16,11 @@ const hash=(value:unknown)=>createHash('sha256').update(canonicalJSON(value)).di
 const trackingInput=z.object({carrier:z.string().trim().min(2).max(120),tracking:z.string().trim().min(3).max(120),lines:z.array(z.object({id:partnerId,quantity:z.number().int().min(1).max(99)}).strict()).min(1).max(100)}).strict();
 const proofInput=z.object({kind:z.enum(['CARRIER_ACCEPTED','IN_TRANSIT','DELIVERED']),proof:z.string().trim().min(5).max(500)}).strict();
 async function allocation(tx:Tx,id:string){const [row]=await tx.$queryRaw<Allocation[]>`SELECT a.*,p."ownerId",p.state AS "profileState",o."userId" AS "buyerId",po."policySnapshot" FROM "SellerAllocation" a JOIN "PartnerProfile" p ON p.id=a."partnerId" JOIN "PhysicalOrder" o ON o.id=a."orderId" JOIN "ProtectedOrder" po ON po."orderId"=o.id WHERE a.id=${id}`;if(!row)throw new Error('NOT_FOUND');return row;}
-async function lines(tx:Tx,id:string){return tx.$queryRaw<Line[]>`SELECT l.id,l."productId",l.quantity,COALESCE(sum(f.quantity),0)::int AS planned FROM "SellerAllocationLine" l LEFT JOIN "FulfillmentLine" f ON f."lineId"=l.id WHERE l."allocationId"=${id} GROUP BY l.id ORDER BY l."productId"`;}
+async function lines(tx:Tx,id:string){return tx.$queryRaw<Line[]>`SELECT l.id,l."productId",(l.quantity-(SELECT count(*) FROM "ProtectedUnitCancellation" c WHERE c."lineId"=l.id))::int AS quantity,COALESCE(sum(f.quantity) FILTER(WHERE s.state<>'CANCELED'),0)::int AS planned FROM "SellerAllocationLine" l LEFT JOIN "FulfillmentLine" f ON f."lineId"=l.id LEFT JOIN "Fulfillment" s ON s.id=f."fulfillmentId" WHERE l."allocationId"=${id} GROUP BY l.id ORDER BY l."productId"`;}
 async function paid(tx:Tx,id:string){const row=await tx.physicalOrder.findUnique({where:{id},select:{status:true,paymentStatus:true,events:{where:{outcome:'success'},take:1,select:{id:true}}}});if(row?.status!=='PAID'||row.paymentStatus!=='PAID'||!row.events.length)throw new Error('PAYMENT_REQUIRED');}
-async function append(tx:Tx,actorId:string,a:Allocation,key:string,payloadHash:string,result:object,action:string){
+async function append(tx:Tx,actorId:string,a:Allocation,key:string,payloadHash:string,result:object,action:string,evidence?:string){
  await tx.$executeRaw`INSERT INTO "ProtectedCommand" ("actorId","requestKey","payloadHash","orderId",result) VALUES (${actorId},${key},${payloadHash},${a.orderId},${JSON.stringify(result)}::jsonb)`;
- await tx.$executeRaw`INSERT INTO "ProtectedEvent" (id,"orderId","allocationId","actorId",action,metadata) VALUES (${randomUUID()},${a.orderId},${a.id},${actorId},${action},'{}'::jsonb)`;
+ await tx.$executeRaw`INSERT INTO "ProtectedEvent" (id,"orderId","allocationId","actorId",action,metadata) VALUES (${randomUUID()},${a.orderId},${a.id},${actorId},${action},${JSON.stringify(evidence?{operatorEvidence:evidence}:{})}::jsonb)`;
 }
 /** Called only inside the existing verified-payment transaction, under buyer/stock locks. */
 export async function initializeProtectedPayment(tx:Tx,orderId:string,now:Date){
@@ -49,13 +49,16 @@ export class ProtectedShipments {
   if(permission==='SELLER'&&(current.profileState!=='PUBLISHED'||(await tx.user.findUnique({where:{id:current.ownerId}}))?.deletedAt))throw new Error('PARTNER_UNAVAILABLE');return current;
  }
  private async replay<T>(tx:Tx,actorId:string,key:string,payloadHash:string){const [row]=await tx.$queryRaw<{payloadHash:string;result:T}[]>`SELECT "payloadHash",result FROM "ProtectedCommand" WHERE "actorId"=${actorId} AND "requestKey"=${key}`;if(!row)return null;if(row.payloadHash!==payloadHash)throw new Error('IDEMPOTENCY_CONFLICT');return row.result;}
- async readSeller(actorId:string,id:string){return this.client.$transaction(async tx=>{const a=await this.scoped(tx,actorId,id,'SELLER'),items=await lines(tx,id);const shipments=await tx.$queryRaw<{id:string;state:string;version:number;tracking:string;carrier:string}[]>`SELECT id,state,version,tracking,carrier FROM "Fulfillment" WHERE "allocationId"=${id} ORDER BY "createdAt",id LIMIT 100`;const order=await tx.physicalOrder.findUniqueOrThrow({where:{id:a.orderId},select:{shipping:true,status:true,paymentStatus:true}});const shipping=order.status==='PAID'&&order.paymentStatus==='PAID'&&a.state==='ACCEPTED'?shippingAddress.parse(order.shipping):null;return {id:a.id,state:a.state,version:a.version,acceptBy:a.acceptBy?.toISOString()??null,shipBy:a.shipBy?.toISOString()??null,lines:items,shipments,shipping};});}
+ async readSeller(actorId:string,id:string){return this.readAllocation(actorId,id,'SELLER');}
+ async readOperator(actorId:string,id:string){return this.readAllocation(actorId,id,'OPERATOR');}
+ private async readAllocation(actorId:string,id:string,permission:'SELLER'|'OPERATOR'){return this.client.$transaction(async tx=>{const a=await this.scoped(tx,actorId,id,permission),items=await lines(tx,id);const shipments=await tx.$queryRaw<{id:string;state:string;version:number;tracking:string;carrier:string}[]>`SELECT id,state,version,tracking,carrier FROM "Fulfillment" WHERE "allocationId"=${id} ORDER BY "createdAt",id LIMIT 100`;const order=await tx.physicalOrder.findUniqueOrThrow({where:{id:a.orderId},select:{shipping:true,status:true,paymentStatus:true}});const shipping=order.status==='PAID'&&order.paymentStatus==='PAID'&&a.state==='ACCEPTED'?shippingAddress.parse(order.shipping):null;return {id:a.id,state:a.state,version:a.version,acceptBy:a.acceptBy?.toISOString()??null,shipBy:a.shipBy?.toISOString()??null,lines:items,shipments,shipping};});}
  async acceptAllocation(actorId:string,id:string,version:number,key:string){return this.decide(actorId,id,version,'ACCEPTED',key);}
  async rejectAllocation(actorId:string,id:string,version:number,key:string){return this.decide(actorId,id,version,'REJECTED',key);}
  async expireAllocation(actorId:string,id:string,version:number,key:string){return this.decide(actorId,id,version,'ACCEPTANCE_EXPIRED',key);}
- private async decide(actorId:string,id:string,version:number,next:AllocationState,key:string){
-  expectedVersionInput.parse(version);requestKeyInput.parse(key);const payloadHash=hash(['allocation',id,version,next]);
-  return this.client.$transaction(async tx=>{const a=await this.scoped(tx,actorId,id,next==='ACCEPTANCE_EXPIRED'?'OPERATOR':'SELLER'),prior=await this.replay<{version:number}>(tx,actorId,key,payloadHash);if(prior)return prior;
+ async acceptAllocationByOperator(actorId:string,id:string,version:number,evidence:string,key:string){return this.decide(actorId,id,version,'ACCEPTED',key,z.string().trim().min(5).max(1000).parse(evidence));}
+ private async decide(actorId:string,id:string,version:number,next:AllocationState,key:string,operatorEvidence?:string){
+  expectedVersionInput.parse(version);requestKeyInput.parse(key);const payloadHash=hash(['allocation',id,version,next,...(operatorEvidence?[operatorEvidence]:[])]);
+  return this.client.$transaction(async tx=>{const a=await this.scoped(tx,actorId,id,next==='ACCEPTANCE_EXPIRED'||operatorEvidence?'OPERATOR':'SELLER'),prior=await this.replay<{version:number}>(tx,actorId,key,payloadHash);if(prior)return prior;
    await paid(tx,a.orderId);if(a.version!==version)throw new Error('CONFLICT');if(!a.acceptBy)throw new Error('PAYMENT_REQUIRED');const now=this.clock();allocationTransition(a.state,next,now,a.acceptBy);
    const policy=protectionPolicy.parse(a.policySnapshot),shipBy=next==='ACCEPTED'?new Date(+now+policy.shipMs):null;
    if(next!=='ACCEPTED')for(const line of await lines(tx,id)){
@@ -63,17 +66,19 @@ export class ProtectedShipments {
     await tx.stock.update({where:{productId:line.productId},data:{committed:{decrement:line.quantity},version:{increment:1}}});await tx.physicalOrderItem.update({where:{orderId_productId:{orderId:a.orderId,productId:line.productId}},data:{state:'RELEASED'}});
    }
    await tx.$executeRaw`UPDATE "SellerAllocation" SET state=${next},version=version+1,"acceptedAt"=(${next==='ACCEPTED'?now:null}::timestamptz AT TIME ZONE 'UTC'),"shipBy"=(${shipBy}::timestamptz AT TIME ZONE 'UTC'),"updatedAt"=(${now}::timestamptz AT TIME ZONE 'UTC') WHERE id=${id}`;
-   const result={version:version+1};await append(tx,actorId,a,key,payloadHash,result,next);return result;
+   const result={version:version+1};await append(tx,actorId,a,key,payloadHash,result,operatorEvidence?'OPERATOR_'+next:next,operatorEvidence);return result;
   });
  }
- async submitTracking(actorId:string,id:string,version:number,input:unknown,key:string){
-  expectedVersionInput.parse(version);requestKeyInput.parse(key);const command=trackingInput.parse(input),payloadHash=hash(['tracking',id,version,command]);
-  return this.client.$transaction(async tx=>{const a=await this.scoped(tx,actorId,id,'SELLER'),prior=await this.replay<{id:string;allocationVersion:number}>(tx,actorId,key,payloadHash);if(prior)return prior;
+ async submitTracking(actorId:string,id:string,version:number,input:unknown,key:string){return this.tracking(actorId,id,version,input,key);}
+ async submitTrackingByOperator(actorId:string,id:string,version:number,input:unknown,evidence:string,key:string){return this.tracking(actorId,id,version,input,key,z.string().trim().min(5).max(1000).parse(evidence));}
+ private async tracking(actorId:string,id:string,version:number,input:unknown,key:string,operatorEvidence?:string){
+  expectedVersionInput.parse(version);requestKeyInput.parse(key);const command=trackingInput.parse(input),payloadHash=hash(['tracking',id,version,command,...(operatorEvidence?[operatorEvidence]:[])]);
+  return this.client.$transaction(async tx=>{const a=await this.scoped(tx,actorId,id,operatorEvidence?'OPERATOR':'SELLER'),prior=await this.replay<{id:string;allocationVersion:number}>(tx,actorId,key,payloadHash);if(prior)return prior;
    await paid(tx,a.orderId);if(a.version!==version)throw new Error('CONFLICT');if(a.state!=='ACCEPTED')throw new Error('INVALID_TRANSITION');
    const selected=shipmentQuantities((await lines(tx,id)).map(l=>({id:l.id,quantity:l.quantity,dispatched:l.planned})),command.lines),shipmentId=randomUUID();
    await tx.$executeRaw`INSERT INTO "Fulfillment" (id,"allocationId",carrier,tracking,"createdById","createdAt") VALUES (${shipmentId},${id},${command.carrier},${command.tracking},${actorId},(${this.clock()}::timestamptz AT TIME ZONE 'UTC'))`;
    for(const line of selected)await tx.$executeRaw`INSERT INTO "FulfillmentLine" ("fulfillmentId","allocationId","lineId",quantity) VALUES (${shipmentId},${id},${line.id},${line.quantity})`;
-   await tx.$executeRaw`UPDATE "SellerAllocation" SET version=version+1,"updatedAt"=(${this.clock()}::timestamptz AT TIME ZONE 'UTC') WHERE id=${id}`;const result={id:shipmentId,allocationVersion:version+1};await append(tx,actorId,a,key,payloadHash,result,'TRACKING_SUBMITTED');return result;
+   await tx.$executeRaw`UPDATE "SellerAllocation" SET version=version+1,"updatedAt"=(${this.clock()}::timestamptz AT TIME ZONE 'UTC') WHERE id=${id}`;const result={id:shipmentId,allocationVersion:version+1};await append(tx,actorId,a,key,payloadHash,result,operatorEvidence?'OPERATOR_TRACKING_SUBMITTED':'TRACKING_SUBMITTED',operatorEvidence);return result;
   });
  }
  private async evidence(actorId:string,id:string,version:number,command:z.infer<typeof proofInput>,key:string,buyer:boolean,verified?:VerifiedProof){
@@ -88,14 +93,14 @@ export class ProtectedShipments {
    if(command.kind==='CARRIER_ACCEPTED'){
     const items=await tx.$queryRaw<{productId:string;quantity:number;lineId:string}[]>`SELECT l."productId",f.quantity,l.id AS "lineId" FROM "FulfillmentLine" f JOIN "SellerAllocationLine" l ON l.id=f."lineId" WHERE f."fulfillmentId"=${id} ORDER BY l."productId"`;
     for(const item of items){await tx.stock.update({where:{productId:item.productId},data:{onHand:{decrement:item.quantity},committed:{decrement:item.quantity},version:{increment:1}}});
-     const [count]=await tx.$queryRaw<{sent:number;quantity:number}[]>`SELECT l.quantity,COALESCE(sum(f.quantity) FILTER (WHERE s.state<>'TRACKING_SUBMITTED' OR s.id=${id}),0)::int AS sent FROM "SellerAllocationLine" l JOIN "FulfillmentLine" f ON f."lineId"=l.id JOIN "Fulfillment" s ON s.id=f."fulfillmentId" WHERE l.id=${item.lineId} GROUP BY l.id`;
+     const [count]=await tx.$queryRaw<{sent:number;quantity:number}[]>`SELECT (l.quantity-(SELECT count(*) FROM "ProtectedUnitCancellation" c WHERE c."lineId"=l.id))::int AS quantity,COALESCE(sum(f.quantity) FILTER (WHERE s.state NOT IN ('TRACKING_SUBMITTED','CANCELED') OR s.id=${id}),0)::int AS sent FROM "SellerAllocationLine" l JOIN "FulfillmentLine" f ON f."lineId"=l.id JOIN "Fulfillment" s ON s.id=f."fulfillmentId" WHERE l.id=${item.lineId} GROUP BY l.id`;
      if(count.sent===count.quantity)await tx.physicalOrderItem.update({where:{orderId_productId:{orderId:a.orderId,productId:item.productId}},data:{state:'FULFILLED'}});
     }
    }
    await tx.$executeRaw`UPDATE "Fulfillment" SET state=${command.kind},version=version+1,"deliveredAt"=(${command.kind==='DELIVERED'?now:null}::timestamptz AT TIME ZONE 'UTC') WHERE id=${id}`;
    await tx.$executeRaw`INSERT INTO "FulfillmentEvent" (id,"fulfillmentId",provider,"providerEventId","payloadHash",kind,provenance,"actorId",proof,"occurredAt","createdAt") VALUES (${randomUUID()},${id},${verified?.provider??(buyer?'buyer-confirmation':'operator-review')},${verified?.eventId??(actorId+':'+key)},${verified?.payloadHash??payloadHash},${command.kind},${verified?'CARRIER_VERIFIED':buyer?'BUYER_CONFIRMED':'OPERATOR_REVIEW'},${actorId},${command.proof},(${occurredAt}::timestamptz AT TIME ZONE 'UTC'),(${now}::timestamptz AT TIME ZONE 'UTC'))`;
    if(command.kind==='DELIVERED'){
-    const [complete]=await tx.$queryRaw<{complete:boolean}[]>`SELECT NOT EXISTS(SELECT 1 FROM "SellerAllocationLine" l WHERE l."allocationId"=${a.id} AND l.quantity<>(SELECT COALESCE(sum(f.quantity),0) FROM "FulfillmentLine" f JOIN "Fulfillment" s ON s.id=f."fulfillmentId" WHERE f."lineId"=l.id AND s.state='DELIVERED')) AS complete`;
+    const [complete]=await tx.$queryRaw<{complete:boolean}[]>`SELECT NOT EXISTS(SELECT 1 FROM "SellerAllocationLine" l WHERE l."allocationId"=${a.id} AND l.quantity-(SELECT count(*) FROM "ProtectedUnitCancellation" c WHERE c."lineId"=l.id)<>(SELECT COALESCE(sum(f.quantity),0) FROM "FulfillmentLine" f JOIN "Fulfillment" s ON s.id=f."fulfillmentId" WHERE f."lineId"=l.id AND s.state='DELIVERED')) AS complete`;
     if(complete.complete)await tx.$executeRaw`UPDATE "SellerAllocation" SET "deliveredAt"=(${now}::timestamptz AT TIME ZONE 'UTC'),version=version+1,"updatedAt"=(${now}::timestamptz AT TIME ZONE 'UTC') WHERE id=${a.id}`;
    }
    const result={id,version:version+1,state:command.kind};await append(tx,actorId,a,key,payloadHash,result,buyer?'BUYER_CONFIRMED':command.kind);return result;

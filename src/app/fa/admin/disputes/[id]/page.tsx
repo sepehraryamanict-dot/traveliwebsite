@@ -12,8 +12,9 @@ export default async function Page({params}:{params:Promise<{id:string}>}){const
   <section key={c.version}>
    {c.state==='OPEN'&&<><ProtectedForm intent="case.approve" id={c.id} version={c.version} label="پذیرش مستند درخواست" reason/><ProtectedForm intent="case.reject" id={c.id} version={c.version} label="رد با دلیل قابل پیگیری" reason/></>}
    {['RETURN_EXPECTED','RETURN_IN_TRANSIT'].includes(c.state)&&<ProtectedForm intent="return.receipt" id={c.id} version={c.version} label="ثبت دریافت فیزیکی و قرنطینه" reason/>}
+   {c.state==='RETURN_RECEIVED'&&<><ProtectedForm intent="return.inspect.accept" id={c.id} version={c.version} label="تأیید بازرسی کالای برگشتی" reason/><ProtectedForm intent="return.inspect.reject" id={c.id} version={c.version} label="رد پس از بازرسی با دلیل" reason/></>}
    {c.stock.some(s=>s.state==='QUARANTINED')&&<><ProtectedForm intent="stock.restock" id={c.id} version={c.version} label="مجوز فروش مجدد پس از بررسی کالا" reason/><ProtectedForm intent="stock.dispose" id={c.id} version={c.version} label="خروج قطعی از موجودی قابل فروش" reason/></>}
-   {['APPROVED','RETURN_RECEIVED','NEEDS_FUNDING'].includes(c.state)&&<ProtectedForm intent="refund.authorize" id={c.id} version={c.version} label="بررسی وجه و مجوز بازپرداخت" reason/>}
+   {['APPROVED','RETURN_ACCEPTED','NEEDS_FUNDING'].includes(c.state)&&<ProtectedForm intent="refund.authorize" id={c.id} version={c.version} label="بررسی وجه و مجوز بازپرداخت" reason/>}
   </section>
   {c.state==='NEEDS_FUNDING'&&<p role="status">پوشش نقدی کافی نیست؛ حق درخواست محفوظ است. فقط رسید تأمین وجه تأییدشده می‌تواند کسری را جبران کند؛ تغییر دستی موجودی مجاز نیست.</p>}
   {c.state==='NEEDS_FUNDING'&&<ProtectedForm intent="recovery.receipt" id={c.id} label="ثبت رسید امضاشدهٔ تأمین وجه جبران" fields={[{name:'proof',label:'رسید نرمال‌شده ارائه‌دهنده (JSON)',type:'textarea'},{name:'signature',label:'امضای معتبر ارائه‌دهنده'}]}/>}

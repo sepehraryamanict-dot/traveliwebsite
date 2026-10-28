@@ -12,7 +12,8 @@ test('editorial migration preserves populated retail rows and repeated deploy is
   expect(await db.product.findUniqueOrThrow({where:{id:f.product.id}})).toEqual(before);
   expect(await db.stock.findUniqueOrThrow({where:{productId:f.product.id}})).toEqual(stock);
   expect(await db.productRating.findUniqueOrThrow({where:{id:rating.id}})).toEqual(rating);
-  expect(await db.physicalOrder.findUniqueOrThrow({where:{id:order.id}})).toEqual(order);
+  expect(await db.physicalOrder.findUniqueOrThrow({where:{id:order.id},omit:{discountMinor:true}})).toEqual(order);
+  expect((await db.physicalOrder.findUniqueOrThrow({where:{id:order.id},select:{discountMinor:true}})).discountMinor).toBe(0n);
   expect(await db.$queryRaw`SELECT count(*)::int AS count FROM "EvaluationProfile"`).toEqual([{count:0}]);
   expect(await db.$queryRaw`SELECT count(*)::int AS count FROM "ProductEditorial"`).toEqual([{count:0}]);
  }finally{await db.$disconnect();await cluster.stop();}

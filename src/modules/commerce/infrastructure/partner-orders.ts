@@ -5,7 +5,7 @@ import {canonicalJSON,publicPartnerProfile} from '../../partners/domain/publicat
 import {partnerId,requestKeyInput} from '../../partners/domain/validation';
 import {allocateQuote,apportion,protectionPolicy} from '../../settlements/domain/policy';
 import {bounded} from '../../settlements/domain/money';
-import {shippingAddress} from '../domain/checkout';
+import {shippingAddress,checkoutCommand} from '../domain/checkout';
 import {requiresExperienceLink} from '../domain/retail-eligibility';
 import {readPublishedNarrativesUncached} from '../../narrative/infrastructure/published';
 import {availabilities} from './eligibility';
@@ -15,7 +15,7 @@ const selection=z.array(z.object({productId:partnerId,quantity:z.number().int().
 const commandInput=z.object({lines:selection,quoteDigest:z.string().regex(/^[a-f0-9]{64}$/),requestKey:requestKeyInput,shipping:shippingAddress}).strict();
 const hash=(value:unknown)=>createHash('sha256').update(canonicalJSON(value)).digest('hex');
 type Supply={productId:string;productRevisionId:string;listingRevisionId:string;partnerId:string;profileRevisionId:string;ownerId:string;approverId:string;partnerSnapshot:unknown};
-async function supplies(tx:Tx,ids:string[],now:Date){return tx.$queryRaw<Supply[]>(Prisma.sql`SELECT v."productId",v."productRevisionId",v."listingRevisionId",v."partnerId",v."profileRevisionId",p."ownerId",a."actorId" AS "approverId",r.definition AS "partnerSnapshot" FROM "PartnerLiveSupply" v JOIN "PartnerProfile" p ON p.id=v."partnerId" JOIN "PartnerProfileRevision" r ON r.id=v."profileRevisionId" JOIN "PartnerListingApproval" a ON a."revisionId"=v."listingRevisionId" WHERE v.kind='PRODUCT' AND v."productId" IN (${Prisma.join(ids)}) AND (v."expiresAt" IS NULL OR v."expiresAt">(${now}::timestamptz AT TIME ZONE 'UTC'))`);}
+async function supplies(tx:Tx,ids:string[],now:Date){if(!ids.length)return [];return tx.$queryRaw<Supply[]>(Prisma.sql`SELECT v."productId",v."productRevisionId",v."listingRevisionId",v."partnerId",v."profileRevisionId",p."ownerId",a."actorId" AS "approverId",r.definition AS "partnerSnapshot" FROM "PartnerLiveSupply" v JOIN "PartnerProfile" p ON p.id=v."partnerId" JOIN "PartnerProfileRevision" r ON r.id=v."profileRevisionId" JOIN "PartnerListingApproval" a ON a."revisionId"=v."listingRevisionId" WHERE v.kind='PRODUCT' AND v."productId" IN (${Prisma.join(ids)}) AND (v."expiresAt" IS NULL OR v."expiresAt">(${now}::timestamptz AT TIME ZONE 'UTC'))`);}
 
 export class ProtectedOrders {
  constructor(private client:PrismaClient,private clock:()=>Date=()=>new Date()){}
@@ -61,10 +61,26 @@ export class ProtectedOrders {
  }
  async confirmProtectedOrder(userId:string,input:unknown,policyRevisionId:string){
   partnerId.parse(userId);partnerId.parse(policyRevisionId);const command=commandInput.parse(input);command.lines.sort((a,b)=>a.productId<b.productId?-1:1);const payloadHash=hash([policyRevisionId,command]);
+  return this.confirmCommand(userId,command,policyRevisionId,payloadHash);
+ }
+ async reviewCart(userId:string,policyRevisionId:string){
+  partnerId.parse(userId);partnerId.parse(policyRevisionId);
+  const initial=await this.client.cart.findUnique({where:{userId},include:{items:true}});
+  return this.client.$transaction(async tx=>{const locks=await this.lockParticipants(tx,userId,initial?.items.map(i=>i.productId)??[]),cart=await tx.cart.findUnique({where:{userId},include:{items:true}});if(!cart?.items.length)throw new Error('EMPTY_CART');const lines=selection.parse(cart.items.map(i=>({productId:i.productId,quantity:i.quantity}))),{policy,...result}=await this.reviewed(tx,lines,policyRevisionId,locks);return {...result,cartVersion:cart.version,reservationMs:policy.reservationMs};});
+ }
+ async confirmCart(userId:string,input:unknown,policyRevisionId:string){
+  partnerId.parse(userId);partnerId.parse(policyRevisionId);const command=checkoutCommand.parse(input),cart=await this.client.cart.findUnique({where:{userId},include:{items:true}}),prior=await this.client.physicalOrder.findUnique({where:{userId_idempotencyKey:{userId,idempotencyKey:command.idempotencyKey}},select:{snapshot:true}});
+  const priorLines=(prior?.snapshot as {lines?:unknown}|undefined)?.lines,rawLines=priorLines??cart?.items.map(i=>({productId:i.productId,quantity:i.quantity}))??[];
+  if(!Array.isArray(rawLines)||!rawLines.length)throw new Error('CONFLICT');
+  const selected=selection.parse((rawLines as {productId:string;quantity:number}[]).map(i=>({productId:i.productId,quantity:i.quantity}))).sort((a,b)=>a.productId<b.productId?-1:1);
+  return this.confirmCommand(userId,{lines:selected,quoteDigest:command.quoteDigest,requestKey:command.idempotencyKey,shipping:command.shipping},policyRevisionId,hash(['protected.cart',policyRevisionId,command]),command.cartVersion);
+ }
+ private async confirmCommand(userId:string,command:z.infer<typeof commandInput>,policyRevisionId:string,payloadHash:string,cartVersion?:number){
   return this.client.$transaction(async tx=>{
    const locks=await this.lockParticipants(tx,userId,command.lines.map(l=>l.productId));
    const [prior]=await tx.$queryRaw<{payloadHash:string;result:{id:string;amountMinor:string}}[]>`SELECT "payloadHash",result FROM "ProtectedCommand" WHERE "actorId"=${userId} AND "requestKey"=${command.requestKey}`;
    if(prior){if(prior.payloadHash!==payloadHash)throw new Error('IDEMPOTENCY_CONFLICT');return prior.result;}
+   const cart=cartVersion===undefined?null:await tx.cart.findUnique({where:{userId},include:{items:{orderBy:{productId:'asc'}}}});if(cartVersion!==undefined&&(!cart||cart.version!==cartVersion||canonicalJSON(cart.items.map(i=>({productId:i.productId,quantity:i.quantity})))!==canonicalJSON(command.lines)))throw new Error('CONFLICT');
    const {quote,policy,digest}=await this.reviewed(tx,command.lines,policyRevisionId,locks);if(digest!==command.quoteDigest)throw new Error('CONFLICT');
    const now=this.clock(),id=randomUUID(),number='TRV-'+id.replaceAll('-','').toUpperCase(),expiresAt=new Date(+now+policy.reservationMs);
    await tx.$executeRaw`INSERT INTO "PhysicalOrder" (id,number,"userId","idempotencyKey","requestHash",snapshot,shipping,"subtotalMinor","taxMinor","shippingMinor","discountMinor","amountMinor",currency,"policyVersion",provider,"providerReference","expiresAt","createdAt") VALUES (${id},${number},${userId},${command.requestKey},${payloadHash},${JSON.stringify(quote)}::jsonb,${JSON.stringify(command.shipping)}::jsonb,${BigInt(quote.subtotalMinor)},${BigInt(quote.taxMinor)},${BigInt(quote.shippingMinor)},${BigInt(quote.discountMinor)},${BigInt(quote.amountMinor)},${quote.currency},${policyRevisionId},'local',${'local:'+id},(${expiresAt}::timestamptz AT TIME ZONE 'UTC'),(${now}::timestamptz AT TIME ZONE 'UTC'))`;
@@ -82,6 +98,7 @@ export class ProtectedOrders {
    const result={id,number,amountMinor:quote.amountMinor,currency:quote.currency,expiresAt:expiresAt.toISOString()};
    await tx.$executeRaw`INSERT INTO "ProtectedCommand" ("actorId","requestKey","payloadHash","orderId",result) VALUES (${userId},${command.requestKey},${payloadHash},${id},${JSON.stringify(result)}::jsonb)`;
    await tx.$executeRaw`INSERT INTO "ProtectedEvent" (id,"orderId","actorId",action,metadata) VALUES (${randomUUID()},${id},${userId},'CONFIRMED','{}'::jsonb)`;
+   if(cart){await tx.cartItem.deleteMany({where:{cartId:cart.id}});await tx.cart.update({where:{id:cart.id},data:{version:{increment:1}}});}
    return result;
   });
  }

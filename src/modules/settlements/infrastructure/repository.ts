@@ -27,7 +27,7 @@ export async function allocationBalances(client:Pick<Tx,'$queryRaw'>,actorId:str
  const recovery=rows.find(r=>r.account==='RECOVERY_RECEIVABLE');
  return {allocationId,currency:rows[0].currency,heldMinor:value('PARTNER_HELD'),reserveMinor:value('PARTNER_RESERVE'),disputedMinor:value('PARTNER_DISPUTED'),availableMinor:value('PARTNER_AVAILABLE'),inflightMinor:value('PARTNER_INFLIGHT'),refundHeldMinor:value('REFUND_HELD'),recoveryReceivableMinor:bounded(-(recovery?.balance??0n)).toString(),paidMinor:bounded(rows.reduce((sum,row)=>sum+row.paid,0n)).toString()};
 }
-const journalInput=z.object({orderId:partnerId,sourceKey:z.string().min(8).max(160).regex(/^[a-zA-Z0-9:_-]+$/),currency:z.string().regex(/^[A-Z]{3}$/),kind:z.enum(['PAYMENT_VERIFIED','PAYMENT_LATE','HOLD_PLACED','HOLD_RELEASED','AVAILABLE_RELEASED','PAYOUT_RESERVED','PAYOUT_SUCCEEDED','PAYOUT_FAILED','REFUND_RESERVED','REFUND_SUCCEEDED','REFUND_FAILED','RECOVERY_RECOGNIZED','RECOVERY_FUNDED']),paymentEventId:partnerId.nullable()}).strict();
+const journalInput=z.object({orderId:partnerId,sourceKey:z.string().min(8).max(160).regex(/^[a-zA-Z0-9:_-]+$/),currency:z.string().regex(/^[A-Z]{3}$/),kind:z.enum(['PAYMENT_VERIFIED','PAYMENT_LATE','HOLD_PLACED','HOLD_RELEASED','AVAILABLE_RELEASED','RESERVE_RELEASED','PAYOUT_RESERVED','PAYOUT_SUCCEEDED','PAYOUT_FAILED','REFUND_RESERVED','REFUND_SUCCEEDED','REFUND_FAILED','RECOVERY_RECOGNIZED','RECOVERY_FUNDED']),paymentEventId:partnerId.nullable()}).strict();
 /** Internal transaction primitive. Never expose arbitrary entries in a route/action.
  * Caller authenticates, locks actor/buyer in ID order and validates source authority.
  * SQL independently enforces immutable, balanced, currency/ownership-bound entries.

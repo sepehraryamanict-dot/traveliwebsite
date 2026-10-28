@@ -160,6 +160,7 @@ datasource db {
   url = env("DATABASE_URL")
 }
 model User {
+ riskAdjustments SettlementRiskAdjustment[]
  protectedWriteBudget ProtectedWriteBudget?
  createdSellerPayouts SellerPayout[]
  sellerPayoutApprovals SellerPayoutApproval[]
@@ -1507,6 +1508,7 @@ model SellerAllocation {
  @@index([profileRevisionId])
 }
 model SellerAllocationLine {
+ reserveReleaseUnits SettlementReserveReleaseUnit[]
  caseUnitsByOrder ProtectedCaseUnit[] @relation("ClaimLineOrder")
  caseUnitsByAllocation ProtectedCaseUnit[] @relation("ClaimLineAllocation")
  id String @id
@@ -1550,6 +1552,7 @@ model Fulfillment {
  @@index([createdById])
 }
 model FulfillmentLine {
+ units FulfillmentUnit[]
  fulfillmentId String
  allocationId String
  fulfillment Fulfillment @relation(fields:[fulfillmentId,allocationId],references:[id,allocationId],onDelete:Restrict,onUpdate:NoAction)
@@ -1560,6 +1563,63 @@ model FulfillmentLine {
  @@index([lineId])
  @@index([allocationId])
 }
+model FulfillmentUnit {
+ fulfillmentId String
+ lineId String
+ ordinal Int
+ shipmentLine FulfillmentLine @relation(fields:[fulfillmentId,lineId],references:[fulfillmentId,lineId],onDelete:Restrict,onUpdate:NoAction)
+ @@id([fulfillmentId,lineId,ordinal])
+ @@index([lineId,ordinal])
+}
+model ProtectedUnitCancellation {
+ lineId String
+ ordinal Int
+ caseId String
+ claimUnit ProtectedCaseUnit @relation(fields:[caseId,lineId,ordinal],references:[caseId,lineId,ordinal],onDelete:Restrict,onUpdate:NoAction)
+ createdXid BigInt @default(dbgenerated("txid_current()"))
+ createdAt DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+ @@id([lineId,ordinal])
+ @@index([caseId])
+}
+model SettlementReserveReleaseUnit {
+ journalId String
+ journal LedgerTransaction @relation(fields:[journalId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ lineId String
+ line SellerAllocationLine @relation(fields:[lineId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ ordinal Int
+ amountMinor BigInt
+ @@id([journalId,lineId,ordinal])
+ @@index([lineId,ordinal])
+}
+model SettlementRiskConsumptionProof {
+ id String @id
+ reservationId String
+ reservation SettlementRiskReservation @relation(fields:[reservationId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ recoveryReceiptId String
+ recoveryReceipt ProtectedRecoveryReceipt @relation(fields:[recoveryReceiptId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ provider String
+ eventId String
+ payloadHash String
+ amountMinor BigInt
+ currency String @db.Char(3)
+ adjustment SettlementRiskAdjustment?
+ @@unique([provider,eventId])
+}
+model SettlementRiskAdjustment {
+ id String @id
+ reservationId String
+ reservation SettlementRiskReservation @relation(fields:[reservationId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ kind String
+ amountMinor BigInt
+ actorId String
+ actor User @relation(fields:[actorId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ evidence String
+ consumptionId String? @unique
+ consumption SettlementRiskConsumptionProof? @relation(fields:[consumptionId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ createdAt DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+ @@index([reservationId])
+}
+// SettlementRiskOutstanding is an SQL-only read view; migration owns its formula.
 model FulfillmentEvent {
  id String @id
  fulfillmentId String
@@ -1606,6 +1666,7 @@ model ProtectedEvent {
  @@index([actorId])
 }
 model LedgerTransaction {
+ reserveReleaseUnits SettlementReserveReleaseUnit[]
  sellerPayoutApproval SellerPayoutApproval?
  recoveryFundingReceipts ProtectedRecoveryReceipt[] @relation("RecoveryFunding")
  recoveryDebtReceipts ProtectedRecoveryReceipt[] @relation("RecoveryDebt")
@@ -1750,6 +1811,7 @@ model ProtectedCase {
  @@index([userId])
 }
 model ProtectedCaseUnit {
+ cancellations ProtectedUnitCancellation[]
  caseId String
  orderId String
  case ProtectedCase @relation(fields:[caseId,orderId],references:[id,orderId],onDelete:Restrict,onUpdate:NoAction)
@@ -1930,6 +1992,7 @@ model ProtectedRefundJob {
  @@unique([intentId,generation])
 }
 model ProtectedRecoveryReceipt {
+ consumptionProofs SettlementRiskConsumptionProof[]
  id String @id
  caseId String
  case ProtectedCase @relation(fields:[caseId],references:[id],onDelete:Restrict,onUpdate:NoAction)
@@ -2041,6 +2104,8 @@ model SettlementAuthorityEvent {
  @@index([partnerId,createdAt])
 }
 model SettlementRiskReservation {
+ adjustments SettlementRiskAdjustment[]
+ consumptionProofs SettlementRiskConsumptionProof[]
  id String @id
  partnerId String
  allocationId String

@@ -10,6 +10,7 @@ import {payoutEligibility} from '../domain/eligibility';
 import {moveLiability} from '../domain/ledger';
 import {postLedgerTransaction} from './repository';
 import {requireFinance} from './finance-authority';
+import {unitEntitlements} from './unit-entitlements';
 
 type Tx=Prisma.TransactionClient;
 type Control={version:number;destinationId:string|null;qualificationId:string|null;coverageId:string|null};
@@ -76,8 +77,8 @@ export async function settlementFacts(tx:Tx,a:Allocation,p:Profile,ctl:Control,e
  const [destination]=await tx.$queryRaw<{id:string;currency:string;scope:string}[]>`SELECT id,currency,scope FROM "SettlementDestinationRevision" WHERE id=${ctl.destinationId} AND "partnerId"=${a.partnerId}`;
  const [q]=await tx.$queryRaw<Qualification[]>`SELECT * FROM "SettlementQualificationRevision" WHERE id=${ctl.qualificationId} AND "partnerId"=${a.partnerId} AND "policyRevisionId"=${a.policyRevisionId}`;
  const [c]=await tx.$queryRaw<Coverage[]>`SELECT * FROM "SettlementCoverageReceipt" WHERE id=${ctl.coverageId} AND "partnerId"=${a.partnerId} AND "policyRevisionId"=${a.policyRevisionId}`;
- const [used]=await tx.$queryRaw<{qualified:bigint;covered:bigint}[]>`SELECT COALESCE(sum("amountMinor"::numeric),0)::bigint AS qualified,COALESCE(sum("amountMinor"::numeric) FILTER(WHERE "coverageId"=${c?.id??null}),0)::bigint AS covered FROM "SettlementRiskReservation" WHERE "partnerId"=${a.partnerId} AND currency=${a.currency} AND state IN ('ACTIVE','CONSUMED')`;
- const [own]=await tx.$queryRaw<{amount:bigint}[]>`SELECT COALESCE(sum("amountMinor"::numeric),0)::bigint AS amount FROM "SettlementRiskReservation" WHERE "allocationId"=${a.id} AND "qualificationId"=${q?.id??null} AND "coverageId"=${c?.id??null} AND state='ACTIVE'`;
+ const [used]=await tx.$queryRaw<{qualified:bigint;covered:bigint}[]>`SELECT COALESCE(sum("committedMinor"::numeric),0)::bigint AS qualified,COALESCE(sum("committedMinor"::numeric) FILTER(WHERE "coverageId"=${c?.id??null}),0)::bigint AS covered FROM "SettlementRiskOutstanding" WHERE "partnerId"=${a.partnerId} AND currency=${a.currency} AND state IN ('ACTIVE','CONSUMED')`;
+ const [own]=await tx.$queryRaw<{amount:bigint}[]>`SELECT COALESCE(sum("reusableMinor"::numeric),0)::bigint AS amount FROM "SettlementRiskOutstanding" WHERE "allocationId"=${a.id} AND "qualificationId"=${q?.id??null} AND "coverageId"=${c?.id??null} AND state='ACTIVE'`;
  // Reading an already-reserved available obligation must not reserve twice.
  // A NEW held→available release never receives this offset, even on the same order.
  const spendable=balance('PARTNER_AVAILABLE');
@@ -85,7 +86,12 @@ export async function settlementFacts(tx:Tx,a:Allocation,p:Profile,ctl:Control,e
  const [payment]=await tx.$queryRaw<{id:string}[]>`SELECT t.id FROM "LedgerTransaction" t JOIN "PhysicalPaymentEvent" e ON e.id=t."paymentEventId" AND e."orderId"=t."orderId" WHERE t."orderId"=${a.orderId} AND t.kind='PAYMENT_VERIFIED' AND e.outcome='success'`;
  const [dispatch]=await tx.$queryRaw<{at:Date|null}[]>`SELECT min(e."occurredAt") AS at FROM "FulfillmentEvent" e JOIN "Fulfillment" f ON f.id=e."fulfillmentId" WHERE f."allocationId"=${a.id} AND e.kind='CARRIER_ACCEPTED'`;
  const owner=await tx.user.findUnique({where:{id:p.ownerId}}),approver=q?await tx.user.findUnique({where:{id:q.actorId}}):null;
- const decision=payoutEligibility({allocationId:a.id,partnerId:a.partnerId,currency:a.currency,scope:a.scope,requestedMinor,heldMinor:balance('PARTNER_HELD'),availableMinor:balance('PARTNER_AVAILABLE'),paymentVerified:!!payment,partnerActive:p.state==='PUBLISHED',ownerActive:!!owner&&!owner.deletedAt,destination:destination&&destination.currency===a.currency&&destination.scope===a.scope?{partnerId:a.partnerId,revisionId:destination.id,active:true}:null,carrierAcceptedAt:dispatch.at?.toISOString()??null,deliveredAt:a.deliveredAt?.toISOString()??null,qualification:q?{id:q.id,version:q.version,partnerId:q.partnerId,currency:q.currency,approvedById:q.actorId,approverActive:!!approver&&!approver.deletedAt,active:q.scope===a.scope,expiresAt:q.expiresAt.toISOString(),limitMinor:q.limitMinor.toString(),committedMinor:(used.qualified-reusable).toString()}:null,coverage:c?{id:c.id,revisionId:c.id,partnerId:c.partnerId,currency:c.currency,scope:c.scope,proofId:c.providerEventId,fundedMinor:c.amountMinor.toString(),committedMinor:(used.covered-reusable).toString(),active:true,expiresAt:c.expiresAt.toISOString(),source:c.source}:null},a.policySnapshot,{now:now.toISOString(),production:process.env.NODE_ENV==='production',eliUserId});
+ const definition=protectionPolicy.parse(a.policySnapshot),units=await unitEntitlements(tx,a.id,definition,now);
+ const [paid]=await tx.$queryRaw<{amount:bigint}[]>`SELECT COALESCE(sum(e."amountMinor"::numeric),0)::bigint AS amount FROM "LedgerEntry" e JOIN "LedgerTransaction" j ON j.id=e."transactionId" WHERE e."allocationId"=${a.id} AND j.kind='PAYOUT_SUCCEEDED' AND e.account='FUNDS' AND e.direction='CREDIT'`;
+ const taken=amount(balance('PARTNER_AVAILABLE'))-amount(ownInflightMinor)+amount(balance('PARTNER_INFLIGHT'))+paid.amount,additional=reuseReserved?(amount(requestedMinor)>amount(balance('PARTNER_AVAILABLE'))?amount(requestedMinor)-amount(balance('PARTNER_AVAILABLE')):0n):amount(requestedMinor),normalReady=units.normal>=taken+additional,entitled=normalReady?units.normal:definition.earlyPayout?units.early:units.normal;
+ const heldCap=entitled>taken?entitled-taken:0n,otherUsed=taken-amount(balance('PARTNER_AVAILABLE')),availableCap=entitled>otherUsed?entitled-otherUsed:0n;
+ const min=(a:bigint,b:bigint)=>(a<b?a:b).toString();
+ const decision=payoutEligibility({allocationId:a.id,partnerId:a.partnerId,currency:a.currency,scope:a.scope,requestedMinor,heldMinor:min(amount(balance('PARTNER_HELD')),heldCap),availableMinor:min(amount(balance('PARTNER_AVAILABLE')),availableCap),paymentVerified:!!payment,partnerActive:p.state==='PUBLISHED',ownerActive:!!owner&&!owner.deletedAt,destination:destination&&destination.currency===a.currency&&destination.scope===a.scope?{partnerId:a.partnerId,revisionId:destination.id,active:true}:null,carrierAcceptedAt:dispatch.at?.toISOString()??null,deliveredAt:normalReady?units.normalNewest?.toISOString()??null:definition.earlyPayout?null:a.deliveredAt?.toISOString()??null,qualification:q?{id:q.id,version:q.version,partnerId:q.partnerId,currency:q.currency,approvedById:q.actorId,approverActive:!!approver&&!approver.deletedAt,active:q.scope===a.scope,expiresAt:q.expiresAt.toISOString(),limitMinor:q.limitMinor.toString(),committedMinor:(used.qualified-reusable).toString()}:null,coverage:c?{id:c.id,revisionId:c.id,partnerId:c.partnerId,currency:c.currency,scope:c.scope,proofId:c.providerEventId,fundedMinor:c.amountMinor.toString(),committedMinor:(used.covered-reusable).toString(),active:true,expiresAt:c.expiresAt.toISOString(),source:c.source}:null},a.policySnapshot,{now:now.toISOString(),production:process.env.NODE_ENV==='production',eliUserId});
  return {decision,heldMinor:balance('PARTNER_HELD'),qualification:q,coverage:c,destinationId:destination?.id??null};
 }
 const allocation=settlementAllocation;
@@ -94,6 +100,50 @@ const facts=settlementFacts;
 export class SettlementEligibility {
  private clock:()=>Date;
  constructor(private client:PrismaClient,private options:{eliUserId?:string;clock?:()=>Date}={}) {this.clock=options.clock??(()=>new Date());}
+ private async updateRiskState(tx:Tx,id:string){
+  await tx.$executeRaw`UPDATE "SettlementRiskReservation" r SET state=CASE WHEN (SELECT COALESCE(sum("amountMinor"),0) FROM "SettlementRiskAdjustment" WHERE "reservationId"=r.id)<r."amountMinor" THEN 'ACTIVE' WHEN EXISTS(SELECT 1 FROM "SettlementRiskAdjustment" WHERE "reservationId"=r.id AND kind='CONSUMED') THEN 'CONSUMED' ELSE 'RELEASED' END,version=version+1 WHERE r.id=${id}`;
+ }
+ async reconcileRisk(actorId:string,id:string,evidence:string,key:string){
+  partnerId.parse(actorId);partnerId.parse(id);requestKeyInput.parse(key);evidence=reason.parse(evidence);const hash=digest(['risk.reconcile',id,evidence]);
+  return this.client.$transaction(async tx=>{
+   const a=await allocation(tx,id);await settlementScope(tx,actorId,a.partnerId,this.options.eliUserId,a.orderId,true);const replay=await previous<{releasedMinor:string}>(tx,actorId,key,hash);if(replay)return replay;testOnly(a.scope);
+   const sums=await tx.$queryRaw<{account:string;balance:bigint}[]>`SELECT account,sum(CASE direction WHEN 'CREDIT' THEN "amountMinor"::numeric ELSE -"amountMinor"::numeric END)::bigint AS balance FROM "LedgerEntry" WHERE "allocationId"=${id} GROUP BY account`,value=(account:string)=>sums.find(r=>r.account===account)?.balance??0n;
+   if(value('PARTNER_INFLIGHT')>0n)throw new Error('PAYOUT_RECONCILIATION_REQUIRED');if(value('RECOVERY_RECEIVABLE')<0n)throw new Error('RECOVERY_DEBT_OPEN');
+   const [paid]=await tx.$queryRaw<{amount:bigint}[]>`SELECT COALESCE(sum(e."amountMinor"::numeric),0)::bigint AS amount FROM "LedgerEntry" e JOIN "LedgerTransaction" j ON j.id=e."transactionId" WHERE e."allocationId"=${id} AND j.kind='PAYOUT_SUCCEEDED' AND e.account='FUNDS' AND e.direction='CREDIT'`;
+   const units=await unitEntitlements(tx,id,protectionPolicy.parse(a.policySnapshot),this.clock()),exposure=value('PARTNER_AVAILABLE')+paid.amount,target=exposure>units.riskMatureMinor?exposure-units.riskMatureMinor:0n;
+   const reservations=await tx.$queryRaw<{id:string;reusableMinor:bigint}[]>`SELECT id,"reusableMinor" FROM "SettlementRiskOutstanding" WHERE "allocationId"=${id} AND state='ACTIVE' AND "reusableMinor">0 ORDER BY "createdAt",id`,active=reservations.reduce((sum,r)=>sum+r.reusableMinor,0n),release=active>target?active-target:0n;let remaining=release;
+   for(const r of reservations){if(!remaining)break;const amount=r.reusableMinor<remaining?r.reusableMinor:remaining;await tx.$executeRaw`INSERT INTO "SettlementRiskAdjustment" (id,"reservationId",kind,"amountMinor","actorId",evidence) VALUES (${randomUUID()},${r.id},'RELEASED',${amount},${actorId},${evidence})`;await this.updateRiskState(tx,r.id);remaining-=amount;}
+   const result={releasedMinor:release.toString()};await append(tx,actorId,a.partnerId,key,hash,'RISK_RECONCILED',result);return result;
+  });
+ }
+ async recordRiskConsumption(actorId:string,provider:CoverageProofProvider,raw:string,signature:string,key:string){
+  partnerId.parse(actorId);requestKeyInput.parse(key);testOnly(provider.scope);z.string().min(2).max(120).regex(/^[a-zA-Z0-9_-]+$/).parse(provider.name);if(Buffer.byteLength(raw,'utf8')>16384)throw new Error('INVALID_PROOF');
+  const proof=z.object({eventId:partnerId,reservationId:partnerId,coverageId:partnerId,recoveryReceiptId:partnerId,amountMinor:positive,currency,outcome:z.literal('success')}).strict().parse(provider.verify(raw,signature)),payloadHash=digest([provider.name,proof]);
+  return this.client.$transaction(async tx=>{
+   const [r]=await tx.$queryRaw<{id:string;allocationId:string;coverageId:string;currency:string;reusableMinor:bigint}[]>`SELECT * FROM "SettlementRiskOutstanding" WHERE id=${proof.reservationId}`;if(!r)throw new Error('NOT_FOUND');const a=await allocation(tx,r.allocationId);await settlementScope(tx,actorId,a.partnerId,this.options.eliUserId,a.orderId,true);testOnly(a.scope);
+   const replay=await previous<{consumedMinor:string}>(tx,actorId,key,payloadHash);if(replay)return replay;
+   const [prior]=await tx.$queryRaw<{payloadHash:string;amountMinor:bigint}[]>`SELECT "payloadHash","amountMinor" FROM "SettlementRiskConsumptionProof" WHERE provider=${provider.name} AND "eventId"=${proof.eventId}`;if(prior){if(prior.payloadHash!==payloadHash)throw new Error('IDEMPOTENCY_CONFLICT');return {consumedMinor:prior.amountMinor.toString()};}
+   const [current]=await tx.$queryRaw<{reusableMinor:bigint}[]>`SELECT "reusableMinor" FROM "SettlementRiskOutstanding" WHERE id=${r.id}`,[receipt]=await tx.$queryRaw<{allocationId:string;currency:string;source:string;provider:string}[]>`SELECT "allocationId",currency,source,provider FROM "ProtectedRecoveryReceipt" WHERE id=${proof.recoveryReceiptId} FOR UPDATE`,[coverage]=await tx.$queryRaw<{provider:string;source:string}[]>`SELECT provider,source FROM "SettlementCoverageReceipt" WHERE id=${r.coverageId}`;
+   if(!receipt||!coverage||r.coverageId!==proof.coverageId||r.currency!==proof.currency||receipt.currency!==r.currency||receipt.allocationId!==a.id||receipt.provider!==provider.name||coverage.provider!==provider.name||receipt.source!==coverage.source||BigInt(proof.amountMinor)>current.reusableMinor)throw new Error('RISK_CONSUMPTION_MISMATCH');
+   const id=randomUUID();await tx.$executeRaw`INSERT INTO "SettlementRiskConsumptionProof" (id,"reservationId","recoveryReceiptId",provider,"eventId","payloadHash","amountMinor",currency) VALUES (${id},${r.id},${proof.recoveryReceiptId},${provider.name},${proof.eventId},${payloadHash},${BigInt(proof.amountMinor)},${proof.currency})`;
+   await tx.$executeRaw`INSERT INTO "SettlementRiskAdjustment" (id,"reservationId",kind,"amountMinor","actorId",evidence,"consumptionId") VALUES (${randomUUID()},${r.id},'CONSUMED',${BigInt(proof.amountMinor)},${actorId},'Provider-verified consumption against funded recovery receipt',${id})`;await this.updateRiskState(tx,r.id);
+   const result={consumedMinor:proof.amountMinor};await append(tx,actorId,a.partnerId,key,payloadHash,'RISK_CONSUMED',result);return result;
+  });
+ }
+ async releaseReserve(actorId:string,id:string,version:number,requestedMinor:string,evidence:string,key:string){
+  parameters(actorId,id,version,key);positive.parse(requestedMinor);evidence=reason.parse(evidence);const hash=digest(['reserve.release',id,version,requestedMinor,evidence]);
+  return this.client.$transaction(async tx=>{
+   const initial=await allocation(tx,id);await settlementScope(tx,actorId,initial.partnerId,this.options.eliUserId,initial.orderId,true);const replay=await previous<{version:number;amountMinor:string}>(tx,actorId,key,hash);if(replay)return replay;
+   const a=await allocation(tx,id);if(a.version!==version)throw new Error('CONFLICT');testOnly(a.scope);const definition=protectionPolicy.parse(a.policySnapshot);
+   const [pending]=await tx.$queryRaw<{blocked:boolean}[]>`SELECT EXISTS(SELECT 1 FROM "ProtectedCaseUnit" u JOIN "ProtectedCase" c ON c.id=u."caseId" WHERE u."allocationId"=${id} AND c.state NOT IN ('REJECTED','WITHDRAWN','CLOSED_NO_REFUND','REFUNDED')) AS blocked`;
+   const sums=await tx.$queryRaw<{account:string;balance:bigint}[]>`SELECT account,sum(CASE direction WHEN 'CREDIT' THEN "amountMinor"::numeric ELSE -"amountMinor"::numeric END)::bigint AS balance FROM "LedgerEntry" WHERE "allocationId"=${id} GROUP BY account`;
+   if(pending.blocked||(sums.find(r=>r.account==='PARTNER_INFLIGHT')?.balance??0n)>0n||(sums.find(r=>r.account==='RECOVERY_RECEIVABLE')?.balance??0n)<0n)throw new Error('RESERVE_BLOCKED');
+   const units=await unitEntitlements(tx,id,definition,this.clock()),mature=units.reserves.reduce((sum,u)=>sum+u.remaining,0n),requested=amount(requestedMinor),balance=sums.find(r=>r.account==='PARTNER_RESERVE')?.balance??0n;if(requested>mature)throw new Error('RESERVE_NOT_MATURE');
+   const journal=await postLedgerTransaction(tx,{orderId:a.orderId,sourceKey:'reserve-release:'+key,currency:a.currency,kind:'RESERVE_RELEASED',paymentEventId:null},moveLiability({allocationId:id,currency:a.currency,from:'PARTNER_RESERVE',to:'PARTNER_AVAILABLE',amountMinor:requestedMinor,sourceBalanceMinor:balance.toString()}));
+   let remaining=requested;for(const u of units.reserves){if(!remaining)break;const value=u.remaining<remaining?u.remaining:remaining;await tx.$executeRaw`INSERT INTO "SettlementReserveReleaseUnit" ("journalId","lineId",ordinal,"amountMinor") VALUES (${journal.id},${u.lineId},${u.ordinal},${value})`;remaining-=value;}
+   await tx.$executeRaw`UPDATE "SellerAllocation" SET version=version+1 WHERE id=${id}`;const result={version:version+1,amountMinor:requestedMinor,evidence};await append(tx,actorId,a.partnerId,key,hash,'RESERVE_RELEASED',result);return result;
+  });
+ }
  async setDestination(actorId:string,partnerId:string,version:number,input:unknown,key:string){
   parameters(actorId,partnerId,version,key);const value=destinationInput.parse(input);testOnly(value.scope);
   if(!value.providerRef.startsWith('TEST_ONLY-'))throw new Error('TEST_DESTINATION_REQUIRED');

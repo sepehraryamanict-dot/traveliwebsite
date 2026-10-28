@@ -37,7 +37,7 @@ export async function releasePendingPhysicalOrders(tx:Tx,userId:string,now:Date,
 }
 function view(order:SavedOrder){
  const quote=order.snapshot as unknown as CheckoutQuote;
- return {id:order.id,number:order.number,status:order.status,paymentStatus:order.paymentStatus,currency:order.currency,subtotalMinor:order.subtotalMinor.toString(),taxMinor:order.taxMinor.toString(),shippingMinor:order.shippingMinor.toString(),amountMinor:order.amountMinor.toString(),policyVersion:order.policyVersion,createdAt:order.createdAt.toISOString(),expiresAt:order.expiresAt.toISOString(),shipping:shippingAddress.parse(order.shipping),lines:quote.lines};
+ return {id:order.id,number:order.number,status:order.status,paymentStatus:order.paymentStatus,currency:order.currency,subtotalMinor:order.subtotalMinor.toString(),discountMinor:order.discountMinor.toString(),taxMinor:order.taxMinor.toString(),shippingMinor:order.shippingMinor.toString(),amountMinor:order.amountMinor.toString(),policyVersion:order.policyVersion,createdAt:order.createdAt.toISOString(),expiresAt:order.expiresAt.toISOString(),shipping:shippingAddress.parse(order.shipping),lines:quote.lines};
 }
 export type PhysicalOrderView=ReturnType<typeof view>;
 export class PhysicalCheckoutRepository{
@@ -48,7 +48,7 @@ export class PhysicalCheckoutRepository{
   await tx.$queryRaw`SELECT id FROM "Narrative" WHERE kind='EXPERIENCE' ORDER BY id FOR UPDATE`;
   const cart=await tx.cart.findUnique({where:{userId},include:{items:{orderBy:{productId:'asc'}}}});if(!cart?.items.length)throw new Error('EMPTY_CART');
   await lockStocks(tx,cart.items.map(item=>item.productId));
-  const available=await availabilities(tx,cart.items.map(item=>item.productId),this.policy.settlementCurrency);
+  const available=await availabilities(tx,cart.items.map(item=>item.productId),this.policy.settlementCurrency,{allowManaged:false});
   const lines=cart.items.map(item=>{const entry=available.get(item.productId);if(!entry?.canAdd||!entry.product?.unitPriceMinor)throw new Error('NOT_SELLABLE');if(item.quantity>entry.maxQuantity)throw new Error('INSUFFICIENT_STOCK');const {href:_,...product}=entry.product;void _;return {...product,quantity:item.quantity};});
   const quote=quoteCart(lines,this.policy);return {cartVersion:cart.version,cartId:cart.id,quote,digest:quoteDigest(quote,cart.version)};
  }

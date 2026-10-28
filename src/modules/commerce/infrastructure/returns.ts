@@ -50,6 +50,12 @@ export class ProtectedCases {
   const lines=await this.client.$queryRaw<{lineId:string;quantity:number}[]>`SELECT l.id AS "lineId",(l.quantity-(SELECT count(*) FROM "ProtectedCaseUnit" u JOIN "ProtectedCase" c ON c.id=u."caseId" WHERE u."lineId"=l.id AND c.state NOT IN ('REJECTED','WITHDRAWN')))::int AS quantity FROM "SellerAllocationLine" l WHERE l."orderId"=${orderId} AND l.quantity>(SELECT count(*) FROM "ProtectedCaseUnit" u JOIN "ProtectedCase" c ON c.id=u."caseId" WHERE u."lineId"=l.id AND c.state NOT IN ('REJECTED','WITHDRAWN')) ORDER BY l.id LIMIT 20`;
   return this.open(actorId,orderId,lines,reason,key,'DISPUTE',true);
  }
+ async openUnfulfilledAllocationCase(actorId:string,allocationId:string,reason:string,key:string){
+  parameters(actorId,allocationId,key);await new FinanceAuthority(this.client,this.options).check(actorId);
+  const [a]=await this.client.$queryRaw<{orderId:string}[]>`SELECT "orderId" FROM "SellerAllocation" WHERE id=${allocationId}`;if(!a)throw new Error('NOT_FOUND');
+  const lines=await this.client.$queryRaw<{lineId:string;quantity:number}[]>`SELECT l.id AS "lineId",(l.quantity-(SELECT count(*) FROM "ProtectedCaseUnit" u JOIN "ProtectedCase" c ON c.id=u."caseId" WHERE u."lineId"=l.id AND c.state NOT IN ('REJECTED','WITHDRAWN')))::int AS quantity FROM "SellerAllocationLine" l WHERE l."allocationId"=${allocationId} AND l.quantity>(SELECT count(*) FROM "ProtectedCaseUnit" u JOIN "ProtectedCase" c ON c.id=u."caseId" WHERE u."lineId"=l.id AND c.state NOT IN ('REJECTED','WITHDRAWN')) ORDER BY l.id LIMIT 20`;
+  return this.open(actorId,a.orderId,lines,reason,key,'DISPUTE',true,allocationId);
+ }
  async respondSeller(actorId:string,id:string,allocationId:string,version:number,evidence:string,key:string):Promise<Result>{
   parameters(actorId,id,key,version);partnerId.parse(allocationId);evidence=evidenceInput.parse(evidence);const payloadHash=hash(['seller.response',id,allocationId,version,evidence]);
   return this.client.$transaction(async tx=>{
@@ -120,7 +126,7 @@ export class ProtectedCases {
    const rows=await tx.$queryRaw<{id:string;productId:string;quantity:number;state:string}[]>`SELECT id,"productId",quantity,state FROM "ProtectedReturnStock" WHERE "caseId"=${id} ORDER BY "productId" FOR UPDATE`;
    if(!rows.length||rows.some(r=>r.state!=='QUARANTINED'))throw new Error('INVALID_TRANSITION');
    for(const row of rows){
-    if(value==='RESTOCK')await tx.stock.update({where:{productId:row.productId},data:{onHand:{increment:row.quantity}}});
+    if(value==='RESTOCK')await tx.stock.update({where:{productId:row.productId},data:{onHand:{increment:row.quantity},version:{increment:1}}});
     await tx.$executeRaw`UPDATE "ProtectedReturnStock" SET state=${value==='RESTOCK'?'RESTOCKED':'DISPOSED'},version=version+1 WHERE id=${row.id}`;
    }
    await tx.$executeRaw`UPDATE "ProtectedCase" SET version=version+1 WHERE id=${id}`;
@@ -130,8 +136,8 @@ export class ProtectedCases {
  async requestRefund(actorId:string,id:string,version:number,reason:string,key:string):Promise<Result>{
   parameters(actorId,id,key,version);reason=evidenceInput.parse(reason);const payloadHash=hash(['refund.authorize',id,version,reason]);
   return this.client.$transaction(async tx=>{
-   const c=await this.scoped(tx,actorId,id,true),prior=await previous(tx,actorId,key,payloadHash);if(prior)return prior;
-   if(c.version!==version)throw new Error('CONFLICT');if(!['APPROVED','RETURN_RECEIVED','NEEDS_FUNDING'].includes(c.state))throw new Error('INVALID_TRANSITION');
+   const c=await this.scoped(tx,actorId,id,true,true),prior=await previous(tx,actorId,key,payloadHash);if(prior)return prior;
+   if(c.version!==version)throw new Error('CONFLICT');if(c.state==='RETURN_RECEIVED')throw new Error('RETURN_INSPECTION_REQUIRED');if(!['APPROVED','RETURN_ACCEPTED','NEEDS_FUNDING'].includes(c.state))throw new Error('INVALID_TRANSITION');
    const h=await header(tx,c.orderId),policy=protectionPolicy.parse(h.policySnapshot);
    const [payment]=await tx.$queryRaw<{id:string;kind:string;providerReference:string}[]>`SELECT e.id,t.kind,o."providerReference" FROM "PhysicalPaymentEvent" e JOIN "LedgerTransaction" t ON t."paymentEventId"=e.id JOIN "PhysicalOrder" o ON o.id=e."orderId" WHERE o.id=${c.orderId} AND e.outcome='success' AND t.kind IN ('PAYMENT_VERIFIED','PAYMENT_LATE')`;
    if(!payment)throw new Error('VERIFIED_PAYMENT_REQUIRED');
@@ -160,6 +166,7 @@ export class ProtectedCases {
     const result={id,state:'NEEDS_FUNDING',version:version+1};await append(tx,actorId,key,payloadHash,result,'REFUND_NEEDS_FUNDING',reason);return result;
    }
    const total=allocations.reduce((sum,a)=>sum+a.gross,0n);
+   if(c.kind==='DISPUTE')await this.cancelUndispatched(tx,c,actorId);
    if(total===0n){await tx.$executeRaw`UPDATE "ProtectedCase" SET state='CLOSED_NO_REFUND',version=version+1 WHERE id=${id}`;const result={id,state:'CLOSED_NO_REFUND',version:version+1};await append(tx,actorId,key,payloadHash,result,'NO_TRANSFER_REQUIRED',reason);return result;}
    for(const a of allocations){
     if(a.gross===0n)continue;
@@ -173,27 +180,40 @@ export class ProtectedCases {
    const result={id,state:'REFUND_AUTHORIZED',version:version+1};await append(tx,actorId,key,payloadHash,result,'REFUND_AUTHORIZED',reason);return result;
   });
  }
- private async open(actorId:string,orderId:string,input:unknown,reason:string,key:string,kind:'DISPUTE'|'RETURN',financeLate=false):Promise<Result>{
-  parameters(actorId,orderId,key);reason=reasonInput.parse(reason);const selected=(financeLate&&Array.isArray(input)&&!input.length?[]:selectionInput.parse(input)).sort((a,b)=>a.lineId<b.lineId?-1:1),payloadHash=hash([financeLate?'LATE_PAYMENT_CASE':kind,orderId,financeLate?null:selected,reason]);
+ private async cancelUndispatched(tx:Tx,c:Case,actorId:string){
+  const units=await tx.$queryRaw<{lineId:string;ordinal:number;productId:string}[]>`SELECT u."lineId",u.ordinal,l."productId" FROM "ProtectedCaseUnit" u JOIN "SellerAllocationLine" l ON l.id=u."lineId" WHERE u."caseId"=${c.id} AND NOT EXISTS(SELECT 1 FROM "ProtectedUnitCancellation" x WHERE x."lineId"=u."lineId" AND x.ordinal=u.ordinal) AND NOT EXISTS(SELECT 1 FROM "FulfillmentUnit" fu JOIN "Fulfillment" f ON f.id=fu."fulfillmentId" WHERE fu."lineId"=u."lineId" AND fu.ordinal=u.ordinal AND f.state NOT IN ('TRACKING_SUBMITTED','CANCELED')) ORDER BY l."productId",u.ordinal`;
+  for(const u of units)await tx.$executeRaw`INSERT INTO "ProtectedUnitCancellation" ("lineId",ordinal,"caseId") VALUES (${u.lineId},${u.ordinal},${c.id})`;
+  const canceled=await tx.$queryRaw<{id:string;allocationId:string}[]>`UPDATE "Fulfillment" f SET state='CANCELED',version=version+1 WHERE f.state='TRACKING_SUBMITTED' AND EXISTS(SELECT 1 FROM "FulfillmentUnit" u JOIN "ProtectedUnitCancellation" x ON x."lineId"=u."lineId" AND x.ordinal=u.ordinal WHERE u."fulfillmentId"=f.id AND x."caseId"=${c.id}) RETURNING id,"allocationId"`;
+  for(const f of canceled)await tx.$executeRaw`INSERT INTO "ProtectedEvent" (id,"orderId","allocationId","actorId",action,metadata) VALUES (${randomUUID()},${c.orderId},${f.allocationId},${actorId},'TRACKING_CANCELED_FOR_REFUND',${JSON.stringify({caseId:c.id,fulfillmentId:f.id})}::jsonb)`;
+  for(const productId of [...new Set(units.map(u=>u.productId))]){
+   const quantity=units.filter(u=>u.productId===productId).length,item=await tx.physicalOrderItem.findUniqueOrThrow({where:{orderId_productId:{orderId:c.orderId,productId}}});
+   if(item.state==='COMMITTED')await tx.stock.update({where:{productId},data:{committed:{decrement:quantity},version:{increment:1}}});
+   const [remaining]=await tx.$queryRaw<{quantity:number}[]>`SELECT (l.quantity-(SELECT count(*) FROM "ProtectedUnitCancellation" x WHERE x."lineId"=l.id))::int AS quantity FROM "SellerAllocationLine" l WHERE l."orderId"=${c.orderId} AND l."productId"=${productId}`;
+   if(!remaining.quantity)await tx.physicalOrderItem.update({where:{orderId_productId:{orderId:c.orderId,productId}},data:{state:'RELEASED'}});
+  }
+  for(const allocationId of [...new Set(canceled.map(f=>f.allocationId))])await tx.$executeRaw`UPDATE "SellerAllocation" SET version=version+1 WHERE id=${allocationId}`;
+ }
+ private async open(actorId:string,orderId:string,input:unknown,reason:string,key:string,kind:'DISPUTE'|'RETURN',financeLate=false,unfulfilledId?:string):Promise<Result>{
+  parameters(actorId,orderId,key);reason=reasonInput.parse(reason);const selected=(financeLate&&Array.isArray(input)&&!input.length?[]:selectionInput.parse(input)).sort((a,b)=>a.lineId<b.lineId?-1:1),payloadHash=hash([unfulfilledId?'UNFULFILLED_ALLOCATION_CASE':financeLate?'LATE_PAYMENT_CASE':kind,orderId,financeLate?unfulfilledId??null:selected,reason]);
   return this.client.$transaction(async tx=>{
    const h=await header(tx,orderId);await settlementScope(tx,actorId,h.partnerId,this.options.eliUserId,orderId,financeLate?'FINANCE':'BUYER');
    const prior=await previous(tx,actorId,key,payloadHash);if(prior)return prior;
    if(financeLate&&!selected.length)throw new Error('NO_UNCLAIMED_LINES');
    const [payment]=await tx.$queryRaw<{id:string;kind:string}[]>`SELECT id,kind FROM "LedgerTransaction" WHERE "orderId"=${orderId} AND kind IN ('PAYMENT_VERIFIED','PAYMENT_LATE')`;
    if(!payment)throw new Error('VERIFIED_PAYMENT_REQUIRED');
-   if(financeLate&&payment.kind!=='PAYMENT_LATE')throw new Error('LATE_PAYMENT_REQUIRED');
+   if(financeLate&&!unfulfilledId&&payment.kind!=='PAYMENT_LATE')throw new Error('LATE_PAYMENT_REQUIRED');
+   if(unfulfilledId){const [a]=await tx.$queryRaw<{state:string}[]>`SELECT state FROM "SellerAllocation" WHERE id=${unfulfilledId} AND "orderId"=${orderId}`;if(!a||!['REJECTED','ACCEPTANCE_EXPIRED'].includes(a.state)||payment.kind!=='PAYMENT_VERIFIED')throw new Error('UNFULFILLED_ALLOCATION_REQUIRED');}
    const policy=protectionPolicy.parse(h.policySnapshot),units:Unit[]=[];
    for(const pick of selected){
     const [line]=await tx.$queryRaw<SourceLine[]>`SELECT l.*,a.currency FROM "SellerAllocationLine" l JOIN "SellerAllocation" a ON a.id=l."allocationId" WHERE l.id=${pick.lineId} AND l."orderId"=${orderId} FOR UPDATE OF l`;
-    if(!line)throw new Error('NOT_FOUND');
+    if(!line||unfulfilledId&&line.allocationId!==unfulfilledId)throw new Error('NOT_FOUND');
     const claimed=await tx.$queryRaw<{ordinal:number}[]>`SELECT u.ordinal FROM "ProtectedCaseUnit" u JOIN "ProtectedCase" c ON c.id=u."caseId" WHERE u."lineId"=${line.id} AND c.state NOT IN ('REJECTED','WITHDRAWN')`;
-    const unavailable=new Set(claimed.map(r=>r.ordinal));let cap=line.quantity;
+    const unavailable=new Set(claimed.map(r=>r.ordinal));let deliveredOrdinals:Set<number>|undefined;
     if(kind==='RETURN'){
-     const [delivered]=await tx.$queryRaw<{quantity:number;deliveredAt:Date|null}[]>`SELECT COALESCE(sum(fl.quantity),0)::int AS quantity,max(f."deliveredAt") AS "deliveredAt" FROM "FulfillmentLine" fl JOIN "Fulfillment" f ON f.id=fl."fulfillmentId" WHERE fl."lineId"=${line.id} AND f.state='DELIVERED'`;
-     cap=delivered.quantity;if(!cap||!delivered.deliveredAt)throw new Error('RETURN_DELIVERY_REQUIRED');
-     if(+this.clock()-+delivered.deliveredAt>=policy.returnWindowMs)throw new Error('RETURN_WINDOW_EXPIRED');
+     const delivered=await tx.$queryRaw<{ordinal:number;deliveredAt:Date}[]>`SELECT u.ordinal,f."deliveredAt" FROM "FulfillmentUnit" u JOIN "Fulfillment" f ON f.id=u."fulfillmentId" WHERE u."lineId"=${line.id} AND f.state='DELIVERED' AND f."deliveredAt" IS NOT NULL`;
+     if(!delivered.length)throw new Error('RETURN_DELIVERY_REQUIRED');deliveredOrdinals=new Set(delivered.filter(u=>+this.clock()-+u.deliveredAt<policy.returnWindowMs).map(u=>u.ordinal));if(!deliveredOrdinals.size)throw new Error('RETURN_WINDOW_EXPIRED');
     }
-    const candidates=claimUnitAmounts({quantity:line.quantity,amountMinor:line.amountMinor.toString(),partnerMinor:line.partnerMinor.toString(),platformMinor:line.platformMinor.toString(),reserveMinor:line.reserveMinor.toString()}).filter(u=>u.ordinal<cap&&!unavailable.has(u.ordinal)).slice(0,pick.quantity);
+    const candidates=claimUnitAmounts({quantity:line.quantity,amountMinor:line.amountMinor.toString(),partnerMinor:line.partnerMinor.toString(),platformMinor:line.platformMinor.toString(),reserveMinor:line.reserveMinor.toString()}).filter(u=>(!deliveredOrdinals||deliveredOrdinals.has(u.ordinal))&&!unavailable.has(u.ordinal)).slice(0,pick.quantity);
     if(candidates.length!==pick.quantity)throw new Error('CLAIM_QUANTITY_EXCEEDED');
     units.push(...candidates.map(u=>({...u,lineId:line.id,allocationId:line.allocationId,productId:line.productId,currency:line.currency})));
    }
@@ -209,7 +229,7 @@ export class ProtectedCases {
      await tx.$executeRaw`INSERT INTO "ProtectedCaseHold" (id,"caseId","allocationId","sourceAccount","amountMinor","journalId") VALUES (${randomUUID()},${id},${allocationId},${account},${value},${journal.id})`;
     }
    }
-   const result={id,state:'OPEN',version:1};await append(tx,actorId,key,payloadHash,result,financeLate?'LATE_PAYMENT_CASE':'OPEN',reason);return result;
+   const result={id,state:'OPEN',version:1};await append(tx,actorId,key,payloadHash,result,unfulfilledId?'UNFULFILLED_ALLOCATION_CASE':financeLate?'LATE_PAYMENT_CASE':'OPEN',reason);return result;
   });
  }
  private async scoped(tx:Tx,actorId:string,id:string,finance:boolean,stock=false){
@@ -236,6 +256,12 @@ export class ProtectedCases {
    for(const p of products)await tx.$executeRaw`INSERT INTO "ProtectedReturnStock" (id,"caseId","productId",quantity) VALUES (${randomUUID()},${id},${p.productId},${p.quantity})`;
    await tx.$executeRaw`UPDATE "ProtectedCase" SET state='RETURN_RECEIVED',version=version+1 WHERE id=${id}`;
    const result={id,state:'RETURN_RECEIVED',version:version+1};await append(tx,actorId,key,payloadHash,result,'RETURN_RECEIVED',evidence);return result;
+  });
+ }
+ async inspectReturn(actorId:string,id:string,version:number,decision:unknown,evidence:string,key:string):Promise<Result>{
+  parameters(actorId,id,key,version);const value=z.enum(['ACCEPT','REJECT']).parse(decision);evidence=evidenceInput.parse(evidence);const payloadHash=hash(['return.inspection',id,version,value,evidence]);
+  return this.client.$transaction(async tx=>{const c=await this.scoped(tx,actorId,id,true),prior=await previous(tx,actorId,key,payloadHash);if(prior)return prior;if(c.version!==version)throw new Error('CONFLICT');if(c.kind!=='RETURN'||c.state!=='RETURN_RECEIVED')throw new Error('INVALID_TRANSITION');
+   if(value==='REJECT')await this.releaseHolds(tx,c);const next=value==='ACCEPT'?'RETURN_ACCEPTED':'CLOSED_NO_REFUND';await tx.$executeRaw`UPDATE "ProtectedCase" SET state=${next},version=version+1 WHERE id=${id}`;const result={id,state:next,version:version+1};await append(tx,actorId,key,payloadHash,result,'RETURN_INSPECTION_'+value,evidence);return result;
   });
  }
  async read(actorId:string,id:string,asFinance=false){

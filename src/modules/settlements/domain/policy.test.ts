@@ -1,6 +1,10 @@
 import {expect,test} from 'vitest';
 import {protectionPolicy,allocateQuote} from './policy';
-const policy={currency:'IRR',feeBasisPoints:1000,taxBasisPoints:1000,shippingMinor:'7',discountMinor:'1',reserveBasisPoints:500,acceptanceMs:3600000,shipMs:86400000,objectionMs:172800000,returnWindowMs:604800000,reservationMs:900000,rounding:'LARGEST_REMAINDER',chargeAllocation:'PRO_RATA_SUBTOTAL',feeBase:'MERCHANDISE',taxBase:'SUBTOTAL',taxBeneficiary:'PARTNER',shippingBeneficiary:'PARTNER',discountBearer:'PARTNER',reserveBase:'MERCHANDISE',earlyPayout:false,refundTreatment:'FULL_ALLOCATED_UNIT_GROSS',recoverySource:'TEST_FUNDED_POOL'};
+const policy={currency:'IRR',feeBasisPoints:1000,taxBasisPoints:1000,shippingMinor:'7',discountMinor:'1',reserveBasisPoints:500,acceptanceMs:3600000,shipMs:86400000,objectionMs:172800000,returnWindowMs:604800000,reservationMs:900000,reserveReleaseMs:604800000,riskReleaseMs:604800000,returnWindowAnchor:'UNIT_DELIVERY',rounding:'LARGEST_REMAINDER',chargeAllocation:'PRO_RATA_SUBTOTAL',feeBase:'MERCHANDISE',taxBase:'SUBTOTAL',taxBeneficiary:'PARTNER',shippingBeneficiary:'PARTNER',discountBearer:'PARTNER',reserveBase:'MERCHANDISE',earlyPayout:false,refundTreatment:'FULL_ALLOCATED_UNIT_GROSS',recoverySource:'TEST_FUNDED_POOL'};
+test('reserve and risk maturity and per-unit return anchor require explicit policy fields without defaults',()=>{
+ const complete={...policy,reserveReleaseMs:604800000,riskReleaseMs:604800000,returnWindowAnchor:'UNIT_DELIVERY'};expect(protectionPolicy.safeParse(complete).success).toBe(true);
+ for(const field of ['reserveReleaseMs','riskReleaseMs','returnWindowAnchor']){const missing:Record<string,unknown>={...complete};delete missing[field];expect(protectionPolicy.safeParse(missing).success).toBe(false);}
+});
 test('missing business policy does not become implicit zero fees or deadlines',()=>{
  expect(()=>protectionPolicy.parse({...policy,feeBasisPoints:undefined})).toThrow();
  expect(()=>protectionPolicy.parse({...policy,objectionMs:undefined})).toThrow();

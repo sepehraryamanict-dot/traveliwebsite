@@ -13,6 +13,7 @@ import {allocationBalances,postLedgerTransaction} from '../../src/modules/settle
 import {createHmac,createHash,timingSafeEqual} from 'node:crypto';
 import {RefundTransfers,type RefundTransferRequest,type SignedRefundProof} from '../../src/modules/settlements/infrastructure/refund-transfers';
 import {ProductRatingRepository} from '../../src/modules/ratings/infrastructure/repository';
+import {PrismaCommerceRepository} from '../../src/modules/commerce/infrastructure/repository';
 import {processDataRequest,requestData,downloadExport} from '../../src/modules/privacy/service';
 
 afterAll(()=>db.$disconnect());
@@ -221,13 +222,16 @@ test('authorized receipt of a physical return creates quarantine, never automati
  const rows=await db.$queryRaw<{quantity:number;state:string}[]>`SELECT quantity,state FROM "ProtectedReturnStock" WHERE "caseId"=${issue.id}`;
  expect(rows).toEqual([{quantity:1,state:'QUARANTINED'}]);
  await expect(f.cases.disposeReturnedStock(f.supplier.owner.userId,issue.id,receipt.version,'RESTOCK','بازگشت بدون مجوز',key())).rejects.toThrow('FINANCE_AUTHORITY_REQUIRED');
+ const stockBeforeRestock=await db.stock.findUniqueOrThrow({where:{productId:f.supplier.product.id}});
  const dispositionKey=key(),disposed=await f.cases.disposeReturnedStock(f.supplier.admin.userId,issue.id,receipt.version,'RESTOCK','کنترل کیفیت و مجوز فروش مجدد',dispositionKey);
  expect(await f.cases.disposeReturnedStock(f.supplier.admin.userId,issue.id,receipt.version,'RESTOCK','کنترل کیفیت و مجوز فروش مجدد',dispositionKey)).toEqual(disposed);
  expect(await db.stock.findUnique({where:{productId:f.supplier.product.id}})).toMatchObject({onHand:2,committed:0});
+ await expect(new PrismaCommerceRepository(db).adjustStock(f.supplier.admin.userId,f.supplier.product.id,stockBeforeRestock.version,1,'ویرایش کهنه نباید کالای برگشتی را حذف کند')).rejects.toThrow('CONFLICT');
  await expect(f.cases.disposeReturnedStock(f.supplier.admin.userId,issue.id,disposed.version,'RESTOCK','تلاش افزایش موجودی دوباره',key())).rejects.toThrow('INVALID_TRANSITION');
- const refundKey=key(),authorized=await f.cases.requestRefund(f.supplier.admin.userId,issue.id,disposed.version,'بازپرداخت واحد برگشتی مصوب آزمون',refundKey);
+ const inspected=await f.cases.inspectReturn(f.supplier.admin.userId,issue.id,disposed.version,'ACCEPT','تأیید صریح بازرسی کالای برگشتی',key());
+ const refundKey=key(),authorized=await f.cases.requestRefund(f.supplier.admin.userId,issue.id,inspected.version,'بازپرداخت واحد برگشتی مصوب آزمون',refundKey);
  expect(authorized.state).toBe('REFUND_AUTHORIZED');
- expect(await f.cases.requestRefund(f.supplier.admin.userId,issue.id,disposed.version,'بازپرداخت واحد برگشتی مصوب آزمون',refundKey)).toEqual(authorized);
+ expect(await f.cases.requestRefund(f.supplier.admin.userId,issue.id,inspected.version,'بازپرداخت واحد برگشتی مصوب آزمون',refundKey)).toEqual(authorized);
  expect(await allocationBalances(db,f.supplier.owner.userId,f.line.allocationId)).toMatchObject({heldMinor:'98',reserveMinor:'5',disputedMinor:'0',refundHeldMinor:'113',paidMinor:'0'});
  const intents=await db.$queryRaw<{amount:string;state:string}[]>`SELECT "amountMinor"::text AS amount,state FROM "ProtectedRefundIntent" WHERE "caseId"=${issue.id}`;
  expect(intents).toEqual([{amount:'113',state:'AUTHORIZED'}]);

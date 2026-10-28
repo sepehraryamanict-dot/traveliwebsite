@@ -23,7 +23,7 @@ test('protected tables coexist with an unallocated legacy receipt',async()=>{
  // Files share the same disposable cluster. Assert the specific legacy receipt,
  // not global emptiness after another file has already created protected orders.
  const buyer=await protectedBuyerPolicy(),id=key();
- await db.physicalOrder.create({data:{id,number:'TRV-LEGACY-'+key(),userId:buyer.userId,idempotencyKey:key(),requestHash:'0'.repeat(64),snapshot:{},shipping:testAddress,subtotalMinor:100n,taxMinor:0n,shippingMinor:0n,amountMinor:100n,currency:'IRR',policyVersion:'development-commerce-v1',provider:'local',providerReference:'local:'+id,expiresAt:new Date('2026-10-27T10:00:00Z')}});
+ await db.physicalOrder.create({data:{id,number:'TRV-LEGACY-'+key(),userId:buyer.userId,idempotencyKey:key(),requestHash:'0'.repeat(64),snapshot:{},shipping:testAddress,subtotalMinor:100n,taxMinor:0n,shippingMinor:0n,amountMinor:100n,currency:'IRR',policyVersion:'development-commerce-v1',provider:'local',providerReference:'local:'+id,createdAt:new Date('2026-10-27T09:00:00Z'),expiresAt:new Date('2026-10-27T10:00:00Z')}});
  expect(await db.$queryRaw`SELECT id FROM "SellerAllocation" WHERE "orderId"=${id}`).toEqual([]);
 });
 
@@ -72,7 +72,7 @@ test('forged, replayed and out-of-order carrier proofs cannot duplicate stock or
 test('database refuses a protected receipt without complete balanced supplier allocations',async()=>{
  const buyer=await protectedBuyerPolicy();
  await expect(db.$transaction(async tx=>{
-  const id=key();await tx.physicalOrder.create({data:{id,number:'TRV-'+key(),userId:buyer.userId,idempotencyKey:key(),requestHash:'0'.repeat(64),snapshot:{},shipping:testAddress,subtotalMinor:100n,taxMinor:0n,shippingMinor:0n,amountMinor:100n,currency:'IRR',policyVersion:buyer.policyId,provider:'local',providerReference:'local:'+id,expiresAt:new Date('2026-10-27T10:00:00Z')}});
+  const id=key();await tx.physicalOrder.create({data:{id,number:'TRV-'+key(),userId:buyer.userId,idempotencyKey:key(),requestHash:'0'.repeat(64),snapshot:{},shipping:testAddress,subtotalMinor:100n,taxMinor:0n,shippingMinor:0n,amountMinor:100n,currency:'IRR',policyVersion:buyer.policyId,provider:'local',providerReference:'local:'+id,createdAt:new Date('2026-10-27T09:00:00Z'),expiresAt:new Date('2026-10-27T10:00:00Z')}});
   await tx.$executeRaw`INSERT INTO "ProtectedOrder" ("orderId","policyRevisionId","policySnapshot") VALUES (${id},${buyer.policyId},${JSON.stringify(testProtectionPolicy)}::jsonb)`;
  })).rejects.toThrow('UNBALANCED_PROTECTED_ORDER');
 });

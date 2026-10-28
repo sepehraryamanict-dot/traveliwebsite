@@ -20,12 +20,13 @@ async function authorize(tx:Prisma.TransactionClient,id:string,eliId:string|unde
 }
 export class ProtectedCommerceUI {
  constructor(private client:PrismaClient,private options:Options={}){}
- async ready(){const [r]=await this.client.$queryRaw<{ready:boolean}[]>`SELECT to_regclass('"SellerPayout"') IS NOT NULL AND to_regclass('"ProtectedRecoveryReceipt"') IS NOT NULL AS ready`;return r.ready;}
- async operatorShipments(actorId:string,page=1){z.number().int().min(1).max(100000).parse(page);return this.client.$transaction(async tx=>{await authorize(tx,actorId,this.options.eliUserId,'OPERATOR');const items=await tx.$queryRaw<{id:string;allocationId:string;state:string;version:number;carrier:string;tracking:string}[]>`SELECT id,"allocationId",state,version,carrier,tracking FROM "Fulfillment" ORDER BY "createdAt" DESC,id LIMIT 30 OFFSET ${(page-1)*30}`;return {items,page};});}
+ async ready(){const [r]=await this.client.$queryRaw<{ready:boolean}[]>`SELECT to_regclass('"SellerPayout"') IS NOT NULL AND to_regclass('"ProtectedRecoveryReceipt"') IS NOT NULL AND to_regclass('"FulfillmentUnit"') IS NOT NULL AND to_regclass('"SettlementRiskAdjustment"') IS NOT NULL AS ready`;return r.ready;}
+ async operatorShipments(actorId:string,page=1){z.number().int().min(1).max(100000).parse(page);return this.client.$transaction(async tx=>{await authorize(tx,actorId,this.options.eliUserId,'OPERATOR');const items=await tx.$queryRaw<{id:string;allocationId:string;state:string;version:number;carrier:string;tracking:string}[]>`SELECT id,"allocationId",state,version,carrier,tracking FROM "Fulfillment" ORDER BY "createdAt" DESC,id LIMIT 30 OFFSET ${(page-1)*30}`;const allocations=await tx.$queryRaw<{id:string;state:string;partnerState:string}[]>`SELECT a.id,a.state,p.state AS "partnerState" FROM "SellerAllocation" a JOIN "PartnerProfile" p ON p.id=a."partnerId" JOIN "PhysicalOrder" o ON o.id=a."orderId" WHERE o."paymentStatus"='PAID' AND a.state IN ('AWAITING_ACCEPTANCE','ACCEPTED') ORDER BY a."createdAt",a.id LIMIT 30 OFFSET ${(page-1)*30}`;return {items,allocations,page};});}
  async financeCases(actorId:string,page=1){z.number().int().min(1).max(100000).parse(page);return this.client.$transaction(async tx=>{
   await authorize(tx,actorId,this.options.eliUserId,'FINANCE');const items=await tx.$queryRaw<{id:string;kind:string;state:string;version:number}[]>`SELECT id,kind,state,version FROM "ProtectedCase" ORDER BY "createdAt" DESC,id LIMIT 30 OFFSET ${(page-1)*30}`;
   const lateOrders=await tx.$queryRaw<{id:string;number:string}[]>`SELECT o.id,o.number FROM "PhysicalOrder" o JOIN "LedgerTransaction" t ON t."orderId"=o.id AND t.kind='PAYMENT_LATE' WHERE EXISTS(SELECT 1 FROM "SellerAllocationLine" l WHERE l."orderId"=o.id AND l.quantity>(SELECT count(*) FROM "ProtectedCaseUnit" u JOIN "ProtectedCase" c ON c.id=u."caseId" WHERE u."lineId"=l.id AND c.state NOT IN ('REJECTED','WITHDRAWN'))) ORDER BY o."createdAt",o.id LIMIT 30 OFFSET ${(page-1)*30}`;
-  return {items,lateOrders,page};
+  const unfulfilled=await tx.$queryRaw<{id:string;number:string;state:string}[]>`SELECT a.id,o.number,a.state FROM "SellerAllocation" a JOIN "PhysicalOrder" o ON o.id=a."orderId" WHERE a.state IN ('REJECTED','ACCEPTANCE_EXPIRED') AND o."paymentStatus"='PAID' AND EXISTS(SELECT 1 FROM "SellerAllocationLine" l WHERE l."allocationId"=a.id AND l.quantity>(SELECT count(*) FROM "ProtectedCaseUnit" u JOIN "ProtectedCase" c ON c.id=u."caseId" WHERE u."lineId"=l.id AND c.state NOT IN ('REJECTED','WITHDRAWN'))) ORDER BY a."createdAt",a.id LIMIT 30 OFFSET ${(page-1)*30}`;
+  return {items,lateOrders,unfulfilled,page};
  });}
  async payoutQueue(actorId:string,page=1){z.number().int().min(1).max(100000).parse(page);return this.client.$transaction(async tx=>{
   await authorize(tx,actorId,this.options.eliUserId,'ELI');
@@ -59,22 +60,26 @@ export async function runProtectedCommand(client:PrismaClient,actorId:string,dat
   const now=new Date(),reset=!budget||+now-+budget.windowStartedAt>=60000;if(!reset&&budget.attempts>=20)throw new Error('RATE_LIMITED');
   await tx.$executeRaw`INSERT INTO "ProtectedWriteBudget" ("userId","windowStartedAt",attempts) VALUES (${actorId},(${now}::timestamptz AT TIME ZONE 'UTC'),1) ON CONFLICT ("userId") DO UPDATE SET "windowStartedAt"=${reset?now:budget.windowStartedAt}::timestamptz AT TIME ZONE 'UTC',attempts=${reset?1:budget.attempts+1}`;
  });
- const intent=z.enum(['accept','reject','tracking','carrier','receipt','dispute','return','late.case','withdraw','returnTracking','seller.response','case.approve','case.reject','return.receipt','stock.restock','stock.dispose','refund.authorize','refund.enqueue','refund.run','refund.retry','recovery.receipt','payout.candidate','payout.approve','payout.run','available.release','destination','finance.grant']).parse(data.get('intent'));
+ const intent=z.enum(['accept','reject','tracking','operator.accept','operator.tracking','carrier','receipt','dispute','return','late.case','unfulfilled.case','withdraw','returnTracking','seller.response','case.approve','case.reject','return.receipt','return.inspect.accept','return.inspect.reject','stock.restock','stock.dispose','refund.authorize','refund.enqueue','refund.run','refund.retry','recovery.receipt','payout.candidate','payout.approve','payout.run','available.release','reserve.release','risk.reconcile','risk.consume','destination','finance.grant']).parse(data.get('intent'));
  const id=partnerId.parse(data.get('id')),key=requestKeyInput.parse(data.get('requestKey')),version=expectedVersionInput.parse(Number(data.get('version'))),text=(name:string)=>String(data.get(name)??''),reason=text('reason');
  const shipments=new ProtectedShipments(client,options),cases=new ProtectedCases(client,options),eligibility=new SettlementEligibility(client,options),payouts=new SellerPayouts(client,{...options,providerName:options.provider?.name??'local-protected-transfer'}),refunds=new RefundTransfers(client,{...options,providerName:options.provider?.name??'local-protected-transfer'});
  switch(intent){
   case 'accept':return shipments.acceptAllocation(actorId,id,version,key);
   case 'reject':return shipments.rejectAllocation(actorId,id,version,key);
   case 'tracking':return shipments.submitTracking(actorId,id,version,{carrier:text('carrier'),tracking:text('tracking'),lines:JSON.parse(text('lines'))},key);
+  case 'operator.accept':return shipments.acceptAllocationByOperator(actorId,id,version,reason,key);
+  case 'operator.tracking':return shipments.submitTrackingByOperator(actorId,id,version,{carrier:text('carrier'),tracking:text('tracking'),lines:JSON.parse(text('lines'))},reason,key);
   case 'carrier':return shipments.reviewCarrierEvidence(actorId,id,version,{kind:text('kind'),proof:reason},key);
   case 'receipt':return shipments.confirmReceipt(actorId,id,version,key);
   case 'dispute':case 'return':return cases[intent==='return'?'openReturn':'openDispute'](actorId,id,[{lineId:text('lineId'),quantity:Number(text('quantity'))}],reason,key);
   case 'late.case':return cases.openLatePaymentCase(actorId,id,reason,key);
+  case 'unfulfilled.case':return cases.openUnfulfilledAllocationCase(actorId,id,reason,key);
   case 'withdraw':return cases.withdraw(actorId,id,version,reason,key);
   case 'returnTracking':return cases.submitReturnTracking(actorId,id,version,{carrier:text('carrier'),tracking:text('tracking')},key);
   case 'seller.response':return cases.respondSeller(actorId,id,text('allocationId'),version,reason,key);
   case 'case.approve':case 'case.reject':return cases.decide(actorId,id,version,intent==='case.approve'?'APPROVE':'REJECT',reason,key);
   case 'return.receipt':return cases.confirmReturnedReceipt(actorId,id,version,reason,key);
+  case 'return.inspect.accept':case 'return.inspect.reject':return cases.inspectReturn(actorId,id,version,intent==='return.inspect.accept'?'ACCEPT':'REJECT',reason,key);
   case 'stock.restock':case 'stock.dispose':return cases.disposeReturnedStock(actorId,id,version,intent==='stock.restock'?'RESTOCK':'DISPOSE',reason,key);
   case 'refund.authorize':return cases.requestRefund(actorId,id,version,reason,key);
   case 'refund.enqueue':return refunds.enqueue(actorId,id,key);
@@ -85,6 +90,9 @@ export async function runProtectedCommand(client:PrismaClient,actorId:string,dat
   case 'payout.approve':return payouts.approve(actorId,id,version,reason,key);
   case 'payout.run':await client.$transaction(tx=>authorize(tx,actorId,options.eliUserId,'ELI'));if(!options.provider)throw new Error('TEST_PROVIDER_NOT_CONFIGURED');return payouts.runOnce(options.provider,id);
   case 'available.release':return eligibility.releaseAvailable(actorId,id,version,text('amountMinor'),key);
+  case 'reserve.release':return eligibility.releaseReserve(actorId,id,version,text('amountMinor'),reason,key);
+  case 'risk.reconcile':return eligibility.reconcileRisk(actorId,id,reason,key);
+  case 'risk.consume':if(!options.provider)throw new Error('TEST_PROVIDER_NOT_CONFIGURED');return eligibility.recordRiskConsumption(actorId,options.provider,text('proof'),text('signature'),key);
   case 'destination':return eligibility.setDestination(actorId,id,version,{scope:'TEST_ONLY',currency:text('currency'),providerRef:text('providerRef'),maskedLabel:text('maskedLabel')},key);
   case 'finance.grant':return new FinanceAuthority(client,options).set(actorId,id,version,z.enum(['true','false']).parse(data.get('enabled'))==='true',reason,key);
  }
