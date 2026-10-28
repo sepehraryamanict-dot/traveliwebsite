@@ -37,6 +37,10 @@ test('real PG sources count only delivered units once, never accepted/tracking-o
  expect(await f.read('REAL')).toMatchObject({deliveredUnits:0,purchaseReviews:{count:0}});
  expect(await f.sources.readPartnerPerformanceFacts(f.s.profile.id,'SOUVENIR_SHOP',new Date(),{scope:'TEST_ONLY'})).toMatchObject({deliveredUnits:0});
 });
+test('verified carrier acceptance enters dispatch samples before buyer delivery, without recording a delivered sale',async()=>{
+ const f=await fixture();await f.shipments.acceptAllocation(f.s.owner.userId,f.line.allocationId,1,key());const shipment=await f.shipments.submitTracking(f.s.owner.userId,f.line.allocationId,2,{carrier:'TEST_ONLY',tracking:'DISPATCH-'+key(),lines:[{id:f.line.id,quantity:1}]},key());expect(await f.read()).toMatchObject({deliveredUnits:0,dispatchSampleUnits:0});
+ await f.shipments.reviewCarrierEvidence(f.s.admin.userId,shipment.id,1,{kind:'CARRIER_ACCEPTED',proof:'پذیرش حمل بدون ادعای تحویل'},key());expect(await f.read()).toMatchObject({deliveredUnits:0,dispatchSampleUnits:1,onTimeDispatchUnits:1});
+});
 test('current moderation and reviewer deletion revoke facts even with an earlier source cutoff',async()=>{
  const f=await fixture(),r=await deliver(f),cutoff=new Date(Math.max(Date.now(),+r.updatedAt));const read=()=>f.sources.readPartnerPerformanceFacts(f.s.profile.id,'TRAVEL_SHOP',cutoff,{scope:'TEST_ONLY'}),before=await read();expect(before.purchaseReviews.count).toBe(1);
  await f.ratings.hide(f.s.admin.userId,r.id,{expectedVersion:1,reason:'کنترل انتشار نظر در آزمون'});const hidden=await read();expect(hidden.purchaseReviews).toEqual({count:0,sum:0,average:null});expect(hidden.sourceDigest).not.toBe(before.sourceDigest);expect(hidden.deliveredUnits).toBe(1);

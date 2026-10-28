@@ -3,10 +3,11 @@ import {derivePerformanceFacts} from './sources';
 import type {PerformanceSource} from './types';
 const cutoff=new Date('2026-10-28T00:00:00Z');
 const delivered:PerformanceSource={key:'delivery:line:0',kind:'DELIVERED_UNIT',version:'event1',occurredAt:'2026-10-27T00:00:00.000Z',onTime:true};
+const dispatch:PerformanceSource={...delivered,key:'dispatch:line:0',kind:'DISPATCHED_UNIT'};
 const review:PerformanceSource={key:'review:one',kind:'PRODUCT_REVIEW',version:'1',occurredAt:'2026-10-27T01:00:00.000Z',score:4};
 const derive=(sources:PerformanceSource[])=>derivePerformanceFacts('partner','TRAVEL_SHOP','TEST_ONLY',new Date('2026-10-01'),cutoff,sources);
 test('duplicate evidence does not double delivered units or independent purchase reviews',()=>{
- expect(derive([delivered,delivered,review,review])).toMatchObject({deliveredUnits:1,dispatchSampleUnits:1,onTimeDispatchUnits:1,purchaseReviews:{count:1,sum:4,average:4},sellerFaultUnits:null});
+ expect(derive([delivered,delivered,dispatch,dispatch,review,review])).toMatchObject({deliveredUnits:1,dispatchSampleUnits:1,onTimeDispatchUnits:1,purchaseReviews:{count:1,sum:4,average:4},sellerFaultUnits:null});
 });
 test('resolved refund does not erase delivery or its review and does not assign seller blame',()=>{
  expect(derive([delivered,review,{key:'case:one:line:0',kind:'RESOLVED_CASE_UNIT',version:'REFUND_SUCCEEDED:4',occurredAt:'2026-10-27T02:00:00.000Z'}])).toMatchObject({deliveredUnits:1,purchaseReviews:{count:1,average:4},resolvedCaseUnits:1,sellerFaultUnits:null});
@@ -26,4 +27,7 @@ test('conflicting identities and malformed source values fail closed',()=>{
  expect(()=>derive([review,{...review,score:1}])).toThrow('SOURCE_CONFLICT');
  expect(()=>derive([{...review,score:6}])).toThrow();
  expect(()=>derive([{...delivered,occurredAt:'bad'}])).toThrow();
+});
+test('verified dispatch can enter the dispatch denominator before delivery, without becoming a sale',()=>{
+ expect(derive([{key:'dispatch:line:0',kind:'DISPATCHED_UNIT',version:'carrier-event',occurredAt:'2026-10-27T00:00:00Z',onTime:false}])).toMatchObject({deliveredUnits:0,dispatchSampleUnits:1,onTimeDispatchUnits:0});
 });

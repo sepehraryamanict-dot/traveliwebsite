@@ -26,6 +26,14 @@ export class PartnerPerformanceSources {
       JOIN "PhysicalOrder" o ON o.id=l."orderId"
       WHERE a."partnerId"=${partnerId} AND lr.channel=${cohort} AND policy.scope=${scope}
        AND o.status='PAID' AND o."paymentStatus"='PAID' AND o."createdAt"<=(${cutoff}::timestamptz AT TIME ZONE 'UTC')
+     ), dispatches AS MATERIALIZED (
+      SELECT DISTINCT ON(l.id,u.ordinal) 'dispatch:'||l.id||':'||u.ordinal AS key,'DISPATCHED_UNIT'::text AS kind,
+       f.id||':'||e.id AS version,e."occurredAt" AS "occurredAt",NULL::int AS score,
+       CASE WHEN l."shipBy" IS NULL THEN NULL ELSE e."occurredAt"<=l."shipBy" END AS "onTime"
+      FROM attributed l JOIN "FulfillmentUnit" u ON u."lineId"=l.id JOIN "Fulfillment" f ON f.id=u."fulfillmentId"
+      JOIN "FulfillmentEvent" e ON e."fulfillmentId"=f.id AND e.kind='CARRIER_ACCEPTED'
+      WHERE f.state IN ('CARRIER_ACCEPTED','IN_TRANSIT','DELIVERED') AND e."createdAt"<=(${cutoff}::timestamptz AT TIME ZONE 'UTC') AND e."occurredAt"<=(${cutoff}::timestamptz AT TIME ZONE 'UTC')
+      ORDER BY l.id,u.ordinal,e."occurredAt",e.id
      ), deliveries AS MATERIALIZED (
       SELECT DISTINCT ON(l.id,u.ordinal) 'delivery:'||l.id||':'||u.ordinal AS key,'DELIVERED_UNIT'::text AS kind,
        f.id||':'||f.version||':'||d.id AS version,d."occurredAt" AS "occurredAt",NULL::int AS score,
@@ -36,6 +44,8 @@ export class PartnerPerformanceSources {
       WHERE f.state='DELIVERED' AND f."deliveredAt" IS NOT NULL ORDER BY l.id,u.ordinal,d."occurredAt",f.id
      ), all_sources AS (
       SELECT key,kind,version,"occurredAt",score,"onTime" FROM deliveries
+      UNION ALL
+      SELECT * FROM dispatches
       UNION ALL
       SELECT 'cancel:'||l.id||':'||c.ordinal,'CANCELED_UNIT',c."caseId",c."createdAt",NULL::int,NULL::boolean FROM attributed l JOIN "ProtectedUnitCancellation" c ON c."lineId"=l.id
       UNION ALL
