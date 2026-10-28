@@ -1,9 +1,11 @@
 import { z } from 'zod';
+import {cityPlaceIds} from '../../destinations/domain/validation';
 import type { ProductInput, ProductEditInput, CatalogQuery, Storefront } from './types';
 const slug = z.string().max(120).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 const money = z.string().max(19).regex(/^(0|[1-9]\d*)$/).refine(value => /^(0|[1-9]\d*)$/.test(value) && BigInt(value) <= 9223372036854775807n, 'Price exceeds PostgreSQL bigint range');
 const specifications = z.array(z.object({ key: z.string().trim().min(1).max(80), value: z.string().trim().min(1).max(500) }).strict()).max(20).refine(items => new Set(items.map(item => item.key)).size === items.length, 'Specification keys must be unique');
 const souvenir = z.object({
+  destinationPlaceIds:cityPlaceIds,
   destinationSlug: slug,
   destinationName: z.string().trim().min(1).max(180),
   maker: z.string().trim().min(1).max(180),
@@ -32,14 +34,17 @@ function withCurrency<T extends { currency?: string }>(schema: z.ZodType<T>, inp
 export function parseProductInput(input: unknown, currency: string): ProductInput {
   const value = withCurrency(editable.extend({ storefront: z.enum(['JEWELI', 'TRAVEL_SHOP', 'SOUVENIR_SHOP']), sku: z.string().trim().min(1).max(80) }), input, currency);
   validateSouvenir(value.storefront, value.souvenir);
+  validatePublicSlug(value.storefront,value.slug);
   return value;
 }
+function validatePublicSlug(storefront:Storefront,value:string) { if(storefront==='JEWELI'&&value==='collections')throw new z.ZodError([{code:'custom',path:['slug'],message:'This URL is reserved for Collections'}]); }
 function validateSouvenir(storefront: Storefront, value: z.infer<typeof souvenir> | undefined) {
   if ((storefront === 'SOUVENIR_SHOP') !== !!value) throw new z.ZodError([{ code: 'custom', path: ['souvenir'], message: 'Souvenir provenance must match its storefront' }]);
 }
 export function parseProductEditInput(input: unknown, currency: string, storefront: Storefront = 'JEWELI'): ProductEditInput {
   const value = withCurrency(editable, input, currency);
   validateSouvenir(storefront, value.souvenir);
+  validatePublicSlug(storefront,value.slug);
   return value;
 }
 export function parseCatalogQuery(input: Record<string, string | string[] | undefined>): CatalogQuery {

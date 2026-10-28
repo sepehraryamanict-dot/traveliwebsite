@@ -51,6 +51,11 @@ test('page links safely retain query type sort and reject unsafe page numbers', 
 test('provider failures propagate to page error handling, never fake an empty result', async () => {
   await expect(searchPublic({ documents: async () => { throw new Error('DB_DOWN'); } }, parseSearchQuery({ q: 'سفر' }))).rejects.toThrow('DB_DOWN');
 });
+test('native bounded backend is used only for valid queries without requesting a corpus',async()=>{
+ let calls=0;const backend={search:async()=>{calls++;return {items:[],total:25,pageCount:3};}};
+ expect(await searchPublic(backend,parseSearchQuery({q:'سفر'}))).toEqual({items:[],total:25,pageCount:3});
+ await searchPublic(backend,parseSearchQuery({q:['bad','duplicate']}));expect(calls).toBe(1);
+});
 test('effective Persian query length is measured after diacritics and letter normalization', async () => {
   const provider = { documents: vi.fn().mockResolvedValue([]) };
   await searchPublic(provider, parseSearchQuery({ q: 'سَ' }));

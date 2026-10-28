@@ -1,0 +1,10 @@
+CREATE UNIQUE INDEX "PhysicalOrder_id_userId_key" ON "PhysicalOrder"("id","userId");
+CREATE TABLE "ProductRating" ("id" TEXT PRIMARY KEY,"productId" TEXT NOT NULL,"userId" TEXT NOT NULL,"qualifyingOrderId" TEXT NOT NULL,"score" INTEGER NOT NULL,"version" INTEGER NOT NULL DEFAULT 1,"createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,"updatedAt" TIMESTAMP(3) NOT NULL,CONSTRAINT "ProductRating_score_bounds" CHECK ("score" BETWEEN 1 AND 5));
+CREATE UNIQUE INDEX "ProductRating_userId_productId_key" ON "ProductRating"("userId","productId");
+CREATE INDEX "ProductRating_productId_idx" ON "ProductRating"("productId");
+ALTER TABLE "ProductRating" ADD CONSTRAINT "ProductRating_productId_fkey" FOREIGN KEY ("productId") REFERENCES "Product"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "ProductRating" ADD CONSTRAINT "ProductRating_userId_fkey" FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "ProductRating" ADD CONSTRAINT "ProductRating_qualifyingOrderId_userId_fkey" FOREIGN KEY ("qualifyingOrderId","userId") REFERENCES "PhysicalOrder"("id","userId") ON DELETE RESTRICT ON UPDATE NO ACTION;
+ALTER TABLE "ProductRating" ADD CONSTRAINT "ProductRating_qualifyingOrderId_productId_fkey" FOREIGN KEY ("qualifyingOrderId","productId") REFERENCES "PhysicalOrderItem"("orderId","productId") ON DELETE RESTRICT ON UPDATE NO ACTION;
+CREATE TABLE "ProductRatingThrottle" ("userId" TEXT PRIMARY KEY,"windowStartedAt" TIMESTAMP(3) NOT NULL,"attempts" INTEGER NOT NULL,CONSTRAINT "ProductRatingThrottle_attempts_nonnegative" CHECK ("attempts" >= 0));
+ALTER TABLE "ProductRatingThrottle" ADD CONSTRAINT "ProductRatingThrottle_userId_fkey" FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;

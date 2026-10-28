@@ -1,0 +1,10 @@
+import {expect,test,vi,beforeEach} from 'vitest';
+const mock=vi.hoisted(()=>({role:vi.fn(),create:vi.fn(),edit:vi.fn(),move:vi.fn(),find:vi.fn()}));
+vi.mock('../../../../lib/auth/guards',()=>({requireRole:mock.role}));
+vi.mock('../../../../lib/db',()=>({db:{content:{findUnique:mock.find}}}));
+vi.mock('../../../../modules/content/infrastructure',()=>({contentService:{create:mock.create,edit:mock.edit,move:mock.move}}));
+vi.mock('next/cache',()=>({revalidatePath:vi.fn()}));
+import {editTourControlled,createTourControlled,moveTourControlled} from './actions';
+beforeEach(()=>vi.resetAllMocks());
+test('unauthenticated actions return controlled error without reading or writing drafts',async()=>{mock.role.mockRejectedValue(new Error('AUTH_REQUIRED'));const data=new FormData();for(const result of [await createTourControlled({status:'idle'},data),await editTourControlled('one',1,{status:'idle'},data),await moveTourControlled('one',1,'Published',{status:'idle'},data)])expect(result.status).toBe('error');expect(mock.find).not.toHaveBeenCalled();expect(mock.create).not.toHaveBeenCalled();expect(mock.move).not.toHaveBeenCalled();});
+test('tour-specific mutations reject a non-tour identity',async()=>{mock.role.mockResolvedValue({id:'admin',roles:[{role:'Admin'}]});mock.find.mockResolvedValue({kind:'news'});const result=await moveTourControlled('news',1,'Published',{status:'idle'},new FormData());expect(result.status).toBe('error');expect(mock.move).not.toHaveBeenCalled();});

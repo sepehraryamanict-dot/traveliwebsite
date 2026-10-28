@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import {readCityForm} from '../../destinations/application/city-form';
 import { parseProductInput, parseProductEditInput } from '../domain/validation';
 import type { ContentState } from '../../content/domain/workflow';
 import type { Storefront } from '../domain/types';
@@ -6,7 +7,7 @@ export type ProductFormState = { status: 'idle' | 'error'; code?: 'VALIDATION' |
 const editable = ['categoryId', 'slug', 'title', 'body', 'priceMinor', 'mediaId', 'brand', 'warranty'] as const;
 const optional = new Set(['priceMinor', 'mediaId', 'brand', 'warranty']);
 const provenanceFields = ['destinationSlug', 'destinationName', 'maker', 'originStory', 'productionMethod', 'souvenirKind', 'authenticityStatus', 'authenticityEvidence', 'ingredients', 'allergens', 'netWeight', 'bestBeforeOrShelfLife'] as const;
-function values(data: FormData) { return Object.fromEntries([...editable, ...provenanceFields, 'specifications', 'storefront', 'sku'].flatMap(key => { const value = data.get(key); return typeof value === 'string' ? [[key, value]] : []; })); }
+function values(data: FormData) { return Object.fromEntries([...editable, ...provenanceFields, 'destinationPlaceIds','specifications', 'storefront', 'sku'].flatMap(key => { const value = data.get(key); return typeof value === 'string' ? [[key, value]] : []; })); }
 export function readProductForm(data: FormData, currency: string, mode: 'create' | 'edit', trustedStorefront?: Storefront) {
   let specifications: unknown;
   try { specifications = JSON.parse(String(data.get('specifications') ?? '') || '[]'); }
@@ -15,7 +16,7 @@ export function readProductForm(data: FormData, currency: string, mode: 'create'
   const text = (key: string) => String(data.get(key) ?? '');
   const food = Object.fromEntries(['ingredients', 'allergens', 'netWeight', 'bestBeforeOrShelfLife'].flatMap(key => text(key).trim() ? [[key, text(key)]] : []));
   const souvenir = storefront === 'SOUVENIR_SHOP' ? { destinationSlug: text('destinationSlug'), destinationName: text('destinationName'), maker: text('maker'), originStory: text('originStory'), productionMethod: text('productionMethod'), kind: text('souvenirKind'), authenticityStatus: text('authenticityStatus'), ...(text('authenticityEvidence').trim() ? { authenticityEvidence: text('authenticityEvidence') } : {}), ...(text('souvenirKind') === 'FOOD' ? { food } : {}) } : undefined;
-  const input = { ...Object.fromEntries(editable.flatMap(key => { const value = data.get(key); return optional.has(key) && (value === '' || value === null) ? [] : [[key, value]]; })), specifications, currency, ...(souvenir ? { souvenir } : {}) };
+  const input = { ...Object.fromEntries(editable.flatMap(key => { const value = data.get(key); return optional.has(key) && (value === '' || value === null) ? [] : [[key, value]]; })), specifications, currency, ...(souvenir ? { souvenir:{...souvenir,destinationPlaceIds:readCityForm(data)} } : {}) };
   return mode === 'create' ? parseProductInput({ ...input, sku: data.get('sku'), storefront }, currency) : parseProductEditInput(input, currency, trustedStorefront);
 }
 export function productFormError(error: unknown, data: FormData): ProductFormState {

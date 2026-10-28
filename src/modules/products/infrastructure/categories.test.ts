@@ -5,7 +5,10 @@ import { provisionCatalogCategories } from './categories';
 test('provisions a Souvenir category with its own storefront identity', async () => {
   const created: unknown[] = [];
   const tx = {
+    $executeRaw: async () => 0,
+    $queryRaw: async () => [{available:false}],
     productCategory: {
+      findMany: async () => [],
       findUnique: async () => null,
       upsert: async ({ create }: { create: unknown }) => { created.push(create); },
     },
@@ -15,5 +18,5 @@ test('provisions a Souvenir category with its own storefront identity', async ()
   const category = { id: 'souvenir-handcrafts', storefront: 'SOUVENIR_SHOP', slug: 'handcrafts', name: 'صنایع دستی' };
 
   expect(await provisionCatalogCategories(database, [category])).toEqual({ configured: 1, changed: 1 });
-  expect(created).toEqual([category]);
+  expect(created).toEqual([{...category,parentId:null,sortOrder:0}]);
 });

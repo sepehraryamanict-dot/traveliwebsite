@@ -1,8 +1,11 @@
 import {Prisma,type PrismaClient,type Narrative as Row} from '@prisma/client';
+import {syncPublicSearchSource} from '../../search/infrastructure/search-projection';
 import type {NarrativeRepository,NarrativeChange,NarrativeCoverRegistry} from '../application/repository';
 import type {NarrativeInput,NarrativeDocument,NarrativeKind} from '../domain/types';
 import {narrativeInput} from '../domain/validation';
 import {narrativeTransition,type NarrativeState} from '../domain/workflow';
+import {validateCityPlaceIds} from '../../destinations/infrastructure/geography';
+import {syncPublishedPlaceLinks,clearPublishedPlaceLinks} from '../../destinations/infrastructure/publication-links';
 function document(row:Row):NarrativeDocument{return {...narrativeInput.parse(row.definition),id:row.id,state:row.state as NarrativeState,version:row.version,publishedAt:row.publishedAt,publishedSlug:row.publishedSlug};}
 function json(input:NarrativeInput){return input as unknown as Prisma.InputJsonValue;}
 function mapped(error:unknown):never{
@@ -10,6 +13,7 @@ function mapped(error:unknown):never{
  throw error;
 }
 async function validateReferences(tx:Prisma.TransactionClient,input:NarrativeInput,publishing:boolean,covers:NarrativeCoverRegistry){
+ await validateCityPlaceIds(tx,input.destinationPlaceIds??[]);
  if(input.journeyIds.length){
   const parents=await tx.$queryRaw<{id:string;kind:string;publishedRevisionId:string|null;publishedAt:Date|null;publishedSlug:string|null}[]>(Prisma.sql`SELECT id,kind,"publishedRevisionId","publishedAt","publishedSlug" FROM "Narrative" WHERE id IN (${Prisma.join([...input.journeyIds].sort())}) ORDER BY id FOR UPDATE`);
   if(parents.length!==input.journeyIds.length||parents.some(row=>row.kind!=='JOURNEY'))throw new Error('INVALID_PARENT');
@@ -46,7 +50,10 @@ export class PrismaNarrativeRepository implements NarrativeRepository {
   const revision=await tx.narrativeRevision.create({data:{narrativeId:id,version:row.version,state:next,definition:json(input),authorId:actorId}});
   if(next==='Published')await tx.narrative.update({where:{id},data:{publishedRevisionId:revision.id,publishedSlug:input.slug,publishedAt:new Date()}});
   if(next==='Archived')await tx.narrative.update({where:{id},data:{publishedRevisionId:null,publishedSlug:null,publishedAt:null}});
+  if(next==='Published')await syncPublishedPlaceLinks(tx,{kind:'narrative',id,revisionId:revision.id},input.destinationPlaceIds??[]);
+  if(next==='Archived')await clearPublishedPlaceLinks(tx,'narrative',id);
   await tx.auditEvent.create({data:{actorId,action:`narrative.${change.kind==='edit'?'revised':next}`,resourceId:id,metadata:{version:row.version}}});
+  await syncPublicSearchSource(tx,'narrative',id);
   return document(await tx.narrative.findUniqueOrThrow({where:{id}}));
  });}catch(error){return mapped(error);}}
 }

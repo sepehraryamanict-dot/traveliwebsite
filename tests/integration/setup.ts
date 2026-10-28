@@ -1,11 +1,11 @@
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, writeFileSync, unlinkSync, existsSync, readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, writeFileSync, unlinkSync, existsSync, readFileSync,cpSync,readdirSync,copyFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { PrismaClient } from '@prisma/client';
 import { arch, platform, tmpdir } from 'node:os';
 import { createServer } from 'node:net';
 import type { TestProject } from 'vitest/node';
-export async function startTestDatabase() {
+export async function startTestDatabase(options:{beforeMigration?:string;skipSeed?:boolean}={}) {
   const databaseRoot = process.env.TRAVELI_TEST_POSTGRES_BIN ? resolve(tmpdir(), 'traveli-test-db') : resolve('.local/test-db');
   mkdirSync(databaseRoot, { recursive: true });
   const databaseDir = mkdtempSync(resolve(databaseRoot, 'run-'));
@@ -36,8 +36,15 @@ export async function startTestDatabase() {
   try {
     const admin = new PrismaClient({ datasources: { db: { url: databaseUrl.replace('/traveli_test', '/postgres') } } });
     try { await admin.$executeRawUnsafe('CREATE DATABASE traveli_test'); } finally { await admin.$disconnect(); }
-    execFileSync(process.execPath, ['node_modules/prisma/build/index.js', 'migrate', 'deploy'], { env: { ...process.env, DATABASE_URL: databaseUrl }, stdio: 'inherit', timeout: 60000 });
-    execFileSync(process.execPath, ['node_modules/tsx/dist/cli.mjs', 'prisma/seed.ts'], { env: { ...process.env, DATABASE_URL: databaseUrl, NODE_ENV: 'test', APP_URL: 'http://localhost:3000', AUTH_SECRET: 'test-only-not-production-secret-32-characters', SEED_ADMIN_EMAIL: 'admin@example.test', SEED_ADMIN_PASSWORD: 'Local-test-admin-password-123' }, stdio: 'inherit', timeout: 120000 });
+    let schemaArgs:string[]=[];
+    if(options.beforeMigration){
+      if(!/^\d{12}_[a-z0-9_]+$/.test(options.beforeMigration))throw new Error('INVALID_MIGRATION_BOUNDARY');
+      const schemaFolder=resolve(databaseDir,'..','migration-input-'+port);mkdirSync(resolve(schemaFolder,'migrations'),{recursive:true});copyFileSync(resolve('prisma/schema.prisma'),resolve(schemaFolder,'schema.prisma'));
+      for(const entry of readdirSync(resolve('prisma/migrations'),{withFileTypes:true})){if(entry.isDirectory()&&entry.name<options.beforeMigration)cpSync(resolve('prisma/migrations',entry.name),resolve(schemaFolder,'migrations',entry.name),{recursive:true});else if(entry.isFile()&&entry.name==='migration_lock.toml')copyFileSync(resolve('prisma/migrations',entry.name),resolve(schemaFolder,'migrations',entry.name));}
+      schemaArgs=['--schema',resolve(schemaFolder,'schema.prisma')];
+    }
+    execFileSync(process.execPath, ['node_modules/prisma/build/index.js', 'migrate', 'deploy',...schemaArgs], { env: { ...process.env, DATABASE_URL: databaseUrl }, stdio: 'inherit', timeout: 60000 });
+    if(!options.skipSeed)execFileSync(process.execPath, ['node_modules/tsx/dist/cli.mjs', 'prisma/seed.ts'], { env: { ...process.env, DATABASE_URL: databaseUrl, NODE_ENV: 'test', APP_URL: 'http://localhost:3000', AUTH_SECRET: 'test-only-not-production-secret-32-characters', SEED_ADMIN_EMAIL: 'admin@example.test', SEED_ADMIN_PASSWORD: 'Local-test-admin-password-123' }, stdio: 'inherit', timeout: 120000 });
   } catch (error) {
     execFileSync(pg_ctl, ['-D', databaseDir, '-m', 'fast', '-w', 'stop'], { windowsHide: true, stdio: 'ignore', timeout: 30000 });
     throw error;

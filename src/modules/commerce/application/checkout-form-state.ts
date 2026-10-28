@@ -10,7 +10,7 @@ export function checkoutFields(data:FormData,shipping=true){
 }
 export function checkoutError(error:unknown,data:FormData,operation:'confirm'|'cancel'|'simulate'):CheckoutFormState{
  const message=error instanceof Error?error.message:'';
- const code=error instanceof ZodError?'VALIDATION':message==='CONFLICT'?'CONFLICT':['NOT_FOUND','NOT_SELLABLE','INSUFFICIENT_STOCK','EMPTY_CART','LOCAL_PAYMENT_DISABLED','INVALID_TRANSITION'].includes(message)?'UNAVAILABLE':'UNKNOWN';
+ const code=error instanceof ZodError?'VALIDATION':['CONFLICT','IDEMPOTENCY_CONFLICT'].includes(message)?'CONFLICT':['PROTECTED_CART_MIXED','PROTECTED_CHECKOUT_UNAVAILABLE','NOT_FOUND','NOT_SELLABLE','INSUFFICIENT_STOCK','EMPTY_CART','LOCAL_PAYMENT_DISABLED','INVALID_TRANSITION'].includes(message)?'UNAVAILABLE':'UNKNOWN';
  if(code==='UNKNOWN')logEvent('error','physical_checkout.action_failed',{operation,requestId:correlationId(null)});
  const values=Object.fromEntries(shippingFields.map(key=>[key,typeof data.get(key)==='string'?(data.get(key) as string).slice(0,500):'']));return {status:'error',code,values};
 }

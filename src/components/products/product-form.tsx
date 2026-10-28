@@ -1,17 +1,19 @@
 'use client';
+import {PlacePicker} from '../destinations/place-picker';
 import { useActionState, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { createProduct, editProduct, moveProduct } from '../../app/fa/admin/products/actions';
 import { productStateLabels, type ProductFormState } from '../../modules/products/application/form-state';
 import { states, transition, type ContentState } from '../../modules/content/domain/workflow';
 import { storefrontPaths, type ProductDocument, type Storefront } from '../../modules/products/domain/types';
-type Category = { id: string; storefront: Storefront; name: string };
+type Category = { id: string; storefront: Storefront; name: string; parentId?:string|null;sortOrder?:number };
 type Props = { product?: ProductDocument; categories: Category[]; media: { id: string; alt: string; storefront: Storefront }[]; currency: string };
 function Alert({ state }: { state: ProductFormState }) {
   if (state.status !== 'error') return null;
   return <div role="alert" className="mb-6 rounded-xl border border-ink bg-accent/20 p-4 text-sm leading-7">{state.code === 'CONFLICT' ? 'نسخه جدیدتری ثبت شده است. متن شما حفظ شده؛ برای بررسی تغییرات، نسخه جدید را بازخوانی کنید.' : state.code === 'FORBIDDEN' ? 'اجازه انجام این عملیات را ندارید.' : 'اطلاعات فرم را بررسی کنید؛ تغییرات ذخیره نشده است.'}{state.fieldErrors?.form?.map(text => <p key={text}>{text}</p>)}{state.code === 'CONFLICT' && <button type="button" className="mt-3 block font-bold underline" onClick={() => window.location.reload()}>بازخوانی نسخه جدید</button>}</div>;
 }
-export function ProductForm({ product, categories, media, currency }: Props) {
+export function ProductForm({ product, categories:sourceCategories, media, currency }: Props) {
+  const categories=[...sourceCategories].sort((a,b)=>(a.sortOrder??0)-(b.sortOrder??0)||a.name.localeCompare(b.name)).map(category=>({...category,name:category.parentId?`${sourceCategories.find(parent=>parent.id===category.parentId)?.name??''} / ${category.name}`:category.name}));
   const action = product ? editProduct.bind(null, product.id, product.version) : createProduct;
   const [state, submit, pending] = useActionState(action, { status: 'idle' } as ProductFormState);
   const [storefront, setStorefront] = useState<Storefront>(product?.storefront ?? 'JEWELI');
@@ -25,6 +27,7 @@ export function ProductForm({ product, categories, media, currency }: Props) {
   return <form action={submit} onReset={event => event.preventDefault()} className="surface-card mt-7 p-6 sm:p-8"><Alert state={state} /><fieldset disabled={pending} className="grid min-w-0 gap-5">
     {product ? <dl className="grid gap-4 rounded-xl bg-surface p-4 sm:grid-cols-2"><div><dt className="text-sm text-muted">مجموعه</dt><dd className="mt-1 font-bold">{storefront === 'SOUVENIR_SHOP' ? 'سوغات' : storefront === 'JEWELI' ? 'جوولی' : 'تجهیزات سفر'}</dd></div><div><dt className="text-sm text-muted">شناسه کالا (SKU)</dt><dd dir="ltr" className="mt-1 break-all text-right font-bold">{product.sku}</dd></div></dl> : <div className="grid gap-5 sm:grid-cols-2">{field('storefront', 'مجموعه', <select {...attributes('storefront')} value={storefront} onChange={event => { setStorefront(event.target.value as Storefront); setCategoryId(''); setMediaId(''); }}><option value="JEWELI">جوولی</option><option value="TRAVEL_SHOP">تجهیزات سفر</option><option value="SOUVENIR_SHOP">سوغات</option></select>)}{field('sku', 'شناسه کالا (SKU)', <input {...attributes('sku')} required maxLength={80} dir="ltr" defaultValue={value('sku')} />)}</div>}
     <div className="grid gap-5 sm:grid-cols-2">{field('categoryId', 'دسته‌بندی', <select {...attributes('categoryId')} required value={categoryId} onChange={event => setCategoryId(event.target.value)}><option value="">انتخاب دسته‌بندی</option>{categories.filter(category => category.storefront === storefront).map(category => <option key={category.id} value={category.id}>{category.name}</option>)}</select>)}{field('slug', 'شناسه URL', <input {...attributes('slug')} required maxLength={120} pattern="[a-z0-9]+(-[a-z0-9]+)*" dir="ltr" defaultValue={value('slug', product?.slug)} />)}</div>
+    {storefront==='SOUVENIR_SHOP'&&<PlacePicker initialIds={product?.souvenir?.destinationPlaceIds} preserved={state.values?.destinationPlaceIds}/>}
     {field('title', 'عنوان', <input {...attributes('title')} required maxLength={180} defaultValue={value('title', product?.title)} />)}
     {field('body', 'توضیحات', <textarea {...attributes('body')} required maxLength={50000} rows={5} defaultValue={value('body', product?.body)} />)}
     {storefront === 'SOUVENIR_SHOP' && <section className="grid gap-5 rounded-xl border border-ink/20 p-5"><h2 className="text-xl font-bold">منشأ و هویت سوغات</h2><p className="text-sm leading-7">ثبت اطلاعات به معنی تأیید اصالت نیست. ادعای تأییدشده باید شاهد قابل بررسی داشته باشد.</p>{([

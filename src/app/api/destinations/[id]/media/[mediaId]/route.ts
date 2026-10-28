@@ -1,0 +1,5 @@
+import {db} from '../../../../../../lib/db';
+import {readPublishedDestination} from '../../../../../../modules/destinations/infrastructure/published';
+import {destinationMediaProvider} from '../../../../../../modules/destinations/media';
+export const dynamic='force-dynamic';
+export async function GET(_request:Request,{params}:{params:Promise<{id:string;mediaId:string}>}){const{id,mediaId}=await params;const row=await db.destination.findUnique({where:{id},select:{publishedSlug:true}});const d=row?.publishedSlug?await readPublishedDestination(row.publishedSlug):null;if(!d?.media.some(m=>m.mediaId===mediaId))return new Response(null,{status:404});const asset=await db.mediaAsset.findFirst({where:{id:mediaId,visibility:'public'}});if(!asset||!destinationMediaProvider.supports(asset.storageKey))return new Response(null,{status:404});const bytes=await destinationMediaProvider.read(asset.storageKey);return new Response(bytes.body,{headers:{'Content-Type':bytes.mimeType,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; sandbox"}});}

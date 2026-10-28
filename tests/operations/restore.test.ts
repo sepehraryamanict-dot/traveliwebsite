@@ -2,7 +2,7 @@ import { test, expect, vi } from 'vitest';
 import { PrismaClient } from '@prisma/client';
 import { cpSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { arch, platform } from 'node:os';
+import { arch, platform,tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { startTestDatabase } from '../integration/setup';
@@ -34,11 +34,13 @@ test('cold physical backup restores paid access, Persian snapshots and immutable
   const { recordConsent } = await import('../../src/modules/privacy/service');
   const { publishedProducts, publishedProductMediaKey } = await import('../../src/modules/products/infrastructure/published');
   const { LocalCatalogMediaProvider } = await import('../../src/modules/products/media');
-  mkdirSync('.local/restore-drills', { recursive: true });
-  const runDirectory = mkdtempSync(resolve('.local/restore-drills/run-'));
+  const restoreRoot=resolve(tmpdir(),'traveli-restore-drills');
+  mkdirSync(restoreRoot, { recursive: true });
+  const runDirectory = mkdtempSync(resolve(restoreRoot,'run-'));
   const backupDirectory = resolve(runDirectory, 'backup');
   const restoredDirectory = resolve(runDirectory, 'restored');
-  const { pg_ctl } = await import(`@embedded-postgres/${platform() === 'win32' ? 'windows' : platform()}-${arch()}`);
+  const bundled = await import(`@embedded-postgres/${platform() === 'win32' ? 'windows' : platform()}-${arch()}`);
+  const pg_ctl=process.env.TRAVELI_TEST_POSTGRES_BIN?resolve(process.env.TRAVELI_TEST_POSTGRES_BIN,platform()==='win32'?'pg_ctl.exe':'pg_ctl'):bundled.pg_ctl;
   let sourceRunning = true;
   let restoredRunning = false;
   try {
@@ -122,7 +124,7 @@ test('cold physical backup restores paid access, Persian snapshots and immutable
     const stockSnapshot=await db.stock.findMany({orderBy:{productId:'asc'}});
     expect(cartSnapshot.items).toHaveLength(1);expect(cartSnapshot.subtotalMinor).not.toBeNull();
     const before = await fingerprint(db);
-    expect(before._prisma_migrations.rows).toBe(12);
+    expect(before._prisma_migrations.rows).toBeGreaterThanOrEqual(20);
     expect(before.PhotoOffer.rows).toBe(1);expect(before.PhotoOfferRevision.rows).toBe(4);
     for(const table of ['PhotoOrder','PhotoLicense','PhotoPaymentEvent','PhotoRefund'])expect(before[table].rows).toBe(1);
     expect(before.PhysicalOrderOperation.rows).toBe(1);expect(before.PhysicalRefund.rows).toBe(1);expect(before.PhysicalOperationEvent.rows).toBe(3);
@@ -134,7 +136,7 @@ test('cold physical backup restores paid access, Persian snapshots and immutable
     expect(before.Order.rows).toBe(1);
     expect(before.ProviderEvent.rows).toBe(1);
     expect(before.ProductRevision.rows).toBeGreaterThan(0);
-    expect(before.ProductCategory.rows).toBe(4);
+    expect(before.ProductCategory.rows).toBeGreaterThanOrEqual(4);
     await db.$disconnect();
     await cluster.stop();
     sourceRunning = false;

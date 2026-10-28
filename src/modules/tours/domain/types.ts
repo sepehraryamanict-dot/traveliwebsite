@@ -1,0 +1,11 @@
+export const tourCategories={NATURE:'تورهای طبیعت‌گردی',DOMESTIC:'تورهای داخلی',INTERNATIONAL:'تورهای خارجی',FESTIVAL_EVENT:'فستیوال و ایونتز'} as const;
+export type TourCategory=keyof typeof tourCategories;
+export const categorySlugs:Record<TourCategory,string>={NATURE:'nature',DOMESTIC:'domestic',INTERNATIONAL:'international',FESTIVAL_EVENT:'festival-event'};
+export type TourSchedule={id:string;startsAt:string;endsAt:string;timeZone:string;status:'SCHEDULED'|'CANCELLED'};
+export type TourDefinition={destinationPlaceIds?:string[];schemaVersion:1;category?:TourCategory;destination?:string;organizer?:string;contact?:string;conditions?:string;itinerary?:string;experienceIds:string[];schedules:TourSchedule[]};
+export type PublicTour={id:string;slug:string;title:string;body:string;publishedAt:Date;tour:TourDefinition|null};
+export const tourSections=['upcoming','active','completed','undated','cancelled'] as const;
+export type TourSection=typeof tourSections[number];
+export const sectionLabels:Record<TourSection,string>={upcoming:'برنامه‌های پیش‌رو',active:'در حال برگزاری',completed:'برنامه‌های برگزارشده',undated:'زمان اجرا اعلام نشده',cancelled:'برنامه‌های لغوشده'};
+export type TourQuery={invalid:boolean;q?:string;category?:TourCategory}&Record<`${TourSection}Page`,number>;
+export type TourSectionPage={section:TourSection;items:{tour:PublicTour;schedules:TourSchedule[]}[];total:number;page:number;pageCount:number};

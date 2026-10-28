@@ -1,10 +1,14 @@
 import {OperationForm} from './operations-form';
+import Link from 'next/link';
 import {operationLabel} from '../../modules/commerce/application/operations-copy';
 import {refundEligibility} from '../../modules/commerce/domain/operations';
 import type {PhysicalOperationsRepository} from '../../modules/commerce/infrastructure/operations';
 type State=Awaited<ReturnType<PhysicalOperationsRepository['read']>>;
-export function OrderProgress({id,state,status,paymentStatus}:{id:string;state:State|null;status:string;paymentStatus:string}){
+function ProgressDetails({id,state,status,paymentStatus}:{id:string;state:State|null;status:string;paymentStatus:string}){
  if(!state)return <section className="surface-card mt-6 p-6"><h2 className="text-xl font-bold">پیگیری سفارش</h2><p className="mt-4">پیگیری موقتاً در دسترس نیست؛ رسید مالی شما محفوظ است.</p></section>;
  let canRequest=false;try{refundEligibility(status,paymentStatus,state.fulfillment);canRequest=!state.refund||state.refund.status==='REJECTED';}catch{}
  return <section className="surface-card mt-6 p-6 sm:p-8"><h2 className="text-2xl font-bold">پیگیری سفارش</h2><p data-fulfillment={state.fulfillment} className="mt-5 font-bold">{state.refund?.status==='SUCCEEDED'?'بازپرداخت تأیید شده؛ ارسال متوقف است.':operationLabel(state.fulfillment)}</p>{state.carrier&&<p className="mt-4 break-words">روش ارسال: {state.carrier}</p>}{state.tracking&&<p className="mt-3 break-all">شماره پیگیری: <bdi>{state.tracking}</bdi></p>}{state.refund&&<p data-refund-status={state.refund.status} className="mt-5 rounded-xl bg-accent/20 p-4 leading-8">{operationLabel(state.refund.status)}</p>}<ol className="mt-5 grid gap-3">{state.events.map(event=><li key={event.id} className="border-b border-line pb-3 leading-8">{operationLabel(event.after)} · <time dateTime={event.createdAt}>{new Intl.DateTimeFormat('fa-IR',{dateStyle:'short',timeZone:'Asia/Tehran'}).format(new Date(event.createdAt))}</time></li>)}</ol>{canRequest&&<div className="mt-6"><h3 className="text-xl font-bold">درخواست بازپرداخت کامل</h3><p className="mt-4 leading-8 text-muted">در این محیط آزمایشی، درخواست کامل فقط پیش از ارسال بررسی می‌شود. ثبت درخواست یا تأیید مدیر به‌تنهایی به معنی بازگشت وجه نیست. مرجوعی پس از ارسال و بازپرداخت جزئی هنوز فعال نیست.</p><OperationForm id={id} kind="request" version={state.refund?.version} label="ثبت درخواست بازپرداخت"/></div>}</section>;
+}
+export function OrderProgress(props:Parameters<typeof ProgressDetails>[0]){
+ return <><ProgressDetails {...props}/>{props.state&&['DELIVERED','COMPLETED'].includes(props.state.fulfillment)&&<section className="surface-card mt-6 p-6 sm:p-8"><h2 className="text-xl font-bold">تجربهٔ این خرید</h2><p className="mt-4 leading-8">نظر و امتیاز هر کالا را برای همین سفارش ثبت کنید. خریدهای بعدی نظر مستقل دارند.</p><Link href={`/fa/account/orders/${encodeURIComponent(props.id)}/reviews`} className="button-primary mt-5">ثبت یا مشاهدهٔ نظر این خرید</Link></section>}</>;
 }

@@ -1,5 +1,7 @@
 import { defineConfig } from 'vitest/config';
 export default defineConfig({ test: {
+  // Bound database/process contention; keep individual test deadlines unchanged.
+  maxWorkers: 2,
   include: ['tests/integration/**/*.test.ts'], environment: 'node',
   globalSetup: ['./tests/integration/setup.ts'], testTimeout: 30000,
   setupFiles: ['./tests/integration/environment.ts'],

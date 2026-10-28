@@ -8,6 +8,8 @@ vi.mock('../infrastructure/operations-runtime',()=>({orderOperations:{read:vi.fn
 vi.mock('next/navigation',()=>({useRouter:()=>({refresh:mocks.refresh}),redirect:mocks.redirect,notFound:()=>{throw new Error('NOT_FOUND');}}));vi.mock('next/cache',()=>({revalidatePath:mocks.refresh}));
 import {confirmPhysicalOrder,cancelPhysicalOrder,simulatePhysicalPayment} from '../../../app/fa/checkout/actions';
 import {CheckoutForm} from '../../../components/commerce/checkout-form';
+import {checkoutError} from './checkout-form-state';
+test('protected checkout reports closed configuration and idempotency conflicts safely',()=>{expect(checkoutError(new Error('PROTECTED_CHECKOUT_UNAVAILABLE'),new FormData(),'confirm').code).toBe('UNAVAILABLE');expect(checkoutError(new Error('PROTECTED_CART_MIXED'),new FormData(),'confirm').code).toBe('UNAVAILABLE');expect(checkoutError(new Error('IDEMPOTENCY_CONFLICT'),new FormData(),'confirm').code).toBe('CONFLICT');});
 import Checkout,{metadata} from '../../../app/fa/checkout/page';
 import OrderPage from '../../../app/fa/account/orders/[id]/page';
 import {routePolicy} from '../../seo/route-policy';

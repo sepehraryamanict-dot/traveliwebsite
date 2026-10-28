@@ -1,6 +1,8 @@
 import type { PrismaClient } from '@prisma/client';
 import { ProductManagementService } from '../application/service';
 import { PrismaProductRepository } from './repository';
+import {catalogTaxonomy} from '../domain/taxonomy';
+import {provisionCatalogCategories} from './categories';
 export async function seedProducts(database: PrismaClient, actorId: string) {
   if (process.env.NODE_ENV === 'production') throw new Error('Product seed is disabled in production');
   const currency = process.env.SETTLEMENT_CURRENCY ?? 'IRR';
@@ -16,6 +18,7 @@ export async function seedProducts(database: PrismaClient, actorId: string) {
     { id: 'travel-camping', storefront: 'TRAVEL_SHOP' as const, slug: 'camping', name: 'کمپینگ' },
     { id: 'travel-backpacking', storefront: 'TRAVEL_SHOP' as const, slug: 'backpacking', name: 'کوله‌گردی' },
   ]) await database.productCategory.upsert({ where: { id: category.id }, create: category, update: {} });
+  await provisionCatalogCategories(database,catalogTaxonomy);
   for (const kind of ['jeweli', 'travel']) await database.mediaAsset.upsert({ where: { storageKey: `catalog/${kind}-sample` }, create: { id: `catalog-${kind}-sample`, storageKey: `catalog/${kind}-sample`, mimeType: 'image/svg+xml', alt: 'طرح نمونه آزمایشی؛ تصویر محصول واقعی نیست', visibility: 'public' }, update: {} });
   await database.mediaAsset.upsert({ where: { storageKey: 'catalog/jeweli-alt-sample' }, create: { id: 'catalog-jeweli-alt-sample', storageKey: 'catalog/jeweli-alt-sample', mimeType: 'image/svg+xml', alt: 'طرح آزمایشی جایگزین جوولی', visibility: 'public' }, update: {} });
   for (const input of [

@@ -1,0 +1,6 @@
+BEGIN;
+CREATE TABLE "ProtectedWriteBudget" (
+ "userId" TEXT PRIMARY KEY REFERENCES users(id) ON DELETE RESTRICT,
+ "windowStartedAt" TIMESTAMP(3) NOT NULL,attempts INTEGER NOT NULL CHECK(attempts BETWEEN 1 AND 20)
+);
+COMMIT;

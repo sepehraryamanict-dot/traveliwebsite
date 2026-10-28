@@ -1,10 +1,22 @@
 /* Scoped storefronts: shared identity and commerce, independent visual worlds. */
+.store-image-hero { position: relative; }
+.store-hero-visual { position: absolute; inset: 0 auto 0 0; width: 44%; overflow: hidden; }
+.store-hero-visual img { object-fit: cover; }
+.store-image-caption { position: absolute; bottom: 16px; left: 16px; padding: 5px 9px; background: #172b36d9; color: white; font-size: 11px; }
+.store-image-hero .store-hero-grid, .store-image-hero .souvenir-hero-grid { grid-template-columns: 1fr; padding-inline-end: calc(44% + 42px); min-height: 520px; }
+.store-image-hero .store-hero-aside, .store-image-hero .souvenir-story { display: none; }
+.store-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; margin-top: 30px; }
+.store-guide-link { display: inline-flex; min-height: 48px; padding: 12px 20px; align-items: center; border: 1px solid currentColor; font-weight: 700; font-size: 14px; }
+@media (max-width: 767px) {
+  .store-hero-visual { position: relative; width: 100%; height: 270px; }
+  .store-image-hero .store-hero-grid, .store-image-hero .souvenir-hero-grid { padding-inline: 22px; min-height: 0; padding-block: 30px 38px; }
+}
 .storefront { min-height: 100vh; background: var(--store-bg); color: var(--foreground); --brand-primary: var(--store-accent); --control-line: var(--store-border); }
-.storefront--jeweli { --store-bg: #faf8f3; --store-panel: #eee8dc; --foreground: #292822; --store-muted: #655e52; --store-accent: #ddd0ae; --store-contrast: #292822; --store-border: #c8bdab; --store-radius: 0px; }
+.storefront--jeweli { --store-bg: #083D60; --store-panel: #2BCEC6; --foreground: #f5fafb; --store-muted: #d1e8ef; --store-accent: #2BCEC6; --store-contrast: #083D60; --store-border: #c7a45a; --store-radius: 0px; --jeweli-gold: #c7a45a; }
 .storefront--travel { --store-bg: #f3f5ef; --store-panel: #e3e8dc; --foreground: #203a30; --store-muted: #536457; --store-accent: #f4a652; --store-contrast: #203a30; --store-border: #a7b4a4; --store-radius: 6px; }
 .storefront--souvenirs { --store-bg: #faf7ef; --store-panel: #eee8dc; --foreground: #243d32; --store-muted: #526057; --store-accent: #e5c0a5; --store-contrast: #713c2a; --store-border: #c5b9a6; --store-radius: 12px; }
 .store-container { max-width: 1200px; padding-inline: 28px; margin-inline: auto; }
-.store-bridge { background: var(--store-contrast); color: white; font-size: 11px; letter-spacing: .04em; }
+.store-bridge { background: var(--store-panel); color: var(--store-contrast); font-size: 11px; letter-spacing: .04em; }
 .store-bridge .store-container { min-height: 36px; }
 .store-bridge a { padding-block: 10px; }
 .store-header { border-bottom: 1px solid var(--store-border); background: var(--store-bg); }
@@ -37,19 +49,29 @@
 .storefront .button-primary:hover, .store-primary-link:hover { opacity: .88; }
 .storefront .field-input { border-color: var(--store-border); border-radius: var(--store-radius); color: var(--foreground); }
 .storefront :focus-visible { outline: 3px solid var(--store-contrast); outline-offset: 4px; }
-.storefront .store-bridge :focus-visible, .storefront--travel .store-catalog-hero :focus-visible { outline-color: white; }
+.storefront .store-bridge :focus-visible { outline-color: var(--store-contrast); }
+.storefront--travel .store-catalog-hero :focus-visible { outline-color: white; }
 .store-catalog-hero { border-bottom: 1px solid var(--store-border); }
 .store-hero-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 80px; align-items: center; padding-block: 74px; }
 .store-eyebrow { color: var(--store-muted); font-size: 11px; line-height: 1.8; letter-spacing: .12em; }
 .store-eyebrow[dir=ltr] { text-align: right; }
-.store-hero-headline { font-size: clamp(28px, 3.2vw, 46px); line-height: 1.9; font-weight: 700; margin-top: 20px; }
+.store-hero-headline { font-family: 'Vazirmatn', Tahoma, sans-serif; font-size: clamp(28px, 3.2vw, 46px); line-height: 1.9; font-weight: 700; margin-top: 20px; }
 .store-hero-copy { max-width: 540px; color: var(--store-muted); font-size: 14px; line-height: 2.3; margin-block: 22px 30px; }
 .store-hero-aside { border-inline-start: 1px solid var(--store-border); padding: 36px; }
 .store-hero-aside h2 { font-size: 25px; font-weight: 700; line-height: 1.9; margin-block: 18px; }
 .store-hero-aside > p:not(.store-eyebrow) { font-size: 13px; line-height: 2.3; color: var(--store-muted); }
 .store-hero-categories { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 .store-hero-categories a { border-bottom: 1px solid var(--store-border); padding: 12px 0; min-height: 44px; font-size: 12px; }
-.storefront--jeweli .store-catalog-hero { background: #eee8dc; }
+.storefront--jeweli .store-catalog-hero { background: #083D60; }
+.storefront--jeweli .store-header, .storefront--jeweli .store-footer { background: #2BCEC6; color: #083D60; --store-muted: #083D60; }
+.storefront--jeweli .store-wordmark { color: #083D60; }
+.storefront--jeweli .store-hero-aside { background: #2BCEC6; color: #083D60; --store-muted: #083D60; border-inline-start: 4px solid var(--jeweli-gold); }
+.storefront--jeweli .store-hero-headline, .storefront--jeweli .store-footer-name { color: var(--jeweli-gold); }
+.storefront--jeweli .store-primary-link, .storefront--jeweli .button-primary { background: var(--jeweli-gold); color: #083D60; border-color: var(--jeweli-gold); }
+.storefront--jeweli .store-header .store-wordmark-caption { color: #083D60; }
+.storefront--jeweli .store-footer-name { color: #083D60; }
+.storefront--jeweli .field-input { background: #083D60; color: #fff; }
+.storefront--jeweli :focus-visible { outline-color: var(--jeweli-gold); }
 .storefront--jeweli .store-hero-headline { font-weight: 400; }
 .storefront--travel .store-catalog-hero { background: #203a30; color: white; }
 .storefront--travel .store-catalog-hero .store-eyebrow, .storefront--travel .store-hero-copy, .storefront--travel .store-hero-aside > p { color: #d5dfd1; }
@@ -61,7 +83,8 @@
 .storefront--jeweli .store-product-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 44px; }
 .store-product-card { transition: border-color .15s ease; }
 .store-product-card:hover { border-color: var(--foreground); }
-.storefront--jeweli .store-product-media { aspect-ratio: 1/1; background: #f0ebe2; }
+.storefront--jeweli .store-product-media { aspect-ratio: 1/1; background: #2BCEC6; color: #083D60; }
+.storefront--jeweli .store-product-media .text-muted { color: #083D60; }
 .storefront--travel .store-product-media { background: #e3e8dc; aspect-ratio: 4/3; }
 .store-product-detail { padding-block: 40px 60px; }
 .storefront--jeweli .store-detail-media > div { aspect-ratio: 1/1; }
@@ -94,3 +117,189 @@
   .souvenir-seal { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .store-product-card { transition: none; } }
+/* Full-bleed photo heroes: imagery behind all copy/actions, never a split panel. */
+.panoramic-hero { position: relative; isolation: isolate; overflow: hidden; background: #083d60; min-height: 580px; color: white; }
+.panoramic-hero .store-hero-visual { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; }
+.panoramic-hero .store-hero-visual img { object-fit: cover; object-position: center; }
+.panoramic-shade { position: absolute; inset: 0; background: linear-gradient(270deg,rgba(4,20,30,.84),rgba(4,20,30,.52) 52%,rgba(4,20,30,.15)); z-index: -1; }
+.panoramic-hero .store-hero-grid, .panoramic-hero .souvenir-hero-grid { position: relative; padding: 86px 28px; min-height: 580px; grid-template-columns: 1fr; }
+.panoramic-hero .store-hero-grid > div, .panoramic-hero .souvenir-hero-grid > div { max-width: 590px; }
+.panoramic-hero h1, .panoramic-hero .store-hero-headline, .panoramic-hero .store-hero-copy, .panoramic-hero .store-eyebrow, .panoramic-hero .souvenir-eyebrow, .panoramic-hero .souvenir-hero-grid p, .panoramic-hero h1 span { color: white; }
+.panoramic-hero .store-guide-link { color: white; border-color: #ffffffbf; background: #08253540; }
+.panoramic-hero .store-hero-categories a { background: #08253580; color: white; border: 1px solid #ffffff80; padding: 10px 16px; }
+.panoramic-hero :focus-visible { outline: 3px solid white; outline-offset: 5px; }
+.panoramic-hero .store-image-caption { z-index: 2; }
+.panoramic-gallery-copy { padding-block: 100px; position: relative; }
+.panoramic-gallery-copy h1 { font-size: clamp(36px,5vw,64px); font-weight: 800; margin-top: 20px; }
+.gallery-panoramic .store-primary-link { background: #5ee6ed; color: #172b36; border-color: #5ee6ed; }
+@media (max-width: 767px) {
+ .panoramic-hero { min-height: 620px; }
+ .panoramic-hero .store-hero-grid, .panoramic-hero .souvenir-hero-grid { min-height: 620px; padding: 58px 22px 70px; }
+ .panoramic-hero .store-hero-visual { position: absolute; height: 100%; }
+ .panoramic-hero .store-hero-visual img { object-position: 20% center; }
+ .panoramic-shade { background: rgba(4,20,30,.68); }
+ .panoramic-gallery-copy { padding: 100px 22px 80px; }
+ .panoramic-hero .store-hero-actions { gap: 12px; }
+}
+.store-category-groups { display:flex; align-items:center; gap:24px; flex-wrap:wrap; }
+.store-category-group { position:relative; }
+.store-category-trigger { display:flex; align-items:center; gap:4px; }
+.store-category-trigger button { min-width:36px; min-height:44px; cursor:pointer; border-radius:6px; }
+.store-category-trigger button:hover { background:var(--store-soft,#edf5f5); }
+.store-category-panel:not([hidden]) { display:grid; grid-template-columns:repeat(2,minmax(120px,1fr)); gap:4px; position:absolute; z-index:60; top:100%; inset-inline-start:0; min-width:300px; padding:16px; background:var(--store-paper,#fff); color:var(--store-ink,#083d60); border:1px solid currentColor; border-radius:12px; box-shadow:0 16px 40px #0002; }
+.store-category-panel a { padding:10px; border-radius:6px; }
+.store-category-panel a:hover { background:#2bcec625; }
+@media(max-width:850px) { .store-category-groups { align-items:stretch; flex-direction:column; gap:8px; width:100%; } .store-category-panel:not([hidden]) { position:static; min-width:0; box-shadow:none; } .store-category-trigger { justify-content:space-between; } }
+
+/* Travel Shop only: compact utility header, never change the other storefronts. */
+.travel-shop-header { position:relative; z-index:70; background:var(--store-bg); border-bottom:1px solid var(--store-border); font-family:'Vazirmatn',Tahoma,sans-serif; }
+.travel-shop-mainbar { display:flex; align-items:center; gap:20px; min-height:76px; }
+.travel-shop-brand { display:flex; align-items:center; gap:14px; flex-shrink:0; }
+.travel-shop-brand > a:first-child { display:flex; align-items:center; min-height:44px; }
+.travel-shop-brand .traveli-brand-logo { width:106px; }
+.travel-shop-brand-name { display:grid; gap:2px; border-inline-start:1px solid var(--store-border); padding-inline-start:14px; }
+.travel-shop-brand-name strong { font-size:14px; }
+.travel-shop-brand-name span { font-size:9px; letter-spacing:.13em; color:var(--store-muted); }
+.travel-shop-site-links { display:flex; align-items:center; justify-content:center; flex:1; flex-wrap:wrap; gap:2px 4px; }
+.travel-shop-site-links a { display:inline-flex; align-items:center; min-height:44px; padding:8px 9px; font-size:11px; white-space:nowrap; border-radius:8px; }
+.travel-shop-site-links a:hover, .travel-shop-site-links a[aria-current] { background:var(--store-panel); }
+.travel-shop-tools { display:flex; align-items:center; gap:2px; margin-inline-start:auto; }
+.travel-shop-tools a, .travel-shop-menu-toggle { display:inline-flex; align-items:center; justify-content:center; min-width:40px; min-height:44px; border-radius:8px; }
+.travel-shop-tools a { font-size:11px; font-weight:700; }
+.travel-shop-tools a:hover, .travel-shop-menu-toggle:hover { background:var(--store-panel); }
+.travel-shop-menu-toggle { display:none; cursor:pointer; border:1px solid var(--store-border); }
+.travel-shop-categorybar { background:var(--store-panel); border-top:1px solid #a7b4a45c; }
+.travel-shop-categorybar > .store-container { display:flex; align-items:center; gap:20px; min-height:50px; }
+.travel-shop-categorybar a { display:inline-flex; align-items:center; min-height:44px; padding:8px 4px; font-size:12px; }
+.travel-shop-all { font-weight:800; white-space:nowrap; }
+.travel-shop-categorybar .store-category-groups { gap:16px; }
+.travel-shop-categorybar .store-category-trigger { gap:0; }
+.travel-shop-categorybar .store-category-trigger button { min-width:28px; }
+.travel-shop-categorybar .store-category-panel:not([hidden]) { border-color:var(--store-border); color:var(--store-contrast); background:#fcfdf9; }
+.travel-shop-categorybar .store-category-panel a { padding:10px; }
+.travel-shop-guidance { display:flex; flex-wrap:wrap; gap:14px; margin-inline-start:auto; }
+.travel-shop-guidance a { color:var(--store-muted); font-size:11px; text-decoration:underline; text-underline-offset:4px; }
+.travel-shop-highlight-links { display:flex; flex-wrap:wrap; justify-content:center; gap:10px 32px; padding-block:16px; border-bottom:1px solid var(--store-border); }
+.travel-shop-highlight-links a { display:inline-flex; min-height:44px; align-items:center; font-weight:700; font-size:13px; padding:8px 12px; border-radius:8px; }
+.travel-shop-highlight-links a:hover { background:var(--store-panel); }
+.travel-shop-highlights { padding-block:8px 64px; }
+.travel-shop-highlight { padding-block:24px; scroll-margin-top:24px; }
+.travel-shop-section-heading { display:flex; align-items:end; justify-content:space-between; flex-wrap:wrap; gap:16px; margin-bottom:20px; }
+.travel-shop-section-heading h2 { font-size:clamp(24px,3vw,34px); font-weight:800; margin-top:6px; }
+.travel-shop-section-heading > a { display:inline-flex; align-items:center; min-height:44px; font-size:12px; text-decoration:underline; text-underline-offset:5px; }
+.travel-shop-ad { display:grid; grid-template-columns:1fr 1fr; overflow:hidden; border:1px solid var(--store-border); border-radius:20px; background:var(--store-panel); }
+.travel-shop-ad-image { position:relative; min-height:360px; }
+.travel-shop-ad-image img { object-fit:cover; }
+.travel-shop-ad-copy { display:flex; flex-direction:column; align-items:start; justify-content:center; padding:36px; }
+.travel-shop-demo-badge { display:inline-flex; padding:5px 12px; border:1px solid currentColor; border-radius:99px; font-size:10px; font-weight:700; }
+.travel-shop-ad-kicker { margin-top:18px; font-size:12px; font-weight:700; }
+.travel-shop-ad h3 { margin-top:10px; font-size:clamp(26px,3vw,38px); font-weight:800; line-height:1.7; }
+.travel-shop-ad-description { margin-top:14px; font-size:13px; line-height:2.2; max-width:46ch; }
+.travel-shop-ad-actions { display:flex; align-items:center; flex-wrap:wrap; gap:14px 20px; margin-top:22px; }
+.travel-shop-ad .store-primary-link { border-radius:10px; }
+.travel-shop-text-link { display:inline-flex; min-height:44px; align-items:center; font-size:12px; text-decoration:underline; text-underline-offset:5px; }
+.travel-shop-ad-disclosure { margin-top:20px; padding-top:14px; border-top:1px solid #203a3030; font-size:10px; line-height:2; }
+.travel-shop-highlight--offers .travel-shop-ad { background:#203a30; color:#f4f6ee; }
+.travel-shop-highlight--offers .travel-shop-ad .store-primary-link { background:#f4a652; color:#203a30; border-color:#f4a652; }
+.travel-shop-highlight--offers .travel-shop-ad-disclosure { border-color:#ffffff40; color:#d5dfd1; }
+.travel-shop-highlight--offers .travel-shop-ad :focus-visible { outline-color:#f4a652; }
+.travel-shop-highlight--festival .travel-shop-ad { background:#f1d5ad; }
+@media(min-width:1101px) and (max-width:1250px) { .travel-shop-mainbar { gap:12px; } .travel-shop-site-links a { padding-inline:5px; font-size:10px; } .travel-shop-brand { gap:10px; } .travel-shop-brand .traveli-brand-logo { width:92px; } .travel-shop-categorybar > .store-container { gap:12px; } .travel-shop-categorybar .store-category-groups { gap:8px; } }
+@media(max-width:1100px) {
+ .travel-shop-mainbar { min-height:76px; flex-wrap:wrap; gap:10px; padding-block:10px; }
+ .travel-shop-menu-toggle { display:inline-flex; }
+ .travel-shop-site-links { display:none; flex-basis:100%; order:4; justify-content:start; border-top:1px solid var(--store-border); padding-block:8px; }
+ .travel-shop-header[data-menu-open=true] .travel-shop-site-links { display:flex; }
+ .travel-shop-categorybar { display:none; }
+ .travel-shop-header[data-menu-open=true] .travel-shop-categorybar { display:block; }
+ .travel-shop-categorybar > .store-container { display:grid; gap:4px; padding-block:10px; }
+ .travel-shop-categorybar .store-category-groups { display:flex; flex-direction:column; align-items:stretch; gap:4px; width:100%; }
+ .travel-shop-categorybar .store-category-trigger { justify-content:space-between; }
+ .travel-shop-categorybar .store-category-panel:not([hidden]) { position:static; min-width:0; box-shadow:none; }
+ .travel-shop-guidance { margin-inline-start:0; }
+}
+@media(max-width:767px) {
+ .travel-shop-mainbar { padding-inline:16px; gap:6px; }
+ .travel-shop-brand { gap:8px; }
+ .travel-shop-brand .traveli-brand-logo { width:76px; }
+ .travel-shop-brand-name { padding-inline-start:8px; }
+ .travel-shop-brand-name strong { font-size:11px; }
+ .travel-shop-brand-name span { font-size:7px; }
+ .travel-shop-tools { gap:0; }
+ .travel-shop-tools a { min-width:34px; }
+ .travel-shop-menu-toggle { min-width:36px; }
+ .travel-shop-site-links a { font-size:12px; padding-inline:12px; }
+ .travel-shop-highlight-links { justify-content:start; gap:4px 10px; padding-block:10px; }
+ .travel-shop-highlight-links a { font-size:12px; padding-inline:7px; }
+ .travel-shop-highlights { padding-block:8px 36px; }
+ .travel-shop-ad { grid-template-columns:minmax(0,1fr); border-radius:16px; }
+ .travel-shop-ad-image { min-height:230px; }
+ .travel-shop-ad-copy { padding:26px 22px; }
+ .travel-shop-ad-actions { gap:8px 18px; }
+}
+
+/* Jeweli boutique: compact turquoise masthead, navy category ribbon, fine gold accents. */
+.jeweli-boutique-header { position:relative; z-index:70; background:#2BCEC6; color:#083D60; font-family:'Vazirmatn',Tahoma,sans-serif; border-bottom:1px solid #c7a45a; }
+.jeweli-boutique-mainbar { display:flex; align-items:center; gap:18px; min-height:78px; }
+.jeweli-boutique-brand { display:flex; align-items:center; flex-shrink:0; gap:14px; }
+.jeweli-boutique-brand > a:first-child { display:flex; align-items:center; min-height:44px; }
+.jeweli-boutique-brand .traveli-brand-logo { width:94px; }
+.jeweli-boutique-wordmark { display:grid; gap:2px; border-inline-start:1px solid #083d6035; padding-inline-start:16px; }
+.jeweli-boutique-wordmark > span { font-family:Georgia,'Times New Roman',serif; font-weight:400; font-size:29px; line-height:1.1; letter-spacing:.15em; }
+.jeweli-boutique-wordmark > small { font-family:'Vazirmatn',Tahoma,sans-serif; font-size:9px; font-weight:500; line-height:1.8; }
+.jeweli-boutique-site-links { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; flex:1; gap:2px; }
+.jeweli-boutique-site-links a { display:inline-flex; align-items:center; min-height:44px; padding:8px 7px; font-size:11px; font-weight:500; white-space:nowrap; border-radius:8px; }
+.jeweli-boutique-site-links a:hover, .jeweli-boutique-site-links a[aria-current] { background:#083d6012; text-decoration:underline; text-underline-offset:5px; }
+.jeweli-boutique-tools { display:flex; align-items:center; gap:0; margin-inline-start:auto; }
+.jeweli-boutique-tools a, .jeweli-boutique-toggle { display:inline-flex; align-items:center; justify-content:center; min-height:44px; min-width:38px; border-radius:8px; }
+.jeweli-boutique-tools a { font-size:11px; font-weight:600; }
+.jeweli-boutique-tools a:hover, .jeweli-boutique-toggle:hover { background:#083d6012; }
+.jeweli-boutique-toggle { display:none; border:1px solid #083d6040; cursor:pointer; }
+.jeweli-boutique-categories { background:#083D60; color:#f5fafb; }
+.jeweli-boutique-categories > .store-container { display:flex; align-items:center; gap:26px; min-height:54px; }
+.jeweli-boutique-categories a { display:inline-flex; align-items:center; min-height:44px; padding:10px 4px; font-family:'Vazirmatn',Tahoma,sans-serif; font-size:14px; font-weight:600; line-height:1.8; letter-spacing:0; }
+.jeweli-boutique-categories a:hover { color:#2BCEC6; }
+.jeweli-boutique-all { color:#dec184; white-space:nowrap; }
+.jeweli-boutique-categories .store-category-groups { gap:24px; }
+.jeweli-boutique-guide { margin-inline-start:auto; color:#dec184; font-size:11px!important; font-weight:500!important; text-decoration:underline; text-underline-offset:5px; }
+.jeweli-boutique-categories .store-category-panel:not([hidden]) { background:#f6f8f3; color:#083D60; border-color:#c7a45a; }
+.jeweli-boutique-categories .store-category-panel a { padding:10px; }
+.storefront--jeweli .jeweli-boutique-mainbar :focus-visible { outline-color:#083D60; }
+.storefront--jeweli .jeweli-boutique-categories :focus-visible { outline-color:#dec184; }
+.storefront--jeweli .store-hero-categories a { font-family:'Vazirmatn',Tahoma,sans-serif; font-size:14px; font-weight:600; line-height:1.8; letter-spacing:0; border-radius:999px; border-color:#dec184b3; padding:10px 20px; }
+.storefront--jeweli .store-catalog-section form, .storefront--jeweli .store-catalog-section select { font-family:'Vazirmatn',Tahoma,sans-serif; font-weight:500; }
+@media(min-width:1101px) and (max-width:1250px) {
+ .jeweli-boutique-mainbar { gap:10px; }
+ .jeweli-boutique-brand { gap:10px; }
+ .jeweli-boutique-brand .traveli-brand-logo { width:84px; }
+ .jeweli-boutique-wordmark { padding-inline-start:10px; }
+ .jeweli-boutique-wordmark > span { font-size:26px; }
+ .jeweli-boutique-site-links a { font-size:10px; padding-inline:5px; }
+ .jeweli-boutique-categories .store-category-groups { gap:16px; }
+}
+@media(max-width:1100px) {
+ .jeweli-boutique-mainbar { flex-wrap:wrap; gap:10px; padding-block:10px; }
+ .jeweli-boutique-toggle { display:inline-flex; }
+ .jeweli-boutique-site-links { display:none; flex-basis:100%; order:4; justify-content:start; padding-top:8px; border-top:1px solid #083d6030; }
+ .jeweli-boutique-header[data-menu-open=true] .jeweli-boutique-site-links { display:flex; }
+ .jeweli-boutique-categories { display:none; }
+ .jeweli-boutique-header[data-menu-open=true] .jeweli-boutique-categories { display:block; }
+ .jeweli-boutique-categories > .store-container { display:grid; gap:4px; padding-block:12px; }
+ .jeweli-boutique-categories .store-category-groups { display:flex; flex-direction:column; align-items:stretch; gap:4px; width:100%; }
+ .jeweli-boutique-categories .store-category-trigger { justify-content:space-between; }
+ .jeweli-boutique-categories .store-category-panel:not([hidden]) { position:static; min-width:0; box-shadow:none; }
+ .jeweli-boutique-guide { margin-inline-start:0; }
+}
+@media(max-width:767px) {
+ .jeweli-boutique-mainbar { padding-inline:16px; gap:6px; min-height:76px; }
+ .jeweli-boutique-brand { gap:8px; }
+ .jeweli-boutique-brand .traveli-brand-logo { width:68px; }
+ .jeweli-boutique-wordmark { padding-inline-start:10px; }
+ .jeweli-boutique-wordmark > span { font-size:23px; letter-spacing:.1em; }
+ .jeweli-boutique-wordmark > small { display:none; }
+ .jeweli-boutique-tools a { min-width:32px; }
+ .jeweli-boutique-toggle { min-width:36px; }
+ .jeweli-boutique-site-links a { font-size:12px; padding-inline:12px; }
+ .jeweli-boutique-categories a { font-size:15px; }
+ .storefront--jeweli .store-hero-categories a { font-size:13px; padding:10px 16px; }
+}

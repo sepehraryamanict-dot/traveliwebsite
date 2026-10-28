@@ -6,7 +6,7 @@ import { logEvent, correlationId } from '../../../lib/observability/logging';
 
 export const dynamic = 'force-dynamic';
 export const metadata = pageMetadata('/fa/search', 'جست‌وجو در تراولی');
-const labels = { all: 'همه بخش‌ها', news: 'اخبار سفر', tours: 'پیشنهاد سفر', pages: 'صفحات سایت', journeys: 'روایت‌ها', experiences: 'تجربه‌ها', jeweli: 'جوولی', souvenirs: 'سوغات', 'travel-shop': 'تجهیزات سفر', gallery: 'گالری عمومی' };
+const labels = { destinations:'مقاصد سفر', all: 'همه بخش‌ها', news: 'اخبار سفر', tours: 'پیشنهاد سفر', pages: 'صفحات سایت', journeys: 'روایت‌ها', experiences: 'تجربه‌ها', jeweli: 'جوولی', souvenirs: 'سوغات', 'travel-shop': 'تجهیزات سفر', gallery: 'گالری عمومی' };
 const number = new Intl.NumberFormat('fa-IR');
 export default async function SearchPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const query = parseSearchQuery(await searchParams);

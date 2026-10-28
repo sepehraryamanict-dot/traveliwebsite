@@ -1,0 +1,4 @@
+import {expect,test} from 'vitest';
+import {tourStructuredData} from './seo';
+test('legacy tours never invent event dates or offers',()=>{const data=JSON.parse(tourStructuredData({id:'old',slug:'old',title:'Old',body:'Legacy',publishedAt:new Date(),tour:null},'https://traveli.test'));expect(data['@type']).toBe('WebPage');expect(data.offers).toBeUndefined();expect(data.startDate).toBeUndefined();});
+test('dated events expose only published facts',()=>{const raw=tourStructuredData({id:'new',slug:'new',title:'Tour',body:'Body',publishedAt:new Date(),tour:{schemaVersion:1,category:'FESTIVAL_EVENT',experienceIds:['one'],schedules:[{id:'one',startsAt:'2027-01-01T09:00:00Z',endsAt:'2027-01-01T10:00:00Z',timeZone:'UTC',status:'CANCELLED'}]}},'https://traveli.test');expect(raw).toContain('EventCancelled');expect(raw).not.toContain('Offer');expect(raw).not.toContain('aggregateRating');});

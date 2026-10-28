@@ -3,6 +3,7 @@ import {renderToStaticMarkup} from 'react-dom/server';
 const mocks=vi.hoisted(()=>({read:vi.fn(),links:vi.fn(),cover:vi.fn()}));
 vi.mock('../../modules/narrative/infrastructure/published',()=>({readPublishedNarratives:mocks.read,readNarrativeLinks:mocks.links}));
 vi.mock('../../modules/narrative/infrastructure/cover',()=>({publishedNarrativeCoverKey:mocks.cover}));
+vi.mock('../ratings/service-reviews',()=>({ServiceReviews:async()=>null}));
 vi.mock('next/navigation',()=>({notFound:()=>{throw new Error('NOT_FOUND');}}));
 import {NarrativeList,NarrativeDetail,narrativeMetadata} from './public';
 const parent={id:'parent',kind:'JOURNEY',locale:'fa',slug:'parent',title:'عنوان عمومی',body:'متن <script>unsafe()</script>',journeyIds:[],links:[],publishedAt:new Date('2026-10-13T00:00:00Z')};

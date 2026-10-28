@@ -15,15 +15,20 @@ export default async function Dashboard() {
     if (error instanceof Error && error.message === 'FORBIDDEN') return <main className="mx-auto max-w-5xl px-6 py-12"><h1 className="text-3xl font-bold">دسترسی مجاز نیست</h1><p className="mt-5">پیشخوان فقط برای مدیر سایت در دسترس است.</p><Link href="/fa" className="mt-6 inline-block underline">بازگشت به سایت</Link></main>;
     throw error;
   }
-  const [contentTotal, contentPublished, jeweliTotal, jeweliPublished, travelTotal, travelPublished] = await Promise.all([
+  const [contentTotal, contentPublished, jeweliTotal, jeweliPublished, travelTotal, travelPublished, staysTotal, staysPublished] = await Promise.all([
     db.content.count({ where: { locale: 'fa' } }),
     db.content.count({ where: { locale: 'fa', publishedTitle: { not: null } } }),
     db.product.count({ where: { storefront: 'JEWELI' } }),
     db.product.count({ where: { storefront: 'JEWELI', publishedRevisionId: { not: null } } }),
     db.product.count({ where: { storefront: 'TRAVEL_SHOP' } }),
     db.product.count({ where: { storefront: 'TRAVEL_SHOP', publishedRevisionId: { not: null } } }),
+    db.accommodation.count(),
+    db.accommodation.count({ where: { publishedRevisionId: { not: null } } }),
   ]);
   const sections = [
+    {title:'مقاصد سفر و نقشه',description:'هویت شهر و کشور، محتوای مستند و انتشار کنترل‌شده موقعیت‌ها.',total:await db.destination.count(),published:await db.destination.count({where:{publishedRevisionId:{not:null}}}),href:'/fa/admin/destinations',label:'مدیریت مقاصد سفر',color:'bg-primary/20'},
+    {title:'تور و رویداد',description:'زمان‌بندی، شرایط و انتشار برنامه‌های سفر؛ بدون دریافت رزرو.',total:await db.content.count({where:{kind:'tours',locale:'fa'}}),published:await db.content.count({where:{kind:'tours',locale:'fa',publishedAt:{not:null}}}),href:'/fa/admin/tours',label:'مدیریت تور و رویداد',color:'bg-primary/20'},
+    { title: 'اقامتگاه‌ها', description: 'معرفی، امکانات، شرایط و انتشار اقامتگاه‌ها را مدیریت کنید؛ بدون رزرو مستقیم.', total: staysTotal, published: staysPublished, href: '/fa/admin/stays', label: 'مدیریت اقامتگاه‌ها', color: 'bg-primary/20' },
     { title: 'محتوای فارسی', description: 'خبرها، پیشنهادهای سفر و صفحات سایت را ثبت، بررسی و منتشر کنید.', total: contentTotal, published: contentPublished, href: '/fa/admin/content', label: 'مدیریت محتوا', color: 'bg-primary/20' },
     { title: 'جوولی', description: 'معرفی، مشخصات و انتشار محصولات جوولی را مدیریت کنید.', total: jeweliTotal, published: jeweliPublished, href: '/fa/admin/products?storefront=JEWELI', label: 'مدیریت جوولی', color: 'bg-accent/20' },
     { title: 'تجهیزات سفر', description: 'محصولات و دسته‌های کاتالوگ تجهیزات سفر را بررسی کنید.', total: travelTotal, published: travelPublished, href: '/fa/admin/products?storefront=TRAVEL_SHOP', label: 'مدیریت تجهیزات سفر', color: 'bg-secondary/20' },

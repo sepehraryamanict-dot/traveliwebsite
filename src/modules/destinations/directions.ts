@@ -1,0 +1,2 @@
+import type {Coordinate} from './domain/types';
+export function destinationDirections(point:Coordinate){if(!Number.isFinite(point.latitude)||!Number.isFinite(point.longitude)||Math.abs(point.latitude)>90||Math.abs(point.longitude)>180)throw new Error('INVALID_POINT');const url=new URL('https://www.google.com/maps/dir/');url.search=new URLSearchParams({api:'1',destination:point.latitude+','+point.longitude}).toString();return url.href;}

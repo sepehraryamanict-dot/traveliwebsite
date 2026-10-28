@@ -1,11 +1,170 @@
+model TravelPlace {
+ id String @id
+ slug String @unique
+ kind String
+ parentId String?
+ parent TravelPlace? @relation("PlaceParent",fields:[parentId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ children TravelPlace[] @relation("PlaceParent")
+ countryId String
+ country TravelPlace @relation("PlaceCountry",fields:[countryId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ countryPlaces TravelPlace[] @relation("PlaceCountry")
+ name String
+ aliases String[] @default([])
+ sourceReference String
+ status String @default("ACTIVE")
+ version Int @default(1)
+ updatedAt DateTime @updatedAt
+ binding OriginPlaceBinding?
+ destinations PublishedDestinationPlace[]
+ stays PublishedStayPlace[]
+ souvenirs PublishedSouvenirPlace[]
+ narratives PublishedNarrativePlace[]
+ tours PublishedTourPlace[]
+ @@index([kind,countryId,status])
+ @@index([parentId])
+}
+model OriginPlaceBinding {
+ id String @id @default(cuid())
+ originProvinceId String? @unique
+ originProvince OriginProvince? @relation(fields:[originProvinceId],references:[id],onDelete:Restrict)
+ originCityId String? @unique
+ originCity OriginCity? @relation(fields:[originCityId],references:[id],onDelete:Restrict)
+ placeId String @unique
+ place TravelPlace @relation(fields:[placeId],references:[id],onDelete:Restrict)
+ version Int @default(1)
+ updatedAt DateTime @updatedAt
+}
+model Destination {
+ id String @id @default(cuid())
+ slug String @unique
+ kind String
+ definition Json
+ state String @default("Draft")
+ version Int @default(1)
+ createdById String
+ createdBy User @relation("DestinationAuthor",fields:[createdById],references:[id],onDelete:Restrict)
+ revisions DestinationRevision[] @relation("DestinationRevisions")
+ publishedRevisionId String?
+ publishedRevision DestinationRevision? @relation("DestinationPublication",fields:[id,publishedRevisionId],references:[destinationId,id],onDelete:Restrict,onUpdate:NoAction)
+ publishedSlug String? @unique
+ publishedCityId String?
+ publishedSearchText String?
+ publishedFeaturedOrder Int?
+ publishedAt DateTime?
+ seedOnly Boolean @default(false)
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ @@index([publishedAt,id])
+}
+model DestinationRevision {
+ id String @id @default(cuid())
+ destinationId String
+ destination Destination @relation("DestinationRevisions",fields:[destinationId],references:[id],onDelete:Restrict)
+ version Int
+ state String
+ definition Json
+ authorId String
+ author User @relation("DestinationRevisionAuthor",fields:[authorId],references:[id],onDelete:Restrict)
+ createdAt DateTime @default(now())
+ publications Destination[] @relation("DestinationPublication")
+ places PublishedDestinationPlace[]
+ @@unique([destinationId,id])
+ @@unique([destinationId,version])
+}
+model PublishedDestinationPlace {
+ destinationId String
+ revisionId String
+ revision DestinationRevision @relation(fields:[destinationId,revisionId],references:[destinationId,id],onDelete:Restrict)
+ placeId String
+ place TravelPlace @relation(fields:[placeId],references:[id],onDelete:Restrict)
+ role String
+ @@id([destinationId,placeId,role])
+ @@index([placeId,role])
+ @@index([destinationId,revisionId])
+}
+model PublishedStayPlace {
+ sourceId String
+ revisionId String
+ revision AccommodationRevision @relation(fields:[sourceId,revisionId],references:[accommodationId,id],onDelete:Restrict)
+ placeId String
+ place TravelPlace @relation(fields:[placeId],references:[id],onDelete:Restrict)
+ @@id([sourceId,placeId])
+ @@index([placeId])
+ @@index([sourceId,revisionId])
+}
+model PublishedSouvenirPlace {
+ sourceId String
+ revisionId String
+ revision ProductRevision @relation(fields:[sourceId,revisionId],references:[productId,id],onDelete:Restrict)
+ placeId String
+ place TravelPlace @relation(fields:[placeId],references:[id],onDelete:Restrict)
+ @@id([sourceId,placeId])
+ @@index([placeId])
+ @@index([sourceId,revisionId])
+}
+model PublishedNarrativePlace {
+ sourceId String
+ revisionId String
+ revision NarrativeRevision @relation(fields:[sourceId,revisionId],references:[narrativeId,id],onDelete:Restrict)
+ placeId String
+ place TravelPlace @relation(fields:[placeId],references:[id],onDelete:Restrict)
+ @@id([sourceId,placeId])
+ @@index([placeId])
+ @@index([sourceId,revisionId])
+}
+model PublishedTourPlace {
+ sourceId String
+ revisionVersion Int
+ revision ContentRevision @relation(fields:[sourceId,revisionVersion],references:[contentId,version],onDelete:Restrict)
+ placeId String
+ place TravelPlace @relation(fields:[placeId],references:[id],onDelete:Restrict)
+ @@id([sourceId,placeId])
+ @@index([placeId])
+ @@index([sourceId,revisionVersion])
+}
+
 generator client {
   provider = "prisma-client-js"
+}
+
+// Derived public-only read model. Source publication records remain authoritative.
+model PublicSearchDocument {
+  sourceType String
+  sourceId String
+  sourceVersion String
+  kind String
+  title String
+  text String
+  href String
+  publishedAt DateTime?
+  normalizedTitle String
+  normalizedText String
+  guard Json
+  parentIds String[] @default([])
+  updatedAt DateTime @default(dbgenerated("(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')"))
+  @@id([sourceType,sourceId])
+  @@index([kind,publishedAt(sort:Desc),sourceId])
+  @@index([normalizedTitle(ops: raw("gin_trgm_ops"))],type:Gin,map:"PublicSearchDocument_title_trgm_idx")
+  @@index([normalizedText(ops: raw("gin_trgm_ops"))],type:Gin,map:"PublicSearchDocument_text_trgm_idx")
+}
+model PublicSearchState {
+  id String @id
+  initializedAt DateTime
+}
+model PublicReadVersion {
+  source String @id
+  version BigInt @default(0)
 }
 datasource db {
   provider = "postgresql"
   url = env("DATABASE_URL")
 }
 model User {
+ riskAdjustments SettlementRiskAdjustment[]
+ protectedWriteBudget ProtectedWriteBudget?
+ createdSellerPayouts SellerPayout[]
+ sellerPayoutApprovals SellerPayoutApproval[]
+ protectedRecoveryReceipts ProtectedRecoveryReceipt[]
   id String @id
   name String
   email String @unique
@@ -26,15 +185,58 @@ model User {
   consents ConsentRecord[]
   dataRequests DataRequest[]
   products Product[] @relation("ProductAuthor")
+  productRatings ProductRating[]
+  recordedRatingRevisions ProductRatingRevision[] @relation("RatingRevisionRecorder")
+  serviceReviews ServiceReview[]
+  evaluationProfiles EvaluationProfile[] @relation("EvaluationProfileAuthor")
+  evaluationProfileRevisions EvaluationProfileRevision[] @relation("EvaluationProfileRevisionActor")
+  editorialRecords ProductEditorial[] @relation("EditorialAuthor")
+  editorialRevisions ProductEditorialRevision[] @relation("EditorialRevisionActor")
+  recordedServiceReviewRevisions ServiceReviewRevision[] @relation("ServiceReviewRecorder")
+  destinations Destination[] @relation("DestinationAuthor")
+  destinationRevisions DestinationRevision[] @relation("DestinationRevisionAuthor")
+  ratingThrottle ProductRatingThrottle?
+  collections ProductCollection[] @relation("CollectionAuthor")
+  collectionRevisions ProductCollectionRevision[] @relation("CollectionRevisionAuthor")
   productRevisions ProductRevision[] @relation("ProductRevisionAuthor")
   narratives Narrative[] @relation("NarrativeAuthor")
   narrativeRevisions NarrativeRevision[] @relation("NarrativeRevisionAuthor")
+  accommodations Accommodation[] @relation("AccommodationAuthor")
+  accommodationRevisions AccommodationRevision[] @relation("AccommodationRevisionAuthor")
   cart Cart?
   physicalOrders PhysicalOrder[]
   physicalOperationEvents PhysicalOperationEvent[]
   photoOffers PhotoOffer[] @relation("PhotoOfferAuthor")
   photoOfferRevisions PhotoOfferRevision[] @relation("PhotoOfferRevisionAuthor")
   photoOrders PhotoOrder[]
+  partnerProfile PartnerProfile?
+  partnerSubmissionRevisions PartnerSubmissionRevision[]
+  partnerProfileRevisions PartnerProfileRevision[]
+  partnerReviewEvents PartnerReviewEvent[]
+  partnerCommands PartnerCommand[]
+  partnerEvidence PartnerEvidence[]
+  partnerAssessmentRequests PartnerAssessmentRequest[]
+  partnerAssessmentEvents PartnerAssessmentEvent[]
+  partnerListingRevisions PartnerListingRevision[]
+  partnerListingApprovals PartnerListingApproval[]
+  partnerPublicationCommands PartnerPublicationCommand[]
+  partnerPublicationEvents PartnerPublicationEvent[]
+  protectionPoliciesCreated ProtectionPolicyRevision[] @relation("PolicyCreator")
+  protectionPoliciesApproved ProtectionPolicyRevision[] @relation("PolicyApprover")
+  protectionPolicyEvents ProtectionPolicyEvent[]
+  settlementDestinations SettlementDestinationRevision[]
+  settlementQualifications SettlementQualificationRevision[]
+  settlementCoverage SettlementCoverageReceipt[]
+  settlementAuthorityEvents SettlementAuthorityEvent[]
+  financeAuthorityGrants FinanceAuthorityRevision[] @relation("FinanceGrantee")
+  financeAuthorityDecisions FinanceAuthorityRevision[] @relation("FinanceIssuer")
+  protectedCases ProtectedCase[]
+  protectedCaseEvents ProtectedCaseEvent[]
+  protectedRefundAuthorizations ProtectedRefundIntent[]
+  fulfillments Fulfillment[]
+  fulfillmentEvents FulfillmentEvent[]
+  protectedCommands ProtectedCommand[]
+  protectedEvents ProtectedEvent[]
   @@map("users")
 }
 model Session {
@@ -98,12 +300,16 @@ model AuditEvent {
   @@index([actorId, createdAt])
 }
 model Content {
+  partnerListing PartnerListing?
+  serviceReviews ServiceReview[]
   id String @id @default(cuid())
   locale String @default("fa")
   kind String
   slug String
   title String
   body String
+  tourDraft Json?
+  publishedTour Json?
   state String @default("Draft")
   version Int @default(1)
   createdById String
@@ -121,17 +327,22 @@ model Content {
   @@unique([locale, kind, slug])
 }
 model ContentRevision {
+  partnerListingCandidates PartnerListingRevision[] @relation("PartnerTourCandidate")
+  partnerListingSources PartnerListingRevision[] @relation("PartnerTourSource")
+  destinationPlaces PublishedTourPlace[]
   id String @id @default(cuid())
   contentId String
   content Content @relation(fields: [contentId], references: [id], onDelete: Cascade)
   version Int
   title String
   body String
+  tourDefinition Json?
   state String
   authorId String
   author User @relation(fields: [authorId], references: [id], onDelete: Restrict)
   createdAt DateTime @default(now())
   @@unique([contentId, version])
+  @@unique([contentId,id])
 }
 model MediaAsset {
   id String @id @default(cuid())
@@ -142,6 +353,7 @@ model MediaAsset {
   contents Content[]
   galleryItems GalleryItem[]
   products Product[]
+  collectionCovers ProductCollection[]
   photoRevisions PhotoOfferRevision[]
   photoOrders PhotoOrder[]
   createdAt DateTime @default(now())
@@ -303,17 +515,28 @@ enum ProductStorefront {
   SOUVENIR_SHOP
 }
 model ProductCategory {
+  evaluationProfile EvaluationProfile?
   id String @id
   storefront ProductStorefront
   slug String
   name String
+  parentId String?
+  sortOrder Int @default(0)
+  parent ProductCategory? @relation("CategoryTree",fields:[parentId, storefront],references:[id, storefront],onDelete:Restrict,onUpdate:NoAction)
+  children ProductCategory[] @relation("CategoryTree")
   products Product[]
+  @@index([parentId, storefront])
   @@unique([storefront, slug])
   @@unique([id, storefront])
 }
 model Product {
+ returnStock ProtectedReturnStock[]
+  partnerListing PartnerListing?
+  editorialRecords ProductEditorial[]
   id String @id @default(cuid())
   sku String @unique
+  ratings ProductRating[]
+  collectionMembers ProductCollectionMember[]
   storefront ProductStorefront
   categoryId String
   category ProductCategory @relation(fields: [categoryId, storefront], references: [id, storefront], onDelete: Restrict)
@@ -344,9 +567,56 @@ model Product {
   updatedAt DateTime @updatedAt
   @@unique([storefront, slug])
   @@unique([storefront, publishedSlug])
+  @@index([storefront,publishedAt(sort:Desc),id],map:"Product_storefront_publishedAt_id_idx")
+}
+
+model ProductCollection {
+  id String @id @default(cuid())
+  slug String @unique
+  title String
+  description String
+  coverMediaId String?
+  coverMedia MediaAsset? @relation(fields:[coverMediaId],references:[id],onDelete:Restrict)
+  createdById String
+  createdBy User @relation("CollectionAuthor",fields:[createdById],references:[id],onDelete:Restrict)
+  state String @default("Draft")
+  version Int @default(1)
+  members ProductCollectionMember[]
+  revisions ProductCollectionRevision[] @relation("CollectionRevisions")
+  publishedRevisionId String?
+  publishedRevision ProductCollectionRevision? @relation("CollectionPublishedRevision",fields:[id,publishedRevisionId],references:[collectionId,id],onDelete:Restrict,onUpdate:NoAction)
+  publishedSlug String? @unique
+  publishedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+model ProductCollectionMember {
+  collectionId String
+  collection ProductCollection @relation(fields:[collectionId],references:[id],onDelete:Restrict)
+  productId String
+  product Product @relation(fields:[productId],references:[id],onDelete:Restrict)
+  position Int
+  @@id([collectionId,productId])
+  @@unique([collectionId,position])
+  @@index([productId])
+}
+model ProductCollectionRevision {
+  id String @id @default(cuid())
+  collectionId String
+  collection ProductCollection @relation("CollectionRevisions",fields:[collectionId],references:[id],onDelete:Restrict)
+  version Int
+  state String
+  authorId String
+  author User @relation("CollectionRevisionAuthor",fields:[authorId],references:[id],onDelete:Restrict)
+  definition Json
+  createdAt DateTime @default(now())
+  publishedBy ProductCollection[] @relation("CollectionPublishedRevision")
+  @@unique([collectionId,version])
+  @@unique([collectionId,id])
 }
 
 model SouvenirProfile {
+  destinationPlaceIds String[] @default([])
   productId String @id
   product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
   destinationSlug String
@@ -358,7 +628,196 @@ model SouvenirProfile {
   authenticityStatus String @default("UNVERIFIED")
   authenticityEvidence String?
   food Json?
+  provinceId String?
+  cityId String?
+  province OriginProvince? @relation(fields:[provinceId],references:[id],onDelete:Restrict)
+  city OriginCity? @relation(fields:[cityId,provinceId],references:[id,provinceId],onDelete:Restrict,onUpdate:NoAction)
+  discoveryEnabled Boolean @default(false)
+  local Boolean @default(false)
+  craft Boolean @default(false)
+  homemade Boolean @default(false)
+  organicStatus String @default("NOT_CLAIMED")
+  organicEvidence String?
   @@index([destinationSlug])
+}
+
+model OriginProvince {
+  placeBinding OriginPlaceBinding?
+  id String @id
+  name String
+  sourceReference String
+  version Int @default(1)
+  updatedAt DateTime @updatedAt
+  cities OriginCity[]
+  profiles SouvenirProfile[]
+}
+model OriginCity {
+  placeBinding OriginPlaceBinding?
+  id String @id
+  provinceId String
+  province OriginProvince @relation(fields:[provinceId],references:[id],onDelete:Restrict)
+  name String
+  sourceReference String
+  version Int @default(1)
+  updatedAt DateTime @updatedAt
+  profiles SouvenirProfile[]
+  @@unique([id,provinceId])
+  @@index([provinceId])
+}
+model ProductRating {
+  id String @id @default(cuid())
+  productId String
+  product Product @relation(fields:[productId],references:[id],onDelete:Restrict)
+  userId String
+  user User @relation(fields:[userId],references:[id],onDelete:Restrict)
+  qualifyingOrderId String
+  order PhysicalOrder @relation("RatingOrder",fields:[qualifyingOrderId,userId],references:[id,userId],onDelete:Restrict,onUpdate:NoAction)
+  line PhysicalOrderItem @relation("RatingLine",fields:[qualifyingOrderId,productId],references:[orderId,productId],onDelete:Restrict,onUpdate:NoAction)
+  score Int
+  body String?
+  // NULL is a legacy record without recorded publication history.
+  visibility String? @default("PUBLISHED")
+  revisions ProductRatingRevision[]
+  version Int @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@unique([qualifyingOrderId,productId])
+  @@index([userId])
+  @@index([productId])
+}
+model ProductRatingRevision {
+  id String @id @default(cuid())
+  ratingId String
+  rating ProductRating @relation(fields:[ratingId],references:[id],onDelete:Restrict)
+  version Int
+  score Int
+  body String?
+  visibility String?
+  kind String
+  sourceUpdatedAt DateTime
+  recordedById String
+  recordedBy User @relation("RatingRevisionRecorder",fields:[recordedById],references:[id],onDelete:Restrict)
+  recordedAt DateTime @default(dbgenerated("(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')"))
+  @@unique([ratingId,version])
+  @@index([recordedById])
+}
+model ProductRatingThrottle {
+  userId String @id
+  user User @relation(fields:[userId],references:[id],onDelete:Restrict)
+  windowStartedAt DateTime
+  attempts Int
+}
+
+model EvaluationProfile {
+ id String @id @default(cuid())
+ categoryId String @unique
+ category ProductCategory @relation(fields:[categoryId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ version Int @default(1)
+ definition Json
+ createdById String
+ createdBy User @relation("EvaluationProfileAuthor",fields:[createdById],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ revisions EvaluationProfileRevision[] @relation("EvaluationProfileHistory")
+ publishedRevisionId String?
+ publishedRevision EvaluationProfileRevision? @relation("EvaluationProfilePublication",fields:[id,publishedRevisionId],references:[profileId,id],onDelete:Restrict,onUpdate:NoAction)
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ @@index([createdById])
+}
+model EvaluationProfileRevision {
+ id String @id @default(cuid())
+ profileId String
+ profile EvaluationProfile @relation("EvaluationProfileHistory",fields:[profileId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ version Int
+ definition Json
+ state String
+ actorId String
+ actor User @relation("EvaluationProfileRevisionActor",fields:[actorId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ publicationProfiles EvaluationProfile[] @relation("EvaluationProfilePublication")
+ editorialRevisions ProductEditorialRevision[]
+ createdAt DateTime @default(now())
+ @@unique([profileId,version])
+ @@unique([profileId,id])
+ @@index([actorId])
+}
+model ProductEditorial {
+ id String @id @default(cuid())
+ productId String
+ product Product @relation(fields:[productId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ kind String
+ version Int @default(1)
+ definition Json
+ createdById String
+ createdBy User @relation("EditorialAuthor",fields:[createdById],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ revisions ProductEditorialRevision[] @relation("EditorialHistory")
+ publishedRevisionId String?
+ publishedRevision ProductEditorialRevision? @relation("EditorialPublication",fields:[id,publishedRevisionId],references:[recordId,id],onDelete:Restrict,onUpdate:NoAction)
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ @@index([productId,kind])
+ @@index([createdById])
+}
+model ProductEditorialRevision {
+ id String @id @default(cuid())
+ recordId String
+ record ProductEditorial @relation("EditorialHistory",fields:[recordId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ version Int
+ definition Json
+ state String
+ actorId String
+ actor User @relation("EditorialRevisionActor",fields:[actorId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ profileRevisionId String?
+ profileRevision EvaluationProfileRevision? @relation(fields:[profileRevisionId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ evaluationRevisionId String?
+ evaluationRevision ProductEditorialRevision? @relation("ClaimEvaluation",fields:[evaluationRevisionId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ dependentClaims ProductEditorialRevision[] @relation("ClaimEvaluation")
+ publicationRecords ProductEditorial[] @relation("EditorialPublication")
+ createdAt DateTime @default(now())
+ @@unique([recordId,version])
+ @@unique([recordId,id])
+ @@index([actorId])
+ @@index([profileRevisionId])
+ @@index([evaluationRevisionId])
+}
+
+model ServiceReview {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields:[userId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+  accommodationId String?
+  accommodation Accommodation? @relation(fields:[accommodationId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+  contentId String?
+  content Content? @relation(fields:[contentId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+  narrativeId String?
+  narrative Narrative? @relation(fields:[narrativeId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+  score Int
+  body String?
+  visibility String @default("PUBLISHED")
+  version Int @default(1)
+  createdAt DateTime @default(dbgenerated("(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')"))
+  updatedAt DateTime @updatedAt
+  revisions ServiceReviewRevision[]
+  @@unique([userId,accommodationId])
+  @@unique([userId,contentId])
+  @@unique([userId,narrativeId])
+  @@index([accommodationId,visibility,createdAt,id])
+  @@index([contentId,visibility,createdAt,id])
+  @@index([narrativeId,visibility,createdAt,id])
+}
+model ServiceReviewRevision {
+  id String @id @default(cuid())
+  reviewId String
+  review ServiceReview @relation(fields:[reviewId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+  version Int
+  score Int
+  body String?
+  visibility String
+  kind String
+  sourceUpdatedAt DateTime
+  recordedById String
+  recordedBy User @relation("ServiceReviewRecorder",fields:[recordedById],references:[id],onDelete:Restrict,onUpdate:NoAction)
+  recordedAt DateTime @default(dbgenerated("(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')"))
+  @@unique([reviewId,version])
+  @@index([recordedById])
 }
 
 model Stock {
@@ -373,6 +832,7 @@ model Stock {
   orderItems PhysicalOrderItem[]
 }
 model PhysicalOrder {
+ cases ProtectedCase[]
   id String @id
   number String @unique
   userId String
@@ -384,6 +844,7 @@ model PhysicalOrder {
   subtotalMinor BigInt
   taxMinor BigInt
   shippingMinor BigInt
+  discountMinor BigInt @default(0)
   amountMinor BigInt
   currency String @db.Char(3)
   policyVersion String
@@ -394,11 +855,14 @@ model PhysicalOrder {
   expiresAt DateTime
   createdAt DateTime @default(now())
   items PhysicalOrderItem[]
+  ratings ProductRating[] @relation("RatingOrder")
   events PhysicalPaymentEvent[]
   operation PhysicalOrderOperation?
   refund PhysicalRefund?
   operationEvents PhysicalOperationEvent[]
+  protected ProtectedOrder?
   @@unique([userId, idempotencyKey])
+  @@unique([id,userId])
   @@index([userId, createdAt])
   @@index([status, expiresAt])
 }
@@ -410,10 +874,14 @@ model PhysicalOrderItem {
   quantity Int
   snapshot Json
   state String @default("RESERVED")
+  ratings ProductRating[] @relation("RatingLine")
+  allocationLine SellerAllocationLine?
   @@id([orderId, productId])
   @@index([productId])
 }
 model PhysicalPaymentEvent {
+ protectedRefundIntents ProtectedRefundIntent[]
+  ledgerTransaction LedgerTransaction?
   id String @id @default(cuid())
   provider String
   eventId String
@@ -444,6 +912,9 @@ model CartItem {
   @@index([productId])
 }
 model ProductRevision {
+  partnerListingCandidates PartnerListingRevision[] @relation("PartnerProductCandidate")
+  partnerListingSources PartnerListingRevision[] @relation("PartnerProductSource")
+  destinationPlaces PublishedSouvenirPlace[]
   id String @id @default(cuid())
   productId String
   product Product @relation("ProductRevisions", fields: [productId], references: [id], onDelete: Restrict)
@@ -463,6 +934,7 @@ enum NarrativeKind {
   EXPERIENCE
 }
 model Narrative {
+  serviceReviews ServiceReview[]
   id String @id @default(cuid())
   kind NarrativeKind
   locale String @default("fa")
@@ -483,6 +955,7 @@ model Narrative {
   @@unique([kind, publishedSlug])
 }
 model NarrativeRevision {
+  destinationPlaces PublishedNarrativePlace[]
   id String @id @default(cuid())
   narrativeId String
   narrative Narrative @relation("NarrativeRevisions", fields: [narrativeId], references: [id], onDelete: Restrict)
@@ -495,6 +968,51 @@ model NarrativeRevision {
   publications Narrative[] @relation("NarrativePublication")
   @@unique([narrativeId, version])
   @@unique([narrativeId, id])
+}
+
+model Accommodation {
+  partnerListing PartnerListing?
+  serviceReviews ServiceReview[]
+  id String @id @default(cuid())
+  slug String @unique
+  definition Json
+  state String @default("Draft")
+  version Int @default(1)
+  createdById String
+  createdBy User @relation("AccommodationAuthor", fields: [createdById], references: [id], onDelete: Restrict)
+  revisions AccommodationRevision[] @relation("AccommodationRevisions")
+  publishedRevisionId String?
+  publishedRevision AccommodationRevision? @relation("AccommodationPublication", fields: [id, publishedRevisionId], references: [accommodationId, id], onDelete: Restrict, onUpdate: NoAction)
+  publishedSlug String? @unique
+  publishedAt DateTime?
+  publishedTitle String?
+  publishedIntroduction String?
+  publishedType String?
+  publishedDestinationSlug String?
+  publishedDestinationName String?
+  publishedCapacity Int?
+  publishedAmenities String[] @default([])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([publishedAt, id])
+  @@index([publishedType, publishedDestinationSlug])
+}
+model AccommodationRevision {
+  partnerListingCandidates PartnerListingRevision[] @relation("PartnerStayCandidate")
+  partnerListingSources PartnerListingRevision[] @relation("PartnerStaySource")
+  destinationPlaces PublishedStayPlace[]
+  id String @id @default(cuid())
+  accommodationId String
+  accommodation Accommodation @relation("AccommodationRevisions", fields: [accommodationId], references: [id], onDelete: Restrict)
+  version Int
+  state String
+  definition Json
+  authorId String
+  author User @relation("AccommodationRevisionAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+  createdAt DateTime @default(now())
+  publications Accommodation[] @relation("AccommodationPublication")
+  @@unique([accommodationId, version])
+  @@unique([accommodationId, id])
 }
 
 model PhysicalOrderOperation {
@@ -648,4 +1166,962 @@ model PhotoRefund {
   createdAt DateTime @default(now())
   @@unique([provider, providerEventId])
   @@index([status, createdAt])
+}
+
+// Curated cooperation. All private application payloads stay outside public projections.
+model PartnerProfile {
+ settlementControl SettlementControl?
+ settlementDestinations SettlementDestinationRevision[]
+ settlementQualifications SettlementQualificationRevision[]
+ settlementCoverage SettlementCoverageReceipt[]
+ settlementAuthorityEvents SettlementAuthorityEvent[]
+ allocations SellerAllocation[]
+ listingRevisions PartnerListingRevision[]
+ publicationCommands PartnerPublicationCommand[]
+ publicationEvents PartnerPublicationEvent[]
+ id String @id @default(cuid())
+ ownerId String @unique
+ owner User @relation(fields:[ownerId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ state String @default("DRAFT")
+ version Int @default(1)
+ slug String? @unique
+ publishedRevisionId String?
+ publishedRevision PartnerProfileRevision? @relation("PartnerProfilePublication",fields:[id,publishedRevisionId],references:[partnerId,id],onDelete:Restrict,onUpdate:NoAction)
+ revisions PartnerProfileRevision[] @relation("PartnerProfileHistory")
+ channels PartnerChannel[]
+ submissions PartnerSubmission[]
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ @@index([state,id])
+}
+model PartnerChannel {
+ partnerId String
+ channel String
+ partner PartnerProfile @relation(fields:[partnerId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ @@id([partnerId,channel])
+ @@index([channel,partnerId])
+}
+model PartnerProfileRevision {
+ allocations SellerAllocation[]
+ listingRevisions PartnerListingRevision[]
+ publicationEvents PartnerPublicationEvent[]
+ id String @id @default(cuid())
+ partnerId String
+ partner PartnerProfile @relation("PartnerProfileHistory",fields:[partnerId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ version Int
+ definition Json
+ approvedSubmissionRevisionId String @unique
+ source PartnerSubmissionRevision @relation(fields:[approvedSubmissionRevisionId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ actorId String
+ actor User @relation(fields:[actorId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ publishedBy PartnerProfile[] @relation("PartnerProfilePublication")
+ createdAt DateTime @default(now())
+ @@unique([partnerId,version])
+ @@unique([partnerId,id])
+ @@index([actorId])
+}
+model PartnerSubmission {
+ id String @id @default(cuid())
+ partnerId String
+ partner PartnerProfile @relation(fields:[partnerId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ kind String
+ state String @default("DRAFT")
+ version Int @default(1)
+ currentRevisionId String?
+ currentRevision PartnerSubmissionRevision? @relation("PartnerCurrentSubmission",fields:[id,currentRevisionId],references:[submissionId,id],onDelete:Restrict,onUpdate:NoAction)
+ approvedRevisionId String?
+ approvedRevision PartnerSubmissionRevision? @relation("PartnerApprovedSubmission",fields:[id,approvedRevisionId],references:[submissionId,id],onDelete:Restrict,onUpdate:NoAction)
+ revisions PartnerSubmissionRevision[] @relation("PartnerSubmissionHistory")
+ events PartnerReviewEvent[]
+ commands PartnerCommand[]
+ evidence PartnerEvidence[]
+ assessments PartnerAssessmentRequest[]
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ @@index([partnerId,createdAt,id])
+ @@index([state,updatedAt,id])
+}
+model PartnerGoodsDefinition {
+ id String @id @default(cuid())
+ definition Json
+ revision PartnerSubmissionRevision?
+}
+model PartnerServiceDefinition {
+ id String @id @default(cuid())
+ definition Json
+ revision PartnerSubmissionRevision?
+}
+model PartnerSubmissionRevision {
+ id String @id @default(cuid())
+ submissionId String
+ submission PartnerSubmission @relation("PartnerSubmissionHistory",fields:[submissionId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ revision Int
+ kind String
+ definition Json
+ goodsId String? @unique
+ goods PartnerGoodsDefinition? @relation(fields:[goodsId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ serviceId String? @unique
+ service PartnerServiceDefinition? @relation(fields:[serviceId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ actorId String
+ actor User @relation(fields:[actorId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ currentFor PartnerSubmission[] @relation("PartnerCurrentSubmission")
+ approvedFor PartnerSubmission[] @relation("PartnerApprovedSubmission")
+ profileRevision PartnerProfileRevision?
+ assessment PartnerAssessmentRequest?
+ events PartnerReviewEvent[]
+ createdAt DateTime @default(now())
+ @@unique([submissionId,revision])
+ @@unique([submissionId,id])
+ @@index([actorId])
+}
+model PartnerReviewEvent {
+ id String @id @default(cuid())
+ submissionId String
+ submission PartnerSubmission @relation(fields:[submissionId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ revisionId String
+ revision PartnerSubmissionRevision @relation(fields:[submissionId,revisionId],references:[submissionId,id],onDelete:Restrict,onUpdate:NoAction)
+ version Int
+ action String
+ state String
+ reason String?
+ actorId String
+ actor User @relation(fields:[actorId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ createdAt DateTime @default(now())
+ @@unique([submissionId,version])
+ @@index([actorId])
+}
+model PartnerCommand {
+ id String @id @default(cuid())
+ actorId String
+ actor User @relation(fields:[actorId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ requestKey String
+ payloadHash String
+ submissionId String
+ submission PartnerSubmission @relation(fields:[submissionId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ result Json
+ createdAt DateTime @default(now())
+ @@unique([actorId,requestKey])
+ @@index([submissionId])
+}
+model PartnerEvidence {
+ id String @id
+ submissionId String
+ submission PartnerSubmission @relation(fields:[submissionId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ uploaderId String
+ uploader User @relation(fields:[uploaderId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ requestKey String
+ state String @default("QUARANTINED")
+ mime String
+ extension String
+ size Int
+ bodyHash String
+ createdAt DateTime @default(now())
+ @@unique([uploaderId,requestKey])
+ @@index([submissionId,state])
+ @@index([state,createdAt,id])
+}
+model PartnerAssessmentRequest {
+ id String @id
+ submissionId String
+ submission PartnerSubmission @relation(fields:[submissionId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ revisionId String @unique
+ revision PartnerSubmissionRevision @relation(fields:[submissionId,revisionId],references:[submissionId,id],onDelete:Restrict,onUpdate:NoAction)
+ kind String
+ state String @default("REQUESTED")
+ version Int @default(1)
+ instructions Json?
+ createdById String
+ createdBy User @relation(fields:[createdById],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ events PartnerAssessmentEvent[]
+ createdAt DateTime @default(now())
+ updatedAt DateTime @default(now()) @updatedAt
+ @@index([submissionId])
+ @@unique([submissionId,revisionId])
+ @@index([createdById])
+ @@index([state,updatedAt,id])
+}
+model PartnerAssessmentEvent {
+ id String @id
+ requestId String
+ request PartnerAssessmentRequest @relation(fields:[requestId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ version Int
+ state String
+ reason String?
+ actorId String
+ actor User @relation(fields:[actorId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ createdAt DateTime @default(now())
+ @@unique([requestId,version])
+ @@index([actorId])
+}
+model PartnerListing {
+ id String @id
+ kind String
+ productId String? @unique
+ product Product? @relation(fields:[productId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ contentId String? @unique
+ content Content? @relation(fields:[contentId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ accommodationId String? @unique
+ accommodation Accommodation? @relation(fields:[accommodationId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ version Int
+ state String @default("DRAFT")
+ currentRevisionId String?
+ currentRevision PartnerListingRevision? @relation("PartnerListingCurrent",fields:[id,currentRevisionId],references:[listingId,id],onDelete:Restrict,onUpdate:NoAction)
+ approvedRevisionId String?
+ approvedRevision PartnerListingRevision? @relation("PartnerListingApproved",fields:[id,approvedRevisionId],references:[listingId,id],onDelete:Restrict,onUpdate:NoAction)
+ publishedRevisionId String?
+ publishedRevision PartnerListingRevision? @relation("PartnerListingPublished",fields:[id,publishedRevisionId],references:[listingId,id],onDelete:Restrict,onUpdate:NoAction)
+ revisions PartnerListingRevision[] @relation("PartnerListingHistory")
+ commands PartnerPublicationCommand[]
+ events PartnerPublicationEvent[]
+ publishedAt DateTime?
+ createdAt DateTime @default(now())
+ updatedAt DateTime @default(now()) @updatedAt
+ @@index([state,publishedAt,id])
+}
+model PartnerListingRevision {
+ allocationLines SellerAllocationLine[]
+ id String @id
+ listingId String
+ listing PartnerListing @relation("PartnerListingHistory",fields:[listingId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ version Int
+ partnerId String
+ partner PartnerProfile @relation(fields:[partnerId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ profileRevisionId String
+ profileRevision PartnerProfileRevision @relation(fields:[partnerId,profileRevisionId],references:[partnerId,id],onDelete:Restrict,onUpdate:NoAction)
+ channel String
+ sourceProductRevisionId String?
+ sourceProductRevision ProductRevision? @relation("PartnerProductSource",fields:[sourceProductRevisionId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ sourceContentRevisionId String?
+ sourceContentRevision ContentRevision? @relation("PartnerTourSource",fields:[sourceContentRevisionId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ sourceAccommodationRevisionId String?
+ sourceAccommodationRevision AccommodationRevision? @relation("PartnerStaySource",fields:[sourceAccommodationRevisionId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ productRevisionId String?
+ productRevision ProductRevision? @relation("PartnerProductCandidate",fields:[productRevisionId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ contentRevisionId String?
+ contentRevision ContentRevision? @relation("PartnerTourCandidate",fields:[contentRevisionId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ accommodationRevisionId String?
+ accommodationRevision AccommodationRevision? @relation("PartnerStayCandidate",fields:[accommodationRevisionId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ publicSnapshot Json
+ actorId String
+ actor User @relation(fields:[actorId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ currentFor PartnerListing[] @relation("PartnerListingCurrent")
+ approvedFor PartnerListing[] @relation("PartnerListingApproved")
+ publishedFor PartnerListing[] @relation("PartnerListingPublished")
+ approval PartnerListingApproval?
+ events PartnerPublicationEvent[]
+ createdAt DateTime @default(now())
+ @@unique([listingId,id])
+ @@unique([listingId,version])
+ @@index([partnerId,channel,listingId])
+ @@index([profileRevisionId])
+ @@index([actorId])
+ @@index([sourceProductRevisionId])
+ @@index([sourceContentRevisionId])
+ @@index([sourceAccommodationRevisionId])
+ @@index([productRevisionId])
+ @@index([contentRevisionId])
+ @@index([accommodationRevisionId])
+}
+// Protected physical commerce. SQL migrations additionally enforce immutable
+// evidence, monetary conservation and supplier/item/quantity binding.
+model ProtectionPolicyRevision {
+ qualifications SettlementQualificationRevision[]
+ coverage SettlementCoverageReceipt[]
+ events ProtectionPolicyEvent[]
+ id String @id
+ scope String
+ state String
+ definition Json
+ version Int @default(1)
+ createdById String
+ createdBy User @relation("PolicyCreator",fields:[createdById],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ approvedById String?
+ approvedBy User? @relation("PolicyApprover",fields:[approvedById],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ createdAt DateTime @default(now())
+ orders ProtectedOrder[]
+}
+model ProtectionPolicyEvent {
+ id String @id
+ policyRevisionId String
+ policyRevision ProtectionPolicyRevision @relation(fields:[policyRevisionId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ actorId String
+ actor User @relation(fields:[actorId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ requestKey String
+ payloadHash String
+ action String
+ version Int
+ reason String
+ result Json
+ createdAt DateTime @default(now())
+ @@unique([actorId,requestKey])
+ @@unique([policyRevisionId,version])
+ @@index([policyRevisionId,createdAt],map:"ProtectionPolicyEvent_policy_created_idx")
+}
+model ProtectedOrder {
+ journals LedgerTransaction[]
+ orderId String @id
+ order PhysicalOrder @relation(fields:[orderId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ policyRevisionId String
+ policyRevision ProtectionPolicyRevision @relation(fields:[policyRevisionId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ policySnapshot Json
+ createdAt DateTime @default(now())
+ allocations SellerAllocation[]
+ commands ProtectedCommand[]
+ events ProtectedEvent[]
+}
+model SellerAllocation {
+ payouts SellerPayout[]
+ recoveryReceipts ProtectedRecoveryReceipt[]
+ refundIntents ProtectedRefundIntent[]
+ caseHolds ProtectedCaseHold[]
+ riskReservations SettlementRiskReservation[]
+ ledgerEntries LedgerEntry[]
+ id String @id
+ orderId String
+ order ProtectedOrder @relation(fields:[orderId],references:[orderId],onDelete:Restrict,onUpdate:NoAction)
+ partnerId String
+ partner PartnerProfile @relation(fields:[partnerId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ profileRevisionId String
+ profileRevision PartnerProfileRevision @relation(fields:[partnerId,profileRevisionId],references:[partnerId,id],onDelete:Restrict,onUpdate:NoAction)
+ partnerSnapshot Json
+ currency String @db.Char(3)
+ amountMinor BigInt
+ partnerMinor BigInt
+ platformMinor BigInt
+ reserveMinor BigInt
+ financialSnapshot Json
+ state String @default("AWAITING_ACCEPTANCE")
+ version Int @default(1)
+ acceptBy DateTime?
+ acceptedAt DateTime?
+ shipBy DateTime?
+ deliveredAt DateTime?
+ createdAt DateTime @default(now())
+ updatedAt DateTime @default(now())
+ lines SellerAllocationLine[]
+ fulfillments Fulfillment[]
+ events ProtectedEvent[]
+ @@unique([orderId,partnerId])
+ @@unique([id,partnerId])
+ @@unique([id,orderId])
+ @@index([partnerId,createdAt,id])
+ @@index([profileRevisionId])
+}
+model SellerAllocationLine {
+ reserveReleaseUnits SettlementReserveReleaseUnit[]
+ caseUnitsByOrder ProtectedCaseUnit[] @relation("ClaimLineOrder")
+ caseUnitsByAllocation ProtectedCaseUnit[] @relation("ClaimLineAllocation")
+ id String @id
+ allocationId String
+ orderId String
+ allocation SellerAllocation @relation(fields:[allocationId,orderId],references:[id,orderId],onDelete:Restrict,onUpdate:NoAction)
+ productId String
+ item PhysicalOrderItem @relation(fields:[orderId,productId],references:[orderId,productId],onDelete:Restrict,onUpdate:NoAction)
+ listingRevisionId String
+ listingRevision PartnerListingRevision @relation(fields:[listingRevisionId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ quantity Int
+ amountMinor BigInt
+ partnerMinor BigInt
+ platformMinor BigInt
+ reserveMinor BigInt
+ shipments FulfillmentLine[]
+ @@unique([orderId,productId])
+ @@unique([id,allocationId])
+ @@unique([id,orderId])
+ @@index([allocationId])
+ @@index([productId])
+ @@index([listingRevisionId])
+}
+model Fulfillment {
+ createdXid BigInt @default(dbgenerated("txid_current()"))
+ id String @id
+ allocationId String
+ allocation SellerAllocation @relation(fields:[allocationId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ carrier String
+ tracking String
+ state String @default("TRACKING_SUBMITTED")
+ version Int @default(1)
+ createdById String
+ createdBy User @relation(fields:[createdById],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ deliveredAt DateTime?
+ createdAt DateTime @default(now())
+ lines FulfillmentLine[]
+ events FulfillmentEvent[]
+ @@unique([id,allocationId])
+ @@index([allocationId,createdAt,id])
+ @@index([createdById])
+}
+model FulfillmentLine {
+ units FulfillmentUnit[]
+ fulfillmentId String
+ allocationId String
+ fulfillment Fulfillment @relation(fields:[fulfillmentId,allocationId],references:[id,allocationId],onDelete:Restrict,onUpdate:NoAction)
+ lineId String
+ line SellerAllocationLine @relation(fields:[lineId,allocationId],references:[id,allocationId],onDelete:Restrict,onUpdate:NoAction)
+ quantity Int
+ @@id([fulfillmentId,lineId])
+ @@index([lineId])
+ @@index([allocationId])
+}
+model FulfillmentUnit {
+ fulfillmentId String
+ lineId String
+ ordinal Int
+ shipmentLine FulfillmentLine @relation(fields:[fulfillmentId,lineId],references:[fulfillmentId,lineId],onDelete:Restrict,onUpdate:NoAction)
+ @@id([fulfillmentId,lineId,ordinal])
+ @@index([lineId,ordinal])
+}
+model ProtectedUnitCancellation {
+ lineId String
+ ordinal Int
+ caseId String
+ claimUnit ProtectedCaseUnit @relation(fields:[caseId,lineId,ordinal],references:[caseId,lineId,ordinal],onDelete:Restrict,onUpdate:NoAction)
+ createdXid BigInt @default(dbgenerated("txid_current()"))
+ createdAt DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+ @@id([lineId,ordinal])
+ @@index([caseId])
+}
+model SettlementReserveReleaseUnit {
+ journalId String
+ journal LedgerTransaction @relation(fields:[journalId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ lineId String
+ line SellerAllocationLine @relation(fields:[lineId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ ordinal Int
+ amountMinor BigInt
+ @@id([journalId,lineId,ordinal])
+ @@index([lineId,ordinal])
+}
+model SettlementRiskConsumptionProof {
+ id String @id
+ reservationId String
+ reservation SettlementRiskReservation @relation(fields:[reservationId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ recoveryReceiptId String
+ recoveryReceipt ProtectedRecoveryReceipt @relation(fields:[recoveryReceiptId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ provider String
+ eventId String
+ payloadHash String
+ amountMinor BigInt
+ currency String @db.Char(3)
+ adjustment SettlementRiskAdjustment?
+ @@unique([provider,eventId])
+}
+model SettlementRiskAdjustment {
+ id String @id
+ reservationId String
+ reservation SettlementRiskReservation @relation(fields:[reservationId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ kind String
+ amountMinor BigInt
+ actorId String
+ actor User @relation(fields:[actorId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ evidence String
+ consumptionId String? @unique
+ consumption SettlementRiskConsumptionProof? @relation(fields:[consumptionId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ createdAt DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+ @@index([reservationId])
+}
+// SettlementRiskOutstanding is an SQL-only read view; migration owns its formula.
+model FulfillmentEvent {
+ id String @id
+ fulfillmentId String
+ fulfillment Fulfillment @relation(fields:[fulfillmentId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ provider String
+ providerEventId String
+ payloadHash String
+ kind String
+ provenance String
+ actorId String?
+ actor User? @relation(fields:[actorId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ proof String
+ occurredAt DateTime
+ createdAt DateTime @default(now())
+ @@unique([provider,providerEventId])
+ @@index([fulfillmentId])
+ @@index([actorId])
+}
+model ProtectedCommand {
+ actorId String
+ actor User @relation(fields:[actorId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ requestKey String
+ payloadHash String
+ orderId String
+ order ProtectedOrder @relation(fields:[orderId],references:[orderId],onDelete:Restrict,onUpdate:NoAction)
+ result Json
+ createdAt DateTime @default(now())
+ @@id([actorId,requestKey])
+ @@index([orderId])
+}
+model ProtectedEvent {
+ id String @id
+ orderId String
+ order ProtectedOrder @relation(fields:[orderId],references:[orderId],onDelete:Restrict,onUpdate:NoAction)
+ allocationId String?
+ allocation SellerAllocation? @relation(fields:[allocationId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ actorId String?
+ actor User? @relation(fields:[actorId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ action String
+ metadata Json
+ createdAt DateTime @default(now())
+ @@index([orderId,createdAt])
+ @@index([allocationId])
+ @@index([actorId])
+}
+model LedgerTransaction {
+ reserveReleaseUnits SettlementReserveReleaseUnit[]
+ sellerPayoutApproval SellerPayoutApproval?
+ recoveryFundingReceipts ProtectedRecoveryReceipt[] @relation("RecoveryFunding")
+ recoveryDebtReceipts ProtectedRecoveryReceipt[] @relation("RecoveryDebt")
+ caseHold ProtectedCaseHold?
+ riskReservation SettlementRiskReservation?
+ id String @id
+ orderId String
+ order ProtectedOrder @relation(fields:[orderId],references:[orderId],onDelete:Restrict,onUpdate:NoAction)
+ sourceKey String @unique
+ payloadHash String
+ kind String
+ currency String @db.Char(3)
+ paymentEventId String? @unique
+ paymentEvent PhysicalPaymentEvent? @relation(fields:[paymentEventId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ createdAt DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+ createdXid BigInt @default(dbgenerated("txid_current()"))
+ entries LedgerEntry[]
+ @@unique([id,orderId])
+ @@index([orderId,createdAt])
+}
+model LedgerEntry {
+ id String @id
+ transactionId String
+ orderId String
+ transaction LedgerTransaction @relation(fields:[transactionId,orderId],references:[id,orderId],onDelete:Restrict,onUpdate:NoAction)
+ allocationId String?
+ allocation SellerAllocation? @relation(fields:[allocationId,orderId],references:[id,orderId],onDelete:Restrict,onUpdate:NoAction)
+ ordinal Int
+ account String
+ direction String
+ amountMinor BigInt
+ currency String @db.Char(3)
+ @@unique([transactionId,ordinal])
+ @@index([orderId,account])
+ @@index([allocationId,account])
+}
+model PartnerListingApproval {
+ revisionId String @id
+ listingId String
+ revision PartnerListingRevision @relation(fields:[listingId,revisionId],references:[listingId,id],onDelete:Restrict,onUpdate:NoAction)
+ actorId String
+ actor User @relation(fields:[actorId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ reason String
+ expiresAt DateTime?
+ createdAt DateTime @default(now())
+ @@unique([listingId,revisionId])
+ @@index([listingId])
+ @@index([actorId])
+}
+model PartnerPublicationCommand {
+ id String @id
+ actorId String
+ actor User @relation(fields:[actorId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ requestKey String
+ payloadHash String
+ partnerId String?
+ partner PartnerProfile? @relation(fields:[partnerId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ listingId String?
+ listing PartnerListing? @relation(fields:[listingId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ result Json
+ createdAt DateTime @default(now())
+ @@unique([actorId,requestKey])
+ @@index([partnerId])
+ @@index([listingId])
+}
+model PartnerPublicationEvent {
+ id String @id
+ actorId String
+ actor User @relation(fields:[actorId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ partnerId String?
+ partner PartnerProfile? @relation(fields:[partnerId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ listingId String?
+ listing PartnerListing? @relation(fields:[listingId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ profileRevisionId String?
+ profileRevision PartnerProfileRevision? @relation(fields:[partnerId,profileRevisionId],references:[partnerId,id],onDelete:Restrict,onUpdate:NoAction)
+ listingRevisionId String?
+ listingRevision PartnerListingRevision? @relation(fields:[listingId,listingRevisionId],references:[listingId,id],onDelete:Restrict,onUpdate:NoAction)
+ action String
+ version Int
+ reason String?
+ createdAt DateTime @default(now())
+ @@unique([partnerId,version])
+ @@unique([listingId,version])
+ @@index([actorId])
+ @@index([profileRevisionId])
+ @@index([listingRevisionId])
+}
+
+model SettlementDestinationRevision {
+ payouts SellerPayout[]
+ id String @id
+ partnerId String
+ partner PartnerProfile @relation(fields:[partnerId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ scope String
+ currency String @db.Char(3)
+ providerRef String
+ maskedLabel String
+ actorId String
+ actor User @relation(fields:[actorId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ createdAt DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+ currentFor SettlementControl[]
+ @@unique([id,partnerId])
+}
+model FinanceAuthorityRevision {
+ refundJobs ProtectedRefundJob[]
+ id String @id
+ userId String
+ user User @relation("FinanceGrantee",fields:[userId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ actorId String
+ actor User @relation("FinanceIssuer",fields:[actorId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ version Int
+ enabled Boolean
+ reason String
+ requestKey String
+ payloadHash String
+ createdAt DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+ @@unique([userId,version])
+ @@unique([actorId,requestKey])
+ @@index([actorId])
+}
+model ProtectedCase {
+ recoveryReceipts ProtectedRecoveryReceipt[]
+ refundIntents ProtectedRefundIntent[]
+ id String @id
+ orderId String
+ userId String
+ order PhysicalOrder @relation(fields:[orderId,userId],references:[id,userId],onDelete:Restrict,onUpdate:NoAction)
+ user User @relation(fields:[userId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ kind String
+ state String @default("OPEN")
+ version Int @default(1)
+ reason String
+ createdXid BigInt @default(dbgenerated("txid_current()"))
+ createdAt DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+ units ProtectedCaseUnit[]
+ holds ProtectedCaseHold[]
+ events ProtectedCaseEvent[]
+ returnedStock ProtectedReturnStock[]
+ @@unique([id,orderId])
+ @@index([orderId,createdAt])
+ @@index([state,createdAt])
+ @@index([userId])
+}
+model ProtectedCaseUnit {
+ cancellations ProtectedUnitCancellation[]
+ caseId String
+ orderId String
+ case ProtectedCase @relation(fields:[caseId,orderId],references:[id,orderId],onDelete:Restrict,onUpdate:NoAction)
+ lineId String
+ allocationId String
+ lineByOrder SellerAllocationLine @relation("ClaimLineOrder",fields:[lineId,orderId],references:[id,orderId],onDelete:Restrict,onUpdate:NoAction)
+ lineByAllocation SellerAllocationLine @relation("ClaimLineAllocation",fields:[lineId,allocationId],references:[id,allocationId],onDelete:Restrict,onUpdate:NoAction)
+ ordinal Int
+ amountMinor BigInt
+ partnerMinor BigInt
+ platformMinor BigInt
+ reserveMinor BigInt
+ @@id([caseId,lineId,ordinal])
+ @@index([lineId])
+ @@index([allocationId])
+}
+model ProtectedCaseHold {
+ id String @id
+ caseId String
+ case ProtectedCase @relation(fields:[caseId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ allocationId String
+ allocation SellerAllocation @relation(fields:[allocationId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ sourceAccount String
+ amountMinor BigInt
+ journalId String @unique
+ journal LedgerTransaction @relation(fields:[journalId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ @@index([caseId])
+ @@index([allocationId])
+}
+model ProtectedCaseEvent {
+ id String @id
+ caseId String
+ case ProtectedCase @relation(fields:[caseId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ actorId String
+ actor User @relation(fields:[actorId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ requestKey String
+ payloadHash String
+ action String
+ evidence String
+ result Json
+ createdAt DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+ @@unique([actorId,requestKey])
+ @@index([caseId,createdAt])
+}
+model ProtectedReturnStock {
+ id String @id
+ caseId String
+ case ProtectedCase @relation(fields:[caseId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ productId String
+ product Product @relation(fields:[productId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ quantity Int
+ state String @default("QUARANTINED")
+ version Int @default(1)
+ createdAt DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+ @@unique([caseId,productId])
+}
+model ProtectedRefundIntent {
+ jobs ProtectedRefundJob[]
+ id String @id
+ caseId String
+ orderId String
+ case ProtectedCase @relation(fields:[caseId,orderId],references:[id,orderId],onDelete:Restrict,onUpdate:NoAction)
+ allocationId String
+ allocation SellerAllocation @relation(fields:[allocationId,orderId],references:[id,orderId],onDelete:Restrict,onUpdate:NoAction)
+ amountMinor BigInt
+ currency String @db.Char(3)
+ authorizedById String
+ authorizedBy User @relation(fields:[authorizedById],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ paymentEventId String
+ paymentEvent PhysicalPaymentEvent @relation(fields:[paymentEventId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ providerReference String
+ snapshot Json
+ state String @default("AUTHORIZED")
+ version Int @default(1)
+ createdAt DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+ @@unique([caseId,allocationId])
+ @@index([orderId,state])
+ @@index([authorizedById])
+ @@index([paymentEventId])
+}
+model ProtectedWriteBudget {
+ userId String @id
+ user User @relation(fields:[userId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ windowStartedAt DateTime
+ attempts Int
+}
+model ProtectedLabReceipt {
+ kind String
+ jobId String
+ requestHash String
+ payload Json
+ createdAt DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+ @@id([kind,jobId])
+}
+model SellerPayout {
+ id String @id
+ allocationId String
+ allocation SellerAllocation @relation(fields:[allocationId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ destinationId String
+ destination SettlementDestinationRevision @relation(fields:[destinationId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ controlVersion Int
+ amountMinor BigInt
+ currency String @db.Char(3)
+ provider String
+ snapshot Json
+ createdById String
+ createdBy User @relation(fields:[createdById],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ state String @default("CANDIDATE")
+ version Int @default(1)
+ attempts Int @default(0)
+ leaseToken String?
+ leaseUntil DateTime?
+ nextAttemptAt DateTime
+ createdAt DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+ approval SellerPayoutApproval?
+ attemptsLog SellerPayoutAttempt[]
+ providerEvents SellerPayoutProviderEvent[]
+ @@index([state,nextAttemptAt])
+ @@index([allocationId])
+ @@index([destinationId])
+ @@index([createdById])
+}
+model SellerPayoutApproval {
+ payoutId String @id
+ payout SellerPayout @relation(fields:[payoutId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ actorId String
+ actor User @relation(fields:[actorId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ reason String
+ journalId String @unique
+ journal LedgerTransaction @relation(fields:[journalId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ createdAt DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+ @@index([actorId])
+}
+model SellerPayoutAttempt {
+ id String @id
+ payoutId String
+ payout SellerPayout @relation(fields:[payoutId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ leaseToken String @unique
+ mode String
+ createdAt DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+ @@index([payoutId,createdAt])
+}
+model SellerPayoutProviderEvent {
+ id String @id
+ payoutId String
+ payout SellerPayout @relation(fields:[payoutId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ provider String
+ eventId String
+ payloadHash String
+ outcome String
+ payload Json
+ createdAt DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+ @@unique([provider,eventId])
+ @@index([payoutId,createdAt])
+}
+model ProtectedRefundJob {
+ id String @id
+ intentId String
+ generation Int @default(1)
+ predecessorId String? @unique
+ predecessor ProtectedRefundJob? @relation("RefundReplacement",fields:[predecessorId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ successor ProtectedRefundJob? @relation("RefundReplacement")
+ intent ProtectedRefundIntent @relation(fields:[intentId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ provider String
+ authorityRevisionId String
+ authority FinanceAuthorityRevision @relation(fields:[authorityRevisionId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ state String @default("PENDING")
+ leaseToken String?
+ leaseUntil DateTime?
+ nextAttemptAt DateTime
+ attempts Int @default(0)
+ version Int @default(1)
+ createdAt DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+ attemptsLog ProtectedRefundAttempt[]
+ providerEvents ProtectedRefundProviderEvent[]
+ @@index([state,nextAttemptAt])
+ @@index([authorityRevisionId])
+ @@unique([intentId,generation])
+}
+model ProtectedRecoveryReceipt {
+ consumptionProofs SettlementRiskConsumptionProof[]
+ id String @id
+ caseId String
+ case ProtectedCase @relation(fields:[caseId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ allocationId String
+ allocation SellerAllocation @relation(fields:[allocationId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ amountMinor BigInt
+ currency String @db.Char(3)
+ provider String
+ eventId String
+ payloadHash String
+ source String
+ payload Json
+ actorId String
+ actor User @relation(fields:[actorId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ fundingJournalId String @unique
+ fundingJournal LedgerTransaction @relation("RecoveryFunding",fields:[fundingJournalId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ debtJournalId String @unique
+ debtJournal LedgerTransaction @relation("RecoveryDebt",fields:[debtJournalId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ createdAt DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+ @@unique([provider,eventId])
+ @@index([caseId,allocationId])
+}
+model ProtectedRefundAttempt {
+ id String @id
+ jobId String
+ job ProtectedRefundJob @relation(fields:[jobId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ leaseToken String @unique
+ mode String
+ createdAt DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+ @@index([jobId,createdAt])
+}
+model ProtectedRefundProviderEvent {
+ id String @id
+ jobId String
+ job ProtectedRefundJob @relation(fields:[jobId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ provider String
+ eventId String
+ payloadHash String
+ outcome String
+ payload Json
+ createdAt DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+ @@unique([provider,eventId])
+ @@index([jobId,createdAt])
+}
+model SettlementQualificationRevision {
+ id String @id
+ partnerId String
+ partner PartnerProfile @relation(fields:[partnerId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ policyRevisionId String
+ policy ProtectionPolicyRevision @relation(fields:[policyRevisionId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ scope String
+ currency String @db.Char(3)
+ limitMinor BigInt
+ expiresAt DateTime
+ actorId String
+ actor User @relation(fields:[actorId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ reason String
+ version Int
+ createdAt DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+ currentFor SettlementControl[]
+ reservations SettlementRiskReservation[]
+ @@unique([id,partnerId])
+}
+model SettlementCoverageReceipt {
+ id String @id
+ partnerId String
+ partner PartnerProfile @relation(fields:[partnerId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ policyRevisionId String
+ policy ProtectionPolicyRevision @relation(fields:[policyRevisionId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ scope String
+ currency String @db.Char(3)
+ amountMinor BigInt
+ expiresAt DateTime
+ provider String
+ providerEventId String
+ payloadHash String
+ source String
+ actorId String
+ actor User @relation(fields:[actorId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ createdAt DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+ currentFor SettlementControl[]
+ reservations SettlementRiskReservation[]
+ @@unique([id,partnerId])
+ @@unique([provider,providerEventId])
+}
+model SettlementControl {
+ partnerId String @id
+ partner PartnerProfile @relation(fields:[partnerId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ version Int @default(0)
+ destinationId String?
+ destination SettlementDestinationRevision? @relation(fields:[destinationId,partnerId],references:[id,partnerId],onDelete:Restrict,onUpdate:NoAction)
+ qualificationId String?
+ qualification SettlementQualificationRevision? @relation(fields:[qualificationId,partnerId],references:[id,partnerId],onDelete:Restrict,onUpdate:NoAction)
+ coverageId String?
+ coverage SettlementCoverageReceipt? @relation(fields:[coverageId,partnerId],references:[id,partnerId],onDelete:Restrict,onUpdate:NoAction)
+}
+model SettlementAuthorityEvent {
+ id String @id
+ partnerId String
+ partner PartnerProfile @relation(fields:[partnerId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ actorId String
+ actor User @relation(fields:[actorId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ requestKey String
+ payloadHash String
+ action String
+ result Json
+ createdAt DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+ @@unique([actorId,requestKey])
+ @@index([partnerId,createdAt])
+}
+model SettlementRiskReservation {
+ adjustments SettlementRiskAdjustment[]
+ consumptionProofs SettlementRiskConsumptionProof[]
+ id String @id
+ partnerId String
+ allocationId String
+ allocation SellerAllocation @relation(fields:[allocationId,partnerId],references:[id,partnerId],onDelete:Restrict,onUpdate:NoAction)
+ qualificationId String
+ qualification SettlementQualificationRevision @relation(fields:[qualificationId,partnerId],references:[id,partnerId],onDelete:Restrict,onUpdate:NoAction)
+ coverageId String
+ coverage SettlementCoverageReceipt @relation(fields:[coverageId,partnerId],references:[id,partnerId],onDelete:Restrict,onUpdate:NoAction)
+ journalId String @unique
+ journal LedgerTransaction @relation(fields:[journalId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ currency String @db.Char(3)
+ amountMinor BigInt
+ state String @default("ACTIVE")
+ version Int @default(1)
+ createdAt DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+ @@index([partnerId,currency,state])
+ @@index([coverageId,state])
+ @@index([allocationId])
 }

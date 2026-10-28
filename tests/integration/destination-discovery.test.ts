@@ -1,0 +1,20 @@
+import {afterAll,expect,test} from 'vitest';
+import {db} from '../../src/lib/db';
+import {GeographyService} from '../../src/modules/destinations/infrastructure/geography';
+import {DestinationService} from '../../src/modules/destinations/application/service';
+import {discoverDestinations,readPublishedDestination,readDestinationMenu} from '../../src/modules/destinations/infrastructure/published';
+import {parseDestinationQuery} from '../../src/modules/destinations/domain/discovery';
+afterAll(()=>db.$disconnect());
+test('public discovery reads snapshots, excludes hidden markers, handles jurisdiction and archive',async()=>{
+ const actor={id:(await db.user.findUniqueOrThrow({where:{email:'admin@example.test'}})).id};const p='discover-'+crypto.randomUUID(),geo=new GeographyService(db),service=new DestinationService(db);await geo.save(actor,{id:p,slug:p,kind:'COUNTRY',countryId:p,name:'QA country',sourceReference:'QA',expectedVersion:0});await geo.save(actor,{id:p+'-city',slug:p+'-city',kind:'CITY',countryId:p,parentId:p,name:'کیش',aliases:['Kish'],sourceReference:'QA',expectedVersion:0});
+ const input={title:'کیش',slug:p,kind:'CITY',primaryPlaceId:p+'-city',introduction:'QA',body:'QA',sourceDescription:'QA',checkedDate:'2026-10-19',locationMode:'HIDDEN',exactPoint:{latitude:12.34567,longitude:76.54321},featuredOrder:1};let row=await service.create(actor,input);for(const next of ['Internal Review','Approved','Published']as const)row=await service.move(actor,row.id,row.version,next);
+ const now=new Date();const results=await discoverDestinations(parseDestinationQuery({q:'كيش',country:p},now),now,db);expect(results.total).toBe(1);expect(results.pageSize).toBe(12);expect(results.markers).toEqual([]);expect(JSON.stringify(results)).not.toContain('12.34567');
+ const overview=await discoverDestinations(parseDestinationQuery({},now),now,db),recommended=overview.sections.find(s=>s.key==='popular')!;
+ expect(recommended.title).toBe('مقاصد پیشنهادی');
+ const recommendedQuery=Object.fromEntries(new URL(recommended.href,'http://localhost').searchParams);
+ expect((await discoverDestinations(parseDestinationQuery(recommendedQuery,now),now,db)).total).toBeGreaterThan(0);
+ expect((await readDestinationMenu(db)).some(d=>d.id===row.id)).toBe(true);expect((await readPublishedDestination(p,db))?.title).toBe('کیش');
+ row=await service.edit(actor,row.id,row.version,{...input,title:'PRIVATE TITLE'});expect((await readPublishedDestination(p,db))?.title).toBe('کیش');
+ expect((await discoverDestinations(parseDestinationQuery({country:p,region:'missing'},now),now,db)).invalid).toBe(true);
+ await service.move(actor,row.id,row.version,'Archived');expect(await readPublishedDestination(p,db)).toBeNull();expect((await readDestinationMenu(db)).some(d=>d.id===row.id)).toBe(false);
+});

@@ -1,0 +1,28 @@
+import {afterAll,expect,test} from 'vitest';
+import {db} from '../../src/lib/db';
+import {GeographyService} from '../../src/modules/destinations/infrastructure/geography';
+import {AccommodationService} from '../../src/modules/accommodations/application/service';
+import {PrismaAccommodationRepository} from '../../src/modules/accommodations/infrastructure/repository';
+import {PrismaProductRepository} from '../../src/modules/products/infrastructure/repository';
+import {parseProductInput} from '../../src/modules/products/domain/validation';
+afterAll(()=>db.$disconnect());
+test('stays and souvenir snapshots keep public city associations stable across draft edits',async()=>{
+ const user=await db.user.findUniqueOrThrow({where:{email:'admin@example.test'}}),actor={id:user.id,roles:['Admin']};const p='links-'+crypto.randomUUID();const geo=new GeographyService(db);
+ await geo.save(actor,{id:p,slug:p,kind:'COUNTRY',countryId:p,name:'QA',sourceReference:'QA',expectedVersion:0});
+ const cities=[p+'-a',p+'-b',p+'-c'];for(const id of cities)await geo.save(actor,{id,slug:id,kind:'CITY',countryId:p,parentId:p,name:id,sourceReference:'QA',expectedVersion:0});
+ const stays=new AccommodationService(new PrismaAccommodationRepository(db));const value={title:'QA stay',slug:p,type:'HOTEL',introduction:'QA',destinationName:'Legacy',destinationSlug:'legacy',sourceDescription:'QA',checkedDate:'2026-10-19',destinationPlaceIds:cities.slice(0,2)};
+ let stay=await stays.create(actor,value);for(const state of ['Internal Review','Approved','Published'] as const)stay=await stays.move(actor,stay.id,stay.version,state);
+ const cityIds=async()=> (await db.publishedStayPlace.findMany({where:{sourceId:stay.id},orderBy:{placeId:'asc'}})).map(r=>r.placeId);
+ expect(await cityIds()).toEqual(cities.slice(0,2));stay=await stays.edit(actor,stay.id,stay.version,{...value,destinationPlaceIds:[cities[2]]});expect(await cityIds()).toEqual(cities.slice(0,2));
+ for(const state of ['Internal Review','Approved','Published'] as const)stay=await stays.move(actor,stay.id,stay.version,state);expect(await cityIds()).toEqual([cities[2]]);
+ await stays.move(actor,stay.id,stay.version,'Archived');expect(await cityIds()).toEqual([]);
+ const repo=new PrismaProductRepository(db);const productValue=parseProductInput({storefront:'SOUVENIR_SHOP',sku:p,slug:p,categoryId:'souvenir-gifts',title:'QA souvenir',body:'QA',specifications:[],souvenir:{destinationSlug:'legacy',destinationName:'Legacy',maker:'QA',originStory:'QA',productionMethod:'QA',kind:'REGIONAL_GIFT',authenticityStatus:'UNVERIFIED',destinationPlaceIds:[cities[0]]}},'IRR');
+ let product=await repo.create(actor.id,productValue);expect(product.souvenir?.destinationPlaceIds).toEqual([cities[0]]);
+ product=await repo.mutate(actor.id,product.id,product.version,{kind:'move',next:'Published'});
+ expect((await db.publishedSouvenirPlace.findMany({where:{sourceId:product.id}})).map(r=>r.placeId)).toEqual([cities[0]]);
+ const {sku:_sku,storefront:_store,...edit}=productValue;void _sku;void _store;
+ product=await repo.mutate(actor.id,product.id,product.version,{kind:'edit',input:{...edit,souvenir:{...productValue.souvenir!,destinationPlaceIds:[cities[1]]}}});
+ expect((await db.publishedSouvenirPlace.findMany({where:{sourceId:product.id}})).map(r=>r.placeId)).toEqual([cities[0]]);
+ await repo.mutate(actor.id,product.id,product.version,{kind:'move',next:'Archived'});expect(await db.publishedSouvenirPlace.count({where:{sourceId:product.id}})).toBe(0);
+ await expect(stays.create(actor,{...value,slug:p+'-invalid',destinationPlaceIds:[p]})).rejects.toThrow('INVALID_CITY');
+});

@@ -6,6 +6,8 @@ import {availabilities} from './eligibility';
 import type {PaymentProvider} from '../../payments/port';
 import {money} from '../../payments/money';
 import {historyCursor,readHistoryCursor,historyPageSize} from '../domain/history-cursor';
+import {initializeProtectedPayment} from './shipments';
+import {postVerifiedBuyerPayment} from '../../settlements/infrastructure/repository';
 
 type Tx=Prisma.TransactionClient;
 type SavedOrder=Prisma.PhysicalOrderGetPayload<{include:{items:true}}>;
@@ -35,7 +37,7 @@ export async function releasePendingPhysicalOrders(tx:Tx,userId:string,now:Date,
 }
 function view(order:SavedOrder){
  const quote=order.snapshot as unknown as CheckoutQuote;
- return {id:order.id,number:order.number,status:order.status,paymentStatus:order.paymentStatus,currency:order.currency,subtotalMinor:order.subtotalMinor.toString(),taxMinor:order.taxMinor.toString(),shippingMinor:order.shippingMinor.toString(),amountMinor:order.amountMinor.toString(),policyVersion:order.policyVersion,createdAt:order.createdAt.toISOString(),expiresAt:order.expiresAt.toISOString(),shipping:shippingAddress.parse(order.shipping),lines:quote.lines};
+ return {id:order.id,number:order.number,status:order.status,paymentStatus:order.paymentStatus,currency:order.currency,subtotalMinor:order.subtotalMinor.toString(),discountMinor:order.discountMinor.toString(),taxMinor:order.taxMinor.toString(),shippingMinor:order.shippingMinor.toString(),amountMinor:order.amountMinor.toString(),policyVersion:order.policyVersion,createdAt:order.createdAt.toISOString(),expiresAt:order.expiresAt.toISOString(),shipping:shippingAddress.parse(order.shipping),lines:quote.lines};
 }
 export type PhysicalOrderView=ReturnType<typeof view>;
 export class PhysicalCheckoutRepository{
@@ -46,7 +48,7 @@ export class PhysicalCheckoutRepository{
   await tx.$queryRaw`SELECT id FROM "Narrative" WHERE kind='EXPERIENCE' ORDER BY id FOR UPDATE`;
   const cart=await tx.cart.findUnique({where:{userId},include:{items:{orderBy:{productId:'asc'}}}});if(!cart?.items.length)throw new Error('EMPTY_CART');
   await lockStocks(tx,cart.items.map(item=>item.productId));
-  const available=await availabilities(tx,cart.items.map(item=>item.productId),this.policy.settlementCurrency);
+  const available=await availabilities(tx,cart.items.map(item=>item.productId),this.policy.settlementCurrency,{allowManaged:false});
   const lines=cart.items.map(item=>{const entry=available.get(item.productId);if(!entry?.canAdd||!entry.product?.unitPriceMinor)throw new Error('NOT_SELLABLE');if(item.quantity>entry.maxQuantity)throw new Error('INSUFFICIENT_STOCK');const {href:_,...product}=entry.product;void _;return {...product,quantity:item.quantity};});
   const quote=quoteCart(lines,this.policy);return {cartVersion:cart.version,cartId:cart.id,quote,digest:quoteDigest(quote,cart.version)};
  }
@@ -85,14 +87,15 @@ export class PhysicalCheckoutRepository{
    const order=await tx.physicalOrder.findUniqueOrThrow({where:{id:event.orderId},include:{items:true}});
    if(order.provider!==provider.name||order.providerReference!==event.providerReference||money(event.amountMinor,event.currency,order.currency)!==order.amountMinor)throw new Error('FORBIDDEN');
    await lockStocks(tx,order.items.map(item=>item.productId));
-   await tx.physicalPaymentEvent.create({data:{provider:provider.name,eventId:event.eventId,payloadHash,orderId:order.id,outcome:event.outcome}});
+   const verified=await tx.physicalPaymentEvent.create({data:{provider:provider.name,eventId:event.eventId,payloadHash,orderId:order.id,outcome:event.outcome}});
    if(order.status==='PAID')return {replayed:false};
    const now=this.clock();const expired=order.status==='PENDING'&&now>=order.expiresAt;
    if(expired)await release(tx,order,'EXPIRED');
    if(event.outcome==='success'){
-    if(order.status!=='PENDING'||expired){await tx.physicalOrder.update({where:{id:order.id},data:{paymentStatus:'REFUND_REQUIRED'}});await tx.auditEvent.create({data:{actorId:order.userId,action:'physical_payment.refund_required',resourceId:order.id}});}
-    else{for(const item of order.items){if(item.state!=='RESERVED')throw new Error('INVALID_RESERVATION');await tx.stock.update({where:{productId:item.productId},data:{reserved:{decrement:item.quantity},committed:{increment:item.quantity},version:{increment:1}}});}await tx.physicalOrderItem.updateMany({where:{orderId:order.id,state:'RESERVED'},data:{state:'COMMITTED'}});await tx.physicalOrder.update({where:{id:order.id},data:{status:'PAID',paymentStatus:'PAID'}});}
+    if(order.status!=='PENDING'||expired){await tx.physicalOrder.update({where:{id:order.id},data:{paymentStatus:'REFUND_REQUIRED'}});await postVerifiedBuyerPayment(tx,order.id,verified.id,true);await tx.auditEvent.create({data:{actorId:order.userId,action:'physical_payment.refund_required',resourceId:order.id}});}
+    else{for(const item of order.items){if(item.state!=='RESERVED')throw new Error('INVALID_RESERVATION');await tx.stock.update({where:{productId:item.productId},data:{reserved:{decrement:item.quantity},committed:{increment:item.quantity},version:{increment:1}}});}await tx.physicalOrderItem.updateMany({where:{orderId:order.id,state:'RESERVED'},data:{state:'COMMITTED'}});await tx.physicalOrder.update({where:{id:order.id},data:{status:'PAID',paymentStatus:'PAID'}});await initializeProtectedPayment(tx,order.id,now);}
    }else if(order.status==='PENDING'&&!expired)await release(tx,order,'FAILED');
+   if(event.outcome==='success'&&order.status==='PENDING'&&!expired)await postVerifiedBuyerPayment(tx,order.id,verified.id);
    await tx.auditEvent.create({data:{actorId:order.userId,action:`physical_payment.verified_${event.outcome}`,resourceId:order.id}});return {replayed:false};
   });
  }
