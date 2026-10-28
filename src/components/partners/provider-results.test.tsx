@@ -3,6 +3,7 @@ import {renderToStaticMarkup} from 'react-dom/server';
 import {ProviderResults} from './provider-results';
 import type {ProviderResult} from '../../modules/partners/performance/public';
 const result:ProviderResult={mode:'DISCOVERY',scope:'REAL',items:[],total:0,page:1,limit:6,policy:null};
+test('embedded provider sections do not duplicate the existing storefront cooperation entry point',()=>{const html=renderToStaticMarkup(<ProviderResults result={result} cohort="TRAVEL_SHOP" showApplicationLink={false}/>);expect(html).not.toContain('/fa/partners/apply?channel=TRAVEL_SHOP');expect(html).toContain('/fa/partners?channel=TRAVEL_SHOP');});
 test('no-policy discovery is labelled honestly and does not invent a top provider or score',()=>{
  const html=renderToStaticMarkup(<ProviderResults result={result} cohort="TRAVEL_SHOP"/>);expect(html).toContain('همکاران پذیرفته‌شده');expect(html).toContain('در حال ارزیابی');expect(html).not.toContain('برترین ارائه‌دهندگان');expect(html).not.toContain('امتیاز عملکرد:');expect(html).toContain('/fa/partners/apply?channel=TRAVEL_SHOP');
 });

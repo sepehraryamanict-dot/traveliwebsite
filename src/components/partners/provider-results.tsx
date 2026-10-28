@@ -3,9 +3,9 @@ import type {ProviderResult} from '../../modules/partners/performance/public';
 import Link from 'next/link';
 import {channelLabels} from '../../modules/partners/application/form-state';
 const number=(n:number)=>new Intl.NumberFormat('fa',{maximumFractionDigits:2}).format(n);
-export function ProviderResults({result,cohort}:{result:ProviderResult;cohort:PerformanceCohort}){
+export function ProviderResults({result,cohort,showApplicationLink=true}:{result:ProviderResult;cohort:PerformanceCohort;showApplicationLink?:boolean}){
  const ranked=result.mode==='RANKED';
- return <section aria-label={`ارائه‌دهندگان ${channelLabels[cohort]}`} className="mx-auto my-12 max-w-6xl px-5 sm:px-8"><div className="mb-6 flex flex-wrap items-end justify-between gap-4"><div><p className="mb-2 text-sm opacity-75">همکاری گزینش‌شده با تراولی</p><h2 className="text-2xl font-bold sm:text-3xl">{ranked?'برترین ارائه‌دهندگان':'همکاران پذیرفته‌شده'}</h2></div><Link className="underline underline-offset-4" href={`/fa/partners/apply?channel=${cohort}`}>درخواست همکاری</Link></div>
+ return <section aria-label={`ارائه‌دهندگان ${channelLabels[cohort]}`} className="mx-auto my-12 max-w-6xl px-5 sm:px-8"><div className="mb-6 flex flex-wrap items-end justify-between gap-4"><div><p className="mb-2 text-sm opacity-75">همکاری گزینش‌شده با تراولی</p><h2 className="text-2xl font-bold sm:text-3xl">{ranked?'برترین ارائه‌دهندگان':'همکاران پذیرفته‌شده'}</h2></div>{showApplicationLink&&<Link className="underline underline-offset-4" href={`/fa/partners/apply?channel=${cohort}`}>درخواست همکاری</Link>}</div>
   {result.scope==='TEST_ONLY'&&<p role="status" className="mb-5 rounded-xl border border-current/30 p-4 font-bold">آزمایشی؛ رتبه واقعی نیست</p>}
   <Link className="mb-5 inline-block underline underline-offset-4" href={`/fa/partners?channel=${cohort}`}>مشاهده همه ارائه‌دهندگان این حوزه</Link>
   {!ranked&&<p className="mb-6 leading-8">عملکرد در حال ارزیابی است؛ بدون سیاست مصوب و داده کافی، امتیاز یا عنوان برتر منتشر نمی‌شود. پذیرش همکاری، نشان ارزیابی الی نیست.</p>}
