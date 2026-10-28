@@ -1,10 +1,10 @@
 # گزارش پذیرش فنی بسته C — عملکرد همکاران
 
-نسخه 0.9.1 — 2026-10-28 — پیاده‌سازی و gateهای زیر موفق‌اند؛ بازبینی مستقل و کنترل پس از تولید Client هنوز باز است. این نسخه اعلام تکمیل نهایی نیست.
+نسخه 1.0.0 — 2026-10-28 — بسته C از نظر فنی و عملیاتی در محیط محلی پذیرفته شد. بازبینی مستقل انجام و تنها یافته مهم آن در یک مرحله اصلاح، با آزمون شکست→موفقیت و تکرار کنترل‌های نهایی تأیید شد. این پذیرش مجوز فعال‌سازی تجاری، پرداخت واقعی یا انتشار عمومی نیست.
 
 ## محدوده و مبنا
 
-مبنای محلی B، commit `67dcb06`؛ مراحل C در `025d29c`، `069e928`، `0b98d7e` و `7303272`. GitHub main قدیمی مبنای پیاده‌سازی نیست. PR شماره۱ صرفاً پل تاریخچه A/B است؛ این گزارش آن را merge یا شاخه C را push نمی‌کند.
+مبنای محلی B، commit `67dcb06`؛ مراحل C در `025d29c`، `069e928`، `0b98d7e`، `7303272` و `b759ae3`؛ اصلاح نهایی `ee52ae1`. GitHub main قدیمی مبنای پیاده‌سازی نیست. PR شماره۱ صرفاً پل تاریخچه A/B است؛ این گزارش آن را merge یا شاخه C را push نمی‌کند.
 
 منابع: طرح مصوب `docs/superpowers/specs/2026-10-25-curated-partners-protected-commerce-design.fa.md` v1.0.0، برنامه `docs/superpowers/plans/2026-10-25-partner-ranking-C.md` و تصمیم‌های RRR قبلی درباره خرید تحویل‌شده، بازپرداخت پس از تحویل و خدمات تأییدنشده.
 
@@ -21,17 +21,25 @@
 
 | کنترل | نتیجه | شاهد محلی خصوصی |
 |---|---|---|
-| تمام واحدها، پس از اصلاح CTA و جداسازی build | ۵۶۶ از۵۶۶ موفق | `.local/partner-C-acceptance-units.log` |
-| تمام آزمون‌های PostgreSQL | ۳۱۴ از۳۱۴، ۷۳ فایل، exit0 | `.local/partner-C-final-PG.log` |
-| پایان مرحله۲ | ۱۵ از۱۵ در PostgreSQL مستقل | `.superpowers/sdd/2026-10-25-partner-ranking-C/task-2-tests.log` |
-| مهاجرت و بازیابی کامل | ۱۱ از۱۱، ۱۰ فایل | `.local/partner-C-final-restore2.log` |
-| lint و TypeScript | موفق، exit0 | `.local/partner-C-acceptance-lint.log` و `partner-C-acceptance-types.log` |
+| تمام واحدها، پس از اصلاح بازبینی | ۵۶۶ از۵۶۶، ۱۶۶ فایل موفق | `.local/partner-C-review-final-units.log` |
+| تمام آزمون‌های PostgreSQL پس از اصلاح | ۳۱۵ از۳۱۵، ۷۳ فایل | `.local/partner-C-review-final-PG.log` |
+| پایان مرحله۲ | ۱۵ از۱۵ در PostgreSQL مستقل | `.local/partner-C-execution-archive-20261028/task-2-tests.log` |
+| مهاجرت و بازیابی کامل پس از اصلاح | ۱۱ از۱۱، ۱۰ فایل | `.local/partner-C-review-final-restore.log` |
+| lint و TypeScript | موفق | `.local/partner-C-review-final-lint.log` و `partner-C-review-final-types.log` |
 | جداسازی build و تنظیم TypeScript | ۴ آزمون موفق پس از RED | `.local/partner-C-tsconfig-isolation-green.log` |
-| مرورگر C | سناریوی کامل موفق، موبایل/صفحه‌کلید/تأیید الی/رتبه/لغو شواهد و سیاست | `.local/partner-C-browser6.log` و تصویر `partner-C-ranking-mobile.png` بازبینی‌شده |
+| مرورگر C پس از اصلاح | سناریوی کامل موفق، موبایل/صفحه‌کلید/تأیید الی/رتبه/لغو شواهد و سیاست | `.local/partner-C-review-final-browser.log` و تصویر `partner-C-ranking-mobile.png` بازبینی‌شده |
 | رگرسیون A و B | ۳ سناریوی همکاری و۱ سناریوی چندهمکاری/مرجوعی/refund/payout موفق | `.local/partner-C-regression-A-browser2.log` و `partner-C-regression-B-browser.log` |
-| build تولیدی | موفق با PostgreSQL موقت، پرداخت و آزمایشگاه غیرفعال | `.local/partner-C-production-build.log` |
+| build تولیدی پس از اصلاح | موفق با PostgreSQL موقت، پرداخت و آزمایشگاه غیرفعال | `.local/partner-C-review-final-build.log` |
 | rollout محلی | backup تازه۲۰۹۴ فایل، تطبیق SHA256، مهاجرت۵۲، حفظ۱۳۰ جدول/۲۴۶ رکورد قبلی و حساب فعال الی؛ پنج جدول رتبه خالی | `.local/owner-before-C-20261028-pgdata`، baseline و `partner-C-owner-verified.log` |
-| سلامت preview | health، هوم و فهرست همکاران۲۰۰؛ مدیریت مهمان۳۰۷ به ورود | بررسی HTTP پس از rollout روی پورت۳۰۰۰؛ health به‌تنهایی مبنا نبوده است |
+| حفظ داده پس از بازراه‌اندازی | همان۱۳۰ جدول/۲۴۶ رکورد و الی فعال؛ پنج جدول رتبه خالی | `.local/partner-C-owner-postfix-verified.log` |
+| Prisma | تولید Client6.19.3، اعتبار schema و types موفق | `.local/partner-C-client-generate.log`، `partner-C-schema-validate.log`، `partner-C-post-generation-types.log` |
+| سلامت preview | health، هوم و فهرست همکاران۲۰۰؛ مدیریت مهمان۳۰۷ به ورود | `.local/partner-C-preview-postfix-smoke.log`؛ health به‌تنهایی مبنا نبوده است |
+
+## بازبینی مستقل و رفع یافته
+
+گزارش `partner-ranking-C-review.fa.md` ثبت شد: بحرانی صفر، مهم یک، جزئی صفر. یافته C-REV-001 نشان داد لغو یک سیاست جایگزینِ تأییدشده ولی هرگز فعال‌نشده، head سیاست فعال دیگری را پاک می‌کرد. آزمون واقعی PostgreSQL ابتدا شکست خورد و سپس با حذف head صرفاً متعلق به سیاست لغوشده موفق شد؛ snapshot و رتبه عمومی سیاست فعال حفظ می‌شوند. شواهد RED/GREEN در `.local/partner-C-review-withdraw-red.log` و `partner-C-review-withdraw-green.log` و تکرار کامل کنترل‌ها در جدول بالاست. بازبینی دوم ادعا نشده؛ اصلاح با آزمون و مجموعه کامل کنترل شده است. یافته مهم باز یا مورد جزئیِ موکول‌شده از این بازبینی باقی نماند.
+
+در ادامه کار پس از توقف فرایندهای محلی، همان PostgreSQL با پورت۵۳۹۸۷ و همان داده‌ها دوباره روشن شد؛ ابتدا اجرای بدون تعیین پورت به۵۴۳۲ رفت و اتصال کنترل حفظ داده شکست خورد. تنظیم صریح پورت قبلی و بازراه‌اندازی، بدون تغییر داده یا ساخت دیتابیس تازه، مشکل را رفع کرد. پیش‌نمایش پورت۳۰۰۰ با آزمایشگاه غیرفعال است.
 
 شواهد شکست هم حذف نشده‌اند: مرز زمانی fixture خدمات، نبود Suspense در رندر هم‌زمان، locator برچسب select، فرض نادرست درباره header خصوصی Server Action، کش مشترک و۴۰۴، انتظار ناکافی برای تکمیل navigation؛ اصلاحات به تضعیف قاعده کسب‌وکار یا افزایش مهلت آزمون منجر نشده‌اند. یک initdb در اجرای هم‌زمان timeout شد؛ تکرار با همان مهلت هر۱۱ آزمون بازیابی را پاس کرد. وجود تصویر یا نمایش رتبه، به‌تنهایی پایان گردش مرورگر نیست.
 
@@ -69,5 +77,6 @@
 
 ## Change Log
 
+- 1.0.0: پذیرش فنی محلی C؛ بازبینی مستقل و رفع C-REV-001 در ee52ae1؛ تکرار۵۶۶ واحد/۳۱۵PG/۱۱بازیابی، مرورگر C، build/lint/types؛ تأیید Client/schema، حفظ داده و سلامت preview. مرزهای شش‌گانه بازبینی و هزینه‌ها در گزارش review ثبت شدند؛ فعال‌سازی REAL و Go انتشار بازند.
 - 0.9.1: تجدید۵۶۶ واحد/lint/types، مرورگرC، رگرسیونA/B، build و rollout حفظ داده؛ انتظار بازبینی مستقل و کنترل نهایی Client.
 - 0.9.0: ثبت پیاده‌سازی و شواهد موجود، با gateهای مرورگر/rollout/بازبینی باز؛ بدون اعلام تکمیل نهایی.
