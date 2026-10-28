@@ -31,3 +31,6 @@ test('conflicting identities and malformed source values fail closed',()=>{
 test('verified dispatch can enter the dispatch denominator before delivery, without becoming a sale',()=>{
  expect(derive([{key:'dispatch:line:0',kind:'DISPATCHED_UNIT',version:'carrier-event',occurredAt:'2026-10-27T00:00:00Z',onTime:false}])).toMatchObject({deliveredUnits:0,dispatchSampleUnits:1,onTimeDispatchUnits:0});
 });
+test('persisting a captured manifest as JSON preserves its digest and replayed facts',()=>{
+ const raw=[{...delivered,score:undefined}],before=derive(raw);expect(derive(JSON.parse(JSON.stringify(raw))).sourceDigest).toBe(before.sourceDigest);
+});

@@ -7,12 +7,11 @@ import type {PerformanceCohort,EvidenceScope,PartnerPerformanceFacts,Performance
 type Row=Omit<PerformanceSource,'occurredAt'>&{occurredAt:Date};
 export class PartnerPerformanceSources {
  constructor(private client:PrismaClient){}
- async readPartnerPerformanceFacts(partnerId:string,cohort:PerformanceCohort,cutoff:Date,options:{from?:Date;scope?:EvidenceScope;sourceLimit?:number}={}):Promise<PartnerPerformanceFacts>{
+ async readPartnerPerformanceFacts(partnerId:string,cohort:PerformanceCohort,cutoff:Date,options:{from?:Date;scope?:EvidenceScope;sourceLimit?:number;transaction?:Prisma.TransactionClient}={}):Promise<PartnerPerformanceFacts>{
   idInput.parse(partnerId);partnerChannelInput.parse(cohort);z.date().parse(cutoff);
   const from=z.date().parse(options.from??new Date(0)),scope=z.enum(['REAL','TEST_ONLY']).parse(options.scope??'REAL'),limit=z.number().int().min(1).max(50000).parse(options.sourceLimit??10000);
   if(from>cutoff)throw new Error('INVALID_WINDOW');if(scope==='TEST_ONLY'&&process.env.NODE_ENV==='production')throw new Error('TEST_EVIDENCE_FORBIDDEN');
-  return this.client.$transaction(async tx=>{
-   await tx.$executeRawUnsafe('SET TRANSACTION READ ONLY');
+  const read=async(tx:Prisma.TransactionClient)=>{
    const sources:PerformanceSource[]=[];let after='';
    for(;;){
     const take=Math.min(250,limit+1-sources.length);
@@ -71,6 +70,8 @@ export class PartnerPerformanceSources {
     if(rows.length<take)break;after=rows.at(-1)!.key;
    }
    return derivePerformanceFacts(partnerId,cohort,scope,from,cutoff,sources);
-  },{isolationLevel:Prisma.TransactionIsolationLevel.RepeatableRead,timeout:15000});
+  };
+  if(options.transaction)return read(options.transaction);
+  return this.client.$transaction(async tx=>{await tx.$executeRawUnsafe('SET TRANSACTION READ ONLY');return read(tx);},{isolationLevel:Prisma.TransactionIsolationLevel.RepeatableRead,timeout:15000});
  }
 }
