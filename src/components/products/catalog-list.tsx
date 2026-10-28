@@ -13,7 +13,7 @@ import type {RatingQuery} from '../../modules/ratings/domain/types';
 import {RatingControls} from '../ratings/rating-controls';
 import {categoryDisplayName} from '../../modules/products/domain/category-labels';
 import {TravelShopHighlights,TravelShopHighlightLinks} from './travel-shop-highlights';
-export async function CatalogList({ storefront, query,ratingQuery={sort:'default',invalid:false},pagination={page:1,size:24,invalid:false},filters={} }: { storefront: Storefront; query: CatalogQuery;ratingQuery?:RatingQuery;pagination?:CatalogPagination;filters?:Record<string,string|string[]|undefined> }) {
+export async function CatalogList({ storefront, query,ratingQuery={sort:'default',invalid:false},pagination={page:1,size:24,invalid:false},filters={},providers }: { storefront: Storefront; query: CatalogQuery;ratingQuery?:RatingQuery;pagination?:CatalogPagination;filters?:Record<string,string|string[]|undefined>;providers?:React.ReactNode }) {
   const [result, storedCategories] = await Promise.all([readCatalogPage(storefront,{query,pagination,ratingQuery}), readPublicTaxonomy(storefront)]);
   const categories=storedCategories.map(category=>({...category,name:categoryDisplayName(category,'fa')}));
   const products=result.items,ratings=result.ratings;
@@ -31,7 +31,7 @@ export async function CatalogList({ storefront, query,ratingQuery={sort:'default
     {resolved.invalid||selection.invalid ? <div role="status" className="surface-card mt-7 p-8"><h3 className="font-bold">دسته‌بندی نامعتبر است.</h3><p className="mt-3 text-muted">یک دسته‌بندی از فهرست انتخاب کنید.</p></div> : products.length ? <div className="store-product-grid">{products.map(product => <ProductCard key={product.id} product={product} rating={ratings?.status==='ready'?ratings.byProductId[product.id]:null}/>)}</div> : <div role="status" className="surface-card mt-7 p-10 text-center"><div aria-hidden="true" className="mx-auto mb-5 h-3 w-16 rounded-full bg-secondary"/><p className="font-bold">محصولی برای این دسته‌بندی منتشر نشده است.</p><p className="mt-3 leading-7 text-muted">می‌توانید مجموعه کامل را ببینید یا دسته‌بندی دیگری انتخاب کنید.</p><Link href={base} className="button-primary mt-6">مشاهده همه محصولات</Link></div>}{!result.invalid&&<CatalogPager base={base} filters={filters} result={result}/>}</section>
     {storefront==='TRAVEL_SHOP'&&<TravelShopHighlights/>}
     <CatalogGuide jeweli={jeweli} />
-    <CooperationCTA channel={storefront}/>
+    {providers}<CooperationCTA channel={storefront}/>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: catalogStructuredData(products, process.env.APP_URL ?? 'http://localhost:3000') }} />
   </main>;
 }

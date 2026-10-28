@@ -1,0 +1,3 @@
+import {defineConfig} from '@playwright/test';
+import {appOrigin} from './tests/e2e/origin';
+export default defineConfig({testDir:'./tests/e2e',testMatch:'partner-performance.spec.ts',globalSetup:'./tests/e2e/partner-ranking-prepare.ts',timeout:300000,expect:{timeout:20000},workers:1,outputDir:'.local/partner-ranking-e2e-results',use:{baseURL:appOrigin,browserName:'chromium',channel:process.platform==='win32'?'msedge':undefined,actionTimeout:30000,trace:'retain-on-failure',screenshot:'only-on-failure'},webServer:{command:`npm run dev -- --hostname 127.0.0.1 --port ${new URL(appOrigin).port}`,url:`${appOrigin}/api/health`,reuseExistingServer:false,timeout:120000}});

@@ -159,7 +159,91 @@ datasource db {
   provider = "postgresql"
   url = env("DATABASE_URL")
 }
+model RankingPolicyRevision {
+ id String @id
+ scope String
+ cohort String
+ state String @default("DRAFT")
+ definition Json
+ version Int @default(1)
+ createdById String
+ creator User @relation("RankingCreator",fields:[createdById],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ approvedById String?
+ approver User? @relation("RankingApprover",fields:[approvedById],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ createdAt DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+ changedXid BigInt @default(dbgenerated("txid_current()"))
+ events RankingPolicyEvent[]
+ snapshots PartnerRankingSnapshot[]
+ @@unique([id,scope,cohort])
+ @@index([scope,cohort,state,id],map:"RankingPolicy_scope_state")
+ @@index([createdById],map:"RankingPolicy_creator")
+ @@index([approvedById],map:"RankingPolicy_approver")
+}
+model RankingPolicyEvent {
+ id String @id
+ policyId String
+ policy RankingPolicyRevision @relation(fields:[policyId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ actorId String
+ actor User @relation(fields:[actorId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ requestKey String
+ payloadHash String
+ action String
+ version Int
+ reason String
+ result Json
+ createdAt DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+ createdXid BigInt @default(dbgenerated("txid_current()"))
+ @@unique([actorId,requestKey])
+ @@unique([policyId,version])
+ @@index([policyId,createdAt],map:"RankingPolicyEvent_policy")
+}
+model PartnerRankingSnapshot {
+ id String @id
+ policyId String
+ scope String
+ cohort String
+ policy RankingPolicyRevision @relation(fields:[policyId,scope,cohort],references:[id,scope,cohort],onDelete:Restrict,onUpdate:NoAction)
+ fromTime DateTime
+ cutoff DateTime
+ digest String
+ summary Json
+ createdXid BigInt @default(dbgenerated("txid_current()"))
+ createdAt DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+ entries PartnerRankingEntry[]
+ head PartnerRankingHead?
+ @@unique([policyId,cutoff,digest])
+ @@unique([id,scope,cohort])
+ @@index([scope,cohort,cutoff,id],map:"PartnerRankingSnapshot_scope")
+}
+model PartnerRankingEntry {
+ snapshotId String
+ snapshot PartnerRankingSnapshot @relation(fields:[snapshotId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ partnerId String
+ partner PartnerProfile @relation(fields:[partnerId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ profileRevisionId String
+ profileRevision PartnerProfileRevision @relation(fields:[partnerId,profileRevisionId],references:[partnerId,id],onDelete:Restrict,onUpdate:NoAction)
+ position Int
+ scoreBps Int
+ sourceDigest String
+ facts Json
+ explanation Json
+ @@id([snapshotId,partnerId])
+ @@unique([snapshotId,position])
+ @@index([partnerId],map:"PartnerRankingEntry_partner")
+ @@index([profileRevisionId],map:"PartnerRankingEntry_profile")
+}
+model PartnerRankingHead {
+ scope String
+ cohort String
+ snapshotId String @unique
+ snapshot PartnerRankingSnapshot @relation(fields:[snapshotId,scope,cohort],references:[id,scope,cohort],onDelete:Restrict,onUpdate:NoAction)
+ @@id([scope,cohort])
+ @@unique([snapshotId,scope,cohort])
+}
 model User {
+ rankingPolicies RankingPolicyRevision[] @relation("RankingCreator")
+ approvedRankingPolicies RankingPolicyRevision[] @relation("RankingApprover")
+ rankingPolicyEvents RankingPolicyEvent[]
  riskAdjustments SettlementRiskAdjustment[]
  protectedWriteBudget ProtectedWriteBudget?
  createdSellerPayouts SellerPayout[]
@@ -1170,6 +1254,7 @@ model PhotoRefund {
 
 // Curated cooperation. All private application payloads stay outside public projections.
 model PartnerProfile {
+ rankingEntries PartnerRankingEntry[]
  settlementControl SettlementControl?
  settlementDestinations SettlementDestinationRevision[]
  settlementQualifications SettlementQualificationRevision[]
@@ -1202,6 +1287,7 @@ model PartnerChannel {
  @@index([channel,partnerId])
 }
 model PartnerProfileRevision {
+ rankingEntries PartnerRankingEntry[]
  allocations SellerAllocation[]
  listingRevisions PartnerListingRevision[]
  publicationEvents PartnerPublicationEvent[]
