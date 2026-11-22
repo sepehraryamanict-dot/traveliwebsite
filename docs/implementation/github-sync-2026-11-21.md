@@ -90,3 +90,9 @@ The new expanded-state check initially reused a locator tied to the old open-men
 Application/configuration/test/runtime-asset source SHA-256: `0d62ab6a4a8584d1349b2cc68e9e8440929417ab3ec52240e00508c2cb4dbb05` (1013 files). Every file in this source set matches the verified snapshot byte-for-byte. Documentation and private evidence are excluded from this source digest. Original initial-checkout file contents were compared to the pre-change snapshot and remain unchanged.
 
 The initial failed unit and integration runs, isolated ranking reproduction and successful reruns are retained privately. Unit suite: 580 tests. Integration suite: 318 tests. No production credentials, owner database contents or raw verification artifacts are included in this PR. The dependency audit still reports 14 affected packages; a green test suite does not resolve those alerts.
+
+## Publication
+
+Verified draft pull request: [https://github.com/sepehraryamanict-dot/traveliwebsite/pull/3](https://github.com/sepehraryamanict-dot/traveliwebsite/pull/3). Branch: `codex/sync-local-2026-11-21`; base: `codex/partner-ranking-C`. The draft preserves the stacked review order and unresolved dependency/security gates. Main and existing PRs remain unchanged.
+
+The monolithic HTTPS push encountered HTTP 408; long REST blob requests also intermittently returned 401 despite working local credentials. Already verified objects were anchored on a temporary transport ref, and remaining objects were uploaded by bounded normal Git pushes. The final source branch retains the exact original local commit IDs and full trees. No force push, new access key, credential configuration change or main update was required. Temporary transport refs carry no source data outside the published history; cleanup is guarded by reachability and remote-head checks.

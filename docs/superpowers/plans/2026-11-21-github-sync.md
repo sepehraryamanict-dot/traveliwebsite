@@ -12,6 +12,6 @@
 - [x] Review secret candidates, generated files, dependency lockfile and large assets; improve ignore rules, README and environment template.
 - [x] Run clean install, generated client, lint, type checking, unit/integration/restore/browser tests and production build in a disposable source snapshot.
 - [x] Review the final diff and staged paths; record exact results and limitations.
-- [ ] Commit logical groups, push the new branch, open a PR targeting package C, and verify remote commit and PR metadata.
+- [x] Commit logical groups, push the new branch, open a PR targeting package C, and verify remote commit and PR metadata.
 
 Constraints: preserve owner database and existing preview; do not upgrade dependencies or change application behavior solely for cleanup. Do not include output/, logs, .local/, dependencies or real environment files. Keep existing PRs unchanged. The owner already authorized execution, so proceed within that scope.
