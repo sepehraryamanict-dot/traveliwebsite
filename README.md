@@ -1,24 +1,61 @@
 # TRAVELI web
 
-Release 1 Modular Monolith. Native Node.js execution, Next.js App Router, strict TypeScript and Tailwind. The Build Brief is authoritative; see `docs/implementation/progress.md` for verified progress and rulings.
+TRAVELI is a Persian-first travel and commerce application built with Next.js App Router, React, strict TypeScript, Prisma and PostgreSQL. It includes storefronts, a gallery, editorial content, partner workflows and governed provider rankings. Release status and approval boundaries are recorded in [implementation progress](docs/implementation/progress.md).
 
-## Local setup
+## Repository and review flow
 
-Requires Node.js 24. Native demo without Docker: `npm ci`, `npm run db:generate`, `npm run dev:local`. See [local and release runbook](docs/runbooks/local-and-release.md) for test credentials and release requirements. Persistent local setup:
+Canonical repository: https://github.com/sepehraryamanict-dot/traveliwebsite. The default branch is `main`.
 
-1. `npm ci`
-2. Copy `.env.example` to `.env` and generate a random `AUTH_SECRET` of at least 32 characters.
-3. `docker compose up -d --wait`
-4. `npm run db:generate` and `npm run db:migrate`
-5. Set `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` (12+ characters), then run `npm run db:seed`.
-6. `npm run dev`
+The existing release work is stacked: [PR #1](https://github.com/sepehraryamanict-dot/traveliwebsite/pull/1) targets main; [PR #2](https://github.com/sepehraryamanict-dot/traveliwebsite/pull/2) targets PR #1's branch. The November local synchronization builds on PR #2. Review in dependency order; opening a PR does not approve merging, production deployment, real payments or activation of commercial ranking policies.
 
-Do not use the example database password outside local development. Production refuses local payments and requires HTTPS. Seeds are disabled in production and never print admin passwords.
+Use a named feature branch, focused commits and a PR with verification evidence. Preserve both histories; never force-push shared release branches. See the [synchronization report](docs/implementation/github-sync-2026-11-21.md).
+
+## Requirements
+
+- Node.js 24 and npm (install dependencies with `npm ci` using the committed lockfile).
+- PostgreSQL for persistent development; Docker Compose is an optional local database provider.
+- Chromium for browser tests: `npx playwright install chromium` (Linux CI also needs browser system dependencies).
+
+## New development environment
+
+1. Run `npm ci`.
+2. Copy `.env.example` to `.env`; replace the AUTH_SECRET and local seed password placeholders. Never reuse development credentials in production.
+3. Start the database with `docker compose up -d --wait`, or set DATABASE_URL for a separate development PostgreSQL instance.
+4. Run `npm run db:generate` and `npm run db:migrate`.
+5. For a new development database only, set SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD (at least 12 characters), then run `npm run db:seed`.
+6. Run `npm run dev` and open http://localhost:3000/fa.
+
+For a disposable native demo, see [local and release operations](docs/runbooks/local-and-release.md) before running `npm run dev:local`. Never seed, reset or migrate an existing owner database as part of repository synchronization.
+
+### Established owner preview
+
+The established preview is http://127.0.0.1:3000/fa. Its active checkout is the `traveli website` worktree identified in [AGENTS.md](AGENTS.md), not necessarily the main checkout directory. Follow [the owner preview runbook](docs/runbooks/start-local.fa.md), reuse its database and port, and do not replace it with a newly seeded demo. Machine-specific launch helpers and credentials remain in ignored `.local/` files.
 
 ## Verification
 
-Run `npm run verify:clean` for all gates in a fresh source snapshot with a clean lockfile install. Individual gates: `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:integration`, `npm run test:e2e`, `npm run build`. Integration/browser tests start isolated UTF-8 PostgreSQL on an available loopback port, apply real migrations/seeds and stop afterward. Docker is not required. Health: `/api/health`; readiness: `/api/ready`. Production build requires AUTH_SECRET; use build-scoped configuration, never live secrets in artifacts. External launch inputs are listed in the runbook.
+`npm run verify:clean` installs and verifies a fresh source snapshot. Individual gates:
 
-## Source locations
+- `npm run db:generate`
+- `npm run lint`
+- `npm run typecheck`
+- `npm test`
+- `npm run test:integration`
+- `npm run test:restore`
+- `npm run test:e2e`
+- `npm run build`
 
-The supplied v1.4 DOCX files and saved plan are directly under `docs/`, instead of the historical paths in the start prompt. Original documents remain unchanged.
+Database tests create isolated UTF-8 PostgreSQL instances and clean them up afterward. They must not use the owner database. Production builds need build-scoped AUTH_SECRET, DATABASE_URL and APP_URL settings; use dummy build credentials, never production secrets. CI runs these gates in [.github/workflows/ci.yml](.github/workflows/ci.yml).
+
+Health endpoints: `/api/health` and `/api/ready`. Production rejects local payment mode and requires HTTPS. Production launch and commercial-policy activation require separate owner approval.
+
+## Source and private files
+
+- `src/`: application routes, components and domain modules.
+- `prisma/`: schema, versioned migrations and development seeds.
+- `tests/`: integration, browser and restore coverage.
+- `public/`: runtime assets; `docs/design-assets/`: intentional design sources and approval references.
+- `docs/`: build brief, decisions, acceptance evidence and runbooks. Original supplied documents remain unchanged.
+
+Do not commit environment files, database copies, credentials, local recovery bundles, dependency directories, build output or test reports. Only `.env.example` belongs in Git. Local backups are private recovery material and must not be pushed.
+
+Browser fixture routing: `npm run test:e2e` and explicit `.spec.ts` selections automatically split ordinary tests from partner, ranking and protected-commerce suites. Those suites use their existing dedicated runners, preparing test-only Eli identities/policies before their isolated Next server starts. Caller-owned `--config` and non-file filters retain their explicit configuration behavior. No owner account or real commercial policy is activated.

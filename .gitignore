@@ -9,3 +9,18 @@ playwright-report/
 *.tsbuildinfo
 docs/implementation/*.docx.txt
 .local/
+
+# Local configuration, verification output and private recovery files
+.env.*
+!.env.example
+*.log
+/output/
+coverage/
+blob-report/
+*.db
+*.sqlite
+*.sqlite3
+*.dump
+*.backup
+*.pem
+*.key
