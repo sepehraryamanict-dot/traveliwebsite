@@ -3,6 +3,7 @@ import {z} from 'zod';
 import {DevelopmentCommercePolicy,type quoteCart} from './pricing';
 
 export const shippingAddress=z.object({
+ countryCode:z.literal('IR').optional(),
  recipient:z.string().trim().min(2).max(120),
  phone:z.string().trim().regex(/^\+?[0-9]{8,15}$/),
  city:z.string().trim().min(2).max(100),

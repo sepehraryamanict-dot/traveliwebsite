@@ -12,6 +12,16 @@ import {LocalPaymentProvider} from '../../src/modules/payments/local';
 import {requestData,processDataRequest,downloadExport} from '../../src/modules/privacy/service';
 const address={recipient:'خریدار آزمون',phone:'09123456789',city:'تهران',address:'خیابان آزمایش پلاک یک',postalCode:'1234567890'};
 const provider=new LocalPaymentProvider('physical-local-test-secret-with-32-characters');
+test('Iran country survives order snapshot and replay while foreign country creates no order',async()=>{
+ const f=await fixture();
+ await expect(f.repo.confirm(f.user.id,{...f.command,shipping:{...address,countryCode:'TR'}})).rejects.toThrow();
+ expect(await db.physicalOrder.count({where:{userId:f.user.id}})).toBe(0);
+ const input={...f.command,shipping:{...address,countryCode:'IR' as const}};
+ const order=await f.repo.confirm(f.user.id,input);
+ expect((await f.repo.read(f.user.id,order.id)).shipping).toMatchObject({countryCode:'IR'});
+ expect((await f.repo.confirm(f.user.id,input)).id).toBe(order.id);
+ expect((await db.physicalOrder.findUniqueOrThrow({where:{id:order.id}})).shipping).toMatchObject({countryCode:'IR'});
+});
 let sequence=0;const cart=new PrismaCommerceRepository(db);afterAll(()=>db.$disconnect());
 async function fixture(){
  const prefix=`physical-${++sequence}`;const admin=await db.user.findUniqueOrThrow({where:{email:'admin@example.test'},include:{roles:true}});const actor={id:admin.id,roles:admin.roles.map(r=>r.role)};const products=new ProductManagementService(new PrismaProductRepository(db),'IRR');

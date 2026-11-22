@@ -31,7 +31,7 @@ for(const width of [390,1199,1200,1320,1321,1440]) test(`home secondary links ar
    const controls=header.locator('.public-primary-nav .public-nav-group > button, .public-home-secondary > a, .public-home-secondary .public-nav-group > button');
    const metrics=await controls.evaluateAll(nodes=>nodes.filter(node=>node.getClientRects().length>0).map(node=>{const css=getComputedStyle(node);return [css.fontFamily,css.fontSize,css.fontWeight,css.minHeight,css.padding,css.lineHeight].join('|');}));
    expect(new Set(metrics).size).toBe(1);
-   const gaps=await header.locator('.public-primary-nav, .public-home-secondary').evaluateAll(nodes=>nodes.map(node=>getComputedStyle(node).gap));expect(new Set(gaps).size).toBe(1);
+   const gaps=await header.locator('.public-primary-nav, .public-home-left').evaluateAll(nodes=>nodes.map(node=>getComputedStyle(node).gap));expect(new Set(gaps).size).toBe(1);
   }
   const trigger=header.getByRole('button',{name:'کشف تراولی'}); await trigger.click();
   await page.keyboard.press('Escape'); await expect(trigger).toBeFocused();

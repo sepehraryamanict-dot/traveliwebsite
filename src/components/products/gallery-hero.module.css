@@ -1,0 +1,23 @@
+.exhibition { display: block; width: 100%; color: #faf8f2; background: #1c1c19; }
+.frame { min-width: 0; background: #1c1c19; }
+.stage { position: relative; height: clamp(240px, 21vw, 460px); isolation: isolate; overflow: hidden; touch-action: pan-y; scroll-margin-top: 100px; }
+.image { object-fit: cover; object-position: center 48%; z-index: -2; }
+.shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(15 14 11 / 35%), transparent 65%); }
+.copy { position: absolute; left: clamp(26px, 3.8vw, 72px); top: 50%; transform: translateY(-37%); }
+.copy h1 { margin: 0; color: #fffaf1; font: italic 400 clamp(48px, 5vw, 96px)/1.1 Georgia, 'Times New Roman', serif; letter-spacing: -.035em; text-shadow: 0 2px 16px #0003; }
+.copy p { margin: 8px 0 0; color: #fffaf1; font: 400 clamp(10px, 1.18vw, 18px)/1.7 Arial, sans-serif; letter-spacing: .31em; }
+.explore { display: flex; align-items: center; width: 72px; height: 44px; margin-top: 0; }
+.explore span { width: 54px; height: 1px; background: #fffaf1; transition: width 180ms ease; }
+.explore:hover span { width: 72px; }
+.controls { display: grid; grid-template-columns: clamp(50px, 8vw, 145px) minmax(0, 1fr) clamp(50px, 6.5vw, 120px); align-items: center; min-height: clamp(76px, 6.5vw, 112px); }
+.thumbnails { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(12px, 1.7vw, 28px); padding: 9px 0; }
+.thumbnail { cursor: pointer; position: relative; aspect-ratio: 2.35; min-width: 0; overflow: hidden; border: 2px solid transparent; border-radius: 2px; padding: 0; background: #3a372f; opacity: .8; transition: opacity 180ms ease, border-color 180ms ease; }
+.thumbnail img { object-fit: cover; }
+.thumbnail:hover, .selected { opacity: 1; }
+.selected { border-color: #fffaf1; }
+.arrow { display: grid; place-items: center; color: #fffaf1; background: transparent; cursor: pointer; border: 0; min-height: 48px; width: 100%; }
+.arrow:hover { color: #dfbb88; }
+.exhibition a:focus-visible, .exhibition button:focus-visible { outline: 2px solid #efc58d; outline-offset: 4px; }
+@media (max-width: 700px) { .stage { height: 330px; } .image { object-position: 82% center; } .copy { left: 22px; right: 12px; top: auto; bottom: 22px; transform: none; } .copy h1 { font-size: clamp(36px, 7.5vw, 50px); } .copy p { font-size: 9px; letter-spacing: .2em; max-width: 240px; } .shade { background: linear-gradient(0deg, #15120fcc, transparent 80%); } .controls { grid-template-columns: 40px minmax(0, 1fr) 40px; min-height: 80px; } .thumbnails { display: flex; overflow-x: auto; scrollbar-width: none; gap: 10px; padding: 12px 3px; } .thumbnails::-webkit-scrollbar { display: none; } .thumbnail { flex: 0 0 90px; } }
+@media (max-width: 420px) { .copy { left: 17px; } }
+@media (prefers-reduced-motion: reduce) { .thumbnail, .explore span { transition: none; } }

@@ -15,7 +15,7 @@ it('renders one fixed-aspect decorative crest with an independently overlaid bra
  expect(brand).toContain('traveli-brand-logo');expect(brand).toContain('home-brand-tagline');
  route.pathname='/fa/tours';expect(renderToStaticMarkup(createElement(PublicNavigation))).not.toContain('home-brand-crest');
 });
-it('keeps all left-wing controls together without duplicating services and exposes a mobile destination shortcut',()=>{
+it('keeps search, account and cart together while letting the home hero render the language link',()=>{
  const html=renderToStaticMarkup(createElement(PublicNavigation));
  expect(html).toContain('aria-label="خدمات کاربری"');
  const leftStart=html.indexOf('class="public-home-left"');
@@ -26,9 +26,12 @@ it('keeps all left-wing controls together without duplicating services and expos
  expect(left).toContain('href="/fa/plans"');
  expect(left).toContain('aria-label="خدمات کاربری"');
  expect((html.match(/aria-label="خدمات کاربری"/g)??[])).toHaveLength(1);
- expect(html).toMatch(/class="public-destination-shortcut"[^>]*href="\/fa\/destinations"/);
+ expect(html).not.toContain('class="public-destination-shortcut"');
  const utilities=html.slice(html.indexOf('aria-label="خدمات کاربری"'),html.indexOf('</nav>',html.indexOf('aria-label="خدمات کاربری"')));
- for(const href of ['/fa/search','/fa/account','/fa/cart','/en/coming-soon'])expect(utilities).toContain('href="'+href+'"');
+ for(const href of ['/fa/search','/fa/account','/fa/cart'])expect(utilities).toContain('href="'+href+'"');
+ expect(html).not.toContain('href="/en/coming-soon"');
+ route.pathname='/fa/tours';
+ expect(renderToStaticMarkup(createElement(PublicNavigation))).toContain('href="/en/coming-soon"');
 });
 it('places the published destination disclosure immediately before gallery on home left',()=>{
  const html=renderToStaticMarkup(createElement(PublicNavigation,{destinationMenu:[{id:'shiraz',title:'شیراز',href:'/fa/destinations/shiraz'}]}));
@@ -95,7 +98,7 @@ it('groups discovery and independent shops as keyboard disclosure controls while
   const html = renderToStaticMarkup(createElement(PublicNavigation));
   expect(html).toMatch(/<button[^>]*aria-expanded="false"[^>]*aria-controls="nav-discover"/);
   expect(html).toMatch(/<button[^>]*aria-expanded="false"[^>]*aria-controls="nav-shops"/);
-  for (const href of ['/fa/jeweli', '/fa/travel-shop', '/fa/souvenirs', '/fa/news', '/fa/tours', '/fa/journeys', '/fa/experiences', '/fa/gallery', '/fa/plans', '/fa/search', '/fa/account', '/fa/cart', '/en/coming-soon']) expect(html).toContain(`href="${href}"`);
+  for (const href of ['/fa/jeweli', '/fa/travel-shop', '/fa/souvenirs', '/fa/news', '/fa/tours', '/fa/journeys', '/fa/experiences', '/fa/gallery', '/fa/plans', '/fa/search', '/fa/account', '/fa/cart']) expect(html).toContain(`href="${href}"`);
 });
 it('uses the merged hero header only on home', () => {
   route.pathname='/fa';

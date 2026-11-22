@@ -5,3 +5,9 @@ test('missing filter means all, but unknown, empty or repeated filters fail clos
  expect(parseGalleryQuery({})).toEqual({invalid:false});
  for(const access of ['','admin','PUBLIC',['public','vip']])expect(parseGalleryQuery({access})).toEqual({invalid:true});
 });
+
+test('accepts a topic category alongside a membership filter', () => {
+  expect(parseGalleryQuery({access:'vip',category:'desert'})).toEqual({ access:'vip', category:'desert', invalid:false });
+  expect(parseGalleryQuery({category:['desert','wildlife']})).toEqual({invalid:true});
+  expect(parseGalleryQuery({category:'unknown'})).toEqual({invalid:true});
+});

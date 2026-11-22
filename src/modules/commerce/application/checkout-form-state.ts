@@ -1,7 +1,7 @@
 import {ZodError} from 'zod';
 import {shippingAddress} from '../domain/checkout';
 import {correlationId,logEvent} from '../../../lib/observability/logging';
-export const shippingFields=['recipient','phone','city','address','postalCode'] as const;
+export const shippingFields=['recipient','phone','city','address','postalCode','countryCode'] as const;
 export type CheckoutFormState={status:'idle'|'success'|'error';submittedDigest?:string;code?:'VALIDATION'|'CONFLICT'|'UNAVAILABLE'|'UNKNOWN';values?:Partial<Record<typeof shippingFields[number],string>>};
 export function checkoutFields(data:FormData,shipping=true){
  const values:Record<string,unknown>=Object.create(null);

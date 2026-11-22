@@ -1,11 +1,19 @@
 import Link from 'next/link';
-import Image from 'next/image';
+import {ArrowLeftIcon} from '@phosphor-icons/react/dist/ssr/ArrowLeft';
+import {MountainsIcon} from '@phosphor-icons/react/dist/ssr/Mountains';
+import {MapTrifoldIcon} from '@phosphor-icons/react/dist/ssr/MapTrifold';
+import {GlobeHemisphereEastIcon} from '@phosphor-icons/react/dist/ssr/GlobeHemisphereEast';
+import {CalendarStarIcon} from '@phosphor-icons/react/dist/ssr/CalendarStar';
+import {HomeToursScene} from './home-tours-scene';
 import type {ContentDocument} from '../../modules/content/application/service';
 import {buildTourSections} from '../../modules/tours/domain/discovery';
 import {parseTourQuery} from '../../modules/tours/domain/validation';
-import {tourCategories,categorySlugs} from '../../modules/tours/domain/types';
+const categories = [['nature','تور طبیعت‌گردی',MountainsIcon],['domestic','تور داخلی',MapTrifoldIcon],['international','تور خارجی',GlobeHemisphereEastIcon],['festival-event','فستیوال و رویداد',CalendarStarIcon]] as const;
 export function HomeTours({content}:{content:ContentDocument[]}){
  const tours=content.filter(x=>x.kind==='tours'&&x.publishedAt).map(x=>({id:x.id,slug:x.slug,title:x.title,body:x.body,publishedAt:x.publishedAt!,tour:x.tour??null}));
  const next=buildTourSections(tours,parseTourQuery({}),new Date()).find(x=>x.section==='upcoming')?.items.slice(0,3)??[];
- return <section className="home-tours" aria-labelledby="home-store-tours"><div className="home-container"><div className="home-tours-heading"><div><p className="tour-eyebrow">NEXT ADVENTURES</p><h2 id="home-store-tours">تور و رویداد</h2><p>سفر گاهی با یک هم‌مسیر آغاز می‌شود. برنامه‌های طبیعت‌گردی، سفرهای داخلی و خارجی و فستیوال‌ها را کشف کن.</p></div><Link href="/fa/tours" className="button-primary">کشف تور و رویداد ←</Link></div><div className="home-tours-banner"><Image src="/images/home/editorial-desert.webp" alt="تصویر مفهومی کویر؛ عکس برنامه واقعی نیست" fill sizes="(max-width: 700px) 100vw, 85vw"/><div className="home-tours-banner-copy"><p>مسیر بعدی، روایت بعدی</p><Link className="home-tours-all" href="/fa/tours#tour-programs">مشاهده برنامه‌ها ←</Link><nav className="tour-categories home-tours-glass" aria-label="کشف دسته‌های تور">{Object.entries(tourCategories).map(([key,label])=><Link key={key} href={'/fa/tours?category='+categorySlugs[key as keyof typeof tourCategories]+'#tour-programs'}>{key==='FESTIVAL_EVENT'?'فستیوال و رویدادها':label}</Link>)}</nav></div><span>تصویر مفهومی</span></div>{next.length>0?<div className="tour-grid">{next.map(({tour})=><article key={tour.id} className="tour-card"><h3><Link href={'/fa/tours/'+tour.slug}>{tour.title}</Link></h3><p>{tour.tour?.destination}</p><Link className="tour-card-link" href={'/fa/tours/'+tour.slug}>زمان‌بندی و شرایط برنامه ←</Link></article>)}</div>:<p className="text-sm text-muted">برنامه‌های پیش‌رو پس از تأیید و انتشار اینجا نمایش داده می‌شوند.</p>}</div></section>;
+ return <section className="home-tours home-tours-illustrated" aria-labelledby="home-store-tours">
+  <div className="home-tours-stage"><div className="home-tours-intro"><h2 id="home-store-tours">تور و رویداد</h2><Link href="/fa/tours" className="home-tours-discover">کشف تور و رویداد<span><ArrowLeftIcon size={22} aria-hidden="true"/></span></Link></div><HomeToursScene/></div>
+  <nav className="home-tours-category-links" aria-label="کشف دسته‌های تور">{categories.map(([slug,label,Icon])=><Link key={slug} href={`/fa/tours?category=${slug}#tour-programs`}><Icon size={42} aria-hidden="true"/><span>{label}</span></Link>)}</nav>
+  {next.length>0&&<div className="home-container"><div className="tour-grid">{next.map(({tour})=><article key={tour.id} className="tour-card"><h3><Link href={'/fa/tours/'+tour.slug}>{tour.title}</Link></h3><p>{tour.tour?.destination}</p><Link className="tour-card-link" href={'/fa/tours/'+tour.slug}>زمان‌بندی و شرایط برنامه ←</Link></article>)}</div></div>}</section>;
 }

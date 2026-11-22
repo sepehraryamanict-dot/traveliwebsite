@@ -1,3 +1,4 @@
+import {formatProductPrice} from '../../../../modules/seo/product-data';
 import { requireUser } from '../../../../lib/auth/guards';
 import { db } from '../../../../lib/db';
 import { UpgradeForm } from '../../../../components/membership/upgrade-form';
@@ -11,5 +12,5 @@ export default async function SubscriptionPage({ searchParams }: { searchParams:
   if (!planId) return <main className="mx-auto max-w-3xl px-6 py-14"><h1>مدیریت عضویت</h1><Link href="/fa/plans">انتخاب طرح</Link></main>;
   const plan = await db.planVersion.findUnique({ where: { id: planId }, include: { plan: true } });
   if (!plan || plan.amountMinor === 0n) notFound();
-  return <main className="mx-auto max-w-3xl px-6 py-14"><h1 className="text-4xl font-bold">ارتقا به {plan.plan.name}</h1><p className="mt-6">{new Intl.NumberFormat('fa-IR').format(plan.amountMinor)} {plan.currency}</p><p className="mt-6">این پرداخت محلی برای آزمون است و وجه واقعی دریافت نمی‌کند.</p>{process.env.NODE_ENV !== 'production' && <UpgradeForm planVersionId={plan.id} />}</main>;
+  return <main className="mx-auto max-w-3xl px-6 py-14"><h1 className="text-4xl font-bold">ارتقا به {plan.plan.name}</h1><p className="mt-6">{formatProductPrice(plan.amountMinor.toString(),plan.currency)}</p><p className="mt-6">این پرداخت محلی برای آزمون است و وجه واقعی دریافت نمی‌کند.</p>{process.env.NODE_ENV !== 'production' && <UpgradeForm planVersionId={plan.id} />}</main>;
 }

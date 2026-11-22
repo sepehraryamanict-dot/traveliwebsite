@@ -1,0 +1,102 @@
+/* Approved floating expedition, scoped to the home gear gateway. */
+.traveli-home .home-gear-editorial {
+  --gear-ink: #173d46; --gear-aqua: #5ee6ed; --gear-border: #2bcec6; --gear-pink: #f49fc8;
+  color: var(--gear-ink); padding-block: clamp(36px, 5vw, 72px);
+  background: var(--background);
+  overflow: clip;
+}
+.home-gear-shell { position: relative; }
+.home-gear-layout { display: grid; grid-template-columns: .86fr 1.25fr; gap: 24px; align-items: center; }
+.home-gear-layout > * { min-width: 0; }
+.home-gear-copy { padding-block: 24px; position: relative; z-index: 2; }
+.home-gear-kicker { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #48646b; }
+.home-gear-kicker svg { padding: 8px; box-sizing: content-box; border-radius: 50%; background: #ffd4e8; }
+.home-gear-copy h2 { font-size: clamp(34px, 4.1vw, 60px); line-height: 1.6; font-weight: 800; margin-block: 22px 0; text-wrap: balance; }
+.home-gear-copy h2 > span { display: block; font-size: clamp(24px, 2.7vw, 40px); font-weight: 700; line-height: 1.9; margin-top: 22px; }
+.home-gear-primary { display: inline-flex; align-items: center; justify-content: space-between; gap: 26px; margin-top: 32px; min-height: 60px; padding: 8px 22px 8px 8px; background: var(--gear-aqua); color: var(--gear-ink); border-radius: 50px; font-size: 17px; font-weight: 700; text-decoration: none; transition: transform 180ms ease, background-color 180ms ease; }
+.home-gear-primary > span { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: #ffffffa6; }
+.home-gear-categories { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 36px; }
+.home-gear-categories a { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 9px 16px; border: 1.5px solid var(--gear-border); border-radius: 40px; color: var(--gear-ink); background: #eafafb85; font-size: 15px; font-weight: 600; text-decoration: none; transition: border-color 150ms ease, background-color 150ms ease, transform 150ms ease; }
+.home-gear-editorial a:focus-visible { outline: 3px solid #087b83; outline-offset: 5px; }
+.home-gear-editorial .home-gear-categories a:active { border-color: var(--gear-pink); background: #ffe4ef; transform: scale(.97); }
+.home-gear-primary:active { transform: scale(.98); background: #ffd4e8; }
+.home-gear-visual { --gear-x: 0px; --gear-y: 0px; position: relative; aspect-ratio: 1.08; isolation: isolate; direction: ltr; }
+.home-gear-visual::before { content: ''; position: absolute; inset: -15% -8%; z-index: -1; opacity: .32; background: repeating-radial-gradient(ellipse at 8% 48%, transparent 0 26px, #91e4e7 27px 28px, transparent 29px 48px); mask-image: radial-gradient(ellipse, black 10%, transparent 70%); }
+.home-gear-visual::after { content: ''; position: absolute; left: 4%; top: 60%; width: 80%; height: 16%; border-top: 3px solid #f6bed9; border-radius: 50%; transform: rotate(-12deg); z-index: -1; }
+.home-gear-products { position: absolute; left: 0; top: 4%; width: 91%; height: 81%; z-index: 3; transform: translate(var(--gear-x), var(--gear-y)); transition: transform 400ms cubic-bezier(.2,.8,.2,1); pointer-events: none; }
+.home-gear-products img, .home-gear-camp img { object-fit: contain; }
+.home-gear-camp { position: absolute; width: 53%; height: 51%; right: -2%; top: 6%; z-index: 1; transform: translate(calc(var(--gear-x) * -.45), calc(var(--gear-y) * -.45)); transition: transform 600ms cubic-bezier(.2,.8,.2,1); pointer-events: none; }
+.home-gear-pedestal { position: absolute; bottom: 8%; left: 12%; width: 61%; height: 13%; border-radius: 50%; background: linear-gradient(100deg, #1c9f9e, #53d6d5 68%, #8af3f1); box-shadow: 0 28px 28px -12px #17697045; }
+.home-gear-pedestal::before { content: ''; position: absolute; inset: 0 0 25%; border-radius: 50%; background: radial-gradient(ellipse, #2c969e 0, #78e9e9 50%, #b5ffff 100%); }
+.home-gear-orb { position: absolute; right: 7%; top: 7%; width: 32px; height: 32px; border-radius: 50%; background: radial-gradient(circle at 28% 22%, #ffe7f2, #ed9ec2 70%, #d87aa7); z-index: 2; }
+.home-gear-motion-toggle { position: absolute; bottom: 0; left: 12%; z-index: 5; border: 1px solid #2bcec6; border-radius: 24px; padding: 8px 14px; min-height: 44px; color: #173d46; background: #f6fdfe; font: inherit; font-size: 12px; cursor: pointer; }
+.home-gear-motion-toggle:focus-visible { outline: 3px solid #087b83; outline-offset: 4px; }
+@media (prefers-reduced-motion: no-preference) {
+ .home-gear-visual[data-revealed="true"] { animation: gear-arrive 700ms cubic-bezier(.2,.8,.2,1) both; }
+ .home-gear-products img { animation: gear-float 5s ease-in-out infinite; }
+ .home-gear-camp img { animation: gear-float 7s ease-in-out -2s infinite reverse; }
+ .home-gear-orb { animation: gear-orbit 6s ease-in-out infinite; }
+ .home-gear-products img, .home-gear-camp img, .home-gear-orb { animation-play-state: paused; }
+ .home-gear-visual[data-in-view="true"][data-paused="false"] :is(.home-gear-products img, .home-gear-camp img, .home-gear-orb) { animation-play-state: running; }
+}
+@keyframes gear-float { 0%, 100% { transform: translateY(0) rotate(-.5deg); } 50% { transform: translateY(-18px) rotate(.5deg); } }
+@keyframes gear-orbit { 0%, 100% { transform: translate(0,0); } 50% { transform: translate(7px,-14px); } }
+@keyframes gear-arrive { from { opacity: .6; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+@media (hover: hover) and (pointer: fine) {
+ .home-gear-primary:hover { background: #75eef1; }
+ .home-gear-categories a:hover { background: #d9f7f6; }
+}
+@media (max-width: 1000px) {
+ .home-gear-layout { grid-template-columns: 1fr 1.15fr; gap: 16px; }
+ .home-gear-categories { gap: 8px; }
+ .home-gear-categories a { padding-inline: 12px; font-size: 14px; }
+ .home-gear-copy h2 > span { margin-top: 12px; }
+}
+@media (max-width: 700px) {
+ .home-gear-layout { grid-template-columns: minmax(0,1fr); gap: 16px; }
+ .home-gear-visual { grid-row: 1; width: 100%; max-width: 520px; justify-self: center; }
+ .home-gear-copy { padding-top: 10px; }
+ .home-gear-copy h2 { font-size: 36px; margin-top: 16px; }
+ .home-gear-copy h2 > span { font-size: 28px; line-height: 1.8; }
+ .home-gear-primary { margin-top: 24px; width: 100%; max-width: 380px; }
+ .home-gear-categories { margin-top: 24px; gap: 8px; }
+ .home-gear-categories a { flex: 1 1 auto; padding-inline: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+ .home-gear-motion-toggle { display: none; }
+ .home-gear-products, .home-gear-camp, .home-gear-primary, .home-gear-categories a { transition: none; transform: none !important; }
+}
+
+
+/* Approved Ely slide: independent products, original 5s / 18px float. */
+.home-store-gear .home-gear-visual { aspect-ratio: 1671 / 941; background: #fff; }
+.home-store-gear .home-gear-visual::before, .home-store-gear .home-gear-visual::after, .home-store-gear .home-gear-pedestal, .home-store-gear .home-gear-orb { display:none; }
+.home-ely-composition { position:absolute; inset:0; overflow:hidden; isolation:isolate; }
+.home-ely-layer { position:absolute; pointer-events:none; }
+.home-ely-layer img { object-fit:contain; }
+.home-ely-ely { z-index:2; }
+.home-store-gear .home-gear-motion-toggle { bottom:-48px; left:0; }
+.home-store-gear .home-gear-visual { margin-bottom:48px; }
+@media(prefers-reduced-motion:no-preference) {
+ .home-ely-product img { animation:gear-float 5s ease-in-out infinite; animation-play-state:paused; }
+ .home-ely-sleeping-bag img { animation-delay:-1.25s; }
+ .home-ely-stanley img { animation-delay:-2.5s; }
+ .home-ely-mat img { animation-delay:-3.75s; }
+ .home-gear-visual[data-in-view="true"][data-paused="false"] .home-ely-product img { animation-play-state:running; }
+}
+@media(prefers-reduced-motion:reduce) { .home-store-gear .home-gear-visual { margin-bottom:0; } }
+
+/* Extra headroom: original composition keeps its dimensions; camp lifts 26px. */
+.home-store-gear .home-gear-visual { --ely-headroom:26px; padding-top:var(--ely-headroom); box-sizing:content-box; }
+.home-store-gear .home-ely-composition { top:var(--ely-headroom); overflow:visible; }
+.home-store-gear .home-ely-camp { translate:0 calc(-1 * var(--ely-headroom)); }
+@media(max-width:700px) { .home-store-gear .home-gear-visual { --ely-headroom:14px; } }
+
+/* Shared equipment, character-only slide changes. */
+.home-ely-pose { opacity:0; transition:opacity 350ms ease; object-position:center bottom; }
+.home-ely-pose.is-active { opacity:1; }
+@media(prefers-reduced-motion:reduce) { .home-ely-pose { transition:none; } }
+
+/* Owner-approved 22% larger gear illustration; preserve internal proportions. */
+@media(min-width:1001px) { .home-store-gear .home-gear-layout { grid-template-columns:minmax(0,.2772511848fr) minmax(0,.7227488152fr); } }
+@media(min-width:701px) and (max-width:1000px) { .home-store-gear .home-gear-layout { grid-template-columns:minmax(0,.3474418605fr) minmax(0,.6525581395fr); } }

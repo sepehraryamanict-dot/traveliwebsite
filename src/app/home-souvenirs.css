@@ -1,0 +1,42 @@
+/* The approved bazaar is mirrored as one coordinate system; copy stays RTL. */
+
+.home-souvenir-layout { display: grid; grid-template-columns: minmax(0,.8fr) minmax(0,1.65fr); gap: clamp(20px,3vw,44px); align-items: center; }
+.home-souvenir-layout > * { min-width: 0; }
+.home-souvenir-copy { text-align: right; }
+.home-souvenir-copy h2 { font-size: clamp(44px,5.3vw,78px); margin: 0 0 28px; line-height: 1.5; }
+.home-souvenir-copy > p { font-size: clamp(19px,2.2vw,30px); font-weight: 600; line-height: 2; margin: 0; }
+.home-souvenir-copy .home-gear-primary { min-width: min(100%,270px); margin-top: 36px; }
+.home-souvenir-scene { aspect-ratio: auto; padding-bottom: 52px; }
+.home-souvenir-scene[data-revealed="true"] { animation: none; }
+.home-souvenir-scene::before { opacity: .18; }
+.home-souvenir-scene::after { display: none; }
+.home-souvenir-art { position: relative; aspect-ratio: 4/3; transform: scaleX(-1); }
+.home-souvenir-art img { object-fit: contain; }
+.home-souvenir-blink, .home-souvenir-tassels { position: absolute; inset: 0; pointer-events: none; }
+.home-souvenir-blink { opacity: 0; mask-image: radial-gradient(ellipse 3.3% 2.3% at 22.75% 36.7%, #000 75%, transparent 100%), radial-gradient(ellipse 3.3% 2.3% at 30% 36.7%, #000 75%, transparent 100%); }
+.home-souvenir-tassels { mask-image: radial-gradient(ellipse 3.3% 10% at 51.4% 36.3%, #000 70%, transparent 100%); transform-origin: 51.4% 26%; }
+.home-souvenir-lamp { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+.home-souvenir-lamp--1 { mask-image: radial-gradient(ellipse 4.5% 6.5% at 40.1% 32.6%, #000 78%, transparent 100%); --lamp-duration: 16s; --lamp-delay: -2.4s; }
+.home-souvenir-lamp--2 { mask-image: radial-gradient(ellipse 3.1% 4.5% at 69.8% 25.7%, #000 78%, transparent 100%); --lamp-duration: 20s; --lamp-delay: -8.1s; }
+.home-souvenir-lamp--3 { mask-image: radial-gradient(ellipse 4.5% 6.5% at 91.7% 23.3%, #000 78%, transparent 100%); --lamp-duration: 23s; --lamp-delay: -12.3s; }
+.home-souvenir-lamp--4 { mask-image: radial-gradient(ellipse 3.1% 4.5% at 61.8% 32.6%, #000 78%, transparent 100%); --lamp-duration: 18s; --lamp-delay: -5.7s; }
+.home-souvenir-scene .home-gear-motion-toggle { left: 12px; bottom: 0; }
+@media (prefers-reduced-motion: no-preference) {
+ .home-souvenir-blink { animation: souvenir-blink 7.2s linear infinite; }
+ .home-souvenir-tassels { animation: souvenir-tassel-breeze 4.8s ease-in-out infinite alternate; }
+ .home-souvenir-lamp { animation: souvenir-lamp-off var(--lamp-duration) ease-in-out var(--lamp-delay) infinite; }
+ .home-souvenir-blink, .home-souvenir-tassels, .home-souvenir-lamp { animation-play-state: paused; }
+ .home-souvenir-scene[data-in-view="true"][data-paused="false"] :is(.home-souvenir-blink,.home-souvenir-tassels,.home-souvenir-lamp) { animation-play-state: running; }
+}
+@keyframes souvenir-blink { 0%,79%,81.2%,100% { opacity: 0; } 79.45%,80.75% { opacity: 1; } }
+@keyframes souvenir-tassel-breeze { 0% { transform: rotate(-1.8deg); } 55% { transform: rotate(.3deg); } 100% { transform: rotate(2.1deg); } }
+/* Full OFF plateau is 25% of each cycle: 4 / 5 / 5.75 / 4.5 seconds. */
+@keyframes souvenir-lamp-off { 0%,10%,45%,100% { opacity: 0; } 15%,40% { opacity: 1; } }
+@media (max-width: 1000px) { .home-souvenir-layout { grid-template-columns: minmax(0,.85fr) minmax(0,1.4fr); gap: 20px; } }
+@media (max-width: 700px) {
+ .home-souvenir-layout { grid-template-columns: minmax(0,1fr); gap: 16px; }
+ .home-souvenir-scene { grid-row: 1; width: 100%; max-width: 550px; }
+ .home-souvenir-copy h2 { margin: 0 0 14px; font-size: 38px; }
+ .home-souvenir-copy > p { font-size: 22px; line-height: 1.9; }
+ .home-souvenir-copy .home-gear-primary { margin-top: 24px; }
+}

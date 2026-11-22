@@ -13,7 +13,13 @@ test('catalog schema escapes markup and links only the supplied public projectio
 });
 test('price formatting keeps integer precision and does not invent absent prices', () => {
   expect(formatProductPrice(undefined, 'IRR')).toBeNull();
-  expect(formatProductPrice('9223372036854775807', 'IRR')).toBe(`${new Intl.NumberFormat('fa-IR').format(9223372036854775807n)} ریال`);
+  expect(formatProductPrice('9223372036854775807', 'IRR')).toBe('۹۲۲٬۳۳۷٬۲۰۳٬۶۸۵٬۴۷۷٬۵۸۰٫۷ تومان');
+  expect(formatProductPrice('100', 'IRR')).toBe('۱۰ تومان');
+  expect(formatProductPrice('11', 'IRR')).toBe('۱٫۱ تومان');
+  expect(formatProductPrice('1', 'IRR')).toBe('۰٫۱ تومان');
+  expect(formatProductPrice('0', 'IRR')).toBe('۰ تومان');
+  expect(formatProductPrice('-11', 'IRR')).toBe('−۱٫۱ تومان');
+  expect(formatProductPrice('100', 'USD')).toBe('۱۰۰ USD');
 });
 test('facets use the base canonical and noindex while existing defaults remain indexable', () => {
   expect(pageMetadata('/fa/jeweli', 'جوولی', { filtered: true }).robots).toEqual({ index: false, follow: false });

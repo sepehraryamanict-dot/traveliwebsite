@@ -1,0 +1,49 @@
+/* Approved Tours & Events artwork, v1.0.0. Scoped to the home gateway. */
+.traveli-home .home-tours-illustrated { padding: 40px 0 64px; background: transparent; }
+.home-tours-art { position: relative; isolation: isolate; width: 100%; overflow: hidden; aspect-ratio: 1672 / 790; }
+.home-tours-art img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.home-tours-still,.home-tours-pose { transition: opacity 180ms ease-in-out; mix-blend-mode: plus-lighter; }
+.home-tours-pose { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+.home-tours-pose.is-active { opacity: 1; }
+.home-tours-motion-toggle { position: absolute; bottom: 2%; inset-inline-end: 18px; z-index: 2; min-height:44px; border: 1px solid #a6dcd7; border-radius: 999px; padding: 7px 13px; color: #073d39; background: #fffffff0; font: inherit; font-size: 12px; cursor: pointer; }
+.home-tours-illustrated .home-tours-category-links { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: clamp(12px,2vw,28px); margin: 12px auto 26px; padding-inline: clamp(18px,3vw,60px); max-width: 1672px; }
+.home-tours-category-links a { display: flex; align-items: center; justify-content: center; gap: clamp(8px,1vw,18px); min-height: clamp(56px,6vw,88px); padding: 12px 16px; border: 2px solid #2bcec6; border-radius: 999px; color: #083d39; background: #f2fcfb; font-size: clamp(15px,2vw,29px); font-weight: 800; line-height: 1.7; text-align: center; text-decoration: none; transition: background .18s, border-color .18s, transform .18s; }
+.home-tours-category-links svg { flex-shrink: 0; width: clamp(24px,3vw,46px); height: auto; color: #087f7a; }
+.home-tours-category-links a:hover { background: #dff8f5; }
+.home-tours-category-links a:active { background: #ffd4e8; border-color: #ee8bb7; transform: translateY(1px); }
+.home-tours-category-links a:focus-visible,.home-tours-motion-toggle:focus-visible { outline: 3px solid #083d60; outline-offset: 4px; }
+.home-tours-illustrated .home-tours-programs { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; margin-block:16px 24px; }
+.home-tours-illustrated .home-tours-programs p { margin:0; }
+.home-tours-illustrated .home-tours-programs a { color:#086d68; font-weight:700; text-underline-offset:5px; }
+.home-tours-accessible-title { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+@media(max-width:700px) {
+  .traveli-home .home-tours-illustrated { padding-block:24px 40px; }
+  .home-tours-illustrated .home-tours-category-links { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:16px; padding-inline:16px; }
+  .home-tours-category-links a { min-height:58px; padding:10px 8px; font-size:13px; gap:5px; }
+  .home-tours-category-links svg { width:21px; }
+  .home-tours-motion-toggle { top:0; bottom:auto; inset-inline-end:8px; font-size:11px; padding:4px 10px; }
+}
+@media(prefers-reduced-motion:reduce) { .home-tours-still { transition:none; mix-blend-mode:normal; } .home-tours-pose { display:none; } .home-tours-category-links a { transition:none; } }
+
+/* v1.1: native heading/CTA on the page; sky is alpha in every pose. */
+.home-tours-stage { position:relative; padding-top:50px; }
+.home-tours-intro { position:absolute; z-index:3; top:0; right:4%; display:flex; flex-direction:column; align-items:flex-start; gap:22px; }
+.home-tours-illustrated .home-tours-intro h2 { font-size:36px; line-height:1.5; margin:0; color:#083d39; }
+.home-tours-discover { display:inline-flex; align-items:center; justify-content:space-between; gap:26px; min-height:60px; padding:8px 22px 8px 8px; background:#ffd4e8; color:#172b36; border-radius:50px; font-size:17px; font-weight:700; text-decoration:none; }
+.home-tours-discover span { display:grid; place-items:center; width:42px; height:42px; border-radius:50%; background:#ffffffa6; }
+.home-tours-discover:hover { background:#f8bdd8; }
+.home-tours-discover:focus-visible { outline:3px solid #087b83; outline-offset:5px; }
+.home-tours-art:not([data-frame="0"]) .home-tours-still { opacity:0; }
+.home-tours-illustrated .home-tours-category-links { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; max-width:100%; margin-top:20px; }
+.home-tours-category-links a { display:inline-flex; flex:0 1 auto; min-height:48px; padding:9px 16px; gap:8px; border-width:1.5px; font-size:15px; font-weight:600; }
+.home-tours-category-links svg { width:23px; }
+@media(max-width:700px) {
+ .home-tours-stage { padding-top:100px; }
+ .home-tours-intro { right:20px; gap:12px; }
+ .home-tours-illustrated .home-tours-intro h2 { font-size:26px; }
+ .home-tours-discover { min-height:48px; padding:6px 16px 6px 6px; gap:18px; font-size:14px; }
+ .home-tours-discover span { width:34px; height:34px; }
+ .home-tours-illustrated .home-tours-category-links { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+ .home-tours-category-links a { min-height:48px; font-size:13px; padding:8px 10px; gap:6px; }
+ .home-tours-category-links svg { width:21px; }
+}

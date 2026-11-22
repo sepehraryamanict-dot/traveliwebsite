@@ -8,7 +8,7 @@ import Page,{generateMetadata} from './page';
 beforeEach(()=>{vi.clearAllMocks();mocks.items.mockResolvedValue([]);mocks.offers.mockResolvedValue([]);});
 test('VIP discovery selects only its tier, exposes an empty-state recovery and is not indexed',async()=>{
  const props={searchParams:Promise.resolve({access:'vip'})};const html=renderToStaticMarkup(await Page(props));
- expect(mocks.items).toHaveBeenCalledWith(null,'vip');expect(html).toContain('عکس‌های VIP');expect(html).toContain('هنوز تصویری');
+ expect(mocks.items).toHaveBeenCalledWith(null,'vip',undefined);expect(html).toContain('عکس‌های VIP');expect(html).toContain('هنوز تصویری');
  expect((await generateMetadata(props)).robots).toEqual({index:false,follow:false});
 });
 test('invalid or repeated filters never silently fetch every gallery',async()=>{

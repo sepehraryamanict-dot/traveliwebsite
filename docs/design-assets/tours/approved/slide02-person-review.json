@@ -1,0 +1,35 @@
+{
+  "version": "1.4.0",
+  "workflow": "Review one person at a time; do not proceed without explicit owner approval; assemble final scene after all five approvals",
+  "yellowMan": {
+    "status": "Approved by owner",
+    "approvedScene": ".local/tours-slide02-individual-gaits-v2.png",
+    "processReference": "exec-f9098ecc-d3fe-4ae8-853e-62182ac0d5e4.png"
+  },
+  "beigeWoman": {
+    "status": "Explicitly approved by owner",
+    "approvedImage": "docs/design-assets/tours/approved/slide02-beige-woman-approved-v1.png",
+    "source": ".local/slide02-beige-woman-garment-reference-v4.png"
+  },
+  "tealMan": {
+    "status": "Frozen — explicitly approved by owner",
+    "approvedImage": "docs/design-assets/tours/approved/slide02-teal-man-frozen-v1.png",
+    "approvedResult": "exec-033a15e1-4b9d-46ed-afed-acbd88e288f0.png",
+    "rejectedResult": "exec-1119d18a-fc85-4b4a-a121-5623d7caa558.png",
+    "change": "Rebuilt hip and thigh overlap for opposite leg phase; both boots grounded"
+  },
+  "magentaWoman": {
+    "status": "Frozen — explicitly approved by owner",
+    "approvedImage": "docs/design-assets/tours/approved/slide02-magenta-woman-frozen-v1.png",
+    "approvedResult": "exec-5c3598f3-b89c-48d4-a20f-92f009415db0.png",
+    "sha256": "FC566FD784B7FED82BD931330ADEBB0CF8D46BC50F217CDE7F0F0E295DDBE0A2"
+  },
+  "eli": {
+    "status": "Frozen — explicitly approved by owner",
+    "approvedImage": "docs/design-assets/tours/approved/slide02-eli-frozen-v1.png",
+    "approvedResult": "exec-4a06e87e-5c31-4f7a-a8e9-9f1733ca56e5.png",
+    "sha256": "02D98849DEB232E60E98CEA946591B46901D51F2462207425F427029D1822F85"
+  },
+  "websiteUpdated": false,
+  "frozenSlide01": "Unchanged"
+}

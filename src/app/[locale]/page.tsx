@@ -1,3 +1,4 @@
+import { loadHomeCardCopy } from '../../modules/content/home-card-copy';
 import { notFound } from 'next/navigation';
 import { pageMetadata } from '../../modules/seo/metadata';
 import { publishedContent } from '../../modules/content/infrastructure/published';
@@ -10,5 +11,6 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 export default async function Landing({ params }: { params: Promise<{ locale: string }> }) {
   if ((await params).locale !== 'fa') notFound();
-  return <TraveliHome content={await publishedContent()} />;
+  const [content, cardCopy] = await Promise.all([publishedContent(), loadHomeCardCopy()]);
+  return <TraveliHome content={content} cardCopy={cardCopy} />;
 }

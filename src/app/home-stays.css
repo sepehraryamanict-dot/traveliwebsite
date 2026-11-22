@@ -1,0 +1,55 @@
+/* Approved mirrored accommodation composition: scene right, copy left. */
+
+.home-stay-layout { display: grid; grid-template-columns: 1.4fr .9fr; gap: 30px; align-items: center; }
+.home-stay-layout > * { min-width: 0; }
+.home-stay-scene { aspect-ratio: 1.04; }
+.home-stay-scene::before { opacity: .2; }
+.home-stay-scene::after { top: 65%; }
+.home-stay-building { position: absolute; inset: 15% -2% 3% -12%; z-index: 2; }
+.home-stay-courtyard-art { position: absolute; top: 50%; width: 100%; aspect-ratio: 1400/933; transform: translateY(-50%); }
+.home-stay-clouds { position: absolute; top: -2%; left: 12%; width: 83%; height: 31%; z-index: 1; }
+.home-stay-eli { position: absolute; left: -5%; bottom: 2%; width: 33%; height: 65%; z-index: 4; }
+.home-stay-scene img { object-fit: contain; }
+.home-stay-eli { isolation: isolate; }
+.home-stay-eli::before { content: ''; position: absolute; left: 51%; bottom: 3.5%; width: 39%; height: 2.2%; z-index: -1; pointer-events: none; background: linear-gradient(90deg, transparent, #41382c50 36%, #41382c85 82%, #41382ca6); border-radius: 50%; filter: blur(.6px); transform: rotate(15deg); transform-origin: right center; }
+.home-stay-foliage { position: absolute; inset: 0; pointer-events: none; }
+.home-stay-foliage--tree { transform-origin: 30.5% 79%; }
+.home-stay-tree-trunk, .home-stay-tree-crown { position: absolute; inset: 0; }
+.home-stay-tree-trunk { clip-path: inset(54.8% 0 0); }
+.home-stay-tree-crown { clip-path: inset(0 0 44.8%); transform-origin: 34% 55%; }
+.home-stay-foliage--shrub { inset: auto; left: 71%; top: 47%; width: 17%; height: 34%; transform-origin: 55% 99%; }
+.home-stay-foliage--shrub img { object-fit: fill; }
+.home-stay-pot-front { position: absolute; inset: 0; pointer-events: none; mask-image: radial-gradient(ellipse 7.5% 9% at 75% 75%, #000 85%, transparent 100%); }
+.home-stay-water { position: absolute; bottom: 20%; left: 50%; width: 25%; height: 5%; border-radius: 50%; z-index: 3; pointer-events: none; background: radial-gradient(ellipse, #e4ffff75, transparent 70%); }
+.home-stay-copy { display: grid; justify-items: start; direction: ltr; text-align: left; }
+.home-stay-copy > * { direction: rtl; }
+.home-stay-copy h2 { margin-top: 0; width: 100%; text-align: left; }
+.home-stay-copy .home-gear-primary { justify-self: start; }
+.home-stay-copy .home-gear-categories { width: 100%; justify-content: flex-end; }
+.home-stay-scene .home-gear-motion-toggle { left: 8%; }
+@media (prefers-reduced-motion: no-preference) {
+ .home-stay-clouds img { animation: stay-cloud-drift 9s ease-in-out infinite alternate; }
+ .home-stay-water { animation: stay-water-light 5s ease-in-out infinite; }
+ .home-stay-foliage--tree { animation: stay-tree-trunk 9s ease-in-out infinite alternate; }
+ .home-stay-tree-crown { animation: stay-tree-breeze 9s ease-in-out infinite alternate; }
+ .home-stay-foliage--shrub { animation: stay-shrub-breeze 9s ease-in-out -1s infinite alternate; }
+ .home-stay-foliage, .home-stay-tree-crown { animation-play-state: paused; }
+ .home-stay-scene[data-in-view="true"][data-paused="false"] :is(.home-stay-foliage,.home-stay-tree-crown) { animation-play-state: running; }
+ .home-stay-clouds img, .home-stay-eli img, .home-stay-water { animation-play-state: paused; }
+ .home-stay-scene[data-in-view="true"][data-paused="false"] :is(.home-stay-clouds img, .home-stay-eli img, .home-stay-water) { animation-play-state: running; }
+}
+@keyframes stay-cloud-drift { from { transform: translateX(-8px); } to { transform: translateX(12px); } }
+@keyframes stay-tree-trunk { from { transform: rotate(-.08deg); } to { transform: rotate(.08deg); } }
+@keyframes stay-tree-breeze { 0% { transform: rotate(-1.3deg); } 45% { transform: rotate(.2deg); } 100% { transform: rotate(1.5deg); } }
+@keyframes stay-shrub-breeze { 0% { transform: rotate(-1deg); } 45% { transform: rotate(.2deg); } 100% { transform: rotate(1.2deg); } }
+@keyframes stay-water-light { 0%,100% { opacity: .2; transform: scaleX(.8); } 50% { opacity: .75; transform: scaleX(1.1); } }
+@media (max-width: 1000px) { .home-stay-layout { grid-template-columns: 1.15fr 1fr; gap: 20px; } }
+@media (max-width: 700px) {
+ .home-stay-layout { grid-template-columns: minmax(0,1fr); gap: 20px; }
+ .home-stay-scene { grid-row: 1; width: 100%; max-width: 550px; justify-self: center; }
+ .home-stay-copy h2 { font-size: 36px; }
+ .home-stay-copy h2 > span { font-size: 28px; }
+}
+@media (prefers-reduced-motion: reduce) {
+ .home-stay-building, .home-stay-eli { transition: none; transform: none; }
+}
