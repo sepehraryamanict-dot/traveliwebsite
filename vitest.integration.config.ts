@@ -1,7 +1,8 @@
 import { defineConfig } from 'vitest/config';
 export default defineConfig({ test: {
-  // Bound database/process contention; keep individual test deadlines unchanged.
-  maxWorkers: 2,
+  // Files share one database and global ranking scopes: prevent cross-fixture writes.
+  // Explicit concurrency inside individual tests remains enabled.
+  maxWorkers: 1,
   include: ['tests/integration/**/*.test.ts'], environment: 'node',
   globalSetup: ['./tests/integration/setup.ts'], testTimeout: 30000,
   setupFiles: ['./tests/integration/environment.ts'],

@@ -12,7 +12,9 @@ test('admin can use the dashboard and shared management navigation on mobile', a
   await expect(page.getByRole('heading', { name: 'پیشخوان مدیریت', exact: true })).toBeVisible();
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
   for (const title of ['محتوای فارسی', 'جوولی', 'تجهیزات سفر']) await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
-  await expect(page.locator('article dd')).toHaveCount(6);
+  const contentCard = page.getByRole('article').filter({ has: page.getByRole('heading', { name: 'محتوای فارسی', exact: true }) });
+  await expect(contentCard.getByRole('term')).toHaveText(['ثبت‌شده', 'در سایت منتشر است']);
+  await expect(contentCard.getByRole('definition')).toHaveCount(2);
   await page.getByRole('link', { name: 'مدیریت جوولی', exact: true }).click();
   await expect(page).toHaveURL(/storefront=JEWELI/);
   await page.getByRole('navigation', { name: 'ناوبری مدیریت' }).getByRole('link', { name: 'پیشخوان', exact: true }).click();

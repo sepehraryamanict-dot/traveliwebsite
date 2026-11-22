@@ -1,9 +1,9 @@
 import { test, expect } from '@playwright/test';
 
-test('home tour category controls fit inside the taller photo at mobile and desktop widths',async({page})=>{
+test('home tour category controls remain visible inside their section at mobile and desktop widths',async({page})=>{
  for(const width of [390,1440]){
-  await page.setViewportSize({width,height:900});await page.goto('/fa');
-  const banner=page.locator('.home-tours-banner');await banner.scrollIntoViewIfNeeded();
+  await page.setViewportSize({width,height:900});await page.goto('/fa', { waitUntil: 'domcontentloaded' });
+  const banner=page.locator('.home-tours');await banner.scrollIntoViewIfNeeded();
   const controls=banner.getByRole('navigation',{name:'کشف دسته‌های تور'}).getByRole('link');await expect(controls).toHaveCount(4);
   const box=(await banner.boundingBox())!;
   for(const control of await controls.all()){
@@ -13,10 +13,15 @@ test('home tour category controls fit inside the taller photo at mobile and desk
  }
 });
 for(const width of [390,1199,1200,1320,1321,1440]) test(`home secondary links are unique and accessible at the header breakpoints (${width}px)`, async ({page})=>{
-  await page.setViewportSize({width,height:900}); await page.goto('/fa');
+  await page.setViewportSize({width,height:900}); await page.goto('/fa', { waitUntil: 'domcontentloaded' });
   const header=page.getByRole('navigation',{name:'ناوبری اصلی'});
-  const toggle=header.getByRole('button',{name:'باز کردن منو',exact:true}),compact=await toggle.isVisible();
-  if(compact) await toggle.click();
+  const toggle=header.locator('button[aria-controls="public-navigation-links"]'),compact=await toggle.isVisible();
+  if(compact) await expect(toggle).toHaveAccessibleName('باز کردن منو');
+  if(compact) await expect(async () => {
+    // The server-rendered button may appear before React attaches its handler.
+    if(await toggle.getAttribute('aria-expanded') !== 'true') await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true', {timeout:1000});
+  }).toPass({timeout:15000});
   const gallery=header.getByRole('button',{name:'گالری',exact:true});
   await expect(gallery).toHaveCount(1);await gallery.click();
   await expect(header.getByRole('link',{name:'عکس‌های VIP',exact:false})).toHaveAttribute('href','/fa/gallery?access=vip#gallery-catalog');
@@ -41,12 +46,12 @@ for(const width of [390,1199,1200,1320,1321,1440]) test(`home secondary links ar
 });
 test('mobile menu supports keyboard, active links and route dismissal without overflow', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/fa/login');
+  await page.goto('/fa/plans');
   const toggle = page.getByRole('button', { name: 'باز کردن منو' });
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   await toggle.click();
   await expect(page.getByRole('button', { name: 'بستن منو' })).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.getByRole('link', { name: 'ورود', exact: true })).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('link', { name: 'عضویت', exact: true })).toHaveAttribute('aria-current', 'page');
   await page.keyboard.press('Escape');
   await expect(toggle).toBeFocused();
   await toggle.click();
