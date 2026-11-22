@@ -1,0 +1,42 @@
+{
+  "version": "1.4.0",
+  "slide01": {
+    "status": "Frozen — explicitly approved by product owner",
+    "image": "slide-01-point-frozen.png",
+    "sha256": "93C9FCD797E448D380A239FF0ABBAA91B36D17EE12C88152A158470750437CFE",
+    "preview": "slide-01-point-frozen-preview.png",
+    "deployment": "Active in the local four-slide preview"
+  },
+  "slide02": {
+    "source": "User attachment FINAL/New folder/ChatGPT Image Nov 15, 2026, 10_10_47 AM.png",
+    "sourcePose": "Eli facing camera; companions facing forward",
+    "rejected": "All earlier edits based on return pose are invalid and excluded",
+    "candidate": ".local/tours-slide02-correct-base-v1.png",
+    "status": "Frozen after owner approval of the turquoise hair edge repair",
+    "image": "slide-02-frozen.png",
+    "preview": "slide-02-frozen-white.png",
+    "sha256": "A82B48DDF5357D7B0813AFC782829FEE610937383B5CDC0F0AD340B49CBA35C9",
+    "deployment": "Active in the local four-slide preview"
+  },
+  "slide03": {
+    "status": "Frozen after explicit owner approval",
+    "image": "slide-03-frozen.png",
+    "preview": "slide-03-frozen-white.png",
+    "sha256": "8DA7FDA2CC0FC8BF44E53579BC05DC94AABB54AA8CE5D0E5A164D7A8FC6D77E2",
+    "deployment": "Active in the local four-slide preview"
+  },
+  "slide04": {
+    "status": "Frozen after owner approval and artwork review",
+    "image": "slide-04-frozen.png",
+    "preview": "slide-04-frozen-white.png",
+    "sha256": "AC178FF3216BA00871D6F43C262C5479919E4AF2435585EB05D2FEFE50571158",
+    "rotorAdjustmentDegrees": 15,
+    "deployment": "Active in the local four-slide preview"
+  },
+  "background": {
+    "status": "Frozen reference for slides 03 and 04",
+    "image": "tours-background-frozen.png",
+    "sha256": "E596ADF1C2D73A1E921C7295FA0C94452381E1EE8438BBBA72A64844B9308FA6",
+    "exception": "Only the windmill sails may rotate. Preserve the axle, tower and all other scenery."
+  }
+}

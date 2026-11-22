@@ -3,6 +3,11 @@ import {checkoutCommand,shippingAddress,quoteDigest,requestDigest,localCommerceP
 import {quoteCart} from './pricing';
 const address={recipient:'خریدار آزمون',phone:'09123456789',city:'تهران',address:'خیابان آزمون، پلاک یک',postalCode:'1234567890'};
 const line={productId:'p',publishedRevisionId:'r',title:'کالا',sku:'SKU',currency:'IRR',unitPriceMinor:'100',quantity:2};
+test('explicit shipping country is restricted to Iran without rewriting legacy addresses',()=>{
+ expect(shippingAddress.parse({...address,countryCode:'IR'})).toMatchObject({countryCode:'IR'});
+ expect(shippingAddress.safeParse({...address,countryCode:'TR'}).success).toBe(false);
+ expect(shippingAddress.parse(address)).toEqual(address);
+});
 test('shipping input is bounded, normalized and rejects unknown financial fields',()=>{
  expect(shippingAddress.parse({...address,recipient:'  خریدار آزمون  '})).toEqual(address);
  for(const invalid of [{...address,amountMinor:'1'},{...address,phone:'x'},{...address,postalCode:'1'},{...address,address:'x'.repeat(501)},{...address,recipient:''}])expect(shippingAddress.safeParse(invalid).success).toBe(false);

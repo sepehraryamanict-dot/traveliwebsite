@@ -7,6 +7,17 @@ import {PhysicalCheckoutRepository} from '../../src/modules/commerce/infrastruct
 import {localCommercePolicy} from '../../src/modules/commerce/domain/checkout';
 afterEach(()=>vi.unstubAllEnvs());afterAll(()=>db.$disconnect());
 function enable(policyId:string){vi.stubEnv('PROTECTED_COMMERCE_LAB','enabled');vi.stubEnv('PROTECTED_CHECKOUT_POLICY_ID',policyId);vi.stubEnv('PAYMENT_PROVIDER','local');}
+test('protected checkout preserves Iran country and rejects foreign destination without allocation',async()=>{
+ const supplier=await protectedSupplier(),buyer=await protectedBuyerPolicy();enable(buyer.policyId);
+ const cart=await db.cart.create({data:{userId:buyer.userId,items:{create:{productId:supplier.product.id,quantity:1}}}});
+ const service=physicalCheckout(),review=await service.review(buyer.userId);
+ const input={cartVersion:cart.version,quoteDigest:review.digest,idempotencyKey:key(),shipping:{...testAddress,countryCode:'IR' as const}};
+ await expect(service.confirm(buyer.userId,{...input,shipping:{...testAddress,countryCode:'TR'}})).rejects.toThrow();
+ expect(await db.physicalOrder.count({where:{userId:buyer.userId}})).toBe(0);
+ const order=await service.confirm(buyer.userId,input);
+ expect((await db.physicalOrder.findUniqueOrThrow({where:{id:order.id}})).shipping).toMatchObject({countryCode:'IR'});
+ expect((await service.confirm(buyer.userId,input)).id).toBe(order.id);
+});
 test('public cart accepts approved supplier goods only with an explicitly enabled active test policy',async()=>{
  const s=await protectedSupplier(),b=await protectedBuyerPolicy(),cart=new PrismaCommerceRepository(db);await expect(cart.add(b.userId,s.product.id,1)).rejects.toThrow('NOT_SELLABLE');enable(b.policyId);await cart.add(b.userId,s.product.id,1);expect((await cart.read(b.userId)).items[0]).toMatchObject({status:'READY',quantity:1});
  vi.stubEnv('NODE_ENV','production');await expect(cart.add(b.userId,s.product.id,1)).rejects.toThrow('NOT_SELLABLE');

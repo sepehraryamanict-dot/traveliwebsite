@@ -3,8 +3,12 @@
   --background: #ffffff;
   --foreground: #172b36;
   --brand-primary: #5ee6ed;
+  --brand-turquoise-soft: #c6eeee;
   --brand-pink: #f579d8;
+  --brand-pink-soft: #f8d9e5;
+  --brand-mint-soft: #d8f1df;
   --brand-yellow: #fbc448;
+  --brand-yellow-soft: #fbe9ac;
   --control-line: #7a8e9c;
 }
 @theme inline {

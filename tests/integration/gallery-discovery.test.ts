@@ -11,3 +11,18 @@ test('gallery tier discovery filters real rows without granting guest access to 
   if(tier!=='public'){expect(JSON.stringify(own)).not.toContain('PRIVATE_');expect(JSON.stringify(own)).not.toContain('mediaUrl');await expect(protectedMediaKey(null,prefix+'-'+tier)).rejects.toThrow('FORBIDDEN');}
  }
 });
+
+test('combines topic and access filters without exposing protected media or losing uncategorized photos', async () => {
+  const prefix = 'gallery-category-' + crypto.randomUUID();
+  await db.galleryItem.createMany({ data: [
+    { id: prefix + '-public', galleryId: 'public', mediaId: 'media-public', categorySlug: 'desert', title: 'Public', protectedBody: 'public body', publicPreview: 'Preview' },
+    { id: prefix + '-vip', galleryId: 'vip', mediaId: 'media-vip', categorySlug: 'desert', title: 'VIP', protectedBody: 'private body', publicPreview: 'Preview' },
+    { id: prefix + '-older', galleryId: 'vip', mediaId: 'media-vip', title: 'Older', protectedBody: 'older body', publicPreview: 'Preview' },
+  ] });
+
+  const category = (await galleryItems(null, undefined, 'desert')).filter(item => item.id.startsWith(prefix));
+  expect(category.map(item => item.id).sort()).toEqual([prefix + '-public', prefix + '-vip']);
+  const tier = (await galleryItems(null, 'vip', 'desert')).filter(item => item.id.startsWith(prefix));
+  expect(tier).toEqual([{ id: prefix + '-vip', title: 'VIP', publicPreview: 'Preview', locked: true }]);
+  expect((await galleryItems(null, 'vip')).some(item => item.id === prefix + '-older')).toBe(true);
+});

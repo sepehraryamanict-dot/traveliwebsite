@@ -555,7 +555,9 @@ model GalleryItem {
   protectedBody String
   mediaId String
   media MediaAsset @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+  categorySlug String?
   offer PhotoOffer?
+  @@index([categorySlug])
 }
 model PreviewToken {
   id String @id @default(cuid())
@@ -2210,4 +2212,10 @@ model SettlementRiskReservation {
  @@index([partnerId,currency,state])
  @@index([coverageId,state])
  @@index([allocationId])
+}
+
+model HomeCardCopy {
+  id       String @id
+  title    String
+  subtitle String @default("")
 }

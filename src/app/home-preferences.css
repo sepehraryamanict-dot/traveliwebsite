@@ -1,0 +1,294 @@
+.home-hero-preferences {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: white;
+}
+
+:is(.home-theme-toggle, .home-language-toggle) {
+  --toggle-travel: 64px;
+  position: relative;
+  width: 122px;
+  height: 58px;
+  padding: 4px;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  background: linear-gradient(112deg, #193448 5%, #60869a 26%, #162638 38%, #fff1c8 55%, #6e604f 62%, #a6c4cf 72%, #203849 86%);
+  box-shadow: inset 0 1px 2px #fff6, inset 0 -1px 2px #131930, 0 4px 12px #06122566;
+}
+
+.home-theme-landscape {
+  --hill-back: #75bf45;
+  --hill-front: #4b9e30;
+  --tree: #418943;
+  --river: #a4e5ed;
+  display: block;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(#348abc 4%, #58c6ee 52%, #b3e9ed 78%);
+}
+
+.home-theme-landscape::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 4px 7px #10192e78, inset 0 -1px 3px #11172d48;
+  content: '';
+  pointer-events: none;
+}
+
+.home-theme-night-sky {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 30% 80%, #7862a4, #4e3a79 62%, #2a2050);
+  opacity: 0;
+  transition: opacity 520ms ease;
+}
+
+.home-theme-sun,
+.home-theme-moon {
+  position: absolute;
+  border-radius: 50%;
+  transition: opacity 480ms ease, transform 520ms ease;
+}
+
+.home-theme-sun {
+  top: 7px;
+  right: 19px;
+  width: 15px;
+  height: 15px;
+  background: #fff5ac;
+  box-shadow: 0 0 9px 3px #fff4998c;
+}
+
+.home-theme-moon {
+  top: 11px;
+  left: 15px;
+  width: 12px;
+  height: 12px;
+  background: #a2c7ff24;
+  box-shadow: inset -3px -2px #d3e6ff, 0 0 12px 3px #92b3ff8a;
+  opacity: 0;
+  transform: translateY(9px);
+}
+
+.home-theme-hill {
+  position: absolute;
+  transition: background-color 520ms ease, transform 520ms ease;
+}
+
+.home-theme-hill--back {
+  left: -13%;
+  bottom: -36%;
+  width: 91%;
+  height: 71%;
+  border-radius: 50%;
+  background-color: var(--hill-back);
+  transform: rotate(9deg);
+}
+
+.home-theme-hill--front {
+  right: -23%;
+  bottom: -36%;
+  width: 103%;
+  height: 76%;
+  border-radius: 50%;
+  background-color: var(--hill-front);
+  transform: rotate(-12deg);
+}
+
+.home-theme-river {
+  position: absolute;
+  inset: 0;
+  background-color: var(--river);
+  clip-path: polygon(48% 65%, 56% 66%, 63% 71%, 66% 75%, 65% 81%, 60% 86%, 49% 91%, 45% 96%, 50% 100%, 25% 100%, 29% 96%, 39% 90%, 53% 84%, 60% 78%, 58% 73%, 53% 69%);
+  transition: background-color 520ms ease;
+}
+
+.home-theme-tree {
+  position: absolute;
+  bottom: 32%;
+  left: 67%;
+  width: 7px;
+  height: 20px;
+  transform-origin: bottom;
+  background-color: var(--tree);
+  clip-path: polygon(50% 0, 70% 12%, 83% 32%, 94% 55%, 89% 72%, 62% 80%, 60% 100%, 40% 100%, 38% 80%, 13% 73%, 6% 55%, 15% 34%, 30% 13%);
+  transition: transform 520ms ease, background-color 520ms ease;
+}
+
+.home-theme-tree--far {
+  left: 60%;
+  bottom: 29%;
+  transform: scale(.64);
+}
+
+.home-theme-orb {
+  position: absolute;
+  inset: 1px auto auto 1px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #fbf8eb;
+  box-shadow: 1px 1px 7px #14263926;
+  transition: transform 550ms cubic-bezier(.25,.8,.25,1), background-color 520ms ease;
+}
+
+.home-theme-toggle[aria-pressed="true"] {
+  background: linear-gradient(112deg, #11112d 6%, #483b69 26%, #170e2e 38%, #ffe5b1 55%, #514166 64%, #926f8a 74%, #19132f 88%);
+}
+
+.home-theme-toggle[aria-pressed="true"] .home-theme-landscape {
+  --hill-back: #44345d;
+  --hill-front: #54436f;
+  --tree: #42325f;
+  --river: #8b76b8;
+}
+
+.home-theme-toggle[aria-pressed="true"] :is(.home-theme-night-sky, .home-theme-moon) { opacity: 1; }
+.home-theme-toggle[aria-pressed="true"] .home-theme-moon { transform: none; }
+.home-theme-toggle[aria-pressed="true"] .home-theme-sun { opacity: 0; transform: translateY(9px); }
+.home-theme-toggle[aria-pressed="true"] .home-theme-tree { transform: translateX(-36px) scale(1.18); }
+.home-theme-toggle[aria-pressed="true"] .home-theme-tree--far { transform: translateX(-38px) scale(.6); opacity: 0; }
+.home-theme-toggle[aria-pressed="true"] .home-theme-orb {
+  transform: translateX(var(--toggle-travel));
+  background-color: #9480bf;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-theme-landscape > span { transition: none; }
+}
+
+
+.home-language-toggle {
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+}
+
+.home-language-landscape { background: #69b3d7; }
+
+.home-language-scene {
+  position: absolute;
+  inset: 0;
+  background-position: center;
+  background-size: cover;
+  transition: opacity 440ms ease, transform 550ms cubic-bezier(.25,.8,.25,1);
+}
+
+.home-language-scene--fa { background-image: url('/images/home/language-fa.webp'); }
+.home-language-scene--en {
+  background-image: url('/images/home/language-en.webp');
+  opacity: 0;
+  transform: translateX(10px);
+}
+
+.home-language-toggle[data-locale="en"] .home-language-scene--fa { transform: translateX(-10px); }
+.home-language-toggle[data-locale="en"] .home-language-scene--en { opacity: 1; transform: none; }
+
+.home-language-orb {
+  display: grid;
+  place-items: center;
+  color: #15354b;
+  font: 800 15px/1 Arial, sans-serif;
+  letter-spacing: .025em;
+}
+
+.home-language-toggle[data-locale="fa"] .home-language-orb { transform: translateX(var(--toggle-travel)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .home-language-scene { transition: none; }
+}
+
+
+.traveli-home .home-hero-preferences :focus-visible { outline-color: var(--brand-primary); }
+
+/* The hero already has a 6px outer inset. */
+.traveli-home .home-creator { padding-top: 14px; }
+.home-creator-toolbar { display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: flex-start; gap: 24px; margin-bottom: 28px; }
+.home-creator-toolbar .home-creator-heading { margin-bottom: 0; }
+@media (width <= 700px) {
+  .home-creator-toolbar { flex-direction: column; align-items: stretch; }
+  .home-creator-toolbar .home-hero-preferences { align-self: flex-end; }
+}
+
+body:has(.traveli-home) {
+  --home-navy: #101d30;
+  --home-night-ink: #f1f7fb;
+  --home-night-muted: #bdd0df;
+}
+
+body:has(.home-theme-toggle[aria-pressed="true"]) {
+  --background: var(--home-navy);
+}
+
+body:has(.home-theme-toggle[aria-pressed="true"]) .traveli-home {
+  background: var(--background);
+  color: var(--home-night-ink);
+}
+
+.traveli-home:has(.home-theme-toggle[aria-pressed="true"]) :is(
+  .home-gear-copy,
+  .home-tours-illustrated .home-tours-intro h2
+) { color: var(--home-night-ink); }
+
+.traveli-home:has(.home-theme-toggle[aria-pressed="true"]) :is(
+  .home-story-copy > p:not(.home-eyebrow),
+  .home-gear-kicker
+) { color: var(--home-night-muted); }
+
+.traveli-home:has(.home-theme-toggle[aria-pressed="true"]) :is(
+  .home-text-link:hover,
+  .home-tours-illustrated .home-tours-programs a
+) { color: var(--brand-primary); }
+
+.traveli-home:has(.home-theme-toggle[aria-pressed="true"]) .home-gear-kicker svg { color: #173d46; }
+.traveli-home:has(.home-theme-toggle[aria-pressed="true"]) .home-gear-categories a { background: #eafafb; }
+.traveli-home:has(.home-theme-toggle[aria-pressed="true"]) .home-gear-categories a:hover { background: #d9f7f6; }
+.traveli-home:has(.home-theme-toggle[aria-pressed="true"]) .home-gear-categories a:active { background: #ffe4ef; }
+.traveli-home:has(.home-theme-toggle[aria-pressed="true"]) :focus-visible { outline-color: var(--brand-primary); }
+.traveli-home:has(.home-theme-toggle[aria-pressed="true"]) .home-contact a:focus-visible { outline-color: #087b83; }
+
+.traveli-home + .public-footer {
+  --home-footer-muted: var(--home-night-muted);
+  --home-footer-line: #3c5268;
+  --home-footer-focus: var(--brand-primary);
+  --home-footer-logo: #fff;
+  background: var(--home-navy);
+  color: var(--home-night-ink);
+  border-color: var(--home-footer-line);
+}
+
+.traveli-home:has(.home-theme-toggle[aria-pressed="true"]) + .public-footer {
+  --home-footer-muted: #274653;
+  --home-footer-line: #83bcc0;
+  --home-footer-focus: var(--home-navy);
+  --home-footer-logo: transparent;
+  background: var(--brand-turquoise-soft);
+  color: var(--home-navy);
+}
+
+.traveli-home + .public-footer :is(.public-footer-brand > p, li a, .public-footer-bottom) {
+  color: var(--home-footer-muted);
+}
+
+.traveli-home + .public-footer .public-footer-bottom { border-color: var(--home-footer-line); }
+.traveli-home + .public-footer :focus-visible { outline-color: var(--home-footer-focus); }
+
+.traveli-home + .public-footer .traveli-brand-logo {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--home-footer-logo);
+}
+
+/* Match the homepage crest to the existing night background. */
+body:has(.home-theme-toggle[aria-pressed="true"]) .public-header--home .home-brand-crest path {
+  fill: var(--home-navy, #101d30);
+}

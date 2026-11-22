@@ -38,7 +38,8 @@ test('mobile navigation exposes both catalogs without horizontal overflow', asyn
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/fa');
   await page.getByRole('button', { name: 'باز کردن منو' }).click();
-  await page.getByRole('link', { name: 'تجهیزات سفر', exact: true }).click();
+  await page.getByRole('navigation', { name: 'ناوبری اصلی', exact: true }).getByRole('button', { name: 'فروشگاه‌ها', exact: true }).click();
+  await page.locator('#nav-shops').getByRole('link', { name: /^تجهیزات سفر/ }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'تجهیزات سفر' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.locator('main img').evaluateAll(async nodes => { await Promise.all(nodes.map(node => { const image=node as HTMLImageElement; image.loading='eager'; return image.decode(); })); });
