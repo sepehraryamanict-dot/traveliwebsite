@@ -53,4 +53,3 @@ export function GalleryToolbar({ access, category, q }: GalleryFilters) {
     </form>
   </div>;
 }
-

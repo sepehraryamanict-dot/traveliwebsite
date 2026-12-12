@@ -32,4 +32,3 @@ describe('travel news editorial content', () => {
     expect(normalizeNewsSearch('  كاشان‌گردي  ')).toBe(normalizeNewsSearch('کاشان گردی'));
   });
 });
-

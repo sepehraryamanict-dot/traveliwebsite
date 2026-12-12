@@ -42,5 +42,3 @@ export function GalleryPreview({ src, title, detailHref, detail = false }: { src
     </dialog>
   </div>;
 }
-
-

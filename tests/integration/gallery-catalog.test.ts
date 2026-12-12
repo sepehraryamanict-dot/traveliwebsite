@@ -46,5 +46,3 @@ test('catalog publication rejects missing destination and original-as-preview; m
  await expect(service.savePhoto(admin.id,{title:prefix,publicPreview:'شرح',protectedBody:'روایت',alt:'عکس',galleryId:'public',mediaId:'media-public',previewMediaId:'media-public'})).rejects.toThrow();
  await expect(service.saveCategory('not-an-authenticated-user',{code:prefix,slug:prefix,name:'غیرمجاز'})).rejects.toThrow('AUTH_REQUIRED');
 });
-
-

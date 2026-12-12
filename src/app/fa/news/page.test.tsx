@@ -52,4 +52,3 @@ describe('travel news sections', () => {
     expect(html).not.toContain('/fa/news/selected');
   });
 });
-

@@ -66,4 +66,3 @@ export function toTravelNews(item: ContentDocument) {
   return { ...item, ...parseTravelNews(item.body) };
 }
 export type TravelNews = ReturnType<typeof toTravelNews>;
-

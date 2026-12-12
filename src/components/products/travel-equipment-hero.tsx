@@ -25,5 +25,3 @@ export function TravelEquipmentHero({categories}:{categories:{id:string;slug:str
   <nav className="equipment-categories store-container" aria-label="انتخاب دستهٔ محصول">{categories.map(category=>{const Icon=categoryIcons[category.slug as keyof typeof categoryIcons]??WrenchIcon;return <Link key={category.id} href={`/fa/travel-shop?category=${category.slug}#store-catalog`}><Icon size={23} aria-hidden="true"/>{category.name}</Link>;})}</nav>
  </section>;
 }
-
-

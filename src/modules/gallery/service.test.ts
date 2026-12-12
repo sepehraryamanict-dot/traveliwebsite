@@ -22,4 +22,3 @@ test('an unpublished commercial offer cannot be bypassed through the no-offer de
  mocks.read.mockResolvedValue(null);
  expect(await galleryItemWithoutOffer(null,'missing')).toBeNull();
 });
-

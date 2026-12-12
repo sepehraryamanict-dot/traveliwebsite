@@ -31,4 +31,3 @@ export function TravelNewsFields({ body = '', values, errors }: { body?: string;
     <label>آخرین روز اعتبار اطلاعیه به وقت ایران (میلادی)<input name="expires" type="date" defaultValue={value('expires')} aria-invalid={Boolean(errors?.expires?.length)} className="field-input mt-2" />{errors?.expires?.map(message => <span className="block text-sm text-red-800" key={message}>{message}</span>)}</label>
   </fieldset>;
 }
-

@@ -33,4 +33,3 @@ export function ShareTravelNews({ title }: { title: string }) {
     {manualUrl && <input aria-label="پیوند خبر" dir="ltr" readOnly value={manualUrl} onFocus={event => event.target.select()} />}
   </div>;
 }
-

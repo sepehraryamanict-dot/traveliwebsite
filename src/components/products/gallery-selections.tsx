@@ -19,5 +19,3 @@ export function GallerySelections({ access }: GalleryFilters) {
     </Link>)}</div>
   </section>;
 }
-
-

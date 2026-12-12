@@ -14,4 +14,3 @@ export function TravelEquipmentSleepCard() {
     </Link>
   </section>;
 }
-

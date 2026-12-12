@@ -25,3 +25,7 @@ Initial unit run: 676 passed / 8 failed. Initial lint reported require-style imp
 ## Recovery and history
 
 A verified all-ref bundle and 2,376 source-file checkpoint were created before staging; private hashes/status/logs are under C:/sepehr/traveli/traveli-web/.local/github-sync-20261212. Ignored environment files and owner PostgreSQL data are excluded and unchanged. No data files, dependencies or generated builds are included. Review order remains #1, #2, #3, then this new PR. The older initial checkout is preserved.
+
+## Final formatting verification
+
+After functional validation, extra blank lines at EOF were removed from 24 files. git diff --ignore-blank-lines confirmed that this cleanup changed only blank lines; the complete committed branch passed git diff --check. Functional test/build results above were obtained before this EOF-only cleanup. The final runtime file set matches the updated isolated snapshot.

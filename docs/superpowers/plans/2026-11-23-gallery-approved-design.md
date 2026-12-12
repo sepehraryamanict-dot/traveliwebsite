@@ -23,4 +23,3 @@ Search must preserve category/access and never search protected bodies; invalid 
 3. [x] Run targeted tests, typecheck and scoped lint. Capture desktop/mobile on official instance, exercise search/categories/access/menu/empty state, inspect console and compare against approved mockup. Save design-qa.md and evidence; fix material issues.
 
 Implementation method: native in this existing active worktree, as authorized by owner. Asset work may be delegated as directed by image-to-code skill. Do not commit unrelated work.
-

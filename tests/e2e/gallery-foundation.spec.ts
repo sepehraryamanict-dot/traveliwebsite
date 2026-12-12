@@ -65,9 +65,3 @@ for(const width of [390,768,1440,1920]) test(`gallery has no overflow at ${width
  await page.evaluate(async()=>{for(const image of document.querySelectorAll<HTMLImageElement>('main img')){image.loading='eager';await image.decode().catch(()=>{});}window.scrollTo(0,0);});
  await page.screenshot({path:`output/photography-2026-12-01/gallery-${width}.png`,fullPage:true,animations:'disabled',style:'nextjs-portal { display: none; }'});
 });
-
-
-
-
-
-

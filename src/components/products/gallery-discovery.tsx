@@ -15,4 +15,3 @@ export function GalleryDiscovery({query,data,path='/fa/gallery'}:{query:CatalogQ
  <nav className={styles.active} aria-label="فیلترهای فعال کاتالوگ">{active.map(filter=><Link key={filter.key} aria-label={`حذف ${filter.label}`} href={catalogHref({...query,[filter.key]:undefined,page:1},path)}>{filter.label} <span aria-hidden="true">×</span></Link>)}{!!active.length&&<Link href={path+'#gallery-catalog'}>پاک‌کردن فیلترهای کاتالوگ</Link>}</nav></>;
 }
 export function GalleryPagination({query,total,path='/fa/gallery'}:{query:CatalogQuery;total:number;path?:string}){const pages=Math.ceil(total/12);return pages>1?<nav className={styles.pagination} aria-label="صفحه‌های عکس‌ها">{query.page>1&&<Link href={catalogHref({...query,page:query.page-1},path)}>صفحه قبل</Link>}<span>صفحه {query.page.toLocaleString('fa-IR')} از {pages.toLocaleString('fa-IR')}</span>{query.page<pages&&<Link href={catalogHref({...query,page:query.page+1},path)}>صفحه بعد</Link>}</nav>:null;}
-

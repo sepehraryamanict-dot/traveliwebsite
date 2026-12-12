@@ -43,4 +43,3 @@ export async function loadGalleryExperience(userId:string|null,query:CatalogQuer
  const linkedStories=narratives.filter(n=>storyIds.some(s=>s.narrativeId===n.id)).slice(0,3).map(n=>({id:n.id,title:n.title,href:`/fa/${n.kind==='JOURNEY'?'journeys':'experiences'}/${n.slug}`}));
  return {result,publishedTotal,categories:categories.map(c=>({id:c.id,slug:c.slug,name:c.name,description:c.description})),featured:await project(featuredRows,userId),latest:await project(latestRows,userId),destinations:linkedDestinations,stories:linkedStories};
 }
-

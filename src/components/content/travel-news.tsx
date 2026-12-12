@@ -80,4 +80,3 @@ export function TravelNewsArticle({ item, related = [], preview = false }: { ite
     </article>
   </main>;
 }
-

@@ -56,4 +56,3 @@ export class GalleryCatalogAdmin {
  async read(actorId:string){return this.client.$transaction(async tx=>{await photoActor(tx,actorId,true);const [items,categories,media,destinations,narratives]=await Promise.all([
  tx.galleryItem.findMany({take:100,orderBy:{id:'asc'},include:{destinations:true,narrativeLinks:true,tags:{include:{tag:true}}}}),tx.photoCategory.findMany({orderBy:{sortOrder:'asc'}}),tx.mediaAsset.findMany({select:{id:true,alt:true,mimeType:true},take:500}),tx.destination.findMany({where:{publishedAt:{not:null},publishedRevision:{state:'Published'}},select:{id:true,slug:true},take:500}),tx.narrative.findMany({where:{publishedAt:{not:null},publishedRevision:{state:'Published'}},select:{id:true,slug:true},take:500})]);return {items,categories,media,destinations,narratives};});}
 }
-

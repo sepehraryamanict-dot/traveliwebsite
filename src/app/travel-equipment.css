@@ -229,4 +229,3 @@
 /* Reviewed day treatment: a dark inset on the light page; night stays unchanged. */
 .storefront--travel[data-equipment-theme=light] .equipment-sleep-card {background:#111a20;border-color:#456371;--foreground:#fff;--store-muted:#fff;--store-border:#456371;--equipment-story-accent:#5ee6ed}
 .storefront--travel[data-equipment-theme=light] .equipment-sleep-card .equipment-sleep-link svg {background:#d7f51b;border-color:#d7f51b;color:#111a20}
-

@@ -27,4 +27,3 @@ Latest/featured published photography, real destination-linked photos and storie
 
 ## Review focus
 Malformed/repeated query params; public search never reads protected body; removing one filter preserves others; locked card includes no URL; no-offer detail remains navigable; lightbox cannot request an original; invalid collection routes cannot choose arbitrary entitlements; database errors remain sanitized.
-

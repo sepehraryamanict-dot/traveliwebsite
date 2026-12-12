@@ -52,5 +52,3 @@ test('gallery adapts to mobile with working menu and contained category scrollin
   expect(await cards.count()).toBe(3);
   for(const card of await cards.all()) {const box=await card.boundingBox();expect(box!.width/box!.height).toBeCloseTo(1.4,1);}
 });
-
-
