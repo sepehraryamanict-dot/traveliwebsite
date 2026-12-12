@@ -1,4 +1,5 @@
 import type { CatalogQuery, Storefront } from './types';
+import {equipmentCollections} from './equipment-collections';
 export type CategoryNode = {id:string;storefront:Storefront;slug:string;name:string;parentId:string|null;sortOrder:number};
 const jewelNames=[['necklaces','Necklaces'],['earrings','Earrings'],['bracelets','Bracelets'],['rings','Rings'],['other','Other']] as const;
 const travelGroups=[
@@ -19,5 +20,10 @@ export function categorySlugs(rows:readonly CategoryNode[],storefront:Storefront
 }
 export function resolveCatalogCategory(rows:readonly CategoryNode[],storefront:Storefront,query:CatalogQuery):{invalid:boolean;slugs?:string[]} {
  if(query.invalid)return {invalid:true}; if(!query.category)return {invalid:false};
+ const collection=storefront==='TRAVEL_SHOP'?equipmentCollections.find(row=>row.slug===query.category):undefined;
+ if(collection){
+  const slugs=collection.categories.flatMap(category=>categorySlugs(rows,storefront,category.slug)??[]);
+  return {invalid:false,slugs:[...new Set(slugs)]};
+ }
  const slugs=categorySlugs(rows,storefront,query.category); return slugs?{invalid:false,slugs}:{invalid:true};
 }

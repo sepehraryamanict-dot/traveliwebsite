@@ -1,0 +1,211 @@
+.shelf {
+ position: relative;
+ box-sizing: border-box;
+ display: grid;
+ aspect-ratio: 2;
+ padding: 11% 7% 4.6%;
+ margin-block-end: 24px;
+ isolation: isolate;
+ border-radius: 4px;
+ container-type: inline-size;
+ background: #4b2916 url('/images/journeys/library-empty-shelf.webp') center / 100% 100%;
+ box-shadow: 0 18px 34px #3a1e1838;
+}
+
+.row {
+ display: grid;
+ grid-template-columns: repeat(var(--book-count), minmax(0, 1fr));
+ align-items: end;
+ justify-items: center;
+ gap: clamp(4px, 1.2vw, 18px);
+ min-width: 0;
+ min-height: 0;
+}
+
+.book {
+ position: relative;
+ display: grid;
+ width: var(--spine-width);
+ max-width: 155px;
+ height: var(--book-height);
+ min-width: 0;
+ transform-origin: center bottom;
+ scroll-margin-top: 120px;
+ outline-offset: 4px;
+}
+
+.book:before {
+ content: '';
+ position: absolute;
+ z-index: -1;
+ inset: auto -5% -1% 2%;
+ height: 5%;
+ background: #160c06;
+ border-radius: 50%;
+ filter: blur(4px);
+ opacity: .8;
+}
+
+.spine {
+ position: relative;
+ display: grid;
+ place-items: center;
+ container-type: size;
+ overflow: hidden;
+ color: #ffe6ad;
+ border: 1px solid #dbb17366;
+ border-radius: 8% 14% 12% 6% / 2%;
+ background:
+  linear-gradient(90deg, #1009009c, transparent 21%, #fff2c42c 48%, transparent 75%, #170900a3),
+  repeating-linear-gradient(103deg, #fff1d409 0 1px, transparent 1px 3px),
+  var(--book-color);
+ box-shadow: inset 2px 0 3px #ffe3ab35, inset -4px 0 8px #140b0766, -5px 4px 10px #1007049e;
+ transition: transform 170ms ease, filter 170ms ease;
+ transform-origin: center bottom;
+}
+
+.spine::before,
+.spine::after {
+ content: '';
+ position: absolute;
+ inset-inline: 10%;
+ height: 6px;
+ border-block: 1px solid #e3b773ab;
+ box-shadow: 0 2px 2px #2212085e;
+}
+
+.spine::before { inset-block-start: 8%; }
+.spine::after { inset-block-end: 8%; }
+
+.title {
+ position: absolute;
+ width: 74cqh;
+ display: -webkit-box;
+ -webkit-box-orient: vertical;
+ -webkit-line-clamp: 2;
+ overflow: hidden;
+ overflow-wrap: anywhere;
+ font-size: clamp(12px, 1.65vw, 22px);
+ font-weight: 750;
+ line-height: 1.22;
+ text-align: center;
+ text-shadow: 0 1px 2px #160c09;
+ transform: rotate(-90deg);
+}
+
+.book:focus-visible {
+ outline: 2px solid #ffe1a4;
+}
+
+@media (hover: hover) {
+ .book:hover .spine { filter: brightness(1.16); }
+}
+
+.book:active .spine,
+.book[data-pressed] .spine {
+ transform: translateY(-5%) scale(1.04);
+ filter: brightness(1.04);
+}
+
+@media (max-width: 700px) {
+ .shelf { aspect-ratio: 1.35; }
+ .book { width: min(100%, max(34px, var(--spine-width))); }
+ .title {
+  width: 76cqh;
+  font-size: clamp(10px, 2.8vw, 14px);
+ }
+}
+
+@media (prefers-reduced-motion: reduce) {
+ .spine { transition: none; }
+ .book:active .spine, .book[data-pressed] .spine { transform: none; }
+}
+
+.sampleShelves {
+ display: grid;
+ gap: clamp(.5rem, 1.3vw, 1rem);
+ margin-block-end: 1.5rem;
+}
+
+.shelfHeading {
+ margin: 0 0 .25rem;
+ font-size: clamp(.9rem, 1.5vw, 1.15rem);
+ color: #3b291e;
+}
+
+.sampleShelf {
+ position: relative;
+ isolation: isolate;
+ background: #fcfbfa;
+}
+
+.sampleBook {
+ position: absolute;
+ appearance: none;
+ background: none;
+ border: 0;
+ padding: 0;
+ cursor: pointer;
+}
+
+.sampleBook:focus-visible {
+ outline: 2px solid #80512d;
+ outline-offset: 2px;
+}
+
+.samplePatch, .sampleCover {
+ opacity: 0;
+ pointer-events: none;
+}
+
+.sampleCover {
+ transform-origin: bottom center;
+ transition: transform 190ms ease;
+}
+
+.sampleBook[data-pressed] {
+ z-index: 1;
+}
+
+.sampleBook[data-pressed] :is(.samplePatch, .sampleCover) {
+ opacity: 1;
+}
+
+.sampleBook[data-pressed] .sampleCover {
+ transform: translate(-6%, -4%) scale(1.035);
+ filter: drop-shadow(4px 6px 4px #140b0a75);
+}
+
+@media (prefers-reduced-motion: reduce) {
+ .sampleCover { transition: none; }
+}
+
+.shelfActions, .shelfHeadingRow {
+ display: flex;
+ align-items: baseline;
+ flex-wrap: wrap;
+ gap: .4rem .75rem;
+}
+
+.shelfActions a {
+ display: inline-flex;
+ align-items: center;
+ min-block-size: 44px;
+ padding-inline: .8rem;
+ border: 1px solid #80654e;
+ border-radius: 999px;
+ background: #fff8ee;
+ color: #3c2617;
+ text-decoration: none;
+}
+
+.shelfActions a:hover { background: #efe0ce; }
+
+.shelfActions a:focus-visible {
+ outline: 2px solid #80512d;
+ outline-offset: 2px;
+}
+
+.shelfHeadingRow:empty { display: none; }
+
+.sampleBook { touch-action: pan-y; }

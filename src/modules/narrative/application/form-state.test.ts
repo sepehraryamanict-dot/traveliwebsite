@@ -13,3 +13,10 @@ test('controlled errors retain every text/selector field without leaking interna
   const state=narrativeFormError(new Error(message),data());expect(state.code).toBe(code);expect(state.values).toMatchObject({title:'متن تازه',body:'نوشتهٔ ذخیره‌نشده',journeyIds:['parent'],links:['gallery:public'],coverMediaId:'cover'});expect(JSON.stringify(state)).not.toContain('PRIVATE_DATABASE_FAILURE');expect(state.values).not.toHaveProperty('role');
  }
 });
+test('editorial form data roundtrips chapters and preserves malformed input on validation error',()=>{
+ const form=data();const raw=JSON.stringify({collectionIds:['slow'],chapters:[{id:'start',title:'آغاز',body:'متن',photos:[]} ]});form.set('editorial',raw);
+ expect(readNarrativeForm(form).editorial?.chapters?.[0].body).toBe('متن');
+ expect(narrativeFormError(new Error('CONFLICT'),form).values?.editorial).toBe(raw);
+ form.set('editorial','{broken');let error:unknown;try{readNarrativeForm(form);}catch(caught){error=caught;}
+ expect(narrativeFormError(error,form)).toMatchObject({code:'VALIDATION',values:{editorial:'{broken'}});
+});

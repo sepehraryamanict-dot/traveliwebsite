@@ -1,0 +1,50 @@
+import {afterAll,expect,test} from 'vitest';
+import {db} from '../../src/lib/db';
+import {GalleryCatalogAdmin} from '../../src/modules/gallery/catalog-admin';
+import {catalogSearch,catalogPhoto} from '../../src/modules/gallery/catalog-reader';
+import {catalogQuery} from '../../src/modules/gallery/catalog-domain';
+import {protectedMediaKey} from '../../src/modules/gallery/service';
+afterAll(()=>db.$disconnect());
+test('catalog migration preserves legacy rows and draft/publication/preview gates remain independent',async()=>{
+ const admin=await db.user.findFirstOrThrow({where:{roles:{some:{role:'Admin'}}}}),service=new GalleryCatalogAdmin(db),prefix='photo-'+crypto.randomUUID();
+ const category=await service.saveCategory(admin.id,{code:prefix,slug:prefix,name:'دستهٔ پویا'});
+ const destination=await db.destination.create({data:{slug:prefix,kind:'ATTRACTION',definition:{},createdById:admin.id}});
+ const revision=await db.destinationRevision.create({data:{destinationId:destination.id,version:1,state:'Published',definition:{},authorId:admin.id}});
+ await db.destination.update({where:{id:destination.id},data:{publishedRevisionId:revision.id,publishedAt:new Date(),publishedSlug:prefix}});
+ const master=await db.mediaAsset.create({data:{storageKey:prefix+'/master',mimeType:'image/png',alt:'اصل',visibility:'private'}});
+ const input={title:prefix,publicPreview:'شرح عمومی',protectedBody:'PRIVATE-CATALOG-STORY',alt:'شرح تصویر',galleryId:'public',categoryId:category.id,mediaId:master.id,previewMediaId:'media-public',primaryDestinationId:destination.id};
+ const photo=await service.savePhoto(admin.id,input);
+ expect((await catalogSearch(null,catalogQuery({q:prefix}))).total).toBe(0);
+ await expect(protectedMediaKey(null,photo.id)).rejects.toThrow('FORBIDDEN');
+ await expect(service.move(admin.id,photo.id,1,'Published')).rejects.toThrow('INVALID_TRANSITION');
+ await service.move(admin.id,photo.id,1,'Review');
+ await expect(service.move(admin.id,photo.id,1,'Published')).rejects.toThrow('CONFLICT');
+ await service.move(admin.id,photo.id,2,'Published');
+ expect((await catalogSearch(null,catalogQuery({category:prefix}))).items[0].id).toBe(photo.id);
+ expect((await catalogSearch(null,catalogQuery({q:'PRIVATE-CATALOG-STORY'}))).total).toBe(0);
+ expect(await protectedMediaKey(null,photo.id)).toBe('protected/public');
+ const real=await service.savePhoto(admin.id,{...input,title:prefix+'-real',isSample:false});
+ await service.move(admin.id,real.id,1,'Review');
+ await expect(service.move(admin.id,real.id,2,'Published')).rejects.toThrow('MEDIA_PROVIDER_UNAVAILABLE');
+ await service.saveCategory(admin.id,{id:category.id,code:prefix,slug:prefix,name:'غیرفعال',active:false});
+ expect((await catalogSearch(null,catalogQuery({q:prefix}))).total).toBe(0);
+ expect(await catalogPhoto(null,photo.id)).toBeNull();
+ await expect(protectedMediaKey(null,photo.id)).rejects.toThrow('FORBIDDEN');
+ await service.saveCategory(admin.id,{id:category.id,code:prefix,slug:prefix,name:'فعال',active:true});
+ await db.destination.update({where:{id:destination.id},data:{publishedAt:null,publishedRevisionId:null}});
+ expect((await catalogSearch(null,catalogQuery({destination:destination.id}))).total).toBe(0);
+ await expect(protectedMediaKey(null,photo.id)).rejects.toThrow('FORBIDDEN');
+ await service.move(admin.id,photo.id,3,'Unpublished');
+ expect(await catalogPhoto(null,photo.id)).toBeNull();
+ await expect(protectedMediaKey(null,photo.id)).rejects.toThrow('FORBIDDEN');
+ expect(await db.galleryItem.count({where:{catalogStatus:'LEGACY'}})).toBeGreaterThan(0);
+});
+test('catalog publication rejects missing destination and original-as-preview; member cannot author',async()=>{
+ const admin=await db.user.findFirstOrThrow({where:{roles:{some:{role:'Admin'}}}}),service=new GalleryCatalogAdmin(db),prefix='draft-'+crypto.randomUUID();
+ const photo=await service.savePhoto(admin.id,{title:prefix,publicPreview:'شرح',protectedBody:'روایت',alt:'عکس',galleryId:'public',mediaId:'media-public'});
+ await service.move(admin.id,photo.id,1,'Review');await expect(service.move(admin.id,photo.id,2,'Published')).rejects.toThrow('INCOMPLETE_PUBLICATION');
+ await expect(service.savePhoto(admin.id,{title:prefix,publicPreview:'شرح',protectedBody:'روایت',alt:'عکس',galleryId:'public',mediaId:'media-public',previewMediaId:'media-public'})).rejects.toThrow();
+ await expect(service.saveCategory('not-an-authenticated-user',{code:prefix,slug:prefix,name:'غیرمجاز'})).rejects.toThrow('AUTH_REQUIRED');
+});
+
+

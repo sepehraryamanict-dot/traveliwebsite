@@ -112,10 +112,21 @@ it('exposes Discover Traveli as a disclosure with real introduction and contact 
  const html=renderToStaticMarkup(createElement(PublicNavigation));
  expect(html).toMatch(/<button[^>]*aria-controls="nav-traveli"/);
  for(const path of ['/fa/about','/fa/about-eli','/fa/contact']) expect(html).toContain('href="'+path+'"');
- expect(html).toContain('کشف تراولی');
+ expect(html).toContain('جهان تراولی');
 });
 it('places shops before gallery in the primary navigation', () => {
  const html=renderToStaticMarkup(createElement(PublicNavigation));
  const nav=html.slice(html.indexOf('id="public-navigation-links"'));
  expect(nav.indexOf('aria-controls="nav-shops"')).toBeLessThan(nav.indexOf('href="/fa/gallery"'));
+});
+
+it('places responsibility immediately after contact inside Traveli World on home and internal pages', () => {
+ for (const pathname of ['/fa', '/fa/social-responsibility']) {
+  route.pathname=pathname;
+  const html=renderToStaticMarkup(createElement(PublicNavigation));
+  const start=html.indexOf('id="nav-traveli"');
+  const panel=html.slice(start,html.indexOf('</ul>',start));
+  const destinations=[...panel.matchAll(/href="([^"]+)"/g)].map(match=>match[1]);
+  expect(destinations.indexOf('/fa/social-responsibility')).toBe(destinations.indexOf('/fa/contact')+1);
+ }
 });

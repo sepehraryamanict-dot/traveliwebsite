@@ -14,7 +14,7 @@ export type CatalogPage={items:PublicProduct[];total:number;page:number;pageCoun
 type Row={id:string;publishedAt:Date;publishedSlug:string;definition:Prisma.JsonValue;rc:number;rs:string};
 export function buildCatalogStatements(storefront:Storefront,slugs:string[]|undefined,options:CatalogPageOptions,useRatings:boolean,visibility:Prisma.Sql=Prisma.sql`true`){
  const filters:Prisma.Sql[]=[visibility,Prisma.sql`p.storefront=${storefront}::"ProductStorefront"`,Prisma.sql`p."publishedAt" IS NOT NULL AND p."publishedSlug" IS NOT NULL`];
- if(slugs)filters.push(Prisma.sql`r.definition->>'categorySlug' IN (${Prisma.join(slugs)})`);
+ if(slugs)filters.push(slugs.length?Prisma.sql`r.definition->>'categorySlug' IN (${Prisma.join(slugs)})`:Prisma.sql`false`);
  if(storefront==='SOUVENIR_SHOP'){
   filters.push(Prisma.sql`jsonb_typeof(r.definition->'souvenir')='object'`);
   if(options.destination)filters.push(Prisma.sql`r.definition->'souvenir'->>'destinationSlug'=${options.destination}`);

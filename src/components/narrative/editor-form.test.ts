@@ -2,7 +2,7 @@ import {expect,test,vi} from 'vitest';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {createElement} from 'react';
 import type {NarrativeDocument} from '../../modules/narrative/domain/types';
-vi.mock('../../app/fa/admin/narratives/actions',()=>({createNarrative:vi.fn(),editNarrative:vi.fn(),moveNarrative:vi.fn()}));
+vi.mock('../../app/fa/admin/narratives/actions',()=>({createNarrative:vi.fn(),editNarrative:vi.fn(),moveNarrative:vi.fn(),uploadNarrativeMedia:vi.fn()}));
 import {NarrativeForm} from './editor-form';
 test('reopened editor preserves stored relationship order including unavailable selections',()=>{
  const initial:NarrativeDocument={id:'child',kind:'EXPERIENCE',locale:'fa',slug:'child',title:'عنوان',body:'متن',journeyIds:['second','missing','first'],links:[{kind:'gallery',id:'second'},{kind:'news',id:'missing'},{kind:'gallery',id:'first'}],state:'Draft',version:1,publishedAt:null,publishedSlug:null};

@@ -1,3 +1,5 @@
+import Image from 'next/image';
+import { ArrowLeftIcon } from '@phosphor-icons/react/dist/ssr/ArrowLeft';
 import Link from 'next/link';
 import {parseDestinationQuery} from '../../../modules/destinations/domain/discovery';
 import {discoverDestinations,readDestinationIndex} from '../../../modules/destinations/infrastructure/published';
@@ -7,5 +9,24 @@ import {DestinationSearch} from '../../../components/destinations/destination-se
 export const dynamic='force-dynamic';
 type Props={searchParams:Promise<Record<string,string|string[]|undefined>>};
 export async function generateMetadata({searchParams}:Props){const query=await searchParams;return {title:'مقاصد سفر و نقشه | تراولی',description:'کشف مقاصد ایران و جهان؛ شهرها، جاذبه‌ها و محتوای مرتبط سفر',alternates:{canonical:'/fa/destinations'},robots:Object.keys(query).length?{index:false,follow:true}:{index:true,follow:true}};}
-export default async function Destinations({searchParams}:Props){const now=new Date(),query=parseDestinationQuery(await searchParams,now);let discovery,places;try{[discovery,places]=await Promise.all([discoverDestinations(query,now),readDestinationIndex()]);}catch{return <main className="destinations-page"><h1>مقاصد سفر</h1><p role="alert">دریافت مقاصد موقتاً ممکن نیست؛ این وضعیت به معنی نبود مقصد نیست.</p><Link href="/fa/destinations">تلاش دوباره</Link></main>;}
- return <main className="destinations-page"><section className="destination-hero"><p>TRAVELI / DISCOVER THE WORLD</p><h1>مقاصد سفر؛ ایران و جهان</h1><p>از کوچه‌های تاریخی تا طبیعت بکر؛ یک مقصد را انتخاب کنید و اقامتگاه، سوغات و روایت‌های منتشرشده همان شهر را پیدا کنید.</p><div className="mt-6 flex gap-5"><Link className="button-primary" href="/fa/destinations?view=map">کشف روی نقشه</Link><a className="underline" href="#destination-search">جست‌وجوی شهر و استان</a></div><small className="mt-6 block">تصویر مفهومی؛ تصویر مقصد خاصی نیست.</small></section>{process.env.NODE_ENV!=='production'&&process.env.TRAVELI_DESTINATION_PREVIEW==='1'&&<aside role="note" className="destination-empty mt-6">پیش‌نمایش محلی با داده نمونه؛ تصویرها مفهومی‌اند. نمونه‌ها و انتخاب‌های تحریریه، تضمین دسترسی، ایمنی یا برنامه قطعی سفر نیستند.</aside>}<DestinationSearch key={JSON.stringify([query.q,query.country,query.region,query.city,query.category,query.view])} query={query} places={places.map(({kind,primaryPlaceId,title,href,geography})=>({kind,primaryPlaceId,title,href,geography}))}/><Link className="underline" href="/fa/destinations">پاک‌کردن فیلترها</Link>{discovery.invalid?<div role="alert" className="destination-empty">فیلترها نامعتبر یا ناسازگارند؛ کشور، استان و شهر را دوباره انتخاب کنید.</div>:<DestinationExplorer discovery={discovery} query={query} mapConfig={readMapConfig()}/>}</main>;}
+export default async function Destinations({searchParams}:Props){const now=new Date(),raw=await searchParams,query=parseDestinationQuery(raw,now);let discovery,places;try{[discovery,places]=await Promise.all([discoverDestinations(query,now),readDestinationIndex()]);}catch{return <main className="destinations-page"><h1>مقاصد سفر</h1><p role="alert">دریافت مقاصد موقتاً ممکن نیست؛ این وضعیت به معنی نبود مقصد نیست.</p><Link href="/fa/destinations">تلاش دوباره</Link></main>;}
+ return <main className="destinations-page"><section className="destination-hero destination-hero--eli" aria-labelledby="destination-title">
+      <Image
+        className="destination-hero-image"
+        src="/images/destinations/hero-eli-camper-v5.webp"
+        alt="تصویرسازی الی با نقشه در کنار کمپر مجهز، در جاده‌ای میان دشت باز"
+        width={1660}
+        height={948}
+        sizes="(max-width: 1440px) 100vw, 1320px"
+        preload
+      />
+      <div className="destination-hero-copy">
+        <h1 id="destination-title">سفر بعدی‌ات از کجا شروع می‌شود؟</h1>
+        <p>مقاصد ایران و جهان را کشف کن؛ از جاذبه‌ها تا اقامتگاه، سوغات و روایت‌های هر شهر.</p>
+        <div className="destination-hero-actions">
+          <Link className="destination-hero-primary" href="/fa/destinations?view=map">کشف روی نقشه<ArrowLeftIcon size={20} aria-hidden="true" /></Link>
+          <a className="destination-hero-secondary" href="#destination-search">جست‌وجوی مقصد</a>
+        </div>
+        <small className="destination-hero-credit">تصویرسازی با هوش مصنوعی بر اساس عکس‌های الی</small>
+      </div>
+    </section>{process.env.NODE_ENV!=='production'&&process.env.TRAVELI_DESTINATION_PREVIEW==='1'&&<aside role="note" className="destination-empty mt-6">پیش‌نمایش محلی با داده نمونه؛ تصویرها مفهومی‌اند. نمونه‌ها و انتخاب‌های تحریریه، تضمین دسترسی، ایمنی یا برنامه قطعی سفر نیستند.</aside>}<DestinationSearch key={"search:"+JSON.stringify(query)} query={query} places={places.map(({kind,primaryPlaceId,title,href,geography})=>({kind,primaryPlaceId,title,href,geography}))}/>{discovery.invalid?<div role="alert" className="destination-empty">فیلترها نامعتبر یا ناسازگارند؛ کشور، استان و شهر را دوباره انتخاب کنید.</div>:<DestinationExplorer key={"explorer:"+JSON.stringify(query)} discovery={discovery} query={query} mapConfig={readMapConfig()} overview={!query.q&&!query.country&&!query.region&&!query.city&&!query.category&&!query.season&&!query.bounds&&query.page===1&&!raw.view}/>}</main>;}

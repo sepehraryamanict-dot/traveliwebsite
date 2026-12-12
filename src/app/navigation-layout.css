@@ -1,4 +1,14 @@
 /* Single owner of home masthead geometry: equal side columns, fixed centre. */
+.public-destinations-group{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px}
+.public-destinations-group>.public-destinations-link{display:inline-flex;align-items:center;min-height:44px;color:inherit;font-size:inherit;font-weight:600;white-space:nowrap}
+.public-destinations-group>.public-nav-panel{grid-column:1 / -1}
+.public-destinations-group>button{min-width:24px}
+.public-header--home .public-destinations-link{font-size:var(--nav-font);padding:10px 2px;line-height:1.5}
+.public-destinations-link:hover{text-decoration:underline;text-underline-offset:7px}
+@media(width < 1200px){
+ .public-header--home .public-primary-nav.is-open>.public-destinations-group{display:grid;grid-template-columns:minmax(0,1fr) 44px}
+ .public-header--home .public-primary-nav.is-open .public-destinations-link{font-size:14px}
+}
 .public-destination-shortcut{display:none}
 .public-header--home{position:absolute;inset:6px 6px auto;z-index:30;border:0;background:transparent;color:#fff}
 .public-header--home .public-nav-row{--crest-width:240px;--logo-width:178px;--nav-font:12px;--home-nav-gap:clamp(12px,calc(4.6vw - 43.2px),23px);display:grid;grid-template-columns:minmax(0,1fr) var(--crest-width) minmax(0,1fr);grid-template-rows:52px 38px;gap:0 16px;align-items:start;max-width:1440px;min-height:108px;margin-inline:auto;padding:0 24px;position:relative}
@@ -61,14 +71,14 @@
 @media(width <= 600px){.public-header--home+.traveli-home .home-hero{height:670px}.public-header--home+.traveli-home .home-hero-inner{padding-top:196px;padding-bottom:56px}}
 
 /* The shared site header is the gallery's full-width upper exhibition bar. */
-.public-header--gallery { width: 100%; background: #1c1c19; color: #faf8f2; border-bottom: 0; }
+.public-header--gallery { width: 100%; background: #0b1d30; color: #faf0df; border-bottom: 0; }
 .public-header--gallery .public-nav-row { max-width: none; width: 100%; }
 .public-header--gallery .traveli-brand-logo img { filter: brightness(0) invert(1); }
 .public-header--gallery .public-primary-nav > a,
 .public-header--gallery .public-utilities a,
 .public-header--gallery .public-menu-toggle { color: inherit; }
 .public-header--gallery .public-utilities a:hover { background: #ffffff18; }
-.public-header--gallery .public-nav-panel { color: #faf8f2; background: #25251ff5; border-color: #ffffff30; }
+.public-header--gallery .public-nav-panel { color: #faf8f2; background: #0b1d30f5; border-color: #ffffff30; }
 .public-header--gallery .public-nav-panel > p,
 .public-header--gallery .public-nav-panel span { color: #d0cdc5; }
 .public-header--gallery .public-nav-panel a:hover,
@@ -76,4 +86,48 @@
 .public-header--gallery :focus-visible { outline-color: #efc58d; }
 @media (max-width: 850px) {
   .public-header--gallery .public-primary-nav { border-top-color: #ffffff30; }
+}
+
+/* Approved gallery masthead; other page headers retain their existing layout. */
+.public-header--gallery .public-nav-row { gap: clamp(16px, 1.6vw, 32px); padding: 8px 26px; min-height: 84px; }
+.public-header--gallery .traveli-brand-logo { width: clamp(160px, 15vw, 230px); }
+.public-header--gallery .public-primary-nav { justify-content: space-between; gap: clamp(12px, 1.4vw, 28px); }
+.public-header--gallery .public-primary-nav > a, .public-header--gallery .public-nav-group > button { font-size: clamp(12px, .95vw, 16px); }
+.public-header--gallery .public-utilities { gap: 12px; }
+.public-header--gallery .public-utilities a { min-width: 30px; min-height: 44px; padding: 0; }
+.public-header--gallery .public-utilities .public-language { gap: 7px; width: auto; }
+@media (min-width: 1200px) {
+ .public-header--gallery.public-header .public-nav-row { flex-wrap: nowrap; }
+ .public-header--gallery.public-header .public-primary-nav { flex-basis: auto; order: 0; }
+ .public-header--gallery .public-utilities { flex: none; margin: 0; }
+}
+@media (min-width: 851px) and (max-width: 1199px) {
+ .public-header--gallery .public-nav-row { flex-wrap: wrap; }
+ .public-header--gallery .public-primary-nav { order: 3; flex-basis: 100%; justify-content: center; }
+ .public-header--gallery .public-utilities { margin-inline-start: auto; }
+}
+@media (max-width: 850px) {
+ .public-header--gallery .public-nav-row { padding: 8px 16px; gap: 8px; }
+ .public-header--gallery .public-primary-nav { flex-basis: 100%; order: 4; }
+ .public-header--gallery .public-primary-nav > a, .public-header--gallery .public-nav-group > button { font-size: 15px; }
+ .public-header--gallery .public-utilities { gap: 2px; }
+ .public-header--gallery .public-utilities a { min-width: 36px; }
+ .public-header--gallery .public-utilities .public-language { font-size: 12px; padding-inline: 5px; }
+ .public-header--gallery .public-menu-toggle { min-width: 44px; }
+}
+@media (max-width: 700px) {
+ .public-header--gallery .public-nav-row { display: grid; grid-template-columns: minmax(0, 1fr) 44px; grid-template-rows: 64px 44px; gap: 0 12px; }
+ .public-header--gallery .public-wordmark { grid-column: 1; grid-row: 1; justify-self: start; }
+ .public-header--gallery .public-menu-toggle { grid-column: 2; grid-row: 1; justify-self: end; }
+ .public-header--gallery .public-utilities { grid-column: 1 / -1; grid-row: 2; justify-content: center; margin: 0; gap: 12px; }
+ .public-header--gallery .public-primary-nav { grid-column: 1 / -1; grid-row: 3; }
+ .public-header--gallery .public-primary-nav.is-open { margin-bottom: 12px; }
+}
+@media (min-width: 1200px) and (max-width: 1400px) {
+ .public-header--gallery.public-header .public-nav-row { gap: 16px; padding-inline: 20px; }
+ .public-header--gallery .traveli-brand-logo { width: 180px; }
+ .public-header--gallery.public-header .public-primary-nav { gap: 10px; min-width: 0; }
+ .public-header--gallery .public-primary-nav > a, .public-header--gallery .public-nav-group > button { font-size: 12px; gap: 4px; }
+ .public-header--gallery .public-utilities { gap: 6px; }
+ .public-header--gallery .public-utilities a { width: 30px; }
 }

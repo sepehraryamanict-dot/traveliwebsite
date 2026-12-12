@@ -1,0 +1,7 @@
+'use client';
+import {useId,useRef,useState,type ReactNode} from 'react';
+export function EquipmentProductTabs({specifications,description,reviews,aside}:{specifications:ReactNode;description:ReactNode;reviews:ReactNode;aside?:ReactNode}){
+ const [active,setActive]=useState(0),id=useId(),buttons=useRef<(HTMLButtonElement|null)[]>([]);
+ const tabs=[{label:'مشخصات فنی',content:specifications},{label:'توضیحات',content:description},{label:'نظرات کاربران',content:reviews}];
+ return <section className="equipment-product-tabs"><div role="tablist" aria-label="اطلاعات محصول" onKeyDown={event=>{let next=active;if(event.key==='ArrowLeft')next=(active+1)%tabs.length;else if(event.key==='ArrowRight')next=(active+tabs.length-1)%tabs.length;else if(event.key==='Home')next=0;else if(event.key==='End')next=tabs.length-1;else return;event.preventDefault();setActive(next);buttons.current[next]?.focus();}}>{tabs.map((tab,index)=><button ref={el=>{buttons.current[index]=el;}} type="button" role="tab" key={tab.label} id={`${id}-tab-${index}`} aria-controls={`${id}-panel-${index}`} aria-selected={index===active} tabIndex={index===active?0:-1} onClick={()=>setActive(index)}>{tab.label}</button>)}</div><div className="equipment-product-tab-content">{tabs.map((tab,index)=><div role="tabpanel" key={tab.label} id={`${id}-panel-${index}`} aria-labelledby={`${id}-tab-${index}`} hidden={index!==active} tabIndex={0}>{tab.content}</div>)}{aside&&<aside className="equipment-product-tab-aside">{aside}</aside>}</div></section>;
+}

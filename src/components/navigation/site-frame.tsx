@@ -13,9 +13,10 @@ import type {ContactLinks} from '../../modules/content/domain/contact-links';
 import type {DestinationMenuItem} from '../../modules/destinations/infrastructure/published';
 import {TravelShopHeader} from './travel-shop-header';
 import {JeweliHeader} from './jeweli-header';
+import {useHomeDark} from '../home/home-theme';
 
 export function StorefrontHeader({ storefront,categories }: { storefront: Storefront;categories:readonly CategoryNode[] }) {
-  return storefront==='TRAVEL_SHOP'?<TravelShopHeader categories={categories}/>:storefront==='JEWELI'?<JeweliHeader categories={categories}/>:<ClassicStorefrontHeader storefront={storefront} categories={categories}/>;
+  return storefront==='TRAVEL_SHOP'?<TravelShopHeader categories={categories}/>:storefront==='JEWELI'?<JeweliHeader/>:<ClassicStorefrontHeader storefront={storefront} categories={categories}/>;
 }
 function ClassicStorefrontHeader({ storefront,categories }: { storefront: Storefront;categories:readonly CategoryNode[] }) {
   const pathname=usePathname();
@@ -38,9 +39,10 @@ function StorefrontFooter({ storefront }: { storefront: Storefront }) {
 }
 
 export function SiteFrame({ children,contactLinks,destinationMenu }: { children: ReactNode;contactLinks?:Readonly<ContactLinks>;destinationMenu?:DestinationMenuItem[] }) {
+  const dark=useHomeDark();
   const pathname = usePathname();
-  const storefront = storefrontAt(pathname);
-  if (!storefront) return <><PublicNavigation contactLinks={contactLinks} destinationMenu={destinationMenu}/>{children}<PublicFooter /></>;
-  const souvenirCategories=storefrontBrands.SOUVENIR_SHOP.categories.map(([name,slug],sortOrder)=>({id:`souvenir-${slug}`,storefront:'SOUVENIR_SHOP' as const,name,slug,parentId:null,sortOrder}));
-  return <div data-storefront={storefront} className={`storefront storefront--${storefrontBrands[storefront].theme}`}>{storefront==='SOUVENIR_SHOP'&&<StorefrontHeader key={storefront} storefront={storefront} categories={souvenirCategories}/>} {children}<StorefrontFooter storefront={storefront} /></div>;
+  const storefront = pathname==='/fa/compare'?'TRAVEL_SHOP':storefrontAt(pathname);
+  const equipmentPage=pathname==='/fa/compare'||(pathname.startsWith('/fa/travel-shop/')&&pathname!=='/fa/travel-shop/');
+  if (!storefront) return <><PublicNavigation contactLinks={contactLinks} destinationMenu={destinationMenu}/>{children}<PublicFooter dark={dark} /></>;
+  return <div data-storefront={storefront} data-footer-theme={dark?'dark':'light'} data-equipment-theme={storefront==='TRAVEL_SHOP'?(dark?'dark':'light'):undefined} className={`storefront storefront--${storefrontBrands[storefront].theme}${equipmentPage?' equipment-pages':''}`}>{storefront==='SOUVENIR_SHOP'&&<PublicNavigation contactLinks={contactLinks} destinationMenu={destinationMenu}/>} {children}<StorefrontFooter storefront={storefront} /></div>;
 }

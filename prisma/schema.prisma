@@ -35,6 +35,7 @@ model OriginPlaceBinding {
  updatedAt DateTime @updatedAt
 }
 model Destination {
+ photoLinks PhotoDestination[]
  id String @id @default(cuid())
  slug String @unique
  kind String
@@ -429,6 +430,9 @@ model ContentRevision {
   @@unique([contentId,id])
 }
 model MediaAsset {
+  galleryPreviews GalleryItem[] @relation("GalleryPreview")
+  galleryBlurredPreviews GalleryItem[] @relation("GalleryBlurred")
+  galleryLowResPreviews GalleryItem[] @relation("GalleryLowRes")
   id String @id @default(cuid())
   storageKey String @unique
   mimeType String
@@ -547,6 +551,28 @@ model Gallery {
   items GalleryItem[]
 }
 model GalleryItem {
+  catalogStatus String @default("LEGACY")
+  catalogVersion Int @default(1)
+  publishedAt DateTime?
+  featuredOrder Int?
+  isSample Boolean @default(true)
+  categoryId String?
+  category PhotoCategory? @relation(fields:[categoryId],references:[id],onDelete:Restrict)
+  alt String @default("")
+  captureDate DateTime?
+  camera String?
+  lens String?
+  previewMediaId String?
+  previewMedia MediaAsset? @relation("GalleryPreview",fields:[previewMediaId],references:[id],onDelete:Restrict)
+  blurredMediaId String?
+  blurredMedia MediaAsset? @relation("GalleryBlurred",fields:[blurredMediaId],references:[id],onDelete:Restrict)
+  lowResMediaId String?
+  lowResMedia MediaAsset? @relation("GalleryLowRes",fields:[lowResMediaId],references:[id],onDelete:Restrict)
+  destinations PhotoDestination[]
+  narrativeLinks PhotoNarrative[]
+  tags PhotoTagAssignment[]
+  @@index([catalogStatus,publishedAt,id])
+  @@index([categoryId,catalogStatus])
   id String @id
   galleryId String
   gallery Gallery @relation(fields: [galleryId], references: [id], onDelete: Restrict)
@@ -1020,6 +1046,7 @@ enum NarrativeKind {
   EXPERIENCE
 }
 model Narrative {
+ photoLinks PhotoNarrative[]
   serviceReviews ServiceReview[]
   id String @id @default(cuid())
   kind NarrativeKind
@@ -2218,4 +2245,50 @@ model HomeCardCopy {
   id       String @id
   title    String
   subtitle String @default("")
+}
+
+// Photography catalog extends the existing GalleryItem, MediaAsset and shared domains.
+model PhotoCategory {
+  id String @id @default(cuid())
+  code String @unique
+  slug String @unique
+  name String
+  description String @default("")
+  translations Json @default("{}")
+  active Boolean @default(true)
+  sortOrder Int @default(0)
+  items GalleryItem[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+model PhotoTag {
+  id String @id @default(cuid())
+  slug String @unique
+  name String
+  active Boolean @default(true)
+  assignments PhotoTagAssignment[]
+}
+model PhotoTagAssignment {
+  galleryItemId String
+  galleryItem GalleryItem @relation(fields:[galleryItemId],references:[id],onDelete:Restrict)
+  tagId String
+  tag PhotoTag @relation(fields:[tagId],references:[id],onDelete:Restrict)
+  @@id([galleryItemId,tagId])
+}
+model PhotoDestination {
+  id String @id @default(cuid())
+  galleryItemId String
+  galleryItem GalleryItem @relation(fields:[galleryItemId],references:[id],onDelete:Restrict)
+  destinationId String
+  destination Destination @relation(fields:[destinationId],references:[id],onDelete:Restrict)
+  role String
+  @@unique([galleryItemId,destinationId])
+  @@index([destinationId,role])
+}
+model PhotoNarrative {
+  galleryItemId String
+  galleryItem GalleryItem @relation(fields:[galleryItemId],references:[id],onDelete:Restrict)
+  narrativeId String
+  narrative Narrative @relation(fields:[narrativeId],references:[id],onDelete:Restrict)
+  @@id([galleryItemId,narrativeId])
 }

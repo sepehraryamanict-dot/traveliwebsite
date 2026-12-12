@@ -1,6 +1,7 @@
 import {expect,test,vi} from 'vitest';
 import {renderToStaticMarkup} from 'react-dom/server';
-vi.mock('next/navigation',()=>({usePathname:()=>'/fa/jeweli'}));
+const route=vi.hoisted(()=>({pathname:'/fa/jeweli'}));
+vi.mock('next/navigation',()=>({usePathname:()=>route.pathname}));
 import {StorefrontHeader} from './site-frame';
 import {StoreCategoryMenu} from './store-category-menu';
 import {catalogTaxonomy} from '../../modules/products/domain/taxonomy';
@@ -16,4 +17,13 @@ test('Jeweli Persian menu keeps original filter slugs and Collections remains a 
  expect(fa).toContain('href="/fa/jeweli/collections"');expect(fa).toContain('>کالکشن‌ها<');expect(fa).not.toContain('?category=collections');
  for(const label of ['Necklaces','Earrings','Bracelets','Rings','Other','Collections'])expect(en).toContain(`>${label}<`);
  expect(en).toContain('href="/en/jeweli/collections"');
+});
+
+test.each(['/fa/jeweli','/fa/jeweli/collections','/fa/jeweli/sample-ring'])('World and Magazine replace standalone links with disclosures at %s',(pathname)=>{
+ route.pathname=pathname;
+ const html=renderToStaticMarkup(<StorefrontHeader storefront="JEWELI" categories={catalogTaxonomy}/>);
+ expect(html).toContain('جهان تراولی');expect(html).toContain('مجله تراولی');
+ for(const group of ['traveli','discover'])expect(html).toContain(`aria-controls="jeweli-nav-${group}"`);
+ for(const href of ['/fa/about','/fa/about-eli','/fa/contact','/fa/social-responsibility','/fa/journeys','/fa/experiences','/fa/news'])expect(html).toContain(`href="${href}"`);
+ expect(html).not.toContain('>تراولی</a>');expect(html).not.toContain('>دربارهٔ الی</a>');
 });

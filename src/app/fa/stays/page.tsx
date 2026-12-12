@@ -12,11 +12,11 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 export async function generateMetadata({ searchParams }: Props) { return pageMetadata('/fa/stays', 'کشف اقامتگاه‌ها', { filtered: Object.keys(await searchParams).length > 0 }); }
 export default async function Stays({ searchParams }: Props) {
   const query = parseStayQuery(await searchParams);
-  return <><Suspense fallback={<StayLoading />}><StayResults query={query} /></Suspense><TopProviders cohort="STAYS"/><CooperationCTA channel="STAYS"/></>;
+  return <div className="stay-experience"><Suspense fallback={<StayLoading />}><StayResults query={query} /></Suspense><TopProviders cohort="STAYS"/><CooperationCTA channel="STAYS"/></div>;
 }
 async function StayResults({ query }: { query: StayQuery }) {
-  const result = await readPublishedStays(query);
+  const [result, discovery] = await Promise.all([readPublishedStays(query), readPublishedStays(parseStayQuery({}))]);
   const origin = process.env.APP_URL ?? 'http://localhost:3000';
   const schema = { '@context': 'https://schema.org', '@type': 'ItemList', name: 'اقامتگاه‌های تراولی', itemListElement: result.items.map((item, index) => ({ '@type': 'ListItem', position: (result.page - 1) * 12 + index + 1, name: item.title, url: `${origin}/fa/stays/${item.slug}` })) };
-  return <><StayDirectory query={query} result={result} /><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }} /></>;
+  return <><StayDirectory query={query} result={result} discoveryItems={discovery.items} /><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }} /></>;
 }

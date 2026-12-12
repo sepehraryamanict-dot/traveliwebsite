@@ -3,6 +3,7 @@ import type { HomeCardCopy } from './home-card-defaults';
 import Image from 'next/image';
 import {HomeShortcuts} from './home-shortcuts';
 import {HomeContact} from './home-contact';
+import {HomeFanClub} from './home-fan-club';
 import {HomeGear} from './home-gear';
 import {HomeHeroPreferences} from './home-hero-preferences';
 import {HomeStays} from './home-stays';
@@ -90,6 +91,7 @@ export function TraveliHome({ content, cardCopy }: { content: ContentDocument[];
       <HomeJeweli />
     </div>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebSite', name: 'TRAVELI', url: `${process.env.APP_URL ?? 'http://localhost:3000'}/fa`, inLanguage: 'fa' }).replace(/</g, '\\u003c') }} />
+    <HomeFanClub />
     <HomeContact />
   </main>;
 }

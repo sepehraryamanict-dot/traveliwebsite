@@ -1,6 +1,6 @@
-import {afterAll,expect,test} from 'vitest';
+import {afterAll,expect,test,vi} from 'vitest';
 import {db} from '../../src/lib/db';
-import {PhotoOffersRepository} from '../../src/modules/gallery/photo-offers';
+import {publishedPhoto,PhotoOffersRepository} from '../../src/modules/gallery/photo-offers';
 import {LocalOriginalStorage} from '../../src/modules/gallery/original-storage';
 const storage=new LocalOriginalStorage();const offers=new PhotoOffersRepository(db,storage,'IRR');let sequence=0;
 afterAll(()=>db.$disconnect());
@@ -49,4 +49,18 @@ test('role removal is checked again inside the photo mutation transaction',async
  const f=await fixture();const id=`photo-revoked-${Date.now()}`;const editor=await db.user.create({data:{id,name:'مدیر موقت',email:`${id}@example.test`,roles:{create:{role:'Admin'}}}});
  const photo=await offers.create(editor.id,f.item.id,f.definition);await db.roleAssignment.deleteMany({where:{userId:editor.id}});
  await expect(offers.move(editor.id,photo.id,move(photo.version,'Review'))).rejects.toThrow('FORBIDDEN');expect((await db.photoOffer.findUniqueOrThrow({where:{id:photo.id}})).version).toBe(1);
+});
+
+test('a published sample cannot bypass production catalog exclusion through offers or checkout',async()=>{
+ const f=await fixture();let offer=await offers.create(f.admin.id,f.item.id,f.definition);
+ offer=await offers.move(f.admin.id,offer.id,move(offer.version,'Review'));offer=await offers.move(f.admin.id,offer.id,move(offer.version,'Published'));
+ const category=await db.photoCategory.create({data:{code:f.item.id,slug:f.item.id,name:'Production sample exclusion'}});
+ const destination=await db.destination.create({data:{slug:f.item.id,kind:'ATTRACTION',definition:{},createdById:f.admin.id}});
+ const revision=await db.destinationRevision.create({data:{destinationId:destination.id,version:1,state:'Published',definition:{},authorId:f.admin.id}});
+ await db.destination.update({where:{id:destination.id},data:{publishedRevisionId:revision.id,publishedAt:new Date(),publishedSlug:f.item.id}});
+ await db.galleryItem.update({where:{id:f.item.id},data:{catalogStatus:'Published',publishedAt:new Date(),categoryId:category.id,isSample:true,destinations:{create:{destinationId:destination.id,role:'PRIMARY'}}}});
+ expect(await offers.publicDetail(f.item.id)).not.toBeNull();
+ vi.stubEnv('NODE_ENV','production');
+ try{expect(await offers.publicDetail(f.item.id)).toBeNull();await expect(db.$transaction(tx=>publishedPhoto(tx,offer.id))).rejects.toThrow('NOT_SELLABLE');}
+ finally{vi.unstubAllEnvs();}
 });

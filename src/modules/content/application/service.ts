@@ -13,7 +13,7 @@ export const contentInput = z.discriminatedUnion('kind', [
 ]);
 export const contentEditInput = z.object({ title: editorialFields.title, body: editorialFields.body, tourDraft:tourDraftSchema.optional() });
 export type ContentInput = z.infer<typeof contentInput>;
-export type ContentDocument = Omit<ContentInput,'tourDraft'> & { id: string; state: string; version: number; publishedAt?: Date; tourDraft?:ReturnType<typeof parseTourDraft>;tour?:TourDefinition|null };
+export type ContentDocument = Omit<ContentInput,'tourDraft'> & { id: string; state: string; version: number; publishedAt?: Date; firstPublishedAt?: Date; tourDraft?:ReturnType<typeof parseTourDraft>;tour?:TourDefinition|null };
 export interface ContentRepository {
   create(actorId: string, input: ContentInput): Promise<ContentDocument>;
   get(id: string): Promise<ContentDocument>;

@@ -6,8 +6,11 @@ import { publishedProduct } from '../../modules/products/infrastructure/publishe
 import { storefrontPaths, type PublicProduct } from '../../modules/products/domain/types';
 import { formatProductPrice, productStructuredData } from '../../modules/seo/product-data';
 import {categoryDisplayName} from '../../modules/products/domain/category-labels';
+import type {RatingSummary} from '../../modules/ratings/domain/types';
+import {EquipmentProductDetail} from './equipment-product-detail';
 export const detailProduct = cache(publishedProduct);
-export function ProductDetail({ product,purchase,reviews,editorial,related,children }: { product: PublicProduct;purchase?:ReactNode;reviews?:ReactNode;editorial?:ReactNode;related?:ReactNode;children?:ReactNode }) {
+export function ProductDetail({ product,purchase,reviews,editorial,related,children,rating }: { product: PublicProduct;rating?:RatingSummary|null;purchase?:ReactNode;reviews?:ReactNode;editorial?:ReactNode;related?:ReactNode;children?:ReactNode }) {
+  if(product.storefront==='TRAVEL_SHOP')return <EquipmentProductDetail product={product} rating={rating} purchase={purchase} reviews={reviews} editorial={editorial} related={related}>{children}</EquipmentProductDetail>;
   const base = storefrontPaths[product.storefront];
   const store = product.storefront === 'SOUVENIR_SHOP' ? 'سوغات' : product.storefront === 'JEWELI' ? 'جوولی' : 'تجهیزات سفر';
   const price = formatProductPrice(product.priceMinor, product.currency);

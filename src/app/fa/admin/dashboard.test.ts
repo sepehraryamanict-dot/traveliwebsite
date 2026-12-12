@@ -1,9 +1,9 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 
-const mocks = vi.hoisted(() => ({ role: vi.fn(), content: vi.fn(), product: vi.fn(), accommodation: vi.fn(), redirect: vi.fn() }));
+const mocks = vi.hoisted(() => ({ role: vi.fn(), content: vi.fn(), product: vi.fn(), accommodation: vi.fn(), gallery: vi.fn(), redirect: vi.fn() }));
 vi.mock('../../../lib/auth/guards', () => ({ requireRole: mocks.role }));
-vi.mock('../../../lib/db', () => ({ db: { destination:{count:async()=>0},content: { count: mocks.content }, product: { count: mocks.product }, accommodation: { count: mocks.accommodation } } }));
+vi.mock('../../../lib/db', () => ({ db: { galleryItem:{count:mocks.gallery},destination:{count:async()=>0},content: { count: mocks.content }, product: { count: mocks.product }, accommodation: { count: mocks.accommodation } } }));
 vi.mock('next/navigation', () => ({ redirect: mocks.redirect }));
 import Dashboard, { metadata } from './page';
 
@@ -13,6 +13,7 @@ beforeEach(() => {
   mocks.content.mockResolvedValue(0);
   mocks.product.mockResolvedValue(0);
   mocks.accommodation.mockResolvedValue(0);
+  mocks.gallery.mockResolvedValue(0);
 });
 test('anonymous visitors are sent to login before any statistics query', async () => {
   mocks.role.mockRejectedValue(new Error('AUTH_REQUIRED'));
@@ -39,6 +40,8 @@ test('admin dashboard uses live publication pointers independently of draft stat
   for (const label of ['پیشخوان مدیریت', 'محتوای فارسی', 'جوولی', 'تجهیزات سفر', '۷', '۳', '۵', '۲', '۴', '۱']) expect(html).toContain(label);
   for (const href of ['/fa/admin/content', '/fa/admin/products?storefront=JEWELI', '/fa/admin/products?storefront=TRAVEL_SHOP']) expect(html).toContain(href);
   expect(html).toContain('/fa/admin/stays');
+  expect(html).toContain('/fa/admin/gallery');
+  expect(html).toContain('مدیریت کاتالوگ عکاسی');
 });
 test('empty database is represented by zero counts and private metadata', async () => {
   const html = renderToStaticMarkup(await Dashboard());

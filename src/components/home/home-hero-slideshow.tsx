@@ -13,7 +13,7 @@ const slides = [
 const nightSlides = [
   { src: '/images/home/hero-night-01-frozen.webp', alt: 'الی کنار آتش کمپ و طلوع ماه پشت دماوند' },
   { src: '/images/home/hero-night-02-frozen.webp', alt: 'ماه در میانهٔ آسمان پرستاره و بازتاب آن روی دریاچه' },
-  { src: '/images/home/hero-night-03-frozen.webp', alt: 'ماه بالای قلهٔ سمت راست و درخشش نور آن بر دریاچه و آبشار' },
+  { src: '/images/home/hero-night-03-eli-upright-frozen.webp', alt: 'الی ایستاده به نیم‌رخ دست‌هایش را کنار آتش گرم می‌کند؛ ماه بر فراز قلهٔ سمت راست' },
 ];
 
 export function HomeHeroSlideshow() {

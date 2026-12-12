@@ -1,10 +1,13 @@
+vi.mock('../../gallery/catalog-schema',()=>({catalogReady:async()=>false}));
+vi.mock('../../gallery/service',()=>({galleryItemWithoutOffer:async()=>null}));
+vi.mock('../../../lib/auth/viewer',()=>({viewerId:async()=>null}));
 import {beforeEach,expect,test,vi} from 'vitest';import {renderToStaticMarkup} from 'react-dom/server';import {createElement} from 'react';
 const m=vi.hoisted(()=>({user:vi.fn(),role:vi.fn(),read:vi.fn(),page:vi.fn(),licenses:vi.fn(),adminRead:vi.fn(),adminList:vi.fn(),publicDetail:vi.fn(),review:vi.fn(),redirect:vi.fn(),notFound:vi.fn()}));
 vi.mock('../../../lib/auth/guards',()=>({requireUser:m.user,requireRole:m.role}));
 vi.mock('../infrastructure/photo-runtime',()=>({photoOrderReader:m,photoOfferReader:m,photoCheckout:()=>m}));
 vi.mock('next/navigation',()=>({redirect:m.redirect,notFound:m.notFound}));
 vi.mock('../../../components/commerce/photo-forms',()=>({PhotoActionForm:()=>null,PhotoPurchaseForm:()=>null,PhotoDefinitionForm:()=>null}));
-import Receipt from '../../../app/fa/account/photos/[id]/page';import PublicPhoto from '../../../app/fa/gallery/[id]/page';import AdminOrders from '../../../app/fa/admin/photo-orders/page';
+import Receipt from '../../../app/fa/account/photos/[id]/page';import PublicPhoto,{generateMetadata as photoMetadata} from '../../../app/fa/gallery/[id]/page';import AdminOrders from '../../../app/fa/admin/photo-orders/page';
 import AdminOrder from '../../../app/fa/admin/photo-orders/[id]/page';
 import {PhotoReceipt} from '../../../components/commerce/photo-receipt';
 import type {PhotoOrderView} from '../infrastructure/photo-checkout';
@@ -34,4 +37,11 @@ test('publication between public read and checkout review requires refresh befor
  m.review.mockResolvedValue({digest:'new-digest',ownedOrderId:null,quote:{revisionId:'new',amountMinor:'200',currency:'IRR',definition:{...order().definition,terms:'شرایط تازه و دیده‌نشده'}}});
  const html=renderToStaticMarkup(await PublicPhoto({params:Promise.resolve({id:'photo'})}));
  expect(html).toContain('شرایط این مجوز تغییر کرده است');expect(html).toContain('/fa/gallery/photo');expect(html).not.toContain('مبلغ تأیید سفارش');
+});
+
+
+
+test('missing commercial publication is not advertised as an indexable photo',async()=>{
+ m.publicDetail.mockResolvedValue(null);
+ expect((await photoMetadata({params:Promise.resolve({id:'missing'})})).robots).toEqual({index:false,follow:false});
 });

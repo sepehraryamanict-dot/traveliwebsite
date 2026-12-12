@@ -51,14 +51,14 @@ export class PrismaContentRepository implements ContentRepository {
   }
   async published(locale: string): Promise<ContentDocument[]> {
     if (locale !== 'fa') return [];
-    const rows = await this.database.content.findMany({ where: { locale, publishedTitle: { not: null } }, orderBy: { publishedAt: 'desc' } });
+    const rows = await this.database.content.findMany({ where: { locale, publishedTitle: { not: null } }, orderBy: [{ publishedAt: 'desc' }, { id: 'asc' }], include: { revisions: { where: { state: 'Published' }, orderBy: { version: 'asc' }, take: 1, select: { createdAt: true, version: true } } } });
     const visible=await visibleSupplyIds(this.database,'TOUR',rows.filter(r=>r.kind==='tours').map(r=>r.id));
     return rows.flatMap(row => {
       if(row.kind==='tours'&&!visible.has(row.id))return [];
       if(!row.publishedAt||row.publishedBody===null||row.publishedRevision===null)return [];
       const parsed=row.kind==='tours'&&row.publishedTour!==null?tourPublicationSchema.safeParse(row.publishedTour):null;
       if(parsed&&!parsed.success)return [];
-      return [{ id: row.id, kind: row.kind, locale: row.locale, slug: row.slug, title: row.publishedTitle!, body: row.publishedBody, state: 'Published', version: row.publishedRevision, publishedAt: row.publishedAt,...(row.kind==='tours'?{tour:parsed?.success?parsed.data:null}:{}) }];
+      return [{ id: row.id, kind: row.kind, locale: row.locale, slug: row.slug, title: row.publishedTitle!, body: row.publishedBody, state: 'Published', version: row.publishedRevision, publishedAt: row.publishedAt, ...(row.kind === 'news' && row.revisions?.[0] ? { firstPublishedAt: row.revisions[0].version === row.publishedRevision ? row.publishedAt : row.revisions[0].createdAt } : {}),...(row.kind==='tours'?{tour:parsed?.success?parsed.data:null}:{}) }];
     }) as ContentDocument[];
   }
 }

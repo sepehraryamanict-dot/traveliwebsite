@@ -2,24 +2,20 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it } from 'vitest';
 import { GalleryHero } from './gallery-hero';
-import { galleryExhibitions } from '../../modules/gallery/exhibition';
-import { isGalleryCategory } from '../../modules/gallery/categories';
 
-it('opens with the desert exhibition and keeps real gallery and navigation paths', () => {
-  const html = renderToStaticMarkup(createElement(GalleryHero));
-  expect(html).toContain('The Desert');
-  expect(html).toContain('A LAND OF SILENCE AND LIGHT');
-  expect(html).toContain('exhibition-desert-v1.webp');
-  expect(html).not.toContain('<aside');
-  expect(html).not.toContain('ناوبری نمایشگاه');
-  expect(html).not.toContain('TRAVELI / ELI');
-  expect(html).toContain('href="/fa/gallery?category=desert#gallery-catalog"');
-
-  expect(html.match(/aria-pressed="true"/g)).toHaveLength(1);
-  expect(html.match(/aria-pressed="false"/g)).toHaveLength(5);
+it('renders the approved three collections and preserves combined discovery filters', () => {
+  const html = renderToStaticMarkup(createElement(GalleryHero, { access: 'vip', category: 'desert', q: 'نور' }));
+  expect(html).toContain('ایران، از نگاه الی');
+  for (const title of ['سواحل خلیج فارس', 'کویر لوت', 'جنگل‌های کاسپین']) expect(html).toContain(title);
+  expect(html).toContain('eli-sunset-v1');
+  expect(html).toContain('category=desert');
+  expect(html).toContain('access=exclusive');
+  expect(html).toContain('aria-current="page"');
+  expect(html).not.toContain('type="search"');
+  expect(html).not.toContain('The Desert');
 });
 
-it('maps all exhibition themes to the canonical gallery taxonomy', () => {
-  expect(galleryExhibitions).toHaveLength(6);
-  expect(galleryExhibitions.every(slide => isGalleryCategory(slide.category))).toBe(true);
+it('does not label the all-level catalog as a public-only selection', () => {
+  const html = renderToStaticMarkup(createElement(GalleryHero, {}));
+  expect(html).not.toContain('aria-current="page"');
 });
