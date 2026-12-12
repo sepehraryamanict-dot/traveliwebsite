@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-01",
+  "branch": "codex/sync-local-2026-11-21",
+  "head": "ccbd1dfca5c73fc7dcfc857cceb4d4db5676d135",
+  "unit": {
+    "total": 591,
+    "failed": 2,
+    "passed": 589,
+    "preExistingFailures": [
+      "src/components/navigation/site-frame.test.ts",
+      "src/components/products/catalog-hero.test.ts"
+    ]
+  },
+  "galleryUnit": {
+    "failed": 0,
+    "passed": 30
+  },
+  "integration": {
+    "proposalApplied": false,
+    "failed": 0,
+    "database": "isolated temporary test database; official database untouched",
+    "passed": 17
+  },
+  "browser": {
+    "widths": [
+      390,
+      768,
+      1440,
+      1920
+    ],
+    "failed": 0,
+    "passed": 10,
+    "responsiveRerunPassed": 4
+  },
+  "typecheck": "passed",
+  "build": "passed with isolated distDir and synthetic process-only AUTH_SECRET",
+  "lintFull": "failed: 3 pre-existing no-require-imports in output/imagegen/assemble-night-03.cjs",
+  "lintGallery": "passed",
+  "activeSchemaChanged": false,
+  "commitCreated": false,
+  "pushPerformed": false,
+  "assessment": "NOT READY for full Gallery; tested unblocked functionality needs owner review"
+}

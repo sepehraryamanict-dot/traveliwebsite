@@ -3,6 +3,7 @@ import {syncPublicSearchSource} from '../../search/infrastructure/search-project
 import type {NarrativeRepository,NarrativeChange,NarrativeCoverRegistry} from '../application/repository';
 import type {NarrativeInput,NarrativeDocument,NarrativeKind} from '../domain/types';
 import {narrativeInput} from '../domain/validation';
+import {narrativeMediaIds} from '../domain/editorial';
 import {narrativeTransition,type NarrativeState} from '../domain/workflow';
 import {validateCityPlaceIds} from '../../destinations/infrastructure/geography';
 import {syncPublishedPlaceLinks,clearPublishedPlaceLinks} from '../../destinations/infrastructure/publication-links';
@@ -19,7 +20,7 @@ async function validateReferences(tx:Prisma.TransactionClient,input:NarrativeInp
   if(parents.length!==input.journeyIds.length||parents.some(row=>row.kind!=='JOURNEY'))throw new Error('INVALID_PARENT');
   if(publishing&&!parents.some(row=>row.publishedRevisionId&&row.publishedAt&&row.publishedSlug))throw new Error('UNPUBLISHED_PARENT');
  }
- if(input.coverMediaId){const media=await tx.mediaAsset.findFirst({where:{id:input.coverMediaId,visibility:'public'},select:{storageKey:true}});if(!media||!covers.supports(media.storageKey))throw new Error('INVALID_MEDIA');}
+ for(const mediaId of narrativeMediaIds(input)){const media=await tx.mediaAsset.findFirst({where:{id:mediaId,visibility:'public'},select:{storageKey:true}});if(!media||!covers.supports(media.storageKey))throw new Error('INVALID_MEDIA');}
  for(const link of input.links){
   if(link.kind==='product'){
    const row=await tx.product.findUnique({where:{id:link.id},select:{publishedRevisionId:true,publishedAt:true}});if(!row)throw new Error('INVALID_LINK');if(publishing&&(!row.publishedRevisionId||!row.publishedAt))throw new Error('UNPUBLISHED_LINK');

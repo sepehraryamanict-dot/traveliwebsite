@@ -1,30 +1,51 @@
-import { GalleryHero } from '../../../components/products/gallery-hero';
-import { viewerId } from '../../../lib/auth/viewer';
-import { galleryItems } from '../../../modules/gallery/service';
-import { pageMetadata } from '../../../modules/seo/metadata';
 import Link from 'next/link';
+import {GalleryHero} from '../../../components/products/gallery-hero';
+import {GalleryToolbar} from '../../../components/products/gallery-toolbar';
+import {GallerySelections} from '../../../components/products/gallery-selections';
+import {GalleryActiveFilters} from '../../../components/products/gallery-active-filters';
+import {GalleryPhotoCard} from '../../../components/products/gallery-photo-card';
+import {GalleryAtlas} from '../../../components/products/gallery-atlas';
+import {GalleryCollections,GalleryCurated,GalleryTopics,GalleryDestinations,GalleryStories,GalleryLatest,GalleryMembership,GalleryFinal} from '../../../components/products/gallery-sections';
+import {GalleryDiscovery,GalleryPagination} from '../../../components/products/gallery-discovery';
+import {viewerId} from '../../../lib/auth/viewer';
+import {galleryItems} from '../../../modules/gallery/service';
+import {pageMetadata} from '../../../modules/seo/metadata';
 import {photoOfferReader} from '../../../modules/commerce/infrastructure/photo-runtime';
-import {galleryCatalogHref,parseGalleryQuery,galleryAccessLabels,type GalleryAccess} from '../../../modules/gallery/discovery';
-import { galleryCategories, type GalleryCategory } from '../../../modules/gallery/categories';
-type GalleryProps={searchParams:Promise<Record<string,string|string[]|undefined>>};
-export async function generateMetadata({searchParams}:GalleryProps){
- const query=parseGalleryQuery(await searchParams);
- return pageMetadata('/fa/gallery',galleryHeading(query, 'گالری سفر'),{filtered:query.invalid||!!query.access||!!query.category});
-}
-function galleryHeading(query: ReturnType<typeof parseGalleryQuery>, fallback: string) {
-  if (query.category) return galleryCategories[query.category];
-  return query.access ? galleryAccessLabels[query.access] : fallback;
-}
-
-export const dynamic = 'force-dynamic';
-export default async function Gallery({searchParams}:GalleryProps) {
-  const query=parseGalleryQuery(await searchParams);
-  const items = query.invalid?[]:await galleryItems(await viewerId(), query.access, query.category);
-  const offers = new Set((query.invalid?[]:await photoOfferReader.publicList()).map(offer=>offer.galleryItemId));
-  return <main id="main"><GalleryHero /><section id="gallery-catalog" aria-label="مجموعه تصاویر گالری" className="mx-auto max-w-6xl scroll-mt-6 px-6 py-14"><h2 className="text-3xl font-bold">{galleryHeading(query, 'روایت‌های تصویری')}</h2><nav className="mt-7 flex flex-wrap gap-2" aria-label="موضوع عکس‌ها">
-    <Link className="rounded-full border border-line px-4 py-2" href={galleryCatalogHref({ access: query.access })} aria-current={!query.category && !query.invalid ? 'page' : undefined}>همه دسته‌ها</Link>
-    {(Object.entries(galleryCategories) as [GalleryCategory, string][]).map(([category, label]) => (
-      <Link key={category} className={`rounded-full border border-line px-4 py-2 ${query.category === category ? 'bg-primary-soft font-bold' : ''}`} href={galleryCatalogHref({ access: query.access, category })} aria-current={query.category === category ? 'page' : undefined}>{label}</Link>
-    ))}
-  </nav><nav className="mt-7 flex flex-wrap gap-3" aria-label="سطح عضویت عکس‌ها"><Link href={galleryCatalogHref({ category: query.category })} aria-current={!query.access&&!query.invalid?'page':undefined} className="rounded-full border border-line px-5 py-3 font-bold">همه سطح‌ها</Link>{(Object.entries(galleryAccessLabels) as [GalleryAccess,string][]).map(([access,label])=><Link key={access} href={galleryCatalogHref({ access, category: query.category })} aria-current={query.access===access?'page':undefined} className={`rounded-full border border-line px-5 py-3 font-bold ${query.access===access?'bg-primary-soft':''}`}>{label}</Link>)}</nav>{query.invalid?<p role="alert" className="surface-card mt-8 p-6">فیلتر گالری معتبر نیست. <Link href="/fa/gallery" className="underline">نمایش همه تصاویر</Link></p>:items.length===0?<p role="status" className="surface-card mt-8 p-6">هنوز تصویری در این دسته ثبت نشده است. <Link href="/fa/gallery" className="underline">نمایش همه تصاویر</Link></p>:null}<div className="mt-10 grid gap-6 sm:grid-cols-3">{items.map(item => <article key={item.id} id={`gallery-${item.id}`} className="surface-card flex scroll-mt-8 flex-col p-7"><div aria-hidden="true" className={`mb-6 h-2 w-12 rounded-full ${item.locked ? 'bg-secondary' : 'bg-primary'}`} /><h2 className="text-2xl font-bold">{item.title}</h2><p className="my-5 leading-8 text-muted">{item.publicPreview}</p>{item.locked ? <div className="mt-auto rounded-2xl bg-surface p-5"><p className="font-bold">قفل شده</p><p className="mt-2 text-sm leading-7 text-muted">این روایت با عضویت دارای دسترسی باز می‌شود.</p><Link className="mt-4 inline-block font-bold underline underline-offset-4" href="/fa/plans">مشاهده طرح‌های عضویت</Link></div> : <><p className="leading-8">{item.body}</p><a className="button-primary mt-6" href={item.mediaUrl}>مشاهده تصویر</a></>}{offers.has(item.id)&&<Link href={`/fa/gallery/${item.id}`} className="mt-6 font-bold underline">دیدن شرایط و خرید مجوز عکس</Link>}</article>)}</div></section></main>;
+import {parseGalleryQuery,galleryAccessLabels,searchGalleryItems} from '../../../modules/gallery/discovery';
+import {galleryCategories,isGalleryCategory} from '../../../modules/gallery/categories';
+import {loadGalleryExperience} from '../../../modules/gallery/catalog-reader';
+import {catalogQuery} from '../../../modules/gallery/catalog-domain';
+import {readMapConfig} from '../../../modules/destinations/map-config';
+import styles from '../../../components/products/gallery-hero.module.css';
+import pageStyles from '../../../components/products/gallery-page.module.css';
+export type GalleryProps={searchParams:Promise<Record<string,string|string[]|undefined>>};
+export async function generateMetadata({searchParams}:GalleryProps){const query=catalogQuery(await searchParams);const title=query.access?galleryAccessLabels[query.access]:'گالری سفر';const description='روایت‌های تصویری الی؛ کشف عکس‌ها، مجموعه‌ها و مقصدهای عکاسی تراولی.';return {...pageMetadata('/fa/gallery',title,{filtered:query.invalid||!!query.access||!!query.category||!!query.q||!!query.destination||!!query.tag||query.page>1}),description,openGraph:{title,description,url:'/fa/gallery',type:'website' as const}};}
+export const dynamic='force-dynamic';
+export default async function Gallery({searchParams}:GalleryProps){
+ const raw=await searchParams,query=catalogQuery(raw),legacy=parseGalleryQuery(raw),userId=await viewerId();
+ const data=await loadGalleryExperience(userId,query);const legacyAvailable=legacy.invalid?[]:await galleryItems(userId,legacy.access,legacy.category);
+ const legacyItems=searchGalleryItems(legacyAvailable,legacy.q??'');
+ const plain=!query.category&&!query.q&&!query.destination&&!query.tag&&!query.invalid;
+ const catalogOnly=query.page>1||!!raw.sort||!!query.destination||!!query.tag||!isGalleryCategory(query.category)&&!!query.category;
+ const usingCatalog=!!data&&(data.result.total>0||catalogOnly);
+ const items=usingCatalog?data!.result.items:legacyItems;
+ const archive=usingCatalog&&!catalogOnly?legacyItems:[];
+ const total=data?.result.total?data.result.total:items.length;
+ const offers=new Set((query.invalid?[]:await photoOfferReader.publicList()).map(offer=>offer.galleryItemId));
+ const heading=data?.categories.find(c=>c.slug===query.category)?.name??(legacy.category?galleryCategories[legacy.category]:query.access?galleryAccessLabels[query.access]:query.q?'نتیجه جست‌وجو':'همه تصاویر');
+ return <main id="main" className={pageStyles.page}>
+ <GalleryHero access={query.access} category={isGalleryCategory(query.category)?query.category:undefined} q={query.q}/>
+ <GalleryToolbar access={query.access} category={isGalleryCategory(query.category)?query.category:undefined} q={query.q}/>
+ {plain&&<><GallerySelections access={query.access}/><GalleryAtlas destinations={data?.destinations??[]} query={query} config={readMapConfig()}/><GalleryCollections/><GalleryCurated data={data}/><GalleryTopics data={data} query={query}/><div className={pageStyles.tint}><GalleryDestinations data={data} query={query}/></div></>}
+ <section id="gallery-catalog" aria-label="مجموعه تصاویر گالری" className={styles.catalog}>
+ <div className={styles.catalogHeading}><h2>{heading}</h2>{(query.access||query.category||query.q||query.destination||query.tag)&&<Link className={styles.reset} href="/fa/gallery#gallery-catalog">نمایش همه تصاویر</Link>}</div>
+ {data&&<GalleryDiscovery query={query} data={data}/>} {!query.invalid&&<GalleryActiveFilters filters={legacy} count={total}/>}
+ {query.q&&<p>جست‌وجو برای «{query.q}»</p>}
+ {query.invalid?<p role="alert" className={styles.status}>فیلتر گالری معتبر نیست. <Link href="/fa/gallery">نمایش همه تصاویر</Link></p>:items.length===0?<p role="status" className={styles.status}>هنوز تصویری برای این انتخاب پیدا نشد. <Link href="/fa/gallery">نمایش همه تصاویر</Link></p>:null}
+ {!query.invalid&&<div className={styles.catalogGrid}>{items.map(item=><GalleryPhotoCard key={item.id} item={item} hasOffer={offers.has(item.id)}/>)}</div>}
+ {data&&<GalleryPagination query={query} total={data.result.total}/>}
+ {!!archive.length&&<section className="mt-12" aria-label="آرشیو پیشین گالری"><h3 className="text-2xl font-bold">از آرشیو پیشین گالری</h3><div className={styles.catalogGrid}>{archive.map(item=><GalleryPhotoCard key={item.id} item={item} hasOffer={offers.has(item.id)}/>)}</div></section>}
+ </section>
+ {plain&&<><GalleryStories data={data}/><GalleryLatest data={data}/><GalleryMembership/><GalleryFinal/></>}
+ </main>;
 }

@@ -1,0 +1,73 @@
+{
+  "note": "Approved static scenes. Slide 6 is the original standing invitation; rejected walking and portrait edits are excluded. For mockups 3–6 only the scene pixels are extracted, without redrawing the approved image. Copy and buttons are rendered independently as HTML.",
+  "slides": [
+    {
+      "slide": 1,
+      "source": "exec-5c7fdfbe-8f46-4f8a-9d1c-71fd6b2dbc2f.png",
+      "asset": "/images/home/fanclub/1.webp",
+      "width": 1513,
+      "height": 1040,
+      "extraction": null
+    },
+    {
+      "slide": 2,
+      "source": "exec-e0a6f61c-1e6f-42b4-afc5-d5bda81f3c1e.png",
+      "asset": "/images/home/fanclub/2.webp",
+      "width": 1463,
+      "height": 1075,
+      "extraction": null
+    },
+    {
+      "slide": 3,
+      "source": "exec-eed578bc-70a5-47c2-8847-10a615415e85.png",
+      "asset": "/images/home/fanclub/3.webp",
+      "width": 1000,
+      "height": 941,
+      "extraction": {
+        "left": 0,
+        "top": 0,
+        "width": 1000,
+        "height": 941
+      }
+    },
+    {
+      "slide": 4,
+      "source": "exec-1094419e-1eba-416d-843b-fb5e1794472a.png",
+      "asset": "/images/home/fanclub/4.webp",
+      "width": 1000,
+      "height": 941,
+      "extraction": {
+        "left": 0,
+        "top": 0,
+        "width": 1000,
+        "height": 941
+      }
+    },
+    {
+      "slide": 5,
+      "source": "exec-6f36c512-4855-420d-a0d2-32a9a513606f.png",
+      "asset": "/images/home/fanclub/5.webp",
+      "width": 1000,
+      "height": 941,
+      "extraction": {
+        "left": 0,
+        "top": 0,
+        "width": 1000,
+        "height": 941
+      }
+    },
+    {
+      "slide": 6,
+      "source": "exec-489fb677-f679-4de1-8fa5-f792c9fb432d.png",
+      "asset": "/images/home/fanclub/6.webp",
+      "width": 1000,
+      "height": 941,
+      "extraction": {
+        "left": 0,
+        "top": 0,
+        "width": 1000,
+        "height": 941
+      }
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import {discoverableGalleryWhere} from './catalog-eligibility';
 import {Prisma,type PrismaClient} from '@prisma/client';
 import {photoDefinition,photoMoveCommand,photoTransition,type PhotoDefinition} from './commerce-domain';
 import type {OriginalStorage} from './original-storage';
@@ -9,14 +10,14 @@ type Row=Prisma.PhotoOfferGetPayload<{include:typeof include}>;
 const json=(value:unknown)=>value as Prisma.InputJsonValue;
 function adminView(row:Row){return {id:row.id,galleryItemId:row.galleryItemId,state:row.state,version:row.version,definition:photoDefinition.parse(row.definition),publishedRevisionId:row.publishedRevisionId,publishedAt:row.publishedAt?.toISOString()??null};}
 function publicView(row:Row){
- if(!row.publishedRevision||['Archived','Unpublished'].includes(row.state))return null;
+ if(!row.publishedRevision||['Archived','Unpublished'].includes(row.state)||!['LEGACY','Published'].includes(row.galleryItem.catalogStatus)||(row.galleryItem.catalogStatus==='Published'&&(!row.galleryItem.publishedAt||(process.env.NODE_ENV==='production'&&row.galleryItem.isSample))))return null;
  const {originalMediaId:_,...definition}=photoDefinition.parse(row.publishedRevision.definition);void _;
  return {id:row.id,galleryItemId:row.galleryItemId,revisionId:row.publishedRevision.id,...definition,publicPreview:row.galleryItem.publicPreview,requiredEntitlement:row.galleryItem.gallery.entitlementCode,licenseType:'NON_EXCLUSIVE' as const,deliveryPolicy:'PURCHASED_ORIGINAL' as const};
 }
 /** Caller holds the user lock; this serializes quote confirmation with publication changes. */
 export async function publishedPhoto(tx:PhotoTx,id:string){
  await lockPhotoOffer(tx,id);const row=await tx.photoOffer.findUnique({where:{id},include});
- if(!row?.publishedRevision||['Archived','Unpublished'].includes(row.state))throw new Error('NOT_SELLABLE');
+ if(!row?.publishedRevision||['Archived','Unpublished'].includes(row.state)||!await tx.galleryItem.count({where:{id:row.galleryItemId,...discoverableGalleryWhere()}}))throw new Error('NOT_SELLABLE');
  return {id:row.id,galleryItemId:row.galleryItemId,revisionId:row.publishedRevision.id,definition:photoDefinition.parse(row.publishedRevision.definition),requiredEntitlement:row.galleryItem.gallery.entitlementCode};
 }
 export class PhotoOffersRepository{
@@ -73,6 +74,6 @@ export class PhotoOffersRepository{
   if(query.length>120)throw new Error('VALIDATION');return this.database.$transaction(async tx=>{await photoActor(tx,actorId,true);const rows=await tx.photoOffer.findMany({where:query?{id:query}:undefined,include,orderBy:[{updatedAt:'desc'},{id:'desc'}],take:100});return rows.map(row=>({id:row.id,galleryItemId:row.galleryItemId,title:photoDefinition.parse(row.definition).title,state:row.state,version:row.version,published:!!row.publishedRevisionId}));});
  }
  async choices(actorId:string){return this.database.$transaction(async tx=>{await photoActor(tx,actorId,true);const items=await tx.galleryItem.findMany({where:{offer:null,gallery:{entitlementCode:{in:['gallery.public','gallery.vip']}}},select:{id:true,title:true},orderBy:{id:'asc'}});return {items,originals:this.storage.candidates()};});}
- async publicList(){return (await this.database.photoOffer.findMany({where:{publishedRevisionId:{not:null},state:{notIn:['Archived','Unpublished']}},include,orderBy:{id:'asc'}})).map(publicView).filter((row):row is NonNullable<typeof row>=>row!==null);}
- async publicDetail(galleryItemId:string){const row=await this.database.photoOffer.findUnique({where:{galleryItemId},include});return row?publicView(row):null;}
+ async publicList(){return (await this.database.photoOffer.findMany({where:{publishedRevisionId:{not:null},state:{notIn:['Archived','Unpublished']},galleryItem:discoverableGalleryWhere()},include,orderBy:{id:'asc'}})).map(publicView).filter((row):row is NonNullable<typeof row>=>row!==null);}
+ async publicDetail(galleryItemId:string){const row=await this.database.photoOffer.findUnique({where:{galleryItemId,galleryItem:discoverableGalleryWhere()},include});return row?publicView(row):null;}
 }

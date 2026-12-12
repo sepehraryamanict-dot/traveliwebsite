@@ -19,3 +19,9 @@ export async function editNarrative(id:string,version:number,_previous:Narrative
 export async function moveNarrative(id:string,version:number,next:NarrativeState,_previous:NarrativeFormState,data:FormData):Promise<NarrativeFormState>{
  try{const verified=await actor();await narrativeService.move(verified,id,version,next);}catch(error){return failure(error,data,'move');}refresh(id);return {status:'idle'};
 }
+export type NarrativeUploadState={status:'idle'|'saved'|'error';message:string;alt?:string;id?:string};
+export async function uploadNarrativeMedia(_previous:NarrativeUploadState,data:FormData):Promise<NarrativeUploadState>{
+ const alt=typeof data.get('alt')==='string'?String(data.get('alt')):'';
+ try{const verified=await actor();const {saveNarrativeUpload}=await import('../../../../modules/narrative/infrastructure/media-upload');const id=await saveNarrativeUpload(verified.id,data.get('file'),alt);revalidatePath('/fa/admin/narratives','layout');return {status:'saved',message:'تصویر بارگذاری شد؛ اکنون آن را از فهرست تصاویر جلد یا فصل انتخاب کنید.',id};}
+ catch(error){const message=error instanceof Error?error.message:'';if(!['INVALID_FILE','FORBIDDEN','AUTH_REQUIRED'].includes(message))logEvent('error','narrative.media.upload-failed',{requestId:correlationId(null)});return {status:'error',alt,message:message==='INVALID_FILE'?'تصویر JPEG، PNG یا WebP تا ۶ مگابایت و شرح معتبر انتخاب کنید. فایل را دوباره انتخاب کنید.':message==='FORBIDDEN'||message==='AUTH_REQUIRED'?'اجازه بارگذاری تصویر ندارید.':'بارگذاری انجام نشد. کمی بعد دوباره تلاش کنید.'};}
+}

@@ -4,6 +4,8 @@ import {projectPublishedProduct} from '../../products/infrastructure/published';
 import {storefrontPaths} from '../../products/domain/types';
 import {contentPublicPath} from '../../content/domain/pages';
 import {parseContactPage} from '../../content/domain/contact-links';
+import { newsSearchText } from '../../content/domain/travel-news';
+import {eliSearchText} from '../../content/domain/eli-page';
 import {tourPublicationSchema} from '../../tours/domain/validation';
 import {narrativeInput} from '../../narrative/domain/validation';
 import {narrativePath} from '../../narrative/domain/types';
@@ -20,7 +22,7 @@ async function sourceDocument(tx:Tx,source:SearchSource,id:string):Promise<Proje
   const row=await tx.content.findUnique({where:{id}});if(!row||row.locale!=='fa'||!row.publishedAt||row.publishedTitle===null||row.publishedBody===null||row.publishedRevision===null)return null;
   if(row.kind==='tours'&&row.publishedTour!==null&&!tourPublicationSchema.safeParse(row.publishedTour).success)return null;
   const href=contentPublicPath(row.kind,row.slug);if(!href)return null;
-  return {version:String(row.publishedRevision),guard:{title:row.publishedTitle,body:row.publishedBody,slug:row.slug,kind:row.kind,locale:row.locale,tour:row.publishedTour},document:{id,kind:row.kind==='page'?'pages':row.kind as SearchDocument['kind'],title:row.publishedTitle,text:row.kind==='page'&&row.slug==='contact'?parseContactPage(row.publishedBody).body:row.publishedBody,href,publishedAt:row.publishedAt}};
+  return {version:String(row.publishedRevision),guard:{title:row.publishedTitle,body:row.publishedBody,slug:row.slug,kind:row.kind,locale:row.locale,tour:row.publishedTour},document:{id,kind:row.kind==='page'?'pages':row.kind as SearchDocument['kind'],title:row.publishedTitle,text:row.kind==='news'?newsSearchText(row.publishedBody):row.kind==='page'&&row.slug==='contact'?parseContactPage(row.publishedBody).body:row.kind==='page'&&row.slug==='about-eli'?eliSearchText(row.publishedBody):row.publishedBody,href,publishedAt:row.publishedAt}};
  }
  if(source==='product'){
   if(!(await visibleSupplyIds(tx,'PRODUCT',[id])).has(id))return null;

@@ -1,4 +1,6 @@
 import {NarrativeList,narrativeListMetadata} from '../../../components/narrative/public';
+import {parseJourneyCollection} from '../../../modules/narrative/domain/editorial';
 export const dynamic='force-dynamic';
-export async function generateMetadata(){return narrativeListMetadata('JOURNEY');}
-export default async function Page(){return NarrativeList({kind:'JOURNEY'});}
+type Props={searchParams:Promise<Record<string,string|string[]|undefined>>};
+export async function generateMetadata({searchParams}:Props){return narrativeListMetadata('JOURNEY',parseJourneyCollection((await searchParams).collection));}
+export default async function Page({searchParams}:Props){return NarrativeList({kind:'JOURNEY',collection:parseJourneyCollection((await searchParams).collection)});}

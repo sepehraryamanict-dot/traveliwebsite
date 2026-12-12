@@ -1,0 +1,18 @@
+/* Shared day-mode palette, taken from the homepage day footer. */
+:root { --site-day-footer-bg: #101d30; --site-day-footer-ink: #f1f7fb; --site-day-footer-muted: #bdd0df; --site-day-footer-line: #3c5268; }
+.public-footer[data-footer-theme="light"],
+[data-footer-theme="light"] .store-footer {
+  background: var(--site-day-footer-bg);
+  color: var(--site-day-footer-ink);
+  border-color: var(--site-day-footer-line);
+  --store-muted: var(--site-day-footer-muted);
+  --store-border: var(--site-day-footer-line);
+  --home-footer-muted: var(--site-day-footer-muted);
+  --home-footer-line: var(--site-day-footer-line);
+  --home-footer-logo: #fff;
+}
+.public-footer[data-footer-theme="light"] :is(.public-footer-brand > p, li a, .public-footer-bottom),
+[data-footer-theme="light"] .store-footer :is(p, nav, .store-footer-note) { color: var(--site-day-footer-muted); }
+[data-footer-theme="light"] .store-footer .store-footer-name { color: var(--site-day-footer-ink); }
+.public-footer[data-footer-theme="light"] .public-footer-bottom { border-color: var(--site-day-footer-line); }
+.public-footer[data-footer-theme="light"] .traveli-brand-logo { background: #fff; border-radius: 10px; padding: 8px 12px; }

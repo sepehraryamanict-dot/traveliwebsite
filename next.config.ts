@@ -11,5 +11,5 @@ if(tsconfigPath&&!existsSync(tsconfigPath)){
  // Next adds route type paths to this private copy, never to the tracked project config.
  writeFileSync(tsconfigPath,JSON.stringify({extends:'../../../tsconfig.json',include:[resolve('next-env.d.ts'),resolve('**/*.ts'),resolve('**/*.tsx')],exclude:[resolve('node_modules'),resolve('.local')]},null,2),{flag:'wx'});
 }
-const config: NextConfig = { poweredByHeader: false, ...(distDir?{distDir}:{}),...(tsconfigPath?{typescript:{tsconfigPath}}:{}) };
+const config: NextConfig = { poweredByHeader: false, experimental:{serverActions:{bodySizeLimit:'8mb'}}, ...(distDir?{distDir}:{}),...(tsconfigPath?{typescript:{tsconfigPath}}:{}) };
 export default config;

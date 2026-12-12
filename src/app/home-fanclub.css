@@ -1,0 +1,44 @@
+/* Social responsibility: six pages on one continuous, native scroll journey. */
+.home-fanclub { --fan-ink: #123e49; --fan-aqua: #5ee6ed; --fan-line: #19c8c7; color: var(--fan-ink); background: #fff; position: relative; margin-block: 36px 70px; }
+.home-fanclub-stage { background: #fff; }
+.home-fanclub-track { width: 100%; }
+.home-fanclub-slide { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.2fr); align-items: center; gap: clamp(20px, 3vw, 60px); max-width: 1800px; padding: 36px clamp(24px, 4vw, 76px); margin-inline: auto; min-height: 740px; scroll-margin-top: 24px; }
+.home-fanclub-copy { min-width: 0; position: relative; z-index: 1; }
+.home-fanclub-kicker { display: flex; align-items: center; gap: 12px; font-size: clamp(16px, 1.6vw, 24px); margin: 0 0 30px; font-weight: 600; }
+.home-fanclub-kicker > span { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: #ffd4e8; flex: none; }
+.home-fanclub-copy h3 { font-size: clamp(42px, 4.8vw, 82px); font-weight: 800; line-height: 1.65; margin: 0 0 22px; text-wrap: balance; letter-spacing: -.035em; }
+.home-fanclub-description { font-size: clamp(18px, 1.65vw, 25px); line-height: 1.95; margin: 0 0 30px; max-width: 34em; }
+.home-fanclub-primary { display: inline-flex; align-items: center; justify-content: space-between; gap: 22px; min-height: 70px; max-width: 100%; padding: 10px 20px 10px 10px; border-radius: 80px; background: var(--fan-aqua); border: 0; color: var(--fan-ink); font-weight: 800; font-size: clamp(17px, 1.65vw, 25px); text-decoration: none; cursor: pointer; text-align: right; }
+.home-fanclub-primary > span { display: grid; place-items: center; background: #c7f8f9; border-radius: 50%; flex: none; height: 50px; width: 50px; }
+.home-fanclub-primary:hover { background: #91edf1; }
+.home-fanclub-sponsor { display: block; border: 1.5px solid var(--fan-line); border-radius: 40px; background: #fff; padding: 12px 28px; font-weight: 600; font-size: 18px; margin-top: 14px; cursor: pointer; }
+.home-fanclub-chips { list-style: none; display: flex; flex-wrap: wrap; gap: 10px; padding: 0; margin: 32px 0 0; }
+.home-fanclub-chips li { display: flex; align-items: center; min-height: 44px; border: 1.5px solid var(--fan-line); border-radius: 40px; padding: 8px 16px; font-size: clamp(14px, 1.15vw, 18px); font-weight: 600; }
+.home-fanclub-art { min-width: 0; }
+.home-fanclub-image { width: 100%; height: auto; max-height: 78vh; object-fit: contain; display: block; }
+.home-fanclub-controls { max-width: 1660px; margin: auto; padding: 8px clamp(24px, 4vw, 76px) 22px; display: flex; justify-content: space-between; gap: 22px; align-items: center; }
+.home-fanclub-steps { display: flex; gap: 8px; flex-wrap: wrap; }
+.home-fanclub-steps button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: 44px; min-height: 44px; padding: 6px 10px; border: 0; border-radius: 30px; background: #f3f9f9; color: #365b65; cursor: pointer; font-size: 14px; }
+.home-fanclub-steps button[aria-current] { background: var(--fan-aqua); color: #123e49; font-weight: 800; }
+.home-fanclub-step-label { display: none; }
+.home-fanclub-steps button[aria-current] .home-fanclub-step-label { display: inline; }
+.home-fanclub-move { display: flex; gap: 10px; align-items: center; }
+.home-fanclub-move button { display: grid; place-items: center; min-width: 44px; min-height: 44px; border: 1px solid #b7e5e7; border-radius: 50%; color: var(--fan-ink); background: #fff; cursor: pointer; }
+.home-fanclub-move button:disabled { opacity: .3; cursor: default; }
+.home-fanclub-move a { font-size: 15px; white-space: nowrap; margin-inline-start: 10px; text-underline-offset: 5px; }
+.home-fanclub :focus-visible { outline: 3px solid #127f8b; outline-offset: 5px; }
+.home-fanclub[data-pinned='true'] .home-fanclub-stage { position: sticky; top: 0; height: 100vh; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+.home-fanclub[data-pinned='true'] .home-fanclub-track { display: flex; overflow-x: hidden; overflow-y: hidden; scroll-behavior: auto; }
+.home-fanclub[data-pinned='true'] .home-fanclub-slide { flex: 0 0 100%; max-width: none; margin: 0; min-height: 0; height: 100%; box-sizing: border-box; }
+.home-fanclub[data-pinned='true'] .home-fanclub-controls { width: 100%; box-sizing: border-box; }
+.home-fanclub-dialog { position: fixed; inset: 0; margin: auto; max-width: min(620px, calc(100vw - 36px)); max-height: 85vh; border: 1px solid #c4e5e6; border-radius: 24px; padding: 40px 30px 30px; color: #123e49; font-family: inherit; background: white; text-align: right; }
+.home-fanclub-dialog::backdrop { background: #123e4966; }
+.home-fanclub-dialog h3 { font-weight: 800; font-size: 25px; margin: 8px 0 20px; }
+.home-fanclub-dialog p { font-size: 18px; line-height: 2; margin-bottom: 26px; }
+.home-fanclub-close { position: absolute; top: 8px; left: 10px; width: 44px; height: 44px; border: 0; border-radius: 50%; font-size: 30px; background: #effbfb; color: #123e49; cursor: pointer; }
+@media (max-width: 1200px) and (min-width: 961px) { .home-fanclub-slide { gap: 20px; padding-inline: 28px; } .home-fanclub-copy h3 { font-size: 48px; } .home-fanclub-description { font-size: 19px; } .home-fanclub-chips { gap: 7px; margin-top: 22px; } .home-fanclub-chips li { padding: 6px 11px; } }
+@media (max-width: 960px) { .home-fanclub { margin-bottom: 36px; } .home-fanclub-slide { grid-template-columns: minmax(0, 1fr); min-height: 0; padding: 48px 24px; gap: 28px; } .home-fanclub-copy { max-width: 680px; width: 100%; margin: auto; } .home-fanclub-copy h3 { font-size: clamp(34px, 6.5vw, 54px); } .home-fanclub-kicker { margin-bottom: 18px; } .home-fanclub-description { font-size: 18px; margin-bottom: 22px; } .home-fanclub-art { max-width: 760px; width: 100%; margin: auto; } .home-fanclub-image { max-height: none; } .home-fanclub-controls { flex-wrap: wrap; } .home-fanclub-primary { min-height: 64px; } .home-fanclub-chips { margin-top: 22px; } }
+@media (max-height: 800px) and (min-width: 961px) { .home-fanclub-copy h3 { font-size: clamp(38px, 3.9vw, 62px); margin-bottom: 12px; } .home-fanclub-kicker { margin-bottom: 12px; } .home-fanclub-description { margin-bottom: 18px; font-size: 19px; } .home-fanclub-chips { margin-top: 18px; } .home-fanclub-slide { padding-block: 20px; } .home-fanclub-primary { min-height: 62px; font-size: 20px; } }
+@media (prefers-reduced-motion: reduce) { .home-fanclub-slide { min-height: 0; padding-block: 64px; } }
+
+.home-fanclub-sponsor { width: fit-content; text-decoration: none; }

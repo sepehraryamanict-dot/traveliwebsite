@@ -8,7 +8,7 @@ const contactActions = [
 ] as const;
 
 export function HomeContact(){
- return <section className="home-contact" aria-labelledby="home-contact-title">
+ return <section id="home-contact" className="home-contact" aria-labelledby="home-contact-title">
   <div className="home-container"><div className="home-contact-panel">
    <div className="home-contact-copy">
     <p className="home-eyebrow">ارتباط با ما</p>

@@ -1,0 +1,159 @@
+.storefront--jeweli {
+ --jeweli-paper:#fafbf9; --jeweli-panel:#f0f3f0; --jeweli-ink:#172b36; --jeweli-muted:#52646a; --jeweli-line:#dbe3df; --jeweli-teal:#157b79; --jeweli-gold:#84622e;
+ --store-bg:var(--jeweli-paper); --store-panel:var(--jeweli-panel); --foreground:var(--jeweli-ink); --store-muted:var(--jeweli-muted); --store-border:var(--jeweli-line); --store-accent:#2bcec6;
+ background:var(--jeweli-paper); color:var(--jeweli-ink); font-family:'Vazirmatn',Tahoma,sans-serif;
+}
+.storefront--jeweli:has([data-jeweli-theme="dark"]) {
+ --jeweli-paper:#101d30; --jeweli-panel:#18293f; --jeweli-ink:#edf5f6; --jeweli-muted:#b7c9d3; --jeweli-line:#34475c; --jeweli-teal:#65ddd3; --jeweli-gold:#d4b677;
+}
+.storefront--jeweli .jeweli-boutique-header {background:var(--jeweli-paper);color:var(--jeweli-ink);border-color:var(--jeweli-line)}
+.storefront--jeweli .jeweli-boutique-mainbar {padding-block:18px}
+@media(min-width:1101px){
+ .storefront--jeweli .jeweli-boutique-mainbar {max-width:none;padding-inline:28px;gap:16px}
+ .storefront--jeweli .jeweli-boutique-site-links {min-width:0;flex-wrap:nowrap}
+ .storefront--jeweli .jeweli-boutique-tools {flex-shrink:0}
+}
+.storefront--jeweli .jeweli-boutique-site-links a {font-size:13.2px;min-height:52.8px;padding:9.6px 8.4px}
+.storefront--jeweli .jeweli-boutique-brand {gap:12px}
+.storefront--jeweli .jeweli-boutique-brand .traveli-brand-logo {width:150px}
+.storefront--jeweli .jeweli-boutique-wordmark {display:flex;align-items:center;gap:5px;padding-inline-start:14px;color:var(--jeweli-ink);border-color:var(--jeweli-line)}
+.jeweli-boutique-wordmark .jeweli-logo-mark {width:auto;height:40px;object-fit:contain;flex:none}
+.jeweli-wordmark-copy {display:grid;gap:2px}
+.jeweli-wordmark-copy>span {font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:23px;line-height:1.1;letter-spacing:.11em}
+.jeweli-wordmark-copy>small {font-family:'Vazirmatn',Tahoma,sans-serif;font-size:8.5px;font-weight:500;line-height:1.8}
+.storefront--jeweli:has([data-jeweli-theme="dark"]) .jeweli-logo-mark {filter:brightness(0) invert(1)}
+.storefront--jeweli:has([data-jeweli-theme="dark"]) .jeweli-boutique-brand .traveli-brand-logo img {filter:brightness(0) invert(1)}
+.storefront--jeweli .jeweli-boutique-categories {background:var(--jeweli-panel);color:var(--jeweli-ink);border-block:1px solid var(--jeweli-line)}
+.storefront--jeweli .jeweli-boutique-all,.storefront--jeweli .jeweli-boutique-guide {color:var(--jeweli-gold)}
+.storefront--jeweli .jeweli-boutique-categories .store-category-panel:not([hidden]) {background:var(--jeweli-paper);color:var(--jeweli-ink);border-color:var(--jeweli-line)}
+.storefront--jeweli .jeweli-category-ribbon {display:block;position:relative;z-index:30}
+.jeweli-category-ribbon>.store-container {display:flex;align-items:center;flex-wrap:wrap;gap:12px 26px;padding-block:10px}
+.jeweli-category-ribbon .store-category-groups {display:flex;align-items:center;flex-direction:row;flex-wrap:wrap;gap:8px 24px;width:auto;flex:1}
+.storefront--jeweli .store-footer {background:var(--jeweli-panel);color:var(--jeweli-ink);--store-muted:var(--jeweli-muted);border-color:var(--jeweli-line)}
+.storefront--jeweli .store-footer-name {color:var(--jeweli-ink)}
+.storefront--jeweli .surface-card {background:var(--jeweli-paper);color:var(--jeweli-ink);border-color:var(--jeweli-line)}
+.storefront--jeweli .store-product-media {background:var(--jeweli-panel);color:var(--jeweli-muted)}
+.storefront--jeweli .store-product-media .text-muted {color:var(--jeweli-muted)}
+.storefront--jeweli .jeweli-page :focus-visible,.storefront--jeweli .jeweli-theme-toggle:focus-visible {outline:3px solid var(--jeweli-teal);outline-offset:5px}
+.storefront--jeweli .jeweli-boutique-mainbar :focus-visible,.storefront--jeweli .jeweli-boutique-categories :focus-visible {outline:3px solid var(--jeweli-teal);outline-offset:5px}
+.storefront--jeweli .bg-primary-soft {background:var(--jeweli-panel);color:var(--jeweli-ink)}
+.storefront--jeweli .field-input {background:var(--jeweli-paper);color:var(--jeweli-ink);border-color:var(--jeweli-line)}
+.jeweli-theme-toggle {display:inline-grid;place-items:center;width:38px;height:42px;border:0;border-radius:50%;background:transparent;color:inherit;cursor:pointer}
+.jeweli-theme-toggle:hover {background:var(--jeweli-panel)}
+.jeweli-page {color:var(--jeweli-ink);background:var(--jeweli-paper);line-height:1.8}
+.jeweli-page h1,.jeweli-page h2,.jeweli-page h3,.jeweli-page p {margin:0}
+.jeweli-page a {text-underline-offset:6px}
+.jeweli-section,.jeweli-category-section {max-width:1440px;margin-inline:auto;padding:84px 64px;scroll-margin-top:24px}
+.jeweli-hero {display:grid;grid-template-columns:1fr 1fr;min-height:660px;max-width:1600px;margin:auto}
+.jeweli-hero-copy {display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:64px 70px 50px}
+.jeweli-signature {font-family:Georgia,'Times New Roman',serif;font-size:36px;letter-spacing:.04em;color:var(--jeweli-gold);margin-bottom:30px!important}
+.jeweli-hero h1 {font-size:clamp(32px,3.5vw,58px);line-height:1.7;font-weight:600;letter-spacing:-1.5px}
+.jeweli-hero-description {max-width:390px;margin-top:24px!important;font-size:16px;line-height:2.25;color:var(--jeweli-muted)}
+.jeweli-hero-actions {display:flex;align-items:center;flex-wrap:wrap;gap:24px;margin-top:34px}
+.jeweli-primary {display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 26px;border:1px solid var(--jeweli-ink);background:var(--jeweli-ink);color:var(--jeweli-paper);font-size:14px;font-weight:600;text-decoration:none;cursor:pointer;transition:background .2s,color .2s}
+.jeweli-primary:hover {background:var(--jeweli-teal);border-color:var(--jeweli-teal);color:var(--jeweli-paper)}
+.jeweli-text-link {display:inline-block;color:var(--jeweli-ink);font-size:13px;font-weight:600;border-bottom:1px solid var(--jeweli-gold);padding-block:8px;text-decoration:none;width:fit-content}
+.jeweli-text-link:hover {color:var(--jeweli-teal);border-color:currentColor}
+.jeweli-hero-footnote {display:flex;align-items:center;gap:12px;margin-top:52px;color:var(--jeweli-muted);font-size:12px}
+.jeweli-hero-footnote>span {width:32px;height:1px;background:var(--jeweli-gold)}
+.jeweli-hero-visual {position:relative;min-height:660px;overflow:hidden;background:#efedf1}
+.jeweli-eli-portrait {object-fit:cover;object-position:center top}
+.jeweli-campaign-caption {position:absolute;bottom:24px;right:28px;color:#26333a;background:#fffffff0;padding:12px 18px;font-size:13px;line-height:1.9}
+.jeweli-campaign-caption>span {display:block;font-size:10px;color:#5d676b}
+.jeweli-section-kicker {display:block;font-size:12px;color:var(--jeweli-gold);margin-bottom:12px}
+.jeweli-selector {display:grid;grid-template-columns:.8fr 1.2fr;gap:70px;align-items:center;padding-top:110px;padding-bottom:100px}
+.jeweli-selector-intro h2,.jeweli-story-copy h2 {font-size:clamp(28px,3vw,43px);font-weight:600;line-height:1.9;letter-spacing:-.7px}
+.jeweli-selector-intro>p {margin-top:24px;max-width:350px;font-size:15px;line-height:2.25;color:var(--jeweli-muted)}
+.jeweli-selector-note {display:flex;align-items:flex-start;gap:10px;margin-block:26px;max-width:350px;font-size:12px;line-height:2;color:var(--jeweli-muted)}
+.jeweli-small-dot {width:6px;height:6px;background:var(--jeweli-gold);border-radius:50%;margin-top:10px;flex:none}
+.jeweli-fitting-room {min-width:0}
+.jeweli-model-stage {position:relative;aspect-ratio:5/4;background:#fff;overflow:hidden;border:1px solid var(--jeweli-line)}
+.jeweli-model-base {object-fit:cover;object-position:top center}
+.jeweli-model-stage .jeweli-necklace-overlay {position:absolute;inset:11% auto auto 28.5%!important;width:43%!important;height:67%!important;object-fit:contain;clip-path:inset(12% 0 0 0);pointer-events:none;filter:drop-shadow(0 2px 1px #0002)}
+.jeweli-preview-label {position:absolute;bottom:12px;right:14px;color:#455057;background:#ffffffdf;padding:3px 8px;font-size:10px}
+.jeweli-image-error {display:grid;place-items:center;padding:24px;position:absolute;inset:0;color:#455057;text-align:center}
+.jeweli-shirt-picker,.jeweli-necklace-picker {border:0;margin:0;padding:0;min-width:0}
+.jeweli-shirt-picker {display:flex;align-items:center;justify-content:space-between;gap:14px;padding-block:18px;border-bottom:1px solid var(--jeweli-line)}
+.jeweli-shirt-picker legend {float:right;line-height:42px;font-size:12px;color:var(--jeweli-muted)}
+.jeweli-shirt-picker>div {display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.jeweli-shirt-picker button {display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:6px 12px;border:1px solid transparent;color:var(--jeweli-muted);background:transparent;font:inherit;font-size:12px;cursor:pointer}
+.jeweli-shirt-picker button[aria-pressed="true"] {border-color:var(--jeweli-ink);color:var(--jeweli-ink)}
+.jeweli-color-swatch {display:block;width:17px;height:17px;border-radius:50%;border:1px solid #8886;box-shadow:inset 0 0 0 2px #fff6}
+.jeweli-necklace-picker {padding-top:20px}
+.jeweli-necklace-picker legend {font-size:13px;font-weight:600;padding-top:18px}
+.jeweli-necklace-options {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.jeweli-necklace-options>button {display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;min-width:0;padding:10px 5px 12px;border:1px solid var(--jeweli-line);background:var(--jeweli-paper);color:var(--jeweli-muted);font:inherit;font-size:11px;cursor:pointer;transition:border-color .2s,background .2s}
+.jeweli-necklace-options>button[aria-pressed="true"] {border-color:var(--jeweli-gold);color:var(--jeweli-ink);box-shadow:inset 0 0 0 1px var(--jeweli-gold);background:var(--jeweli-panel)}
+.jeweli-sample-thumb {width:100%;height:78px;display:grid;place-items:center}
+.jeweli-sample-thumb img {width:68px;height:78px;object-fit:contain}
+.jeweli-none-icon {display:grid;place-items:center;height:78px;font-family:Georgia,serif;font-size:30px;font-weight:400;color:var(--jeweli-muted)}
+.jeweli-selection-caption {display:flex;flex-direction:column;gap:4px;margin-top:17px;min-height:54px;font-size:11px;color:var(--jeweli-muted);line-height:2}
+.jeweli-selection-caption strong {font-size:12px;font-weight:600;color:var(--jeweli-ink)}
+.jeweli-category-section {padding-top:55px;padding-bottom:65px;border-top:1px solid var(--jeweli-line)}
+.jeweli-section-heading {display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:24px;margin-bottom:30px}
+.jeweli-section-heading h2 {font-size:30px;font-weight:600;line-height:1.8;letter-spacing:-.5px}
+.jeweli-section-heading p {font-size:12px;color:var(--jeweli-muted);margin-top:7px}
+.jeweli-category-links {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0}
+.jeweli-category-links>a {display:flex;flex-direction:column;gap:20px;padding:28px 22px;border:1px solid var(--jeweli-line);margin-left:-1px;font-size:17px;font-weight:600;transition:background .2s}
+.jeweli-category-links>a:hover,.jeweli-category-links>a[aria-current] {background:var(--jeweli-panel);color:var(--jeweli-teal)}
+.jeweli-category-action {font-size:11px;font-weight:400;color:var(--jeweli-muted)}
+.jeweli-collections {padding-top:55px;padding-bottom:60px}
+.jeweli-collection-empty {display:flex;flex-direction:column;align-items:center;gap:14px;background:var(--jeweli-panel);padding:48px 24px;text-align:center}
+.jeweli-collection-empty>p {font-size:24px;font-weight:600}
+.jeweli-collection-empty>span {font-size:13px;color:var(--jeweli-muted);max-width:530px;line-height:2.1}
+.jeweli-collection-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.jeweli-collection-grid article {padding:32px;border:1px solid var(--jeweli-line)}
+.jeweli-collection-grid h3 {font-size:23px;font-weight:600}
+.jeweli-collection-grid p {font-size:14px;line-height:2;color:var(--jeweli-muted);margin-block:14px;white-space:pre-line}
+.jeweli-catalog {padding-top:50px;padding-bottom:70px}
+.jeweli-catalog-filter {display:flex;align-items:flex-end;flex-wrap:wrap;gap:12px}
+.jeweli-catalog-filter label {display:grid;gap:8px;font-size:12px;color:var(--jeweli-muted)}
+.jeweli-catalog-filter select {min-width:190px;max-width:100%;min-height:48px;padding:8px 12px;border:1px solid var(--jeweli-line);background:var(--jeweli-paper);color:var(--jeweli-ink);font:inherit}
+.jeweli-catalog .store-product-grid {margin-top:22px;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.jeweli-catalog .store-product-card {border:1px solid var(--jeweli-line)}
+.jeweli-catalog .store-product-card h2 {font-size:20px;line-height:1.8}
+.jeweli-catalog .store-product-card .text-muted {color:var(--jeweli-muted)}
+.jeweli-catalog-message {padding:38px 24px;border:1px solid var(--jeweli-line);font-size:14px;color:var(--jeweli-muted);text-align:center}
+.jeweli-catalog-message a {margin-top:14px}
+.jeweli-story {display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center;border-top:1px solid var(--jeweli-line)}
+.jeweli-story-visual {position:relative;aspect-ratio:1;overflow:hidden;background:var(--jeweli-panel)}
+.jeweli-story-visual img {object-fit:cover}
+.jeweli-story-visual>span {position:absolute;right:14px;bottom:12px;color:white;background:#101d30a0;padding:3px 9px;font-size:10px}
+.jeweli-story-copy p {margin-block:24px;max-width:380px;font-size:15px;color:var(--jeweli-muted);line-height:2.25}
+.jeweli-closing {text-align:center;display:flex;align-items:center;flex-direction:column;gap:20px;padding-block:70px 100px;background:var(--jeweli-panel);max-width:none}
+.jeweli-closing .jeweli-section-kicker {margin:0}
+.jeweli-closing h2 {font-size:32px;font-weight:600;line-height:1.9}
+.jeweli-closing p {font-size:13px;color:var(--jeweli-muted);line-height:2}
+.jeweli-closing .jeweli-primary {margin-top:10px}
+@media(min-width:1600px){.jeweli-hero-copy{padding-right:max(70px,calc((100vw - 1440px)/2))}}
+@media(max-width:1100px){.jeweli-section,.jeweli-category-section{padding-inline:36px}.jeweli-hero-copy{padding-inline:40px}.jeweli-hero,.jeweli-hero-visual{min-height:580px}.jeweli-selector{gap:36px}.jeweli-story{gap:40px}.jeweli-category-links>a{padding-inline:15px;font-size:15px}}
+@media(max-width:800px){
+ .jeweli-section,.jeweli-category-section{padding:54px 22px}.jeweli-hero{grid-template-columns:1fr;min-height:0}.jeweli-hero-copy{padding:44px 26px 38px}.jeweli-signature{font-size:30px;margin-bottom:16px!important}.jeweli-hero h1{font-size:35px;line-height:1.75;letter-spacing:-.8px}.jeweli-hero-description{font-size:14px;max-width:340px;margin-top:16px!important}.jeweli-hero-actions{margin-top:24px;gap:20px}.jeweli-primary{font-size:13px;padding-inline:20px}.jeweli-hero-footnote{margin-top:28px}.jeweli-hero-visual{min-height:0;height:430px}.jeweli-eli-portrait{object-position:center top}.jeweli-campaign-caption{font-size:12px;right:20px;bottom:20px}.jeweli-selector{grid-template-columns:1fr;gap:26px}.jeweli-selector-intro h2{font-size:30px;line-height:1.7}.jeweli-selector-intro h2 br{display:none}.jeweli-selector-intro>p{font-size:14px;max-width:none;margin-top:15px}.jeweli-selector-note{margin-block:17px;max-width:none}.jeweli-selector-intro>.jeweli-text-link{display:none}.jeweli-model-stage{aspect-ratio:5/4}.jeweli-shirt-picker{padding-block:12px;gap:8px}.jeweli-shirt-picker button{padding-inline:9px}.jeweli-necklace-options{gap:7px}.jeweli-necklace-options>button{font-size:10px;padding-inline:3px}.jeweli-sample-thumb,.jeweli-none-icon{height:65px}.jeweli-sample-thumb img{width:58px;height:65px}.jeweli-section-heading{gap:16px;margin-bottom:22px}.jeweli-section-heading h2{font-size:25px}.jeweli-category-links{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.jeweli-category-links>a{margin:0;padding:22px 18px;font-size:15px;gap:13px}.jeweli-category-links>a:last-child{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between}.jeweli-collection-empty{padding:32px 20px}.jeweli-collection-empty>p{font-size:21px}.jeweli-collection-grid{grid-template-columns:1fr}.jeweli-catalog-filter{width:100%}.jeweli-catalog-filter label{flex:1}.jeweli-catalog-filter select{width:100%;min-width:0}.jeweli-catalog .store-product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.jeweli-catalog .store-product-card>div:last-child{padding:16px}.jeweli-catalog .store-product-card h2{font-size:16px}.jeweli-story{grid-template-columns:1fr;gap:28px}.jeweli-story-visual{aspect-ratio:4/3}.jeweli-story-copy h2{font-size:30px;line-height:1.8}.jeweli-story-copy p{font-size:14px;max-width:none;margin-block:17px}.jeweli-closing{padding-block:50px 65px;gap:16px}.jeweli-closing h2{font-size:25px}.storefront--jeweli .jeweli-boutique-mainbar{padding-block:14px}.storefront--jeweli .jeweli-boutique-toggle{color:var(--jeweli-ink);border-color:var(--jeweli-line)}
+}
+@media(max-width:380px){.jeweli-section,.jeweli-category-section{padding-inline:16px}.jeweli-hero-copy{padding-inline:20px}.jeweli-hero h1{font-size:31px}.jeweli-hero-visual{height:370px}.jeweli-shirt-picker button{padding-inline:6px;font-size:11px}.jeweli-catalog .store-product-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.jeweli-page *{scroll-behavior:auto!important;transition:none!important}}
+@media(min-width:1101px) and (max-width:1250px){.storefront--jeweli .jeweli-boutique-site-links a{font-size:12px;padding-inline:6px}}
+@media(max-width:1100px){.jeweli-category-ribbon>.store-container{display:flex;gap:8px 18px;padding-block:12px}.jeweli-category-ribbon .store-category-groups{display:flex;flex-direction:row;align-items:center;gap:6px 18px;width:100%;flex-basis:100%;order:2}.jeweli-category-ribbon .jeweli-boutique-guide{margin-inline-start:auto}.jeweli-category-ribbon .store-category-trigger{justify-content:start}}
+@media(max-width:767px){.storefront--jeweli .jeweli-boutique-site-links a{font-size:14.4px;padding-inline:14.4px}.jeweli-category-ribbon>.store-container{padding-inline:20px}.jeweli-category-ribbon .jeweli-boutique-guide{font-size:11px!important}.jeweli-category-ribbon .store-category-groups{gap:4px 20px}}
+@media(max-width:1100px) and (min-width:768px){.storefront--jeweli .jeweli-boutique-brand .traveli-brand-logo{width:142px}.jeweli-boutique-wordmark .jeweli-logo-mark{height:38px}.jeweli-wordmark-copy>span{font-size:22px}}
+@media(max-width:767px){.storefront--jeweli .jeweli-boutique-brand{gap:8px}.storefront--jeweli .jeweli-boutique-brand .traveli-brand-logo{width:110px}.storefront--jeweli .jeweli-boutique-wordmark{gap:4px;padding-inline-start:10px}.jeweli-boutique-wordmark .jeweli-logo-mark{height:30px}.jeweli-wordmark-copy>span{font-size:20px;letter-spacing:.1em}.jeweli-wordmark-copy>small{display:none}}
+.jeweli-boutique-site-links {position:relative}
+.jeweli-nav-group {display:flex;align-items:center}
+.storefront--jeweli .jeweli-nav-trigger {display:inline-flex;align-items:center;gap:5px;min-height:52.8px;padding:9.6px 8.4px;border:0;border-radius:8px;background:transparent;color:inherit;font-family:'Vazirmatn',Tahoma,sans-serif;font-size:13.2px;font-weight:500;white-space:nowrap;cursor:pointer}
+.storefront--jeweli .jeweli-nav-trigger:hover,.storefront--jeweli .jeweli-nav-trigger[aria-expanded="true"] {background:var(--jeweli-panel)}
+.jeweli-nav-panel {position:absolute;inset-inline-start:0;top:calc(100% + 8px);z-index:100;width:min(300px,calc(100vw - 40px));padding:14px;border:1px solid var(--jeweli-line);border-radius:8px;background:var(--jeweli-paper);color:var(--jeweli-ink);box-shadow:0 14px 32px #0003;text-align:right}
+.jeweli-nav-panel[hidden] {display:none}
+.jeweli-nav-panel>p {margin:0 10px 8px;font-size:11px;color:var(--jeweli-muted)}
+.jeweli-nav-panel ul {list-style:none;margin:0;padding:0}
+.storefront--jeweli .jeweli-nav-panel a {display:grid;gap:3px;min-height:44px;padding:10px;font-size:13px;white-space:normal;line-height:1.8;text-decoration:none}
+.jeweli-nav-panel a strong {font-weight:600}
+.jeweli-nav-panel a span {font-size:11px;color:var(--jeweli-muted)}
+.storefront--jeweli .jeweli-nav-panel a:hover {background:var(--jeweli-panel);color:var(--jeweli-teal);text-decoration:none}
+@media(min-width:1101px) and (max-width:1250px){.storefront--jeweli .jeweli-nav-trigger{font-size:12px;padding-inline:6px}}
+@media(max-width:1100px){.jeweli-nav-group{max-width:100%}.jeweli-nav-group:has(.jeweli-nav-panel:not([hidden])){flex-basis:100%;flex-wrap:wrap}.jeweli-nav-panel{position:static;width:100%;margin-block:4px 10px;box-shadow:none}}
+@media(max-width:767px){.storefront--jeweli .jeweli-nav-trigger{font-size:14.4px;padding-inline:14.4px}}
+@media(min-width:1101px) and (max-width:1199px){
+ .storefront--jeweli .jeweli-boutique-mainbar {padding-inline:20px;gap:12px}
+ .storefront--jeweli .jeweli-boutique-site-links {gap:0}
+ .storefront--jeweli .jeweli-boutique-site-links>a,.storefront--jeweli .jeweli-nav-trigger {padding-inline:3px}
+}

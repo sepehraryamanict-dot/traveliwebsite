@@ -20,3 +20,59 @@
 @media(max-width:600px){.home-tours-banner{min-height:480px;padding:36px 20px 56px}.home-tours-banner>div>p{font-size:27px}.home-tours-banner .home-tours-glass{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-top:26px}.home-tours-banner .home-tours-glass a{font-size:13px;padding:12px 10px;white-space:normal}.home-tours-banner>span{left:20px;bottom:16px}}
 @media(max-width:900px){.tour-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tour-detail-grid{grid-template-columns:1fr}.tour-hero{min-height:520px}.home-tours-heading{display:block}.tour-editor-slot{grid-template-columns:1fr}.home-tours-heading>.button-primary{margin-top:22px}}
 @media(max-width:600px){.tour-container{width:calc(100% - 32px)}.tour-grid{grid-template-columns:1fr}.tour-hero-copy{padding-block:64px 80px}.tour-hero{min-height:540px}.tour-hero-copy>p:not(.tour-eyebrow){font-size:16px}.tour-categories a{font-size:13px;padding:9px 12px}.tour-actions>*{justify-content:center}.tour-hero .tour-actions{flex-direction:column;align-items:start}.tour-note{padding:24px}.tour-search button{width:100%}.tour-contact{padding:22px}.tour-section h2{font-size:24px}.home-tours h2{font-size:29px}}
+
+/* Owner-approved tours discovery, December 2026. Frozen hero remains intact. */
+.tours-page{background:#fff;color:#143e42;font-family:'Vazirmatn',Tahoma,sans-serif}
+.tour-frozen-hero{position:relative;background:white;max-width:1920px;margin-inline:auto}
+.tour-frozen-link{display:block;line-height:0}.tour-frozen-link img{width:100%;height:auto;display:block}
+.tour-frozen-link:focus-visible{outline:3px solid #075b60;outline-offset:-4px}
+.tour-mobile-discover{display:none}
+.tour-discovery-search{padding-block:42px 26px;scroll-margin-top:100px}
+.tour-discovery-search form{max-width:760px;margin-inline:auto}.tour-discovery-search label{font-weight:700;font-size:22px;display:block;margin-bottom:14px}
+.tour-discovery-search form>div{display:flex;border:1px solid #bddbd8;padding:7px;border-radius:18px;gap:8px;background:white}
+.tour-discovery-search input:not([type=hidden]){flex:1;min-width:0;border:0;padding:12px 16px;background:transparent;font-size:16px}
+.tour-discovery-search button,.tour-campaign-action{background:var(--brand-pink-soft,#f8d9e5);color:#633449;border-radius:12px;padding:14px 24px;font-weight:700;font-size:15px}
+.tour-discovery-search nav{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:26px}
+.tour-discovery-search nav a{border:1px solid #c9e2df;border-radius:999px;padding:10px 20px;font-size:14px}
+.tour-discovery-search nav a:hover,.tour-discovery-search nav a[aria-current]{background:#dff5f1;border-color:#87c7c1}
+.tour-clear-filter{display:block;width:fit-content;margin:18px auto;text-decoration:underline}
+.tour-discovery-section{padding-block:58px;scroll-margin-top:100px}
+.tour-discovery-heading{margin-bottom:30px}.tour-discovery-heading h2,.tour-directory-heading h2{font-size:clamp(25px,3vw,36px);font-weight:800;line-height:1.7}
+.tour-discovery-heading p,.tour-directory-heading p{font-size:16px;color:#526e70;line-height:2;margin-top:8px}
+.tour-discovery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.tour-discovery-card{border-top:3px solid #b5dfd9;padding:24px 4px;display:flex;flex-direction:column;gap:12px;min-width:0;overflow-wrap:anywhere}
+.tour-discovery-card>span:first-child{font-size:13px;color:#526e70}.tour-discovery-card h3{font-size:23px;font-weight:700;line-height:1.8}.tour-discovery-card p{color:#526e70;line-height:1.9}
+.tour-discovery-card time{font-size:14px}.tour-text-link{margin-top:auto;padding-top:16px;font-weight:700;text-decoration:underline;text-underline-offset:6px}
+.tour-discovery-empty{background:#f4faf9;border-inline-start:3px solid #b8ded6;padding:24px 28px;line-height:2;color:#526e70;font-size:16px}
+.tour-campaign{width:100%;background:#e8f5f2;margin-block:12px;min-height:210px}
+.tour-campaign-link{display:block;min-height:210px;text-decoration:none}
+.tour-campaign-inner{width:min(1180px,calc(100% - 48px));margin:auto;min-height:210px;display:flex;align-items:center;justify-content:space-between;gap:40px;padding-block:32px}
+.tour-campaign-label{font-size:14px;color:#4e7270;margin-bottom:8px}.tour-campaign h2{font-size:clamp(23px,3vw,34px);font-weight:800;line-height:1.65}.tour-campaign h2+p{font-size:16px;line-height:2;margin-top:8px;color:#4c6b6c}
+.tour-campaign-action{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;min-height:48px;border:1px solid transparent}
+.tour-campaign-link:hover .tour-campaign-action{border-color:#71334e}.tour-campaign-link:focus-visible{outline-offset:-4px}
+.tour-campaign--short-trips{background:#faf0f5}.tour-campaign--seasonal{background:#f7f5e9}.tour-campaign--offroad-camping{background:#eaf1e6}.tour-campaign--international-festivals{background:#eff0fa}.tour-campaign--glamping{background:#eaf5f7}
+.tour-style-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.tour-style-grid a{padding:24px 18px;border-bottom:1px solid #cfe1dd;background:#f8fbfa}.tour-style-grid a:hover{background:#e9f5f1}
+.tour-style-grid a>span{font-size:30px;color:#398c87;display:block;margin-bottom:18px}.tour-style-grid h3{font-size:20px;font-weight:700;margin-bottom:8px}.tour-style-grid p{font-size:14px;line-height:1.9;color:#526e70}
+.tour-destination-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.tour-destination-grid a{padding:26px;background:#eef8f5}.tour-destination-grid h3{font-size:23px;font-weight:700;margin-bottom:14px}.tour-destination-grid span{font-size:14px;color:#526e70}
+.tour-directory-heading{padding-top:58px}.tour-discovery .tour-programs{padding-top:8px;padding-bottom:46px}
+.tour-faq{border-top:1px solid #d1e4df}.tour-faq details{border-bottom:1px solid #d1e4df;padding:22px 0}.tour-faq summary{font-size:18px;font-weight:600;line-height:1.8}.tour-faq details p{padding-top:16px;max-width:850px;line-height:2.1;color:#526e70}
+.tour-collection-header{padding-block:60px 20px}.tour-collection-header>a{text-decoration:underline;color:#5a7474}.tour-collection-header h1{font-size:clamp(30px,5vw,54px);font-weight:800;margin-block:24px 16px}.tour-collection-header p{font-size:18px;line-height:2}
+@media(max-width:850px){.tour-style-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tour-discovery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tour-campaign-inner{gap:24px}.tour-campaign-action{padding:12px 16px;font-size:14px}.tour-campaign h2{font-size:26px}}
+@media(max-width:600px){.tour-frozen-hero{padding-bottom:12px}.tour-mobile-discover{display:block;width:fit-content;margin:12px auto 0;background:var(--brand-pink-soft,#f8d9e5);color:#633449;border-radius:999px;padding:12px 28px;font-size:16px;font-weight:700}.tour-discovery-search{padding-top:24px}.tour-discovery-search label{font-size:20px}.tour-discovery-search form>div{flex-direction:column}.tour-discovery-search nav{gap:8px}.tour-discovery-search nav a{font-size:13px;padding:9px 13px}.tour-discovery-section{padding-block:36px}.tour-discovery-heading{margin-bottom:22px}.tour-discovery-grid,.tour-destination-grid{grid-template-columns:1fr}.tour-style-grid{gap:12px}.tour-style-grid a{padding:20px 12px}.tour-style-grid h3{font-size:18px}.tour-campaign-inner{width:calc(100% - 32px);min-height:240px;flex-direction:column;align-items:flex-start;justify-content:center;gap:22px;padding-block:28px}.tour-campaign h2{font-size:25px}.tour-campaign h2+p{font-size:15px}.tour-campaign-action{align-self:flex-start}.tour-directory-heading{padding-top:36px}.tour-faq summary{font-size:16px}}
+
+/* Approved temporary airplane artwork, pending later image edits. */
+.tour-campaign-art{width:90%;max-width:1800px;margin:24px auto;background:#fff;border-radius:18px;overflow:hidden}
+.tour-campaign-art>a{display:block;text-decoration:none}.tour-campaign-art img{display:block;width:100%;height:auto}
+.tour-campaign-art>a:focus-visible{outline-offset:-4px}.tour-campaign-mobile-action{display:none}
+@media(max-width:600px){.tour-campaign-art{border:1px solid #ecdfe5;border-radius:12px}.tour-campaign-mobile-action{display:block;background:var(--brand-pink-soft,#f8d9e5);color:#633449;padding:12px 18px;font-weight:700;font-size:14px;text-align:center}}
+
+/* Approved glamping artwork has no baked-in text; copy remains selectable. */
+.tour-glamping-link{position:relative;isolation:isolate}
+.tour-glamping-copy{position:absolute;left:3%;top:50%;transform:translateY(-50%);width:34%;text-align:center;direction:rtl;color:#005e59}
+.tour-glamping-brand{display:block;font-size:clamp(13px,1.7vw,28px);font-weight:800;letter-spacing:.15em;margin-bottom:clamp(8px,1.5vw,26px)}
+.tour-glamping-copy h2{font-size:clamp(38px,6vw,112px);font-weight:900;line-height:1.4;margin:0}
+.tour-glamping-copy p{font-size:clamp(14px,1.7vw,30px);font-weight:700;line-height:1.9;margin-top:8px;color:#303536}
+.tour-glamping-action{display:inline-flex;align-items:center;justify-content:center;min-height:48px;margin-top:clamp(14px,2vw,36px);padding:12px 28px;border-radius:999px;background:var(--brand-pink-soft,#f8d9e5);color:#633449;font-size:clamp(15px,1.8vw,28px);font-weight:800;line-height:1.6;box-shadow:0 4px 12px #63344912}
+.tour-glamping-link:hover .tour-glamping-action{background:#f4c4d8}.tour-glamping-link:focus-visible{outline:3px solid #075b60;outline-offset:-4px}
+@media(max-width:700px){.tour-glamping-campaign{background:#f4faf7}.tour-glamping-link{display:flex!important;flex-direction:column}.tour-glamping-link img{height:290px;object-fit:cover;object-position:right center}.tour-glamping-copy{position:relative;left:auto;top:auto;transform:none;width:100%;padding:20px 16px 26px;background:linear-gradient(#f4faf7,#edf7f3)}.tour-glamping-brand{font-size:13px;margin-bottom:6px}.tour-glamping-copy h2{font-size:40px}.tour-glamping-copy p{font-size:16px;margin-top:4px}.tour-glamping-action{font-size:16px;margin-top:16px;padding:12px 26px}}

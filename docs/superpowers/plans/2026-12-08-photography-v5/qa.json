@@ -1,0 +1,777 @@
+{
+  "layouts": [
+    {
+      "width": 320,
+      "overflow": false,
+      "banner": {
+        "x": 18,
+        "y": 263.65625,
+        "right": 302,
+        "bottom": 736.828125,
+        "width": 284,
+        "height": 473.171875
+      },
+      "image": {
+        "x": 18,
+        "y": 263.65625,
+        "right": 302,
+        "bottom": 405.65625,
+        "width": 284,
+        "height": 142
+      },
+      "copy": {
+        "x": 18,
+        "y": 405.65625,
+        "right": 302,
+        "bottom": 736.828125,
+        "width": 284,
+        "height": 331.171875
+      },
+      "text": [
+        {
+          "tag": "H2",
+          "text": "بعضی مقصدها، یک قاب تازه‌اند",
+          "x": 42,
+          "y": 429.65625,
+          "right": 278,
+          "bottom": 518.03125,
+          "width": 236,
+          "height": 88.375
+        },
+        {
+          "tag": "P",
+          "text": "لوکیشن‌های عکاسی را کشف کن و قاب بعدی‌ات را بساز.",
+          "x": 42,
+          "y": 528.03125,
+          "right": 278,
+          "bottom": 585.03125,
+          "width": 236,
+          "height": 57
+        },
+        {
+          "tag": "A",
+          "text": "کشف لوکیشن‌های عکاسی",
+          "x": 42,
+          "y": 605.03125,
+          "right": 278,
+          "bottom": 677.03125,
+          "width": 236,
+          "height": 72
+        },
+        {
+          "tag": "SMALL",
+          "text": "تصویرسازی با هوش مصنوعی",
+          "x": 42,
+          "y": 693.03125,
+          "right": 278,
+          "bottom": 712.828125,
+          "width": 236,
+          "height": 19.796875
+        }
+      ],
+      "href": "/fa/destinations?category=photography",
+      "src": "http://127.0.0.1:3000/_next/image?url=%2Fimages%2Fdestinations%2Fbanner-photography-eli-v5.webp&w=640&q=75",
+      "alt": "تصویرسازی الی از نمای بالا و پشت سر، در حال عکاسی از آبشار جنگلی؛ منظره روی نمایشگر دوربین واضح است",
+      "fit": "contain"
+    },
+    {
+      "width": 390,
+      "overflow": false,
+      "banner": {
+        "x": 18,
+        "y": 262.828125,
+        "right": 372,
+        "bottom": 749,
+        "width": 354,
+        "height": 486.171875
+      },
+      "image": {
+        "x": 18,
+        "y": 262.828125,
+        "right": 372,
+        "bottom": 439.828125,
+        "width": 354,
+        "height": 177
+      },
+      "copy": {
+        "x": 18,
+        "y": 439.828125,
+        "right": 372,
+        "bottom": 749,
+        "width": 354,
+        "height": 309.171875
+      },
+      "text": [
+        {
+          "tag": "H2",
+          "text": "بعضی مقصدها، یک قاب تازه‌اند",
+          "x": 42,
+          "y": 463.828125,
+          "right": 348,
+          "bottom": 552.203125,
+          "width": 306,
+          "height": 88.375
+        },
+        {
+          "tag": "P",
+          "text": "لوکیشن‌های عکاسی را کشف کن و قاب بعدی‌ات را بساز.",
+          "x": 42,
+          "y": 562.203125,
+          "right": 348,
+          "bottom": 619.203125,
+          "width": 306,
+          "height": 57
+        },
+        {
+          "tag": "A",
+          "text": "کشف لوکیشن‌های عکاسی",
+          "x": 54.859375,
+          "y": 639.203125,
+          "right": 348,
+          "bottom": 689.203125,
+          "width": 293.140625,
+          "height": 50
+        },
+        {
+          "tag": "SMALL",
+          "text": "تصویرسازی با هوش مصنوعی",
+          "x": 42,
+          "y": 705.203125,
+          "right": 348,
+          "bottom": 725,
+          "width": 306,
+          "height": 19.796875
+        }
+      ],
+      "href": "/fa/destinations?category=photography",
+      "src": "http://127.0.0.1:3000/_next/image?url=%2Fimages%2Fdestinations%2Fbanner-photography-eli-v5.webp&w=640&q=75",
+      "alt": "تصویرسازی الی از نمای بالا و پشت سر، در حال عکاسی از آبشار جنگلی؛ منظره روی نمایشگر دوربین واضح است",
+      "fit": "contain"
+    },
+    {
+      "width": 768,
+      "overflow": false,
+      "banner": {
+        "x": 30.71875,
+        "y": 204.796875,
+        "right": 737.28125,
+        "bottom": 794.5625,
+        "width": 706.5625,
+        "height": 589.765625
+      },
+      "image": {
+        "x": 30.71875,
+        "y": 204.796875,
+        "right": 737.28125,
+        "bottom": 558.078125,
+        "width": 706.5625,
+        "height": 353.28125
+      },
+      "copy": {
+        "x": 30.71875,
+        "y": 558.078125,
+        "right": 737.28125,
+        "bottom": 794.5625,
+        "width": 706.5625,
+        "height": 236.484375
+      },
+      "text": [
+        {
+          "tag": "H2",
+          "text": "بعضی مقصدها، یک قاب تازه‌اند",
+          "x": 54.71875,
+          "y": 582.078125,
+          "right": 713.28125,
+          "bottom": 626.265625,
+          "width": 658.5625,
+          "height": 44.1875
+        },
+        {
+          "tag": "P",
+          "text": "لوکیشن‌های عکاسی را کشف کن و قاب بعدی‌ات را بساز.",
+          "x": 54.71875,
+          "y": 636.265625,
+          "right": 713.28125,
+          "bottom": 664.765625,
+          "width": 658.5625,
+          "height": 28.5
+        },
+        {
+          "tag": "A",
+          "text": "کشف لوکیشن‌های عکاسی",
+          "x": 454.28125,
+          "y": 684.765625,
+          "right": 713.28125,
+          "bottom": 734.765625,
+          "width": 259,
+          "height": 50
+        },
+        {
+          "tag": "SMALL",
+          "text": "تصویرسازی با هوش مصنوعی",
+          "x": 54.71875,
+          "y": 750.765625,
+          "right": 713.28125,
+          "bottom": 770.5625,
+          "width": 658.5625,
+          "height": 19.796875
+        }
+      ],
+      "href": "/fa/destinations?category=photography",
+      "src": "http://127.0.0.1:3000/_next/image?url=%2Fimages%2Fdestinations%2Fbanner-photography-eli-v5.webp&w=828&q=75",
+      "alt": "تصویرسازی الی از نمای بالا و پشت سر، در حال عکاسی از آبشار جنگلی؛ منظره روی نمایشگر دوربین واضح است",
+      "fit": "contain"
+    },
+    {
+      "width": 800,
+      "overflow": false,
+      "banner": {
+        "x": 32,
+        "y": 337.578125,
+        "right": 768,
+        "bottom": 942.0625,
+        "width": 736,
+        "height": 604.484375
+      },
+      "image": {
+        "x": 32,
+        "y": 337.578125,
+        "right": 768,
+        "bottom": 705.578125,
+        "width": 736,
+        "height": 368
+      },
+      "copy": {
+        "x": 32,
+        "y": 705.578125,
+        "right": 768,
+        "bottom": 942.0625,
+        "width": 736,
+        "height": 236.484375
+      },
+      "text": [
+        {
+          "tag": "H2",
+          "text": "بعضی مقصدها، یک قاب تازه‌اند",
+          "x": 56,
+          "y": 729.578125,
+          "right": 744,
+          "bottom": 773.765625,
+          "width": 688,
+          "height": 44.1875
+        },
+        {
+          "tag": "P",
+          "text": "لوکیشن‌های عکاسی را کشف کن و قاب بعدی‌ات را بساز.",
+          "x": 56,
+          "y": 783.765625,
+          "right": 744,
+          "bottom": 812.265625,
+          "width": 688,
+          "height": 28.5
+        },
+        {
+          "tag": "A",
+          "text": "کشف لوکیشن‌های عکاسی",
+          "x": 485,
+          "y": 832.265625,
+          "right": 744,
+          "bottom": 882.265625,
+          "width": 259,
+          "height": 50
+        },
+        {
+          "tag": "SMALL",
+          "text": "تصویرسازی با هوش مصنوعی",
+          "x": 56,
+          "y": 898.265625,
+          "right": 744,
+          "bottom": 918.0625,
+          "width": 688,
+          "height": 19.796875
+        }
+      ],
+      "href": "/fa/destinations?category=photography",
+      "src": "http://127.0.0.1:3000/_next/image?url=%2Fimages%2Fdestinations%2Fbanner-photography-eli-v5.webp&w=828&q=75",
+      "alt": "تصویرسازی الی از نمای بالا و پشت سر، در حال عکاسی از آبشار جنگلی؛ منظره روی نمایشگر دوربین واضح است",
+      "fit": "contain"
+    },
+    {
+      "width": 801,
+      "overflow": false,
+      "banner": {
+        "x": 32.03125,
+        "y": 315.46875,
+        "right": 768.96875,
+        "bottom": 683.9375,
+        "width": 736.9375,
+        "height": 368.46875
+      },
+      "image": {
+        "x": 32.03125,
+        "y": 315.46875,
+        "right": 768.96875,
+        "bottom": 683.9375,
+        "width": 736.9375,
+        "height": 368.46875
+      },
+      "copy": {
+        "x": 496.3125,
+        "y": 366.5078125,
+        "right": 739.5,
+        "bottom": 632.8984375,
+        "width": 243.1875,
+        "height": 266.390625
+      },
+      "text": [
+        {
+          "tag": "H2",
+          "text": "بعضی مقصدها، یک قاب تازه‌اند",
+          "x": 496.3125,
+          "y": 366.5078125,
+          "right": 739.5,
+          "bottom": 448.1015625,
+          "width": 243.1875,
+          "height": 81.59375
+        },
+        {
+          "tag": "P",
+          "text": "لوکیشن‌های عکاسی را کشف کن و قاب بعدی‌ات را بساز.",
+          "x": 496.3125,
+          "y": 458.1015625,
+          "right": 739.5,
+          "bottom": 515.1015625,
+          "width": 243.1875,
+          "height": 57
+        },
+        {
+          "tag": "A",
+          "text": "کشف لوکیشن‌های عکاسی",
+          "x": 496.3125,
+          "y": 535.1015625,
+          "right": 739.5,
+          "bottom": 597.1015625,
+          "width": 243.1875,
+          "height": 62
+        },
+        {
+          "tag": "SMALL",
+          "text": "تصویرسازی با هوش مصنوعی",
+          "x": 496.3125,
+          "y": 613.1015625,
+          "right": 739.5,
+          "bottom": 632.8984375,
+          "width": 243.1875,
+          "height": 19.796875
+        }
+      ],
+      "href": "/fa/destinations?category=photography",
+      "src": "http://127.0.0.1:3000/_next/image?url=%2Fimages%2Fdestinations%2Fbanner-photography-eli-v5.webp&w=828&q=75",
+      "alt": "تصویرسازی الی از نمای بالا و پشت سر، در حال عکاسی از آبشار جنگلی؛ منظره روی نمایشگر دوربین واضح است",
+      "fit": "fill"
+    },
+    {
+      "width": 900,
+      "overflow": false,
+      "banner": {
+        "x": 36,
+        "y": 586.296875,
+        "right": 864,
+        "bottom": 1000.296875,
+        "width": 828,
+        "height": 414
+      },
+      "image": {
+        "x": 36,
+        "y": 586.296875,
+        "right": 864,
+        "bottom": 1000.296875,
+        "width": 828,
+        "height": 414
+      },
+      "copy": {
+        "x": 557.65625,
+        "y": 666.1015625,
+        "right": 830.890625,
+        "bottom": 920.4921875,
+        "width": 273.234375,
+        "height": 254.390625
+      },
+      "text": [
+        {
+          "tag": "H2",
+          "text": "بعضی مقصدها، یک قاب تازه‌اند",
+          "x": 557.65625,
+          "y": 666.1015625,
+          "right": 830.890625,
+          "bottom": 747.6953125,
+          "width": 273.234375,
+          "height": 81.59375
+        },
+        {
+          "tag": "P",
+          "text": "لوکیشن‌های عکاسی را کشف کن و قاب بعدی‌ات را بساز.",
+          "x": 557.65625,
+          "y": 757.6953125,
+          "right": 830.890625,
+          "bottom": 814.6953125,
+          "width": 273.234375,
+          "height": 57
+        },
+        {
+          "tag": "A",
+          "text": "کشف لوکیشن‌های عکاسی",
+          "x": 571.890625,
+          "y": 834.6953125,
+          "right": 830.890625,
+          "bottom": 884.6953125,
+          "width": 259,
+          "height": 50
+        },
+        {
+          "tag": "SMALL",
+          "text": "تصویرسازی با هوش مصنوعی",
+          "x": 557.65625,
+          "y": 900.6953125,
+          "right": 830.890625,
+          "bottom": 920.4921875,
+          "width": 273.234375,
+          "height": 19.796875
+        }
+      ],
+      "href": "/fa/destinations?category=photography",
+      "src": "http://127.0.0.1:3000/_next/image?url=%2Fimages%2Fdestinations%2Fbanner-photography-eli-v5.webp&w=1080&q=75",
+      "alt": "تصویرسازی الی از نمای بالا و پشت سر، در حال عکاسی از آبشار جنگلی؛ منظره روی نمایشگر دوربین واضح است",
+      "fit": "fill"
+    },
+    {
+      "width": 1280,
+      "overflow": false,
+      "banner": {
+        "x": 51.1875,
+        "y": 0.125,
+        "right": 1228.8125,
+        "bottom": 588.9375,
+        "width": 1177.625,
+        "height": 588.8125
+      },
+      "image": {
+        "x": 51.1875,
+        "y": 0.125,
+        "right": 1228.8125,
+        "bottom": 588.9375,
+        "width": 1177.625,
+        "height": 588.8125
+      },
+      "copy": {
+        "x": 793.109375,
+        "y": 196.2734375,
+        "right": 1181.71875,
+        "bottom": 392.7890625,
+        "width": 388.609375,
+        "height": 196.515625
+      },
+      "text": [
+        {
+          "tag": "H2",
+          "text": "بعضی مقصدها، یک قاب تازه‌اند",
+          "x": 793.109375,
+          "y": 196.2734375,
+          "right": 1181.71875,
+          "bottom": 248.4921875,
+          "width": 388.609375,
+          "height": 52.21875
+        },
+        {
+          "tag": "P",
+          "text": "لوکیشن‌های عکاسی را کشف کن و قاب بعدی‌ات را بساز.",
+          "x": 793.109375,
+          "y": 258.4921875,
+          "right": 1181.71875,
+          "bottom": 286.9921875,
+          "width": 388.609375,
+          "height": 28.5
+        },
+        {
+          "tag": "A",
+          "text": "کشف لوکیشن‌های عکاسی",
+          "x": 888.578125,
+          "y": 306.9921875,
+          "right": 1181.71875,
+          "bottom": 356.9921875,
+          "width": 293.140625,
+          "height": 50
+        },
+        {
+          "tag": "SMALL",
+          "text": "تصویرسازی با هوش مصنوعی",
+          "x": 793.109375,
+          "y": 372.9921875,
+          "right": 1181.71875,
+          "bottom": 392.7890625,
+          "width": 388.609375,
+          "height": 19.796875
+        }
+      ],
+      "href": "/fa/destinations?category=photography",
+      "src": "http://127.0.0.1:3000/_next/image?url=%2Fimages%2Fdestinations%2Fbanner-photography-eli-v5.webp&w=1920&q=75",
+      "alt": "تصویرسازی الی از نمای بالا و پشت سر، در حال عکاسی از آبشار جنگلی؛ منظره روی نمایشگر دوربین واضح است",
+      "fit": "fill"
+    },
+    {
+      "width": 1440,
+      "overflow": false,
+      "banner": {
+        "x": 57.59375,
+        "y": 321.28125,
+        "right": 1382.40625,
+        "bottom": 983.6875,
+        "width": 1324.8125,
+        "height": 662.40625
+      },
+      "image": {
+        "x": 57.59375,
+        "y": 321.28125,
+        "right": 1382.40625,
+        "bottom": 983.6875,
+        "width": 1324.8125,
+        "height": 662.40625
+      },
+      "copy": {
+        "x": 892.234375,
+        "y": 551.4375,
+        "right": 1329.421875,
+        "bottom": 753.53125,
+        "width": 437.1875,
+        "height": 202.09375
+      },
+      "text": [
+        {
+          "tag": "H2",
+          "text": "بعضی مقصدها، یک قاب تازه‌اند",
+          "x": 892.234375,
+          "y": 551.4375,
+          "right": 1329.421875,
+          "bottom": 609.234375,
+          "width": 437.1875,
+          "height": 57.796875
+        },
+        {
+          "tag": "P",
+          "text": "لوکیشن‌های عکاسی را کشف کن و قاب بعدی‌ات را بساز.",
+          "x": 892.234375,
+          "y": 619.234375,
+          "right": 1329.421875,
+          "bottom": 647.734375,
+          "width": 437.1875,
+          "height": 28.5
+        },
+        {
+          "tag": "A",
+          "text": "کشف لوکیشن‌های عکاسی",
+          "x": 1036.28125,
+          "y": 667.734375,
+          "right": 1329.421875,
+          "bottom": 717.734375,
+          "width": 293.140625,
+          "height": 50
+        },
+        {
+          "tag": "SMALL",
+          "text": "تصویرسازی با هوش مصنوعی",
+          "x": 892.234375,
+          "y": 733.734375,
+          "right": 1329.421875,
+          "bottom": 753.53125,
+          "width": 437.1875,
+          "height": 19.796875
+        }
+      ],
+      "href": "/fa/destinations?category=photography",
+      "src": "http://127.0.0.1:3000/_next/image?url=%2Fimages%2Fdestinations%2Fbanner-photography-eli-v5.webp&w=1920&q=75",
+      "alt": "تصویرسازی الی از نمای بالا و پشت سر، در حال عکاسی از آبشار جنگلی؛ منظره روی نمایشگر دوربین واضح است",
+      "fit": "fill"
+    },
+    {
+      "width": 1920,
+      "overflow": false,
+      "banner": {
+        "x": 304,
+        "y": 286.21875,
+        "right": 1616,
+        "bottom": 942.21875,
+        "width": 1312,
+        "height": 656
+      },
+      "image": {
+        "x": 304,
+        "y": 286.21875,
+        "right": 1616,
+        "bottom": 942.21875,
+        "width": 1312,
+        "height": 656
+      },
+      "copy": {
+        "x": 1130.578125,
+        "y": 513.171875,
+        "right": 1563.53125,
+        "bottom": 715.265625,
+        "width": 432.953125,
+        "height": 202.09375
+      },
+      "text": [
+        {
+          "tag": "H2",
+          "text": "بعضی مقصدها، یک قاب تازه‌اند",
+          "x": 1130.578125,
+          "y": 513.171875,
+          "right": 1563.53125,
+          "bottom": 570.96875,
+          "width": 432.953125,
+          "height": 57.796875
+        },
+        {
+          "tag": "P",
+          "text": "لوکیشن‌های عکاسی را کشف کن و قاب بعدی‌ات را بساز.",
+          "x": 1130.578125,
+          "y": 580.96875,
+          "right": 1563.53125,
+          "bottom": 609.46875,
+          "width": 432.953125,
+          "height": 28.5
+        },
+        {
+          "tag": "A",
+          "text": "کشف لوکیشن‌های عکاسی",
+          "x": 1270.390625,
+          "y": 629.46875,
+          "right": 1563.53125,
+          "bottom": 679.46875,
+          "width": 293.140625,
+          "height": 50
+        },
+        {
+          "tag": "SMALL",
+          "text": "تصویرسازی با هوش مصنوعی",
+          "x": 1130.578125,
+          "y": 695.46875,
+          "right": 1563.53125,
+          "bottom": 715.265625,
+          "width": 432.953125,
+          "height": 19.796875
+        }
+      ],
+      "href": "/fa/destinations?category=photography",
+      "src": "http://127.0.0.1:3000/_next/image?url=%2Fimages%2Fdestinations%2Fbanner-photography-eli-v5.webp&w=1920&q=75",
+      "alt": "تصویرسازی الی از نمای بالا و پشت سر، در حال عکاسی از آبشار جنگلی؛ منظره روی نمایشگر دوربین واضح است",
+      "fit": "fill"
+    }
+  ],
+  "functional": [
+    {
+      "width": 390,
+      "cta": true,
+      "results": 3,
+      "removeFilter": true,
+      "formCategoryAndSeason": true,
+      "clearAll": true,
+      "dependentGeography": true,
+      "search": true,
+      "mapToListPreservesFilter": true
+    },
+    {
+      "width": 1440,
+      "cta": true,
+      "results": 3,
+      "removeFilter": true,
+      "formCategoryAndSeason": true,
+      "clearAll": true,
+      "dependentGeography": true,
+      "search": true,
+      "mapToListPreservesFilter": true
+    }
+  ],
+  "links": [
+    {
+      "href": "/fa/destinations?view=map",
+      "status": 200
+    },
+    {
+      "href": "#destination-search",
+      "targetExists": true
+    },
+    {
+      "href": "/fa/destinations?view=list&category=pristine",
+      "status": 200
+    },
+    {
+      "href": "/fa/destinations?view=list&category=historical",
+      "status": 200
+    },
+    {
+      "href": "/fa/destinations?view=list&category=photography",
+      "status": 200
+    },
+    {
+      "href": "/fa/destinations?view=list&season=now",
+      "status": 200
+    },
+    {
+      "href": "/fa/destinations?view=list&category=short-trip",
+      "status": 200
+    },
+    {
+      "href": "/fa/destinations?view=list",
+      "status": 200
+    },
+    {
+      "href": "/fa/destinations/preview-tehran",
+      "status": 200
+    },
+    {
+      "href": "/fa/destinations/preview-istanbul",
+      "status": 200
+    },
+    {
+      "href": "/fa/destinations/preview-golestan",
+      "status": 200
+    },
+    {
+      "href": "/fa/destinations?category=pristine",
+      "status": 200
+    },
+    {
+      "href": "/fa/destinations/preview-lut",
+      "status": 200
+    },
+    {
+      "href": "/fa/destinations?category=historical",
+      "status": 200
+    },
+    {
+      "href": "/fa/destinations/preview-yildiz",
+      "status": 200
+    },
+    {
+      "href": "/fa/destinations/preview-cappadocia",
+      "status": 200
+    },
+    {
+      "href": "/fa/destinations?category=natural",
+      "status": 200
+    },
+    {
+      "href": "/fa/destinations?category=photography",
+      "status": 200
+    },
+    {
+      "href": "/fa/destinations?category=short-trip",
+      "status": 200
+    },
+    {
+      "href": "/fa/destinations?category=editor-pick",
+      "status": 200
+    }
+  ],
+  "errors": []
+}

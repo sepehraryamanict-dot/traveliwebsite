@@ -26,6 +26,7 @@ export default async function Dashboard() {
     db.accommodation.count({ where: { publishedRevisionId: { not: null } } }),
   ]);
   const sections = [
+    {title:'کاتالوگ عکاسی',description:'دسته‌ها، فراداده، مقصدها، روایت‌ها و انتشار مستقل آثار عکاسی.',total:await db.galleryItem.count(),published:await db.galleryItem.count({where:{catalogStatus:'Published'}}),href:'/fa/admin/gallery',label:'مدیریت کاتالوگ عکاسی',color:'bg-primary/20'},
     {title:'مقاصد سفر و نقشه',description:'هویت شهر و کشور، محتوای مستند و انتشار کنترل‌شده موقعیت‌ها.',total:await db.destination.count(),published:await db.destination.count({where:{publishedRevisionId:{not:null}}}),href:'/fa/admin/destinations',label:'مدیریت مقاصد سفر',color:'bg-primary/20'},
     {title:'تور و رویداد',description:'زمان‌بندی، شرایط و انتشار برنامه‌های سفر؛ بدون دریافت رزرو.',total:await db.content.count({where:{kind:'tours',locale:'fa'}}),published:await db.content.count({where:{kind:'tours',locale:'fa',publishedAt:{not:null}}}),href:'/fa/admin/tours',label:'مدیریت تور و رویداد',color:'bg-primary/20'},
     { title: 'اقامتگاه‌ها', description: 'معرفی، امکانات، شرایط و انتشار اقامتگاه‌ها را مدیریت کنید؛ بدون رزرو مستقیم.', total: staysTotal, published: staysPublished, href: '/fa/admin/stays', label: 'مدیریت اقامتگاه‌ها', color: 'bg-primary/20' },

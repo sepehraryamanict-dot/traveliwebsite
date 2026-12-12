@@ -1,0 +1,66 @@
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {chromium,expect as baseExpect} from '@playwright/test';
+
+const expect=baseExpect.configure({timeout:30000});
+const output=new URL('../docs/implementation/equipment-rest-card-qa/',import.meta.url);
+await mkdir(output,{recursive:true});
+const browser=await chromium.launch({channel:'msedge',headless:true});
+const page=await browser.newPage({baseURL:'http://127.0.0.1:3000',viewport:{width:1536,height:1000}});
+page.setDefaultTimeout(30000);
+page.setDefaultNavigationTimeout(60000);
+const errors=[];
+page.on('pageerror',error=>errors.push(error.message));
+try{
+ await page.goto('http://127.0.0.1:3000/fa/travel-shop',{waitUntil:'domcontentloaded'});
+ const allProducts=await page.locator('.store-product-card').count();
+ const card=page.getByRole('link',{name:'خواب راحت در طبیعت',exact:true});
+ await expect(card).toHaveAttribute('href','/fa/travel-shop?category=sleep-essentials#store-catalog');
+ await expect(card.locator('svg>g>image')).toHaveAttribute('href','/images/travel-shop/eli-sleep-card-approved-v1.webp');
+ const asset=await page.request.get('/images/travel-shop/eli-sleep-card-approved-v1.webp');
+ assert.equal(asset.status(),200);
+ const body=await asset.body();
+ const sourceHash=createHash('sha256').update(body).digest('hex');
+ assert.equal(sourceHash,'0e8186fd5b2cc0abff0773f39da2996491a7f434a20d55c7b514bc45e66a76df','Approved character artwork must remain unchanged');
+ await card.press('Enter');
+ await expect(page).toHaveURL(/category=sleep-essentials#store-catalog$/);
+ await expect(page.locator('select[name=category]')).toHaveValue('sleep-essentials');
+ await expect(page.getByText('دسته‌بندی نامعتبر است.',{exact:true})).toHaveCount(0);
+ const productCount=await page.locator('.store-product-card').count();
+ const navigation=page.getByRole('navigation',{name:'فیلتر لوازم خواب در طبیعت'});
+ const root=navigation.getByRole('link',{name:'همهٔ لوازم خواب',exact:true});
+ await expect(root).toHaveAttribute('aria-current','page');
+ let subtypeTotal=0;
+ for(const [label,slug] of [['کیسه‌خواب','sleeping-bags'],['زیرانداز','sleeping-mats']]){
+  await navigation.getByRole('link',{name:label,exact:true}).click();
+  await expect(page.locator('select[name=category]')).toHaveValue(slug);
+  await expect(navigation.getByRole('link',{name:label,exact:true})).toHaveAttribute('aria-current','page');
+  subtypeTotal+=await page.locator('.store-product-card').count();
+ }
+ assert.equal(subtypeTotal,productCount,'Collection includes only its registered sleep subcategories');
+ await root.click();
+ await expect(page.locator('select[name=category]')).toHaveValue('sleep-essentials');
+ await page.locator('select[name=minRating]').selectOption('4');
+ await page.locator('select[name=sort]').selectOption('rating');
+ await page.getByRole('button',{name:'اعمال فیلتر',exact:true}).click();
+ await expect(page).toHaveURL(/category=sleep-essentials.*minRating=4.*sort=rating.*#store-catalog$/);
+ await navigation.getByRole('link',{name:'کیسه‌خواب',exact:true}).click();
+ await expect(page.locator('select[name=category]')).toHaveValue('sleeping-bags');
+ await expect(page.locator('select[name=minRating]')).toHaveValue('4');
+ await expect(page.locator('select[name=sort]')).toHaveValue('rating');
+ await page.getByRole('link',{name:'پاک کردن فیلتر',exact:true}).click();
+ await expect(page).toHaveURL(/^http:\/\/127\.0\.0\.1:3000\/fa\/travel-shop#store-catalog$/);
+ await expect(page.locator('select[name=category]')).toHaveValue('');
+ await expect(page.locator('select[name=minRating]')).toHaveValue('');
+ await expect(page.locator('select[name=sort]')).toHaveValue('default');
+ await expect(navigation).toHaveCount(0);
+ await expect(page.locator('.store-product-card')).toHaveCount(allProducts);
+ await card.click();
+ await expect(page).toHaveURL(/category=sleep-essentials#store-catalog$/);
+ await expect(page.locator('select[name=category]')).toHaveValue('sleep-essentials');
+ assert.deepEqual(errors,[]);
+ const results={assetBytes:body.length,sourceHash,characterArtwork:'unchanged',allProducts,productCount,subtypeTotal,filterFlow:'keyboard and pointer entry, sleep collection, sleeping bags and mats, combined rating/sort, retained refinements, clear: passed',pageErrors:errors};
+ await writeFile(new URL('results.json',output),JSON.stringify(results,null,2));
+ console.log(JSON.stringify(results,null,2));
+}finally{await browser.close();}

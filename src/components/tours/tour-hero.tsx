@@ -1,3 +1,8 @@
 import Image from 'next/image';
-import Link from 'next/link';
-export function TourHero(){return <section className="tour-hero" aria-labelledby="tour-title"><Image src="/images/home/editorial-desert.webp" alt="چشم‌انداز مفهومی کویر؛ تصویر یک تور واقعی نیست" fill sizes="100vw" priority/><div className="tour-hero-shade"/><div className="tour-container tour-hero-copy"><p className="tour-eyebrow">TRAVELI · TOURS & EVENTS</p><h1 id="tour-title">هم‌مسیر شو،<br/>قصه‌ای تازه بساز</h1><p>از طبیعت‌گردی تا فستیوال‌ها؛ برنامهٔ سفر بعدی‌ات را با آگاهی انتخاب کن.</p><div className="tour-actions"><a href="#tour-programs" className="button-primary">مشاهده برنامه‌ها</a><Link href="/fa/contact" className="tour-secondary">پرسش درباره برنامه‌ها</Link></div></div><span className="tour-caption">تصویر مفهومی؛ عکس برنامهٔ واقعی نیست</span></section>;}
+export function TourHero(){return <section className="tour-frozen-hero" aria-labelledby="tour-title">
+ <h1 id="tour-title" className="sr-only">تور و رویداد</h1>
+ <a href="#tour-discover" aria-label="کشف برنامه‌ها؛ سفر بعدی‌ات از اینجا شروع می‌شود" className="tour-frozen-link">
+ <Image src="/images/tours/hero-frozen-2026-12-02.png" alt="الی با کوله سفر در چشم‌اندازی فانتزی از طبیعت، مقصدهای جهان و فستیوال؛ تور و رویداد، سفر بعدی‌ات از اینجا شروع می‌شود" width={1671} height={941} sizes="100vw" preload unoptimized/>
+ </a>
+ <a href="#tour-discover" className="tour-mobile-discover">کشف برنامه‌ها</a>
+ </section>;}

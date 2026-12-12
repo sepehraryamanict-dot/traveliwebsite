@@ -1,0 +1,203 @@
+/* Product and comparison share the approved equipment surfaces and website controls. */
+.equipment-pages {--equipment-turquoise:#087b83;--equipment-turquoise-soft:#d6eff0;--brand-primary:#5ee6ed;font-family:'Vazirmatn',Tahoma,sans-serif}
+.equipment-pages[data-equipment-theme=dark] {--equipment-turquoise:#5ee6ed;--equipment-turquoise-soft:#16363b}
+.equipment-pages .travel-shop-site-links {gap:8px 18px}
+.equipment-pages .travel-shop-site-links a {font-size:15px;line-height:1.7;font-weight:600;padding:10px 3px;min-height:48px}
+.equipment-pages .travel-shop-mainbar {gap:24px;min-height:92px}
+.equipment-pages .travel-shop-brand .traveli-brand-logo {width:116px}
+.equipment-pages .travel-shop-brand-name strong {font-size:15px}
+.equipment-pages .travel-shop-categorybar a {font-size:13px}
+.equipment-pages .travel-shop-categorybar .store-category-trigger>a {font-size:13px}
+.equipment-pages .travel-shop-tools {gap:4px}
+.equipment-pages .travel-shop-tools a,.equipment-pages .travel-theme-toggle {width:42px;min-width:42px;min-height:44px;border-radius:12px}
+.equipment-pages .travel-shop-tools a {border:1px solid transparent}
+.equipment-pages .travel-shop-tools a:hover {border-color:var(--store-border)}
+.equipment-pages .button-primary {min-height:50px;gap:12px;border-radius:12px;padding:12px 24px;font-weight:700;background:#d7f51b;color:#111a20;border:1px solid #d7f51b}
+.equipment-pages .button-primary:hover {background:#e4ff4f;border-color:#e4ff4f;opacity:1}
+.equipment-pages .button-primary:disabled {opacity:.55}
+.equipment-pages .field-input {background:var(--equipment-card);color:var(--foreground);border-color:var(--store-border);border-radius:12px}
+.equipment-outline-button {display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;border:1px solid var(--equipment-turquoise);color:var(--equipment-turquoise);border-radius:12px;padding:11px 19px;font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
+.equipment-outline-button:hover {background:var(--equipment-turquoise-soft)}
+.equipment-product-page {padding-block:22px 50px}
+.equipment-breadcrumb {display:flex;gap:12px;align-items:center;flex-wrap:wrap;color:var(--store-muted);font-size:12px;line-height:1.9;margin-bottom:20px}
+.equipment-breadcrumb a:hover {color:var(--equipment-turquoise)}
+.equipment-breadcrumb>span:not([aria-current]) {color:var(--equipment-turquoise)}
+.equipment-product-grid {display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.25fr);gap:20px;align-items:stretch}
+.equipment-product-buy {background:var(--equipment-card);border:1px solid var(--store-border);border-radius:16px;padding:30px;min-width:0}
+.equipment-product-category {display:inline-block;color:var(--equipment-turquoise);font-size:14px;font-weight:700;margin-bottom:12px}
+.equipment-product-buy h1 {font-size:clamp(27px,2.3vw,40px);font-weight:800;line-height:1.75;overflow-wrap:anywhere}
+.equipment-product-brand {color:var(--store-muted);font-size:13px;margin-top:8px}
+.equipment-product-summary {font-size:14px;line-height:2.15;margin-top:16px;color:var(--store-muted);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;white-space:pre-wrap}
+.equipment-sample-notice {font-size:11px;line-height:1.9;color:var(--store-muted);margin-top:14px;border-inline-start:2px solid var(--equipment-turquoise);padding-inline-start:10px}
+.equipment-product-price {font-size:27px;font-weight:800;margin-block:24px 12px}
+.equipment-product-purchase>div {margin-top:18px;padding:20px;border:1px solid var(--store-border);background:var(--store-panel);border-radius:12px}
+.equipment-product-purchase .text-muted {color:var(--store-muted)}
+.equipment-product-purchase fieldset {align-items:end;gap:14px}
+.equipment-product-purchase fieldset>button {flex:1;min-width:140px}
+.equipment-product-actions {display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+.equipment-product-actions>a {flex:1;min-width:165px}
+.equipment-product-assurance {display:flex;gap:14px;align-items:start;border-top:1px solid var(--store-border);padding-top:20px;margin-top:24px}
+.equipment-product-assurance svg {color:var(--equipment-turquoise);flex-shrink:0}
+.equipment-product-assurance strong {font-size:13px}
+.equipment-product-assurance p {font-size:12px;line-height:2;color:var(--store-muted);margin-top:5px;white-space:pre-wrap}
+.product-technical-visual {margin:0;border:1px solid var(--store-border);border-radius:16px;background:var(--equipment-card);min-width:0;overflow:hidden;display:flex;flex-direction:column}
+.product-technical-scene {position:relative;min-height:440px;flex:1;direction:ltr}
+.product-technical-image {position:absolute;left:10%;right:28%;top:15px;bottom:15px}
+.product-technical-image img {object-fit:contain;filter:drop-shadow(0 18px 14px #0002)}
+.product-technical-scene[data-has-specs=false] .product-technical-image {left:0}
+.product-technical-scene[data-has-details=false] .product-technical-image {right:0}
+.product-technical-scene[data-detail-view=true] .product-technical-image {inset:20px}
+.product-technical-scene[data-detail-view=true] .product-technical-image img {object-fit:contain;border-radius:12px;filter:none}
+.product-image-missing {position:absolute;inset:0;display:grid;place-items:center;font-size:14px;color:var(--store-muted);direction:rtl;padding:20px;text-align:center}
+.product-visual-specs {position:absolute;left:20px;top:70px;max-width:95px;margin:0;display:grid;gap:20px;direction:rtl;z-index:1}
+.product-visual-specs>div {border-bottom:1px solid var(--store-border);padding-bottom:16px}
+.product-visual-specs>div:last-child {border:0}
+.product-visual-specs dt {font-size:11px;color:var(--store-muted);line-height:1.7}
+.product-visual-specs dd {margin:7px 0 0;font-size:17px;font-weight:800;line-height:1.9;color:var(--equipment-turquoise);overflow-wrap:anywhere}
+.product-visual-details {position:absolute;right:14px;top:32px;bottom:32px;width:27%;display:flex;flex-direction:column;justify-content:space-around;gap:15px}
+.product-visual-detail {display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:9px;position:relative;background:none;border:0;padding:0;color:var(--foreground);text-align:right;cursor:zoom-in;min-height:70px}
+.product-visual-detail::before {content:'';position:absolute;top:50%;right:100%;width:28px;border-top:1px solid #91a800}
+.product-visual-detail::after {content:'';position:absolute;top:calc(50% - 3px);left:-32px;width:7px;height:7px;border:1px solid #91a800;border-radius:50%;background:var(--equipment-card)}
+[data-equipment-theme=dark] .product-visual-detail::before,[data-equipment-theme=dark] .product-visual-detail::after {border-color:#d7f51b}
+.product-visual-detail-image {position:relative;display:block;width:100%;height:70px;clip-path:polygon(0 0,100% 0,100% 76%,78% 100%,0 100%);background:var(--store-border);border:1px solid var(--store-border)}
+.product-visual-detail-image img {object-fit:cover}
+.product-visual-detail-copy {direction:rtl;min-width:0}
+.product-visual-detail strong {display:block;font-size:11px;line-height:1.9}
+.product-visual-detail small {display:block;font-size:9px;line-height:1.9;color:var(--store-muted);margin-top:4px}
+.product-visual-thumbnails {display:flex;align-items:center;justify-content:center;gap:10px;padding:12px 18px;border-top:1px solid var(--store-border);flex-wrap:wrap}
+.product-visual-thumbnails button {position:relative;width:76px;height:56px;padding:0;border:1px solid var(--store-border);background:var(--store-panel);border-radius:9px;overflow:hidden;cursor:pointer}
+.product-visual-thumbnails img {object-fit:contain}
+.product-visual-thumbnails button[aria-pressed=true] {border:2px solid var(--equipment-turquoise)}
+.product-technical-visual figcaption {font-size:9px;line-height:1.9;color:var(--store-muted);text-align:center;padding:7px 12px}
+.product-technical-visual--compact {border:0;background:none;border-radius:0;width:100%;max-width:340px;margin-inline:auto}
+.product-technical-visual--compact .product-technical-scene {min-height:245px;height:245px;flex:none}
+.product-technical-visual--compact .product-technical-image {left:0;right:25%;inset-block:4px}
+.product-technical-visual--compact .product-visual-details {right:0;top:10px;bottom:10px;width:24%;gap:8px}
+.product-technical-visual--compact .product-visual-detail {grid-template-columns:1fr;min-height:45px}
+.product-technical-visual--compact .product-visual-detail-image {height:45px}
+.product-technical-visual--compact .product-visual-detail::before {width:15px}
+.product-technical-visual--compact .product-visual-detail::after {left:-19px}
+.product-technical-visual--compact figcaption {font-size:8px;padding:3px 0}
+.product-visual-reset {position:absolute;bottom:5px;left:50%;transform:translateX(-50%);white-space:nowrap;border:1px solid var(--equipment-turquoise);color:var(--equipment-turquoise);background:var(--equipment-card);border-radius:10px;padding:6px 12px;min-height:36px;font-size:11px;z-index:2;direction:rtl}
+.equipment-product-tabs {border:1px solid var(--store-border);background:var(--equipment-card);border-radius:16px;margin-top:22px;overflow:hidden}
+.equipment-product-tabs [role=tablist] {display:flex;gap:24px;border-bottom:1px solid var(--store-border);padding-inline:26px;overflow-x:auto}
+.equipment-product-tabs [role=tab] {border:0;border-bottom:3px solid transparent;background:none;color:var(--store-muted);min-height:58px;padding:10px 5px;font-weight:700;font-size:14px;white-space:nowrap}
+.equipment-product-tabs [role=tab][aria-selected=true] {border-bottom-color:var(--equipment-turquoise);color:var(--foreground)}
+.equipment-product-tabs [role=tabpanel] {padding:26px;min-height:170px}
+.equipment-product-tabs [role=tabpanel][hidden] {display:none}
+.equipment-product-tabs h2 {font-size:22px;font-weight:800;margin-bottom:16px}
+.equipment-product-tabs h3 {font-weight:700;margin-top:22px}
+.equipment-specification-panel dl {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px}
+.equipment-specification-panel dl>div {display:grid;grid-template-columns:1fr 1.4fr;gap:20px;border-bottom:1px solid var(--store-border);padding-block:15px;align-items:start}
+.equipment-specification-panel dt {font-weight:700;font-size:13px;color:var(--equipment-turquoise);overflow-wrap:anywhere}
+.equipment-specification-panel dd {margin:0;font-size:13px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere}
+.equipment-description-panel>p {line-height:2.2;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--store-muted)}
+.equipment-muted {color:var(--store-muted);line-height:2}
+.equipment-pages .text-muted {color:var(--store-muted)}
+.equipment-product-tabs .surface-card {margin:0;padding:0;border:0;background:none}
+.equipment-product-back {display:inline-flex;align-items:center;gap:10px;color:var(--equipment-turquoise);min-height:48px;margin-top:24px;font-size:14px;font-weight:600}
+@media(min-width:1101px) and (max-width:1399px){.equipment-pages .travel-shop-mainbar{flex-wrap:wrap;padding-block:12px;gap:10px 20px}.equipment-pages .travel-shop-site-links{flex-basis:100%;order:4;gap:22px;justify-content:center;border-top:1px solid var(--store-border);padding-top:5px}.equipment-pages .travel-shop-tools{margin-inline-start:auto}}
+@media(max-width:1100px){.equipment-pages .travel-shop-site-links{gap:5px 20px}.equipment-pages .travel-shop-mainbar{min-height:80px}.equipment-product-grid{grid-template-columns:1fr 1.1fr}.equipment-product-buy{padding:22px}.product-technical-scene{min-height:440px}.product-visual-details{width:26%;right:10px}.product-visual-detail{grid-template-columns:1fr;gap:4px;min-height:82px}.product-visual-detail-image{height:54px}.product-visual-detail-copy small{display:none}.product-visual-detail strong{font-size:10px}.product-visual-specs{left:10px;max-width:65px}.product-visual-specs dd{font-size:14px}.product-technical-image{left:12%;right:28%}.equipment-product-actions>a{min-width:130px;font-size:12px}}
+@media(max-width:767px){.equipment-pages .store-container{padding-inline:18px}.equipment-pages .travel-shop-mainbar{gap:10px;padding-block:12px}.equipment-pages .travel-shop-brand{flex-basis:100%;gap:12px}.equipment-pages .travel-shop-brand .traveli-brand-logo{width:100px}.equipment-pages .travel-shop-brand-name strong{font-size:13px}.equipment-pages .travel-shop-tools a,.equipment-pages .travel-theme-toggle{width:40px;min-width:40px}.equipment-pages .travel-shop-site-links a{font-size:15px;padding:10px 8px}.equipment-product-page{padding-block:18px 34px}.equipment-product-grid{grid-template-columns:1fr;gap:15px}.equipment-product-grid>.product-technical-visual{grid-row:1}.equipment-product-buy{padding:22px}.equipment-product-buy h1{font-size:28px}.equipment-product-price{font-size:25px}.product-technical-scene{min-height:360px}.product-technical-image{top:12px;bottom:12px}.product-visual-details{top:15px;bottom:15px;width:28%}.product-visual-detail{min-height:72px;gap:4px}.product-visual-detail-image{height:49px}.product-visual-detail strong{font-size:9px}.product-visual-detail::before{width:16px}.product-visual-detail::after{left:-20px}.product-visual-specs{max-width:57px;left:8px;top:45px;gap:15px}.product-visual-specs dt{font-size:9px}.product-visual-specs dd{font-size:12px}.product-visual-thumbnails{gap:7px;padding:10px}.product-visual-thumbnails button{width:51px;height:43px}.equipment-specification-panel dl{grid-template-columns:1fr}.equipment-product-tabs [role=tablist]{padding-inline:16px;gap:18px}.equipment-product-tabs [role=tab]{font-size:12px}.equipment-product-tabs [role=tabpanel]{padding:20px}.equipment-breadcrumb{font-size:10px;gap:7px}.equipment-product-summary{font-size:13px}.equipment-product-assurance{margin-top:20px}.equipment-product-tabs h2{font-size:20px}}
+
+/* Matched to the approved product composition (1583 × 993). */
+.equipment-pages .store-container {max-width:1640px;padding-inline:40px}
+.equipment-pages .travel-shop-mainbar {min-height:76px;gap:20px}
+.equipment-pages .travel-shop-categorybar>.store-container {min-height:44px}
+.equipment-pages .travel-shop-categorybar a {min-height:42px}
+.equipment-pages .travel-shop-brand .traveli-brand-logo {width:140px}
+.equipment-pages[data-equipment-theme=dark] {background:radial-gradient(ellipse at 26% 15%,#172a31 0%,#111a20 65%);--equipment-card:#101e25;--store-panel:#14232b}
+.equipment-product-page {padding-block:12px 30px}
+.equipment-breadcrumb {margin-bottom:12px}
+.equipment-product-grid {grid-template-columns:minmax(0,.95fr) minmax(0,1.35fr);gap:16px}
+.equipment-product-buy {padding:22px 24px;border-radius:12px}
+.equipment-product-category {font-size:15px;margin-bottom:8px}
+.equipment-product-buy h1 {font-size:clamp(27px,2.2vw,35px);line-height:1.4}
+.equipment-product-rating {display:flex;align-items:center;gap:8px;font-size:12px;line-height:1.8;color:var(--store-muted);margin-top:8px}
+.equipment-product-rating svg {color:#849800}
+[data-equipment-theme=dark] .equipment-product-rating svg {color:#d7f51b}
+.equipment-product-rating strong {font-size:14px;color:var(--foreground)}
+.equipment-product-summary {margin-top:12px;line-height:1.85;color:var(--foreground);-webkit-line-clamp:3}
+.equipment-product-facts {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0 0;border-block:1px solid var(--store-border);padding-block:7px}
+.equipment-product-facts>div {display:flex;align-items:center;gap:12px;padding-inline:10px;font-size:12px;line-height:1.8;min-width:0}
+.equipment-product-facts>div+div {border-inline-start:1px solid var(--store-border)}
+.equipment-product-facts dt {color:var(--store-muted);white-space:nowrap}
+.equipment-product-facts dd {margin:0;overflow-wrap:anywhere}
+.equipment-product-decision {display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:8px 12px;align-items:center;margin-top:16px}
+.equipment-product-price {grid-column:1;grid-row:1;font-size:26px;margin:0;line-height:1.6;white-space:nowrap}
+.equipment-product-decision .equipment-product-purchase,.equipment-product-decision .equipment-purchase-control {display:contents}
+.equipment-purchase-status {grid-row:1;grid-column:2;font-size:12px;line-height:1.7;color:var(--store-muted);margin:0;text-align:left}
+.equipment-purchase-control[data-purchasable=true] .equipment-purchase-status {color:var(--equipment-turquoise)}
+.equipment-product-decision .equipment-purchase-control>.button-primary,.equipment-product-decision .equipment-purchase-control>form {grid-row:2;grid-column:1;margin:0;width:100%}
+.equipment-product-decision .button-primary {min-height:50px;padding-inline:12px;font-size:15px}
+.equipment-product-decision .button-primary:disabled {opacity:1;background:var(--store-panel);border-color:var(--store-border);color:var(--store-muted);cursor:not-allowed}
+.equipment-product-decision fieldset {gap:8px;flex-wrap:nowrap}
+.equipment-product-decision fieldset>label {display:flex;align-items:center;gap:6px;font-size:10px}
+.equipment-product-decision fieldset .field-input {margin:0;width:50px;min-height:44px;padding:7px}
+.equipment-product-decision fieldset>button {min-width:0;font-size:13px;padding-inline:10px}
+.equipment-purchase-note {grid-row:3;grid-column:1/-1;font-size:10px;line-height:1.7;color:var(--store-muted);margin:0}
+.equipment-product-actions {grid-row:2;grid-column:2;display:block;margin:0}
+.equipment-product-actions .equipment-outline-button {width:100%;min-width:0;min-height:50px;gap:8px;padding-inline:12px;border-radius:10px}
+.equipment-sample-notice {border:0;padding:0;margin-top:8px;font-size:10px;line-height:1.7}
+.equipment-product-assurance {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-top:14px;margin-top:14px}
+.equipment-product-assurance>div,.equipment-product-assurance>a {display:flex;gap:10px;align-items:center;min-width:0}
+.equipment-product-assurance>div+ a,.equipment-product-assurance>a+a {border-inline-start:1px solid var(--store-border);padding-inline-start:14px}
+.equipment-product-assurance strong {font-size:12px;display:block}
+.equipment-product-assurance small {font-size:10px;line-height:1.7;color:var(--store-muted);display:block;margin-top:3px;white-space:pre-wrap}
+.product-technical-visual {border-radius:12px;background:transparent}
+.product-technical-scene {min-height:410px;isolation:isolate}
+.product-technical-ground {position:absolute;left:0;right:0;height:145px;bottom:0;z-index:0;pointer-events:none}
+.product-technical-ground img {object-fit:fill;opacity:.8}
+.product-technical-image {left:14%;right:31%;top:5px;bottom:5px;z-index:1}
+.product-visual-specs {left:24px;top:70px;max-width:120px;gap:20px}
+.product-visual-specs>div {display:flex;gap:12px;align-items:start}
+.product-visual-specs>div>svg {flex-shrink:0;color:var(--foreground)}
+.product-visual-specs dt {font-size:12px;color:var(--foreground)}
+.product-visual-specs dd {font-size:20px;line-height:1.5;margin-top:5px;color:#748600}
+[data-equipment-theme=dark] .product-visual-specs dd {color:#d7f51b}
+.product-visual-details {width:31%;right:14px;top:12px;bottom:12px;gap:10px;z-index:2;justify-content:space-evenly}
+.product-visual-detail {grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px;min-height:76px}
+.product-visual-detail-image {height:82px;border-color:#8b9b9f}
+.product-visual-detail strong {font-size:13px;line-height:1.7}
+.product-visual-detail small {font-size:11px;line-height:1.8;margin-top:4px}
+.product-visual-detail::before {width:42px}
+.product-visual-detail::after {width:9px;height:9px;left:-46px;top:calc(50% - 4px);box-shadow:0 0 0 3px var(--equipment-card)}
+.product-visual-thumbnails {padding:9px 16px;gap:10px;flex-wrap:nowrap;border-top:0}
+.product-visual-thumbnails button {width:88px;height:57px;border-radius:8px;flex-shrink:1}
+.product-visual-thumbnails .product-gallery-arrow {display:grid;place-items:center;width:30px;min-width:26px;height:30px;flex-shrink:0;color:var(--equipment-turquoise);background:var(--equipment-card);border-radius:6px}
+.product-technical-visual figcaption {padding:2px 10px 5px;font-size:8px;line-height:1.7}
+.product-technical-visual--compact {border:0}
+.product-technical-visual--compact .product-technical-scene {min-height:235px;height:235px}
+.product-technical-visual--compact .product-technical-ground {height:75px}
+.product-technical-visual--compact .product-visual-details {right:0;top:4px;bottom:4px;width:25%;gap:8px}
+.product-technical-visual--compact .product-visual-detail {min-height:43px;gap:0}
+.product-technical-visual--compact .product-visual-detail-image {height:45px}
+.product-technical-visual--compact .product-visual-detail::before {width:18px}
+.product-technical-visual--compact .product-visual-detail::after {left:-22px;width:7px;height:7px;top:calc(50% - 3px);box-shadow:none}
+.equipment-product-tabs {margin-top:16px;border-radius:12px}
+.equipment-product-tabs [role=tablist] {gap:28px;padding-inline:24px}
+.equipment-product-tabs [role=tab] {min-height:45px;font-size:14px;padding-block:9px}
+.equipment-product-tab-content {display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:22px;padding:18px 24px}
+.equipment-product-tabs [role=tabpanel] {padding:0;min-height:0}
+.equipment-product-tab-aside {min-width:0;border-inline-start:1px solid var(--store-border);padding-inline-start:22px}
+.equipment-product-tabs .sr-only {position:absolute;width:1px;height:1px;overflow:hidden;padding:0;clip:rect(0,0,0,0);white-space:nowrap}
+.equipment-specification-panel dl {gap:0 30px}
+.equipment-specification-panel dl>div {padding-block:9px;gap:14px;grid-template-columns:1fr 1.4fr}
+.equipment-specification-panel dt {display:flex;align-items:center;gap:9px;font-size:12px;color:var(--foreground)}
+.equipment-specification-panel dt svg {color:var(--equipment-turquoise);flex-shrink:0}
+.equipment-specification-panel dd {font-size:12px;line-height:1.8}
+.equipment-specs-missing {font-size:10px;color:var(--store-muted);line-height:1.7;margin-bottom:5px}
+.equipment-other-collections h2 {font-size:15px;line-height:1.7;margin:0 0 10px}
+.equipment-other-collections>div {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.equipment-other-collections a {display:block;border:1px solid var(--store-border);border-radius:8px;text-align:center;padding:8px 5px 10px;min-width:0}
+.equipment-other-collections a:hover {border-color:var(--equipment-turquoise)}
+.equipment-other-collections a>span {display:block;position:relative;height:82px}
+.equipment-other-collections img {object-fit:contain}
+.equipment-other-collections strong {font-size:10px;line-height:1.8;display:block;margin-top:6px}
+.equipment-product-tab-aside .surface-card {margin:0;padding:0;border:0;background:none}
+.equipment-product-tab-aside .surface-card>p {font-size:10px;line-height:1.8}
+.equipment-product-tab-aside .surface-card h2 {font-size:16px}
+.equipment-product-tab-aside .surface-card ul {margin-top:10px;gap:8px}
+.equipment-product-tab-aside .surface-card li {padding:10px;font-size:11px}
+@media(min-width:768px) and (max-width:1100px){.equipment-product-grid{grid-template-columns:1fr 1.1fr}.equipment-product-buy{padding:20px}.equipment-product-buy h1{font-size:27px}.product-visual-details{width:28%;right:8px}.product-visual-detail{grid-template-columns:1fr;gap:3px;min-height:76px}.product-visual-detail-image{height:58px}.product-visual-detail strong{font-size:10px}.product-visual-detail small{display:none}.product-visual-specs{left:8px;max-width:70px}.product-visual-specs>div{gap:5px}.product-visual-specs>div>svg{width:18px}.product-visual-specs dd{font-size:14px}.product-visual-specs dt{font-size:10px}.equipment-product-decision{grid-template-columns:1fr}.equipment-product-price{grid-column:1}.equipment-purchase-status{grid-column:1;grid-row:2;text-align:right}.equipment-product-decision .equipment-purchase-control>.button-primary,.equipment-product-decision .equipment-purchase-control>form{grid-row:3}.equipment-product-actions{grid-row:4;grid-column:1}.equipment-purchase-note{grid-row:5}.equipment-product-tab-content{grid-template-columns:1.6fr 1fr;padding:18px}.equipment-specification-panel dl{grid-template-columns:1fr}.equipment-other-collections>div{grid-template-columns:1fr}.equipment-other-collections a{display:flex;align-items:center;gap:8px;text-align:right}.equipment-other-collections a>span{height:60px;width:75px;flex-shrink:0}.equipment-other-collections strong{margin:0}.equipment-product-price{font-size:23px}}
+@media(max-width:767px){.equipment-pages .store-container{padding-inline:18px}.equipment-pages .travel-shop-mainbar{padding-block:10px;gap:10px}.equipment-pages .travel-shop-brand .traveli-brand-logo{width:100px}.equipment-product-grid{grid-template-columns:1fr;gap:14px}.equipment-product-buy{padding:20px}.equipment-product-buy h1{font-size:28px}.equipment-product-summary{font-size:13px}.equipment-product-facts{margin-top:12px}.equipment-product-facts>div{gap:8px;padding-inline:6px;font-size:11px}.equipment-product-price{font-size:22px}.equipment-product-decision{gap:8px}.equipment-purchase-status{font-size:10px}.equipment-product-actions .equipment-outline-button{font-size:11px;gap:6px;padding-inline:8px}.equipment-product-decision .button-primary{font-size:12px;padding-inline:8px}.equipment-product-assurance{gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}.equipment-product-assurance strong{font-size:11px}.equipment-product-assurance small{font-size:9px}.equipment-product-assurance svg{width:22px}.product-technical-scene{min-height:360px}.product-technical-image{right:29%;left:14%;top:12px;bottom:12px}.product-visual-details{right:10px;width:27%;top:12px;bottom:12px;gap:10px}.product-visual-detail{grid-template-columns:1fr;gap:3px;min-height:65px}.product-visual-detail-image{height:54px}.product-visual-detail strong{font-size:9px}.product-visual-detail small{display:none}.product-visual-detail::before{width:18px}.product-visual-detail::after{left:-22px;width:7px;height:7px;top:calc(50% - 3px);box-shadow:none}.product-visual-specs{left:8px;max-width:60px;top:45px;gap:15px}.product-visual-specs>div{gap:4px}.product-visual-specs>div>svg{width:15px}.product-visual-specs dt{font-size:9px}.product-visual-specs dd{font-size:12px}.product-technical-ground{height:100px}.product-visual-thumbnails{padding:8px;gap:6px}.product-visual-thumbnails button{width:52px;height:42px}.product-visual-thumbnails .product-gallery-arrow{width:24px;min-width:22px;height:28px}.equipment-product-tab-content{grid-template-columns:1fr;padding:16px;gap:20px}.equipment-product-tab-aside{border-inline-start:0;border-top:1px solid var(--store-border);padding-inline-start:0;padding-top:18px}.equipment-other-collections a>span{height:70px}.equipment-product-tabs [role=tablist]{gap:18px;padding-inline:16px}.equipment-product-tabs [role=tab]{font-size:12px}.equipment-specification-panel dl{grid-template-columns:1fr}.equipment-product-tabs [role=tabpanel]{padding:0}.equipment-product-back{margin-top:15px}}

@@ -24,3 +24,9 @@ blob-report/
 *.backup
 *.pem
 *.key
+
+# Generated visual verification output (preserved in private recovery storage)
+/souvenir-*.png
+/docs/implementation/*-qa/
+/docs/superpowers/plans/*-qa.json
+/docs/superpowers/plans/*-qa.cjs
