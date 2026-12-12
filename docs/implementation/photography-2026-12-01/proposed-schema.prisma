@@ -1,0 +1,38 @@
+// REVIEW FRAGMENT ONLY — not the active Prisma schema.
+// Add category/items and destination/photoDestinations back-relations to existing models.
+model PhotoCategory {
+  id           String @id @default(cuid())
+  code         String @unique
+  slug         String @unique
+  name         String
+  description  String?
+  translations Json @default("{}")
+  status       String @default("ACTIVE")
+  sortOrder    Int @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  items        GalleryItem[]
+}
+// Add to existing GalleryItem:
+// categoryId String?
+// category PhotoCategory? @relation(fields:[categoryId], references:[id], onDelete:Restrict)
+// publicationStatus String @default("Draft")
+// publishedAt DateTime?
+// featuredOrder Int?
+// destinations PhotoDestination[]
+// @@index([categoryId])
+// @@index([publicationStatus,publishedAt,id])
+// Retain categorySlug until the separately approved backfill/cutover.
+model PhotoDestination {
+  id String @id @default(cuid())
+  galleryItemId String
+  galleryItem GalleryItem @relation(fields:[galleryItemId], references:[id], onDelete:Restrict)
+  destinationId String
+  destination Destination @relation(fields:[destinationId], references:[id], onDelete:Restrict)
+  role String
+  createdAt DateTime @default(now())
+  @@unique([galleryItemId,destinationId])
+  @@index([destinationId,role])
+}
+// Add photoDestinations PhotoDestination[] to existing Destination.
+// Partial unique index and role/status CHECK constraints live in the reviewed SQL.

@@ -20,3 +20,5 @@ For this machine's established preview and database, follow the active source di
 If startup fails because port 3000 is occupied, inspect the existing process and reuse the official instance. Do not silently switch ports.
 
 Project display name: traveli website. The owner-approved path above is currently a Windows directory junction to the existing checkout. Codex file watchers hold the physical souvenir-shop directory open, so its physical rename is pending a Codex restart. Both paths access the same files; use traveli website for all new commands and links.
+
+The official database was recovered and promoted on 2026-11-24. Its persistent data directory is C:/sepehr/traveli/traveli-web/.local/traveli-website-runtime/data, PostgreSQL port 53987. Use scripts/start-local.ps1 to start the official server and scripts/backup-local.ps1 for a clean-shutdown backup. The former Temp database is preserved incident evidence and must not be restarted for the official site.
